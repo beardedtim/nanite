@@ -1,0 +1,25 @@
+language js
+
+// ARCHITECTURE.md import matrix: widgets, features and adapters may only
+// `import type` from use-cases. Value imports, value re-exports and dynamic
+// imports would pull domain code into these layers.
+or {
+  JsImport() as $stmt where {
+    $stmt <: contains `"@nanite/use-cases"`,
+    not $stmt <: r"(?s)import\s+type\b.*"
+  },
+  JsExport(export_clause = $clause) as $stmt where {
+    $clause <: or { JsExportFromClause(), JsExportNamedFromClause() },
+    $clause <: contains `"@nanite/use-cases"`,
+    not $stmt <: r"(?s)export\s+type\b.*"
+  },
+  // Covers quoted and template-literal specifiers: import(`@nanite/use-cases`).
+  JsImportCallExpression() as $stmt where {
+    $stmt <: r"(?s)import\s*\(\s*[\"'`]@nanite/use-cases[\"'`].*"
+  }
+} where {
+  register_diagnostic(
+    span = $stmt,
+    message = "Only `import type` from @nanite/use-cases here. Apps run use-cases and hand you the results through your contract."
+  )
+}

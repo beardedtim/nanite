@@ -11,7 +11,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@chakra-ui/react": "catalog:",
+    "@emotion/react": "catalog:",
+    "@nanite/adapters": "workspace:*",
+    "@nanite/components": "workspace:*",
     "@nanite/features": "workspace:*",
+    "@nanite/use-cases": "workspace:*",
+    "@nanite/widgets": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "wouter": "catalog:"

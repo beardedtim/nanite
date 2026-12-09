@@ -355,9 +355,18 @@ defines what each event means.
   `catalog:`.
 - **Biome `noRestrictedImports`**:
   - Deep imports into another `@nanite/*` package are forbidden.
-  - Widgets and features may not import the router (`wouter`).
-  - In widgets, features and adapters, imports from `@nanite/use-cases` must be `import type`.
-    `@nanite/use-cases` is a `devDependency` there.
+  - Only apps may import the router (`wouter`). Every other layer takes navigation through its
+    contract or props.
+  - Components may not import `@nanite/use-cases` at all, not even types: they stay
+    domain-agnostic.
+  - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
+  - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
+    `@chakra-ui/*`, `@emotion/*`).
+  - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`
+    override in `biome.jsonc` repeats every restriction that applies to its files.
+- **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
+  imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
+  there. (`noRestrictedImports` cannot tell type imports from value imports.)
 - **`noBarrelFile`** is off for `packages/*/index.ts` only: the single public entry is a barrel by
   design.
 - **Tests** follow [`TESTING.md`](TESTING.md): each layer is tested at its own contract or port seam.

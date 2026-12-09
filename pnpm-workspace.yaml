@@ -25,3 +25,14 @@ catalog:
 
   # Routing (apps only)
   wouter: 3.13.0
+
+  # UI (Chakra UI v3)
+  "@chakra-ui/react": 3.38.0
+  "@emotion/react": 11.14.0
+
+  # Rich-text editor (components only)
+  "@tiptap/core": 3.35.2
+  "@tiptap/react": 3.35.2
+  "@tiptap/pm": 3.35.2
+  "@tiptap/starter-kit": 3.35.2
+  "@tiptap/markdown": 3.35.2
