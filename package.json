@@ -1,0 +1,16 @@
+{
+  "name": "nanite",
+  "version": "0.0.0-SEMANTICALLY_RELEASED",
+  "scripts": {
+    "code-check": "echo \"Set me up!\"; exit 1"
+  },
+  "keywords": [],
+  "author": "Tim Roberts <tim@mck-p.com>",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
