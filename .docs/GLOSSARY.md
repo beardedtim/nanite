@@ -1,0 +1,61 @@
+# nanite
+
+A framework for web applications that Humans use and Agents drive through events.
+
+## Chat
+
+**Chat**:
+The ability to hold a **Conversation** with the **Assistant**, usable from any screen.
+_Avoid_: Messenger, thread
+
+**Conversation**:
+An ordered series of **Messages** between the **User** and the **Assistant**, identified on its own so several can exist at once.
+_Avoid_: Chat (for one instance), thread, session, history
+
+**Archived**:
+The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived.
+_Avoid_: Closed, deleted, ended, hidden
+
+**User**:
+The human taking part in a **Conversation**.
+_Avoid_: Human, person, customer
+
+**Assistant**:
+The AI participant that answers the **User** in a **Conversation**.
+_Avoid_: Bot, agent, AI, model, LLM
+
+**Message**:
+One turn in a **Conversation**, written by either the **User** or the **Assistant**, made of one or more **Parts**.
+_Avoid_: Chat message, post, entry
+
+**Part**:
+One piece of a **Message**, of a single kind such as text; a **Message** can hold several **Parts** of different kinds.
+_Avoid_: Block, chunk, segment, content
+
+**Reply**:
+The **Assistant**'s **Message** while it is being produced, from the moment it starts until it finishes, is **Stopped** or fails.
+_Avoid_: Response, completion, generation, answer
+
+**Tool**:
+A capability the **Assistant** has and runs on its own side, such as searching the web; the app only sees that it was used.
+_Avoid_: Function, command, skill
+
+**Tool Call**:
+A **Part** of the **Assistant**'s **Message** recording one use of a **Tool**, from when it starts to its result.
+_Avoid_: Function call, invocation
+
+**Feature Call**:
+A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query.
+_Avoid_: Client tool, action, command, intent
+
+**Launch**:
+A **Feature Call** that only brings a feature into the **Workspace**; nothing goes back to the **Assistant**.
+_Avoid_: Open, fire-and-forget, trigger
+
+**Workspace**:
+The area beside a **Chat** where **Feature Calls** bring features in for the **User** to work with.
+_Avoid_: Canvas, panel, sidebar
+
+**Stopped**:
+How a **Reply** ends when the **User** cuts it short; whatever it said so far is kept.
+_Avoid_: Cancelled, aborted, interrupted
