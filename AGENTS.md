@@ -1,5 +1,9 @@
 # General
 
+## Workflow
+
+Before changing anything in this repo, read and follow [`.docs/CODING_WORKFLOW.md`](.docs/CODING_WORKFLOW.md).
+
 ## Sign Offs
 
 Ensure that all of your commits have the sign off of
