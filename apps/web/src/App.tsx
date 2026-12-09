@@ -1,27 +1,43 @@
 import { UiProvider } from "@nanite/components";
+import type { Clock, IdGenerator, NotesRepository } from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
 import { AppRoutes } from "./routes";
 import { Shell } from "./shell/Shell";
+import { NotesStateProvider } from "./state/NotesStateProvider";
 
 interface AppProps {
   /** Where the URL lives: the browser in production, memory in tests. */
   location: BaseLocationHook;
+  /** What fills the use-case ports: real storage in production, fakes in tests. */
+  adapters: AppAdapters;
+}
+
+/** Every adapter the app runs its use-cases on. */
+export interface AppAdapters {
+  readonly notes: NotesRepository;
+  readonly clock: Clock;
+  readonly ids: IdGenerator;
 }
 
 /**
  * The composition root. `main.tsx` and the tests both render this, so tests
- * exercise the real wiring. Swap only what sits at the edge (location, and
- * later the adapters that fill use-case ports), never feature contracts.
- * `UiProvider` sits outermost so every component below can use Chakra.
+ * exercise the real wiring. Swap only what sits at the edge (the location and
+ * the adapters that fill use-case ports), never feature contracts.
+ * `UiProvider` sits outermost so every component below can use Chakra. App
+ * state sits above the routes, so it outlives any one screen. Adapters go
+ * only to the state that runs the use-cases; screens and features never see
+ * them.
  */
-export function App({ location }: AppProps) {
+export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
-      <Router hook={location}>
-        <Shell>
-          <AppRoutes />
-        </Shell>
-      </Router>
+      <NotesStateProvider adapters={adapters}>
+        <Router hook={location}>
+          <Shell>
+            <AppRoutes />
+          </Shell>
+        </Router>
+      </NotesStateProvider>
     </UiProvider>
   );
 }

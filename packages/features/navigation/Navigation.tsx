@@ -11,6 +11,16 @@ function isPlainLeftClick(event: MouseEvent): boolean {
 }
 
 /**
+ * A link is current on its own page and, except Home, on any page below it:
+ * Notes stays current while a note is open.
+ */
+function isCurrent(href: string, currentPath: string): boolean {
+  return (
+    currentPath === href || (href !== "/" && currentPath.startsWith(`${href}/`))
+  );
+}
+
+/**
  * Primary navigation: a bar of links, with the current one marked. Styled
  * with Chakra, so it must render inside `UiProvider` from @nanite/components.
  */
@@ -48,7 +58,9 @@ export function Navigation() {
                 textDecoration: "underline",
                 textUnderlineOffset: "4px",
               }}
-              aria-current={link.href === currentPath ? "page" : undefined}
+              aria-current={
+                isCurrent(link.href, currentPath) ? "page" : undefined
+              }
               color="fg.muted"
               href={link.href}
               onClick={handleClick}

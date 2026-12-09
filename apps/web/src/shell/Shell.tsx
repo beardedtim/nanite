@@ -9,6 +9,7 @@ import { useLocation } from "wouter";
 
 const LINKS: readonly NavigationLink[] = [
   { href: "/", label: "Home" },
+  { href: "/notes", label: "Notes" },
   { href: "/about", label: "About" },
 ];
 

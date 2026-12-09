@@ -63,6 +63,36 @@ describe("Navigation", () => {
       .not.toHaveAttribute("aria-current");
   });
 
+  it("marks the section of a page below it as current", async () => {
+    const { contract } = fakeNavigation({
+      links: [
+        { href: "/", label: "Home" },
+        { href: "/notes", label: "Notes" },
+      ],
+      currentPath: "/notes/abc",
+    });
+    const nav = await renderNavigation(contract);
+
+    await expect
+      .element(nav.getByRole("link", { name: "Notes" }))
+      .toHaveAttribute("aria-current", "page");
+    await expect
+      .element(nav.getByRole("link", { name: "Home" }))
+      .not.toHaveAttribute("aria-current");
+  });
+
+  it("does not mark a link whose path only starts the same", async () => {
+    const { contract } = fakeNavigation({
+      links: [{ href: "/notes", label: "Notes" }],
+      currentPath: "/notesbook",
+    });
+    const nav = await renderNavigation(contract);
+
+    await expect
+      .element(nav.getByRole("link", { name: "Notes" }))
+      .not.toHaveAttribute("aria-current");
+  });
+
   it("asks its parent to navigate instead of reloading the page", async () => {
     const { contract, navigatedTo } = fakeNavigation();
     const nav = await renderNavigation(contract);

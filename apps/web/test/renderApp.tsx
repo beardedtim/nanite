@@ -1,28 +1,74 @@
+import { createInMemoryNotesRepository } from "@nanite/adapters";
+import type { Clock, IdGenerator, NotesRepository } from "@nanite/use-cases";
 import { StrictMode } from "react";
 import { render } from "vitest-browser-react";
 import { memoryLocation } from "wouter/memory-location";
 import { App } from "../src/App";
 
+/** Every note created in a test is stamped with this time. */
+const testNow = "2026-12-09T09:00:00.000Z";
+
+const fixedClock: Clock = { now: () => testNow };
+
+/**
+ * `note-1`, `note-2`, …, counted per repository: predictable in each test,
+ * and opening the app again on the same repository carries on the count, so
+ * a new note never takes an ID already stored. Seed IDs must not follow
+ * this pattern.
+ */
+const idsByRepository = new WeakMap<NotesRepository, IdGenerator>();
+
+function sequentialIds(notes: NotesRepository): IdGenerator {
+  const existing = idsByRepository.get(notes);
+  if (existing !== undefined) {
+    return existing;
+  }
+  let count = 0;
+  const ids: IdGenerator = {
+    next: () => {
+      count += 1;
+      return `note-${count}`;
+    },
+  };
+  idsByRepository.set(notes, ids);
+  return ids;
+}
+
 interface RenderAppOptions {
   /** The URL the user opens. */
   path?: string;
+  /**
+   * Where notes are stored. Pass the one from an earlier render to open the
+   * app again on the same data. Defaults to a fresh, empty one.
+   */
+  notes?: NotesRepository;
 }
 
 /**
  * Renders the whole app, as a user would open it, at `path`.
- * Only the edge is faked: the URL lives in memory instead of the address bar.
+ * Only the edge is faked: the URL lives in memory instead of the address
+ * bar, notes live in memory instead of localStorage, and the clock and IDs
+ * are predictable.
  */
-export async function renderApp({ path = "/" }: RenderAppOptions = {}) {
+export async function renderApp({
+  path = "/",
+  notes = createInMemoryNotesRepository(),
+}: RenderAppOptions = {}) {
   const location = memoryLocation({ path, record: true });
+  const adapters = { notes, clock: fixedClock, ids: sequentialIds(notes) };
   const screen = await render(
     <StrictMode>
-      <App location={location.hook} />
+      <App adapters={adapters} location={location.hook} />
     </StrictMode>,
   );
 
   return {
     screen,
+    /** The repository the app stores notes in, to check what reached it. */
+    notes,
     /** The URL the user would see in the address bar right now. */
     url: (): string | undefined => location.history.at(-1),
+    /** Every URL in this tab's history, oldest first. */
+    history: (): readonly string[] => [...location.history],
   };
 }
