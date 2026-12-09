@@ -1,0 +1,58 @@
+import type { z } from "zod";
+import type { NotesEvent } from "./events";
+import { type Note, noteSchema } from "./note";
+import type { Clock, NotesRepository } from "./ports";
+
+const updateNoteInputSchema = noteSchema
+  .unwrap()
+  .pick({ id: true, title: true, body: true })
+  .readonly();
+
+export type UpdateNoteInput = z.infer<typeof updateNoteInputSchema>;
+
+/**
+ * Replaces a note's title and body and stamps `updatedAt`. An edit that
+ * changes nothing is not stored and keeps the old `updatedAt`, so opening and
+ * leaving a note does not move it up the list; it still yields `noteUpdated`
+ * so `status` settles. Returns `undefined` if the input is invalid, the note
+ * does not exist, or a port fails. Run one notes use-case at a time and do
+ * not cancel it mid-flight (see `NotesEvent`).
+ */
+export async function* updateNote(
+  input: UpdateNoteInput,
+  ports: { readonly notes: NotesRepository; readonly clock: Clock },
+): AsyncGenerator<NotesEvent, Note | undefined> {
+  const parsed = updateNoteInputSchema.safeParse(input);
+  if (!parsed.success) {
+    yield {
+      type: "notesFailed",
+      message: "Could not save the note because its details are invalid.",
+    };
+    return undefined;
+  }
+  const { id, title, body } = parsed.data;
+
+  let note: Note;
+  try {
+    const existing = await ports.notes.get(id);
+    if (existing === undefined) {
+      yield {
+        type: "notesFailed",
+        message: "Could not save the note because it no longer exists.",
+      };
+      return undefined;
+    }
+    if (existing.title === title && existing.body === body) {
+      yield { type: "noteUpdated", note: existing };
+      return existing;
+    }
+    yield { type: "notesSaving" };
+    note = { ...existing, title, body, updatedAt: ports.clock.now() };
+    await ports.notes.save(note);
+  } catch {
+    yield { type: "notesFailed", message: "Could not save the note." };
+    return undefined;
+  }
+  yield { type: "noteUpdated", note };
+  return note;
+}

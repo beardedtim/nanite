@@ -92,6 +92,9 @@ single entry point keeps each package's public surface deliberate.
 | features | `react` and UI/styling libraries. |
 | apps | Anything in the catalog. |
 
+Validation uses `zod`, the catalog's only validation library, in any layer that validates; adapters
+own the schemas for data they read from IO and type them against the domain types.
+
 Why: one place to approve and pin dependencies, plus per-layer limits so that, for example, an HTTP
 client can never end up inside a component.
 
