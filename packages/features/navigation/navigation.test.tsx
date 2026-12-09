@@ -1,3 +1,4 @@
+import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Navigation } from "./Navigation";
@@ -28,9 +29,11 @@ function fakeNavigation(overrides: Partial<NavigationContract> = {}) {
 
 async function renderNavigation(contract: NavigationContract) {
   const screen = await render(
-    <NavigationContext value={contract}>
-      <Navigation />
-    </NavigationContext>,
+    <UiProvider>
+      <NavigationContext value={contract}>
+        <Navigation />
+      </NavigationContext>
+    </UiProvider>,
   );
   return screen.getByRole("navigation", { name: "Primary" });
 }

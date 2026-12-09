@@ -1,3 +1,4 @@
+import { Box, Link, List } from "@chakra-ui/react";
 import { type MouseEvent, useCallback } from "react";
 import { useNavigation } from "./NavigationContext";
 
@@ -9,7 +10,10 @@ function isPlainLeftClick(event: MouseEvent): boolean {
   );
 }
 
-/** Primary navigation: a list of links, with the current one marked. */
+/**
+ * Primary navigation: a bar of links, with the current one marked. Styled
+ * with Chakra, so it must render inside `UiProvider` from @nanite/components.
+ */
 export function Navigation() {
   const { links, currentPath, navigate } = useNavigation();
 
@@ -26,20 +30,34 @@ export function Navigation() {
   );
 
   return (
-    <nav aria-label="Primary">
-      <ul>
+    <Box aria-label="Primary" as="nav" borderBottomWidth="1px" px="4" py="3">
+      {/* Safari drops list semantics from unstyled lists, so restate the role. */}
+      <List.Root
+        flexDirection="row"
+        flexWrap="wrap"
+        gap="4"
+        role="list"
+        variant="plain"
+      >
         {links.map((link) => (
-          <li key={link.href}>
-            <a
+          <List.Item key={link.href}>
+            <Link
+              _currentPage={{
+                color: "fg",
+                fontWeight: "semibold",
+                textDecoration: "underline",
+                textUnderlineOffset: "4px",
+              }}
               aria-current={link.href === currentPath ? "page" : undefined}
+              color="fg.muted"
               href={link.href}
               onClick={handleClick}
             >
               {link.label}
-            </a>
-          </li>
+            </Link>
+          </List.Item>
         ))}
-      </ul>
-    </nav>
+      </List.Root>
+    </Box>
   );
 }
