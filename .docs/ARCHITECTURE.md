@@ -57,6 +57,11 @@ packages/
   features/
 apps/
   <name>/
+    src/
+      main.tsx      # entry: mounts the shell and the routes
+      routes.tsx    # route table: path → screen
+      shell/        # persistent chrome around every screen
+      screens/      # one folder per screen
 ```
 
 - Every directory above is a pnpm workspace package named `@nanite/<layer>`. Apps are named
@@ -102,7 +107,7 @@ A widget or feature that needs context **must** export exactly these three thing
 export interface ChatContract {
   messages: readonly Message[]; // `Message` is `import type`d from @nanite/use-cases
   status: ChatStatus;
-  ask(prompt: string): void;
+  ask: (prompt: string) => void; // property style, per Biome's useConsistentMethodSignatures
 }
 
 // The React context. No default value.
@@ -296,6 +301,32 @@ The choice of state library is a catalog decision and is not fixed here.
 
 Why: all knowledge of *which* implementation is used lives here and nowhere else.
 
+#### Routes, shell and screens
+
+An app that has URLs splits its tree into three parts, all inside the app:
+
+- **Routes** (`src/routes.tsx`): the route table. Each path maps to exactly one screen.
+- **Shell** (`src/shell/`): the persistent chrome rendered around every screen. It composes
+  features (for example, `Navigation`) and provides their contracts, just as a screen does.
+- **Screens** (`src/screens/<name>/`): one per route. A screen is where an app composes features
+  into a page.
+
+A screen **MUST**:
+
+- Compose features, and provide the context contract of every feature it renders.
+- Turn route params and app state into contract values (`navigate(to)`, `currentUser`, …).
+
+A screen **MUST NOT**:
+
+- Be imported by anything outside its app.
+- Import another screen. Shared composition belongs in a feature.
+
+Only routes, the shell and screens may import the router.
+
+Why: features are units of value and know nothing about pages. Deciding which features share a
+page, and wiring them to the URL, is the app's job. Screens stay inside the app until a second app
+needs the same ones; only then do they move to their own package.
+
 ## Event flow
 
 A use-case call and its event stream always take this path:
@@ -324,6 +355,9 @@ defines what each event means.
   `catalog:`.
 - **Biome `noRestrictedImports`**:
   - Deep imports into another `@nanite/*` package are forbidden.
+  - Widgets and features may not import the router (`wouter`).
   - In widgets, features and adapters, imports from `@nanite/use-cases` must be `import type`.
     `@nanite/use-cases` is a `devDependency` there.
+- **`noBarrelFile`** is off for `packages/*/index.ts` only: the single public entry is a barrel by
+  design.
 - **`pnpm code-check`** must pass with no warnings (see [`CODING_WORKFLOW.md`](CODING_WORKFLOW.md)).

@@ -2,8 +2,10 @@
   "name": "nanite",
   "version": "0.0.0-SEMANTICALLY_RELEASED",
   "scripts": {
-    "code-check": "pnpm check:lint",
+    "dev": "pnpm --filter @nanite/app-web dev",
+    "code-check": "pnpm check:lint && pnpm check:types",
     "check:lint": "biome lint --error-on-warnings",
+    "check:types": "pnpm --recursive --parallel check:types",
     "lint:fix": "biome lint --write"
   },
   "keywords": [],
@@ -11,9 +13,9 @@
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "@biomejs/biome": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }
