@@ -154,6 +154,63 @@
   },
   "overrides": [
     {
+      // ARCHITECTURE.md: each package exposes exactly one public entry, index.ts,
+      // which re-exports its public surface. That is a barrel by design.
+      "includes": ["packages/*/index.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          }
+        }
+      }
+    },
+    {
+      // Every package exposes one entry point; deep imports into it are banned.
+      "includes": ["apps/**", "packages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@nanite/*/**"],
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Navigation reaches widgets and features only through their contracts.
+      "includes": ["packages/widgets/**", "packages/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "wouter": "Routing belongs to apps. Take navigate(to) through your contract."
+                },
+                "patterns": [
+                  {
+                    "group": ["@nanite/*/**"],
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       // Tooling config runs in Node and must default-export its config.
       "includes": ["**/*.config.ts", "**/*.config.mts", "**/*.config.js", "**/*.config.mjs"],
       "linter": {

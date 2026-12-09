@@ -10,6 +10,7 @@
     "check:types": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@nanite/features": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "wouter": "catalog:"

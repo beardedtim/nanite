@@ -107,7 +107,7 @@ A widget or feature that needs context **must** export exactly these three thing
 export interface ChatContract {
   messages: readonly Message[]; // `Message` is `import type`d from @nanite/use-cases
   status: ChatStatus;
-  ask(prompt: string): void;
+  ask: (prompt: string) => void; // property style, per Biome's useConsistentMethodSignatures
 }
 
 // The React context. No default value.
@@ -306,7 +306,8 @@ Why: all knowledge of *which* implementation is used lives here and nowhere else
 An app that has URLs splits its tree into three parts, all inside the app:
 
 - **Routes** (`src/routes.tsx`): the route table. Each path maps to exactly one screen.
-- **Shell** (`src/shell/`): the persistent chrome rendered around every screen.
+- **Shell** (`src/shell/`): the persistent chrome rendered around every screen. It composes
+  features (for example, `Navigation`) and provides their contracts, just as a screen does.
 - **Screens** (`src/screens/<name>/`): one per route. A screen is where an app composes features
   into a page.
 
@@ -354,6 +355,9 @@ defines what each event means.
   `catalog:`.
 - **Biome `noRestrictedImports`**:
   - Deep imports into another `@nanite/*` package are forbidden.
+  - Widgets and features may not import the router (`wouter`).
   - In widgets, features and adapters, imports from `@nanite/use-cases` must be `import type`.
     `@nanite/use-cases` is a `devDependency` there.
+- **`noBarrelFile`** is off for `packages/*/index.ts` only: the single public entry is a barrel by
+  design.
 - **`pnpm code-check`** must pass with no warnings (see [`CODING_WORKFLOW.md`](CODING_WORKFLOW.md)).

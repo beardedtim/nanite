@@ -56,6 +56,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@nanite/features':
+        specifier: workspace:*
+        version: link:../../packages/features
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -81,6 +84,18 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.2
+
+  packages/features:
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
 packages:
 
