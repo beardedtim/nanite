@@ -1,1 +1,22 @@
 saveExact: true
+
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  # Tooling
+  "@biomejs/biome": 2.6.10
+  typescript: 7.0.2
+  vite: 8.4.2
+  vitest: 5.1.2
+  "@vitejs/plugin-react": 6.3.1
+
+  # React
+  react: 19.3.1
+  react-dom: 19.3.1
+  "@types/react": 19.3.3
+  "@types/react-dom": 19.3.0
+
+  # Routing (apps only)
+  wouter: 3.13.0
