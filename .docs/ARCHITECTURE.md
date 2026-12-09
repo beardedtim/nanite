@@ -9,29 +9,29 @@ React UI is built in layers that know nothing about how they are wired, and **ap
 
 ## Layers at a glance
 
-| Layer | Package | One-line purpose |
-| --- | --- | --- |
-| lib | `@nanite/lib` | Small shared helpers with no knowledge of the app. |
-| components | `@nanite/components` | Domain-agnostic React building blocks. |
-| use-cases | `@nanite/use-cases` | Business logic, ports, events, commands, and reducers. No React. |
-| adapters | `@nanite/adapters` | Implementations of the ports declared by use-cases. |
-| widgets | `@nanite/widgets` | Components composed with internal state and a declared context. |
-| features | `@nanite/features` | Widgets and components grouped into a unit of value, providing their children's contexts. |
-| apps | `apps/<name>` | Inject the right context into the tree: auth, routing, state, wiring. |
+| Layer      | Package              | One-line purpose                                                                          |
+| ---------- | -------------------- | ----------------------------------------------------------------------------------------- |
+| lib        | `@nanite/lib`        | Small shared helpers with no knowledge of the app.                                        |
+| components | `@nanite/components` | Domain-agnostic React building blocks.                                                    |
+| use-cases  | `@nanite/use-cases`  | Business logic, ports, events, commands, and reducers. No React.                          |
+| adapters   | `@nanite/adapters`   | Implementations of the ports declared by use-cases.                                       |
+| widgets    | `@nanite/widgets`    | Components composed with internal state and a declared context.                           |
+| features   | `@nanite/features`   | Widgets and components grouped into a unit of value, providing their children's contexts. |
+| apps       | `apps/<name>`        | Inject the right context into the tree: auth, routing, state, wiring.                     |
 
 ## Import matrix
 
 Read across: may the row layer import the column layer?
 
-| ↓ imports → | lib | components | use-cases | adapters | widgets | features | apps |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **lib** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **components** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **use-cases** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **adapters** | ✅ | ❌ | 🔷 | ✅ | ❌ | ❌ | ❌ |
-| **widgets** | ✅ | ✅ | 🔷 | ❌ | ❌ | ❌ | ❌ |
-| **features** | ✅ | ✅ | 🔷 | ❌ | ✅ | ❌ | ❌ |
-| **apps** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| ↓ imports →    | lib | components | use-cases | adapters | widgets | features | apps |
+| -------------- | --- | ---------- | --------- | -------- | ------- | -------- | ---- |
+| **lib**        | ✅  | ❌         | ❌        | ❌       | ❌      | ❌       | ❌   |
+| **components** | ✅  | ✅         | ❌        | ❌       | ❌      | ❌       | ❌   |
+| **use-cases**  | ✅  | ❌         | ✅        | ❌       | ❌      | ❌       | ❌   |
+| **adapters**   | ✅  | ❌         | 🔷        | ✅       | ❌      | ❌       | ❌   |
+| **widgets**    | ✅  | ✅         | 🔷        | ❌       | ❌      | ❌       | ❌   |
+| **features**   | ✅  | ✅         | 🔷        | ❌       | ✅      | ❌       | ❌   |
+| **apps**       | ✅  | ✅         | ✅        | ✅       | ✅      | ✅       | ❌   |
 
 - ✅ allowed
 - ❌ forbidden
@@ -82,15 +82,15 @@ single entry point keeps each package's public surface deliberate.
 - Being in the catalog does not make a package usable everywhere. Each layer may use only the catalog
   entries its rules allow:
 
-| Layer | May use |
-| --- | --- |
-| lib | Small, dependency-light utilities. No React, no IO. |
-| components | `react` and UI/styling libraries. |
-| use-cases | Pure libraries (for example, validation). No React, no UI, no IO. |
-| adapters | IO libraries (HTTP clients, storage, SDKs). No React. |
-| widgets | `react` and UI/styling libraries. |
-| features | `react` and UI/styling libraries. |
-| apps | Anything in the catalog. |
+| Layer      | May use                                                           |
+| ---------- | ----------------------------------------------------------------- |
+| lib        | Small, dependency-light utilities. No React, no IO.               |
+| components | `react` and UI/styling libraries.                                 |
+| use-cases  | Pure libraries (for example, validation). No React, no UI, no IO. |
+| adapters   | IO libraries (HTTP clients, storage, SDKs). No React.             |
+| widgets    | `react` and UI/styling libraries.                                 |
+| features   | `react` and UI/styling libraries.                                 |
+| apps       | Anything in the catalog.                                          |
 
 Validation uses `zod`, the catalog's only validation library, in any layer that validates; adapters
 own the schemas for data they read from IO and type them against the domain types.
@@ -302,7 +302,7 @@ system together (for example: web, agent harness).
 
 The choice of state library is a catalog decision and is not fixed here.
 
-Why: all knowledge of *which* implementation is used lives here and nowhere else.
+Why: all knowledge of _which_ implementation is used lives here and nowhere else.
 
 #### Routes, shell and screens
 

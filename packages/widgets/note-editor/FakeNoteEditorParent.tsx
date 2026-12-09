@@ -10,8 +10,7 @@ import {
 
 /** What the widget asked its parent to do, in order. */
 export type NoteEditorCall =
-  | readonly ["change", NoteDraftPatch]
-  | readonly ["remove"];
+  readonly ["change", NoteDraftPatch] | readonly ["remove"];
 
 export interface FakeNoteEditorParentProps {
   readonly calls: NoteEditorCall[];

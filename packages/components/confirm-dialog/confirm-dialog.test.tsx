@@ -39,9 +39,9 @@ describe("ConfirmDialog", () => {
     await render(dialogFor(props));
 
     await expect.element(dialog).toBeVisible();
-    await expect.element(dialog).toHaveAccessibleDescription(
-      "This cannot be undone.",
-    );
+    await expect
+      .element(dialog)
+      .toHaveAccessibleDescription("This cannot be undone.");
     await expect
       .element(dialog.getByRole("button", { name: "Cancel" }))
       .toHaveFocus();
@@ -119,7 +119,9 @@ describe("ConfirmDialog", () => {
     await render(dialogFor(props));
     await expect.element(dialog).toBeVisible();
 
-    await page.elementLocator(document.body).click({ position: { x: 5, y: 5 } });
+    await page
+      .elementLocator(document.body)
+      .click({ position: { x: 5, y: 5 } });
 
     await expect.element(dialog).toBeVisible();
     expect(answers).toStrictEqual([]);

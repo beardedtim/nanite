@@ -5,4 +5,4 @@
 ## Overview
 
 `nanite` is a way of building web applications that Humans are able to use and gain
-value out of and Agents can drive via events. 
+value out of and Agents can drive via events.

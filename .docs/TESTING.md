@@ -13,12 +13,12 @@ implementation, not the behaviour, and it costs time without catching bugs.
 
 ## What to assert on
 
-| Assert on ✅ | Avoid ❌ |
-| --- | --- |
-| Roles and accessible names: `getByRole("link", { name: "About" })` | Class names, `data-testid`, DOM structure |
-| Visible text and state: `aria-current`, disabled, expanded, checked | Snapshots of markup |
-| The URL after an interaction | Which feature or widget rendered, or its props |
-| What the unit under test hands to its seam (a contract call, a port call) | `vi.mock`, `vi.spyOn`, internal state |
+| Assert on ✅                                                              | Avoid ❌                                       |
+| ------------------------------------------------------------------------- | ---------------------------------------------- |
+| Roles and accessible names: `getByRole("link", { name: "About" })`        | Class names, `data-testid`, DOM structure      |
+| Visible text and state: `aria-current`, disabled, expanded, checked       | Snapshots of markup                            |
+| The URL after an interaction                                              | Which feature or widget rendered, or its props |
+| What the unit under test hands to its seam (a contract call, a port call) | `vi.mock`, `vi.spyOn`, internal state          |
 
 Query the way users and assistive tech find things: by role and accessible name first, then label,
 then visible text. If an element can't be found that way, a screen reader can't find it either; fix
@@ -31,10 +31,10 @@ component boundaries are free to change.
 
 Each layer is tested at its own boundary, and faked only at the seam it is built on.
 
-| Under test | Render | Fake | Assert on |
-| --- | --- | --- | --- |
-| widget / feature | the unit inside `<XxxContext value={fake}>` | its own contract | what it shows; what it asks the contract to do |
-| app (shell, screens, routes) | the whole app through `renderApp()` | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
+| Under test                   | Render                                      | Fake                                                       | Assert on                                        |
+| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| widget / feature             | the unit inside `<XxxContext value={fake}>` | its own contract                                           | what it shows; what it asks the contract to do   |
+| app (shell, screens, routes) | the whole app through `renderApp()`         | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
 
 - A widget's or feature's contract is its whole world, so a fake contract is the honest seam. Record
   the calls it makes (`navigatedTo.push(to)`), and don't use spies.

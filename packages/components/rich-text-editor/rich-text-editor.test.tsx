@@ -49,7 +49,9 @@ describe("RichTextEditor", () => {
 
   it("reports what the user types as Markdown", async () => {
     const { changes, onChange } = recordChanges();
-    const screen = await render(editorFor({ label: "Body", value: "", onChange }));
+    const screen = await render(
+      editorFor({ label: "Body", value: "", onChange }),
+    );
 
     await screen.getByRole("textbox", { name: "Body" }).click();
     await userEvent.keyboard("Hello {Control>}b{/Control}world");
@@ -78,7 +80,9 @@ describe("RichTextEditor", () => {
 
   it("keeps what the user is typing when a stale value arrives", async () => {
     const { onChange } = recordChanges();
-    const screen = await render(editorFor({ label: "Body", value: "", onChange }));
+    const screen = await render(
+      editorFor({ label: "Body", value: "", onChange }),
+    );
     const textbox = screen.getByRole("textbox", { name: "Body" });
 
     await textbox.click();
