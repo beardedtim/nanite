@@ -53,6 +53,14 @@ export const plans: Note = {
 export type Answer = boolean | "reject" | "hold";
 
 /**
+ * Autosave delays for `fakeParent`. `atOnce` saves each edit as soon as it is
+ * made. `never` keeps an edit waiting until the user leaves the note or the
+ * page (the longest delay `setTimeout` takes), so a test can act while it
+ * waits. Leave the delay out to test the feature's own default.
+ */
+export const autosave = { atOnce: 0, never: 2_147_483_647 } as const;
+
+/**
  * A feature's contract is its whole world, so a fake parent is the right
  * seam here. It records what the feature asks it to do, in `calls`.
  */
@@ -66,14 +74,18 @@ export interface FakeParent {
   readonly saving: Set<string>;
   /** Notes that got a save while another save for them was in flight. */
   readonly overlaps: string[];
+  /** The autosave delay the parent gives the feature; see `autosave`. */
+  readonly autosaveDelayMs: number | undefined;
 }
 
 export function fakeParent({
   save = [],
   remove = [],
+  autosaveDelayMs,
 }: {
   save?: Answer[];
   remove?: Answer[];
+  autosaveDelayMs?: number;
 } = {}): FakeParent {
   return {
     calls: [],
@@ -81,6 +93,7 @@ export function fakeParent({
     held: [],
     saving: new Set(),
     overlaps: [],
+    autosaveDelayMs,
   };
 }
 
@@ -134,7 +147,7 @@ export function notesWith(
   return (
     <UiProvider>
       <NotesContext value={contract}>
-        <Notes />
+        <Notes autosaveDelayMs={parent.autosaveDelayMs} />
       </NotesContext>
     </UiProvider>
   );

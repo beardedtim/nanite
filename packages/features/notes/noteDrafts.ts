@@ -116,11 +116,14 @@ export class NoteDrafts {
   readonly #removed = new Set<string>();
   readonly #listeners = new Set<() => void>();
   readonly #ports: () => DraftPorts;
-  readonly #delayMs: number;
+  readonly #delayMs: () => number;
   #selectedId: string | null = null;
 
-  /** `ports` is read on every call, so it can return the latest ones. */
-  constructor(ports: () => DraftPorts, delayMs: number) {
+  /**
+   * `ports` and `delayMs` are read on every call, so they can return the
+   * latest values. `delayMs` is how long an edit waits for the user to pause.
+   */
+  constructor(ports: () => DraftPorts, delayMs: () => number) {
     this.#ports = ports;
     this.#delayMs = delayMs;
   }
@@ -191,7 +194,7 @@ export class NoteDrafts {
       session.timer = setTimeout(() => {
         session.timer = undefined;
         this.#send(session);
-      }, this.#delayMs);
+      }, this.#delayMs());
     }
     this.#update(session);
   }

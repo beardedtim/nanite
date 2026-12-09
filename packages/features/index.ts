@@ -7,6 +7,7 @@ export {
   useNavigation,
 } from "./navigation/NavigationContext";
 export { Navigation } from "./navigation/Navigation";
+export type { NotesProps } from "./notes/Notes";
 export { Notes } from "./notes/Notes";
 export type {
   NoteChanges,

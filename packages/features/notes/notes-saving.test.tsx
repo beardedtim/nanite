@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
+  autosave,
   fakeParent,
   groceries,
   notesWith,
@@ -9,26 +10,22 @@ import {
   settle,
 } from "./testNotes";
 
-// Long enough for the debounce to settle; expect.poll retries until then.
-const settled = { timeout: 3000 };
-
 const groceriesSaved = ["save", "n1", { title: "Groceries", body: "" }];
 
 describe("Notes saving", () => {
   it("saves the title once the user pauses typing", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({ autosaveDelayMs: autosave.atOnce });
     const screen = await render(notesWith(parent));
 
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
-    await expect
-      .poll(() => parent.calls, settled)
-      .toStrictEqual([groceriesSaved]);
+    await expect.poll(() => parent.calls).toStrictEqual([groceriesSaved]);
     await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
     expect(parent.calls).toHaveLength(1);
   });
 
   it("saves rapid typing once, with the final text", async () => {
+    // The feature's own delay: this is the test that it waits for a pause.
     const parent = fakeParent();
     const screen = await render(notesWith(parent));
 
@@ -36,32 +33,43 @@ describe("Notes saving", () => {
     await userEvent.keyboard("Milk");
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls, { timeout: 3000 })
       .toStrictEqual([["save", "n1", { title: "Milk", body: "" }]]);
   });
 
-  it("does not save an edit that changes nothing", async () => {
-    const parent = fakeParent();
-    const screen = await render(notesWith(parent));
-
-    await screen.getByRole("textbox", { name: "Title" }).click();
-    await userEvent.keyboard("A{Backspace}");
-
-    await expect
-      .element(screen.getByRole("status"), settled)
-      .toHaveTextContent("Saved");
-    expect(parent.calls).toStrictEqual([]);
-  });
-
-  it("shows Saving… until the parent confirms the save", async () => {
-    const parent = fakeParent({ save: ["hold"] });
+  it("shows Saving… while an edit waits for the user to pause", async () => {
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
     const screen = await render(notesWith(parent));
     const status = screen.getByRole("status");
     await expect.element(status).toHaveTextContent("Saved");
 
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
+
     await expect.element(status).toHaveTextContent("Saving…");
-    await expect.poll(() => parent.held, settled).toHaveLength(1);
+    expect(parent.calls).toStrictEqual([]);
+  });
+
+  it("does not save an edit that changes nothing", async () => {
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
+    const screen = await render(notesWith(parent));
+
+    await screen.getByRole("textbox", { name: "Title" }).click();
+    await userEvent.keyboard("A{Backspace}");
+    await screen.unmount();
+
+    expect(parent.calls).toStrictEqual([]);
+  });
+
+  it("shows Saving… until the parent confirms the save", async () => {
+    const parent = fakeParent({
+      save: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
+    const screen = await render(notesWith(parent));
+    const status = screen.getByRole("status");
+
+    await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
+    await expect.poll(() => parent.held).toHaveLength(1);
     await expect.element(status).toHaveTextContent("Saving…");
 
     settle(parent, true);
@@ -69,20 +77,22 @@ describe("Notes saving", () => {
   });
 
   it("sends edits made during a save once it lands", async () => {
-    const parent = fakeParent({ save: ["hold"] });
+    const parent = fakeParent({
+      save: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     const title = screen.getByRole("textbox", { name: "Title" });
 
     await title.fill("Groceries");
-    await expect.poll(() => parent.held, settled).toHaveLength(1);
+    await expect.poll(() => parent.held).toHaveLength(1);
     await title.fill("Groceries and more");
-    // Leaving sends the newer draft, but only once the first save lands.
-    await screen.rerender(notesWith(parent, plansOpen));
+    await expect.element(title).toHaveValue("Groceries and more");
     expect(parent.calls).toStrictEqual([groceriesSaved]);
     settle(parent, true);
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls)
       .toStrictEqual([
         groceriesSaved,
         ["save", "n1", { title: "Groceries and more", body: "" }],
@@ -91,12 +101,15 @@ describe("Notes saving", () => {
   });
 
   it("shows Not saved when a save fails, and retries on leaving", async () => {
-    const parent = fakeParent({ save: [false] });
+    const parent = fakeParent({
+      save: [false],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
     await expect
-      .element(screen.getByRole("status"), settled)
+      .element(screen.getByRole("status"))
       .toHaveTextContent("Not saved");
     await screen.rerender(notesWith(parent, plansOpen));
 
@@ -106,21 +119,27 @@ describe("Notes saving", () => {
   });
 
   it("treats a broken promise to save as a failure", async () => {
-    const parent = fakeParent({ save: ["reject"] });
+    const parent = fakeParent({
+      save: ["reject"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
 
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
     await expect
-      .element(screen.getByRole("status"), settled)
+      .element(screen.getByRole("status"))
       .toHaveTextContent("Not saved");
   });
 
   it("shows an unsaved draft again when the user comes back", async () => {
-    const parent = fakeParent({ save: [false, false] });
+    const parent = fakeParent({
+      save: [false, false],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
-    await expect.poll(() => parent.calls, settled).toHaveLength(1);
+    await expect.poll(() => parent.calls).toHaveLength(1);
 
     await screen.rerender(notesWith(parent, plansOpen));
     await expect.poll(() => parent.calls).toHaveLength(2);
@@ -150,9 +169,10 @@ describe("Notes saving", () => {
   });
 
   it("saves a waiting edit at once when the user opens another note", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
+    expect(parent.calls).toStrictEqual([]);
 
     await screen.rerender(notesWith(parent, plansOpen));
 
@@ -163,7 +183,7 @@ describe("Notes saving", () => {
   });
 
   it("saves a waiting edit at once when it goes away", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
@@ -173,7 +193,7 @@ describe("Notes saving", () => {
   });
 
   it("saves a waiting edit at once when the page is closed", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
@@ -183,14 +203,18 @@ describe("Notes saving", () => {
   });
 
   it("keeps the user's typing when the stored note catches up", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({
+      save: [true, "hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     const title = screen.getByRole("textbox", { name: "Title" });
     await title.fill("Groceries");
-    await expect.poll(() => parent.calls, settled).toHaveLength(1);
+    await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
     await title.fill("Groceries and more");
+    await expect.poll(() => parent.held).toHaveLength(1);
 
-    // The first save lands while the user is still typing.
+    // The first save reaches the stored copy while the next is in flight.
     await screen.rerender(
       notesWith(parent, { selectedNote: { ...groceries, title: "Groceries" } }),
     );
@@ -199,7 +223,10 @@ describe("Notes saving", () => {
   });
 
   it("does not jump back to older text when reopened mid-save", async () => {
-    const parent = fakeParent({ save: ["hold"] });
+    const parent = fakeParent({
+      save: ["hold"],
+      autosaveDelayMs: autosave.never,
+    });
     const screen = await render(notesWith(parent));
     const title = screen.getByRole("textbox", { name: "Title" });
     await title.fill("Groceries");
@@ -231,12 +258,15 @@ describe("Notes saving", () => {
   });
 
   it("keeps unsaved edits over changes stored elsewhere", async () => {
-    const parent = fakeParent({ save: [false] });
+    const parent = fakeParent({
+      save: [false],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     const title = screen.getByRole("textbox", { name: "Title" });
     await title.fill("Mine");
     await expect
-      .element(screen.getByRole("status"), settled)
+      .element(screen.getByRole("status"))
       .toHaveTextContent("Not saved");
 
     await screen.rerender(

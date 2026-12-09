@@ -18,8 +18,17 @@ function Message({ children }: { readonly children: ReactNode }) {
   );
 }
 
+export interface NotesProps {
+  /**
+   * How long the user must pause typing before an edit is saved, in
+   * milliseconds. Defaults to 500. Leaving a note, or the page, saves at once
+   * whatever the delay.
+   */
+  readonly autosaveDelayMs?: number | undefined;
+}
+
 /** The user's notes: a list to pick from, and the picked note to edit. */
-export function Notes() {
+export function Notes({ autosaveDelayMs = 500 }: NotesProps) {
   const {
     notes,
     selectedId,
@@ -37,7 +46,12 @@ export function Notes() {
     [notes, selectedId, open, create],
   );
   const ports = useMemo(() => ({ save, remove }), [save, remove]);
-  const editor = useNoteDrafts(selectedId, selectedNote, ports);
+  const editor = useNoteDrafts(
+    selectedId,
+    selectedNote,
+    ports,
+    autosaveDelayMs,
+  );
 
   let selected: ReactNode = null;
   if (editor !== undefined) {

@@ -79,3 +79,11 @@ export const brokenRepository: NotesRepository = {
   save: () => Promise.reject(new Error("Storage is blocked")),
   delete: () => Promise.reject(new Error("Storage is blocked")),
 };
+
+/** A repository that reads as usual but refuses every save, as when full. */
+export function refusingSaves(inner: NotesRepository): NotesRepository {
+  return {
+    ...inner,
+    save: () => Promise.reject(new Error("Storage is full")),
+  };
+}

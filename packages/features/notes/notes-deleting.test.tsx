@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import type { RenderResult } from "vitest-browser-react";
 import { render } from "vitest-browser-react";
 import {
-  type FakeParent,
+  autosave,
   fakeParent,
   type NotesCall,
   notesWith,
@@ -14,21 +14,10 @@ import {
 // Chakra portals the dialog into document.body, outside the render container.
 const dialog = page.getByRole("alertdialog", { name: "Delete this note?" });
 
-// Long enough for the debounce to settle; expect.poll retries until then.
-const settled = { timeout: 3000 };
-
 async function confirmDelete(screen: RenderResult) {
   await screen.getByRole("button", { name: "Delete" }).click();
   await dialog.getByRole("button", { name: "Delete" }).click();
 }
-
-/** Opens `plans` and edits it, as the user moves on. */
-async function moveOn(parent: FakeParent, screen: RenderResult) {
-  await screen.rerender(notesWith(parent, plansOpen));
-  await screen.getByRole("textbox", { name: "Title" }).fill("Plans 2");
-}
-
-const plansSaved = ["save", "n2", { title: "Plans 2", body: "" }];
 
 function savesOf(calls: readonly NotesCall[], id: string) {
   return calls.filter((call) => call[0] === "save" && call[1] === id);
@@ -68,53 +57,63 @@ describe("Notes deleting", () => {
   });
 
   it("does not save a waiting edit once the note is removed", async () => {
-    const parent = fakeParent();
+    const parent = fakeParent({ autosaveDelayMs: autosave.never });
     const screen = await render(notesWith(parent));
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
     await confirmDelete(screen);
-    // By the time this edit saves, the removed note's would have too.
-    await moveOn(parent, screen);
-    await expect.poll(() => parent.calls, settled).toContainEqual(plansSaved);
+    // Once a removal lands, the parent still asks for the note, now gone.
+    await expect.element(screen.getByText("Note not found")).toBeVisible();
+    // Going away saves every waiting edit; the removed note's is dropped.
+    await screen.unmount();
 
-    // The edit may have been saved before the delete; never after it.
-    const removed = parent.calls.findIndex((call) => call[0] === "remove");
-    expect(removed).toBeGreaterThanOrEqual(0);
-    expect(savesOf(parent.calls.slice(removed), "n1")).toStrictEqual([]);
+    expect(parent.calls).toStrictEqual([["remove", "n1"]]);
   });
 
   it("does not save typing during a removal that succeeds", async () => {
-    const parent = fakeParent({ remove: ["hold"] });
+    // Saving at once, so typing that was wrongly scheduled would be sent.
+    const parent = fakeParent({
+      remove: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
 
     await confirmDelete(screen);
     await screen.getByRole("textbox", { name: "Title" }).fill("Too late");
     settle(parent, true);
-    await moveOn(parent, screen);
-    await expect.poll(() => parent.calls, settled).toContainEqual(plansSaved);
+    // Once a removal lands, the parent still asks for the note, now gone.
+    await expect.element(screen.getByText("Note not found")).toBeVisible();
+    await screen.unmount();
 
-    expect(savesOf(parent.calls, "n1")).toStrictEqual([]);
+    expect(parent.calls).toStrictEqual([["remove", "n1"]]);
   });
 
   it("saves the title typed during a removal that fails", async () => {
-    const parent = fakeParent({ remove: ["hold"] });
+    const parent = fakeParent({
+      remove: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
     const title = screen.getByRole("textbox", { name: "Title" });
 
     await confirmDelete(screen);
     await title.fill("Groceries");
+    await expect.element(title).toHaveValue("Groceries");
     expect(savesOf(parent.calls, "n1")).toStrictEqual([]);
     settle(parent, false);
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls)
       .toContainEqual(["save", "n1", { title: "Groceries", body: "" }]);
     await expect.element(title).toHaveValue("Groceries");
     await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
   });
 
   it("saves the body typed during a removal that fails", async () => {
-    const parent = fakeParent({ remove: ["hold"] });
+    const parent = fakeParent({
+      remove: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
 
     await confirmDelete(screen);
@@ -123,15 +122,19 @@ describe("Notes deleting", () => {
     await expect
       .element(screen.getByRole("textbox", { name: "Body" }))
       .toHaveTextContent("Milk");
+    expect(savesOf(parent.calls, "n1")).toStrictEqual([]);
     settle(parent, false);
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls)
       .toContainEqual(["save", "n1", { title: "", body: "Milk" }]);
   });
 
   it("saves the draft when a removal fails after the user moved on", async () => {
-    const parent = fakeParent({ remove: ["hold"] });
+    const parent = fakeParent({
+      remove: ["hold"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
 
     await confirmDelete(screen);
@@ -141,19 +144,22 @@ describe("Notes deleting", () => {
     settle(parent, false);
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls)
       .toContainEqual(["save", "n1", { title: "Groceries", body: "" }]);
   });
 
   it("treats a broken promise to remove as a failure", async () => {
-    const parent = fakeParent({ remove: ["reject"] });
+    const parent = fakeParent({
+      remove: ["reject"],
+      autosaveDelayMs: autosave.atOnce,
+    });
     const screen = await render(notesWith(parent));
 
     await confirmDelete(screen);
     await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
 
     await expect
-      .poll(() => parent.calls, settled)
+      .poll(() => parent.calls)
       .toContainEqual(["save", "n1", { title: "Groceries", body: "" }]);
   });
 });

@@ -10,8 +10,6 @@ import {
 } from "react";
 import { type DraftPorts, NoteDrafts, storedView } from "./noteDrafts";
 
-const autosaveDelayMs = 500;
-
 /**
  * The editor contract for the selected note, or `undefined` when there is no
  * note to edit.
@@ -26,13 +24,18 @@ export function useNoteDrafts(
   selectedId: string | null,
   selectedNote: Note | undefined,
   ports: DraftPorts,
+  autosaveDelayMs: number,
 ): NoteEditorContract | undefined {
-  const portsRef = useRef(ports);
+  const latest = useRef({ ports, autosaveDelayMs });
   useLayoutEffect(() => {
-    portsRef.current = ports;
-  }, [ports]);
+    latest.current = { ports, autosaveDelayMs };
+  }, [ports, autosaveDelayMs]);
   const [drafts] = useState(
-    () => new NoteDrafts(() => portsRef.current, autosaveDelayMs),
+    () =>
+      new NoteDrafts(
+        () => latest.current.ports,
+        () => latest.current.autosaveDelayMs,
+      ),
   );
 
   const noteId = selectedNote?.id;

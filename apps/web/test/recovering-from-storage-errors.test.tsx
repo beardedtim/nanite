@@ -1,6 +1,12 @@
 import { createInMemoryNotesRepository } from "@nanite/adapters";
 import { describe, expect, it } from "vitest";
-import { brokenRepository, failingFirstList, groceries } from "./notesFixtures";
+import {
+  brokenRepository,
+  failingFirstList,
+  groceries,
+  refusingSaves,
+  settled,
+} from "./notesFixtures";
 import { renderApp } from "./renderApp";
 
 describe("when notes storage fails", () => {
@@ -38,5 +44,49 @@ describe("when notes storage fails", () => {
     await expect
       .element(screen.getByText("Note not found"))
       .not.toBeInTheDocument();
+  });
+
+  it("tells the user when an edit cannot be saved", async () => {
+    const notes = createInMemoryNotesRepository([groceries]);
+    const { screen } = await renderApp({
+      path: "/notes/n1",
+      notes: refusingSaves(notes),
+    });
+
+    await screen.getByRole("textbox", { name: "Title" }).fill("Shopping");
+
+    await expect
+      .element(screen.getByRole("status"), settled)
+      .toHaveTextContent("Not saved");
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("Could not save the note.");
+    // The edit stays on screen, so the user does not lose it.
+    await expect
+      .element(screen.getByRole("textbox", { name: "Title" }))
+      .toHaveValue("Shopping");
+    expect(await notes.get("n1")).toStrictEqual(groceries);
+  });
+
+  it("still tells the user about a failed save after they leave the notes", async () => {
+    const notes = createInMemoryNotesRepository([groceries]);
+    const { screen } = await renderApp({
+      path: "/notes/n1",
+      notes: refusingSaves(notes),
+    });
+    const nav = screen.getByRole("navigation", { name: "Primary" });
+
+    await screen.getByRole("textbox", { name: "Title" }).fill("Shopping");
+    // Leaving saves the waiting edit at once; the save fails off-screen.
+    await nav.getByRole("link", { name: "About" }).click();
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "About" }))
+      .toBeVisible();
+    await nav.getByRole("link", { name: "Notes" }).click();
+
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("Could not save the note.");
+    expect(await notes.get("n1")).toStrictEqual(groceries);
   });
 });
