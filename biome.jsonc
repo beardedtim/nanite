@@ -8,6 +8,8 @@
   "files": {
     "ignoreUnknown": true
   },
+  // Testing rules from .docs/TESTING.md that Biome has no built-in rule for.
+  "plugins": ["./.biome/no-module-mocks.grit", "./.biome/no-test-ids.grit"],
   "linter": {
     "enabled": true,
     "rules": {

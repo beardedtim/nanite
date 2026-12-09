@@ -3,10 +3,11 @@
   "version": "0.0.0-SEMANTICALLY_RELEASED",
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
-    "code-check": "pnpm check:lint && pnpm check:types",
+    "code-check": "pnpm check:lint && pnpm check:types && pnpm test",
     "check:lint": "biome lint --error-on-warnings",
     "check:types": "pnpm --recursive --parallel check:types",
-    "lint:fix": "biome lint --write"
+    "lint:fix": "biome lint --write",
+    "test": "pnpm --recursive test"
   },
   "keywords": [],
   "author": "Tim Roberts <tim@mck-p.com>",
