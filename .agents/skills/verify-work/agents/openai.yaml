@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify Work"
+  short_description: "Verify work before reporting it done."
+policy:
+  allow_implicit_invocation: true
