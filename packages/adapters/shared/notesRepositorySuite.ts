@@ -125,6 +125,21 @@ export function describeNotesRepository(
 
       await expect(repository.get(note.id)).resolves.toStrictEqual(note);
     });
+
+    it("shares no part of a stored note with callers, nested fields included", async () => {
+      const repository = create();
+      const tags = ["work"];
+      const note = { ...aNote(), extra: { tags } };
+      await repository.save(note);
+
+      tags.push("added after saving");
+      const got = await repository.get(note.id);
+      Reflect.set(got ?? {}, "extra", { tags: ["changed after reading"] });
+
+      await expect(repository.get(note.id)).resolves.toMatchObject({
+        extra: { tags: ["work"] },
+      });
+    });
   });
 }
 

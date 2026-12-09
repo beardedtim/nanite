@@ -8,7 +8,7 @@ import { z } from "zod";
  * that `Note` lacks, so writers type what they store as the schema's input.
  *
  * Loose: fields this version does not know (written by a newer version) are
- * kept, so a read-modify-write does not drop them.
+ * kept on read and on save, so a note read and saved back does not lose them.
  */
 export const storedNoteSchema = z.looseObject({
   id: z.string().min(1),

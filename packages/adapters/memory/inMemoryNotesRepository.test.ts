@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { aNote, describeNotesRepository } from "../shared/notesRepositorySuite";
 import { createInMemoryNotesRepository } from "./inMemoryNotesRepository";
 
+const cannotBeSaved = /cannot be saved/u;
+
 describeNotesRepository("in-memory", () => createInMemoryNotesRepository());
 
 describe("createInMemoryNotesRepository", () => {
@@ -11,5 +13,11 @@ describe("createInMemoryNotesRepository", () => {
     const repository = createInMemoryNotesRepository([note]);
 
     await expect(repository.list()).resolves.toStrictEqual([note]);
+  });
+
+  it("refuses an invalid seed note", () => {
+    expect(() => createInMemoryNotesRepository([aNote({ id: "" })])).toThrow(
+      cannotBeSaved,
+    );
   });
 });

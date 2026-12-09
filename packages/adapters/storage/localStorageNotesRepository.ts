@@ -2,16 +2,14 @@ import type { Note, NotesRepository } from "@nanite/use-cases";
 import { z } from "zod";
 import { noteToStore, storedNoteSchema } from "../shared/storedNote";
 
-const defaultNotesKey = "nanite:notes";
+const defaultPrefix = "nanite:notes:";
 
-// One versioned document holds every note, so a future format can be told
-// apart from this one and migrated instead of misread.
-const notesFileSchema = z.object({
+// Each entry carries a version, so a future format can be told apart from
+// this one and migrated instead of misread.
+const noteEntrySchema = z.object({
   version: z.literal(1),
-  notes: z.array(storedNoteSchema),
+  note: storedNoteSchema,
 });
-
-type NotesFile = z.infer<typeof notesFileSchema>;
 
 // Storage is synchronous. Running each call inside a promise turns what it
 // throws into a rejection, which is how the port reports failure.
@@ -21,79 +19,137 @@ function attempt<Result>(run: () => Result): Promise<Result> {
   });
 }
 
+// What an entry holds: its note, or why it cannot be read.
+type Entry = { readonly note: Note } | { readonly unreadable: Error };
+
+function parseEntry(key: string, id: string, raw: string): Entry {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (cause) {
+    return {
+      unreadable: new Error(`Stored note "${key}" is not valid JSON.`, {
+        cause,
+      }),
+    };
+  }
+  const parsed = noteEntrySchema.safeParse(json);
+  if (!parsed.success) {
+    return {
+      unreadable: new Error(
+        `Stored note "${key}" is not in a format this app reads:\n${z.prettifyError(parsed.error)}`,
+        { cause: parsed.error },
+      ),
+    };
+  }
+  if (parsed.data.note.id !== id) {
+    return {
+      unreadable: new Error(
+        `Stored note "${key}" holds note "${parsed.data.note.id}" instead.`,
+      ),
+    };
+  }
+  return { note: parsed.data.note };
+}
+
 export interface LocalStorageNotesOptions {
   /** Defaults to `window.localStorage`, looked up on each call. */
   readonly storage?: Storage;
-  /** Defaults to `nanite:notes`. */
-  readonly key?: string;
+  /**
+   * Prepended to each note's ID to make its key. Defaults to `nanite:notes:`.
+   * End it with a separator no other key uses, so other data is never
+   * mistaken for a note. Must not be empty.
+   */
+  readonly prefix?: string;
 }
 
 /**
- * Notes in `localStorage`, under one key as `{ version: 1, notes: [...] }`.
+ * Notes in `localStorage`, one key per note: `${prefix}${id}` holds
+ * `{ version: 1, note: {...} }`. Keys without the prefix are ignored.
  *
- * - A missing key reads as no notes.
- * - Data that is not JSON, does not match the schema, or has another version
- *   makes every call reject, writes included. The data is left untouched so
- *   the user's notes are never overwritten by a misread.
+ * - No keys with the prefix reads as no notes.
+ * - An entry is unreadable if it is not JSON, does not match the schema, has
+ *   another version, or sits under another note's key. Unreadable entries
+ *   are never changed:
+ *   - `list` skips them and returns the notes it can read;
+ *   - `get` of one rejects with an error naming its key;
+ *   - `save` over one rejects without writing, so a newer version's or a
+ *     damaged entry is never overwritten.
  * - `save` rejects a note that does not match the schema, before writing.
  * - Storage errors (a full quota, or localStorage blocked by the browser)
- *   reject; creating the repository never throws.
- * - Single tab only: every write reads, changes and rewrites the whole
- *   document, so two tabs writing at once can lose each other's changes.
+ *   reject every call, `list` included. Creating the repository only throws
+ *   for an empty prefix.
+ * - Writes touch only the note's own key, so tabs editing different notes do
+ *   not interfere. If two tabs edit the same note, the last write wins.
  */
 export function createLocalStorageNotesRepository({
   storage,
-  key = defaultNotesKey,
+  prefix = defaultPrefix,
 }: LocalStorageNotesOptions = {}): NotesRepository {
+  if (prefix === "") {
+    throw new Error(
+      "The notes key prefix must not be empty, or every key would be read as a note.",
+    );
+  }
+
   // Read per call: touching a blocked localStorage throws a SecurityError,
   // which must reach callers as a rejection.
   function store(): Storage {
     return storage ?? globalThis.localStorage;
   }
 
-  function read(): NotesFile["notes"] {
+  function read(id: string): Entry | undefined {
+    const key = `${prefix}${id}`;
     const raw = store().getItem(key);
-    if (raw === null) {
-      return [];
-    }
-    let json: unknown;
-    try {
-      json = JSON.parse(raw);
-    } catch (cause) {
-      throw new Error(`Stored notes under "${key}" are not valid JSON.`, {
-        cause,
-      });
-    }
-    const parsed = notesFileSchema.safeParse(json);
-    if (!parsed.success) {
-      throw new Error(
-        `Stored notes under "${key}" are not in a format this app reads:\n${z.prettifyError(parsed.error)}`,
-        { cause: parsed.error },
-      );
-    }
-    return parsed.data.notes;
+    return raw === null ? undefined : parseEntry(key, id, raw);
   }
 
-  function write(notes: Note[]): void {
-    // Typed as the schema's input, so tsc fails if the schema requires a field
-    // that Note does not have.
-    const file: z.input<typeof notesFileSchema> = { version: 1, notes };
-    store().setItem(key, JSON.stringify(file));
+  function storedIds(): string[] {
+    const current = store();
+    const ids: string[] = [];
+    for (let index = 0; index < current.length; index += 1) {
+      const key = current.key(index);
+      if (key?.startsWith(prefix) === true) {
+        ids.push(key.slice(prefix.length));
+      }
+    }
+    return ids;
   }
 
   return {
-    list: () => attempt(read),
-    get: (id) => attempt(() => read().find((note) => note.id === id)),
+    list: () =>
+      attempt(() =>
+        storedIds().flatMap((id) => {
+          const entry = read(id);
+          return entry !== undefined && "note" in entry ? [entry.note] : [];
+        }),
+      ),
+    get: (id) =>
+      attempt(() => {
+        const entry = read(id);
+        if (entry !== undefined && "unreadable" in entry) {
+          throw entry.unreadable;
+        }
+        return entry?.note;
+      }),
     save: (note) =>
       attempt(() => {
         const valid = noteToStore(note);
-        const notes = read();
-        const index = notes.findIndex((stored) => stored.id === valid.id);
-        write(index === -1 ? [...notes, valid] : notes.with(index, valid));
+        const existing = read(valid.id);
+        if (existing !== undefined && "unreadable" in existing) {
+          throw existing.unreadable;
+        }
+        // Typed as the schema's input, so tsc fails if the schema requires a
+        // field that Note does not have.
+        const entry: z.input<typeof noteEntrySchema> = {
+          version: 1,
+          note: valid,
+        };
+        store().setItem(`${prefix}${valid.id}`, JSON.stringify(entry));
       }),
     delete: (id) =>
       attempt(() => {
-        write(read().filter((note) => note.id !== id));
+        store().removeItem(`${prefix}${id}`);
       }),
   };
 }
