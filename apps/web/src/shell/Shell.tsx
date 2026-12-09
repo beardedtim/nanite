@@ -6,9 +6,11 @@ import {
 } from "@nanite/features";
 import { type ReactNode, useMemo } from "react";
 import { useLocation } from "wouter";
+import { PageErrorBoundary } from "./PageErrorBoundary";
 
 const LINKS: readonly NavigationLink[] = [
   { href: "/", label: "Home" },
+  { href: "/notes", label: "Notes" },
   { href: "/about", label: "About" },
 ];
 
@@ -16,7 +18,11 @@ interface ShellProps {
   children: ReactNode;
 }
 
-/** Persistent chrome around every screen. Provides the contracts of the features it renders. */
+/**
+ * Persistent chrome around every screen. Provides the contracts of the
+ * features it renders. A page that fails is caught inside `<main>`, so the
+ * navigation stays usable.
+ */
 export function Shell({ children }: ShellProps) {
   const [location, setLocation] = useLocation();
 
@@ -36,7 +42,9 @@ export function Shell({ children }: ShellProps) {
           <Navigation />
         </NavigationContext>
       </header>
-      <main>{children}</main>
+      <main>
+        <PageErrorBoundary location={location}>{children}</PageErrorBoundary>
+      </main>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Navigation } from "./Navigation";
@@ -28,9 +29,11 @@ function fakeNavigation(overrides: Partial<NavigationContract> = {}) {
 
 async function renderNavigation(contract: NavigationContract) {
   const screen = await render(
-    <NavigationContext value={contract}>
-      <Navigation />
-    </NavigationContext>,
+    <UiProvider>
+      <NavigationContext value={contract}>
+        <Navigation />
+      </NavigationContext>
+    </UiProvider>,
   );
   return screen.getByRole("navigation", { name: "Primary" });
 }
@@ -57,6 +60,36 @@ describe("Navigation", () => {
       .toHaveAttribute("aria-current", "page");
     await expect
       .element(nav.getByRole("link", { name: "Home" }))
+      .not.toHaveAttribute("aria-current");
+  });
+
+  it("marks the section of a page below it as current", async () => {
+    const { contract } = fakeNavigation({
+      links: [
+        { href: "/", label: "Home" },
+        { href: "/notes", label: "Notes" },
+      ],
+      currentPath: "/notes/abc",
+    });
+    const nav = await renderNavigation(contract);
+
+    await expect
+      .element(nav.getByRole("link", { name: "Notes" }))
+      .toHaveAttribute("aria-current", "page");
+    await expect
+      .element(nav.getByRole("link", { name: "Home" }))
+      .not.toHaveAttribute("aria-current");
+  });
+
+  it("does not mark a link whose path only starts the same", async () => {
+    const { contract } = fakeNavigation({
+      links: [{ href: "/notes", label: "Notes" }],
+      currentPath: "/notesbook",
+    });
+    const nav = await renderNavigation(contract);
+
+    await expect
+      .element(nav.getByRole("link", { name: "Notes" }))
       .not.toHaveAttribute("aria-current");
   });
 

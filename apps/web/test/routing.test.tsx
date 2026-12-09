@@ -5,6 +5,8 @@ describe("opening a URL directly", () => {
   it.each([
     { path: "/", heading: "Home" },
     { path: "/about", heading: "About" },
+    { path: "/notes", heading: "Notes" },
+    { path: "/notes/some-note", heading: "Notes" },
   ])("$path shows the $heading page", async ({ path, heading }) => {
     const { screen } = await renderApp({ path });
 
