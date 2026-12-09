@@ -3,9 +3,11 @@
   "version": "0.0.0-SEMANTICALLY_RELEASED",
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
-    "code-check": "pnpm check:lint && pnpm check:types && pnpm test",
+    "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test",
+    "check:fmt": "prettier --check .",
     "check:lint": "biome lint --error-on-warnings",
     "check:types": "pnpm --recursive --parallel check:types",
+    "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
     "test": "pnpm --recursive test"
   },
@@ -15,6 +17,7 @@
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "prettier": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

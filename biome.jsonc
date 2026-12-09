@@ -3,10 +3,14 @@
   "vcs": {
     "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": true
+    "useIgnoreFile": true,
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+  },
+  // Prettier formats and Biome lints, so the two never disagree.
+  "formatter": {
+    "enabled": false,
   },
   // Testing rules from .docs/TESTING.md that Biome has no built-in rule for.
   "plugins": ["./.biome/no-module-mocks.grit", "./.biome/no-test-ids.grit"],
@@ -21,7 +25,7 @@
         // `void promise` is the idiomatic way to fire-and-forget in effects.
         "noVoid": "off",
         // Playwright: not used (Vitest is the test runner).
-        "noPlaywrightUselessAwait": "off"
+        "noPlaywrightUselessAwait": "off",
       },
       "correctness": {
         // TypeScript already resolves imports and declarations; these duplicate
@@ -79,7 +83,7 @@
         "useVueValidVOn": "off",
         "useVueValidVOnce": "off",
         "useVueValidVPre": "off",
-        "useVueValidVText": "off"
+        "useVueValidVText": "off",
       },
       "performance": {
         // Next.js
@@ -90,7 +94,7 @@
         // Solid
         "useSolidForComponent": "off",
         // Vue
-        "useVueVapor": "off"
+        "useVueVapor": "off",
       },
       "style": {
         // `<Button disabled />` is the React convention.
@@ -123,7 +127,7 @@
         "useVueDefineMacrosOrder": "off",
         "useVueHyphenatedAttributes": "off",
         "useVueMultiWordComponentNames": "off",
-        "useVueNextTickPromise": "off"
+        "useVueNextTickPromise": "off",
       },
       "suspicious": {
         // Solid-only: would ban `className`/`htmlFor` in React.
@@ -150,9 +154,9 @@
         "noDuplicateGraphqlOperationName": "off",
         // Vue / Astro
         "noVueArrowFuncInWatch": "off",
-        "useScopedStyles": "off"
-      }
-    }
+        "useScopedStyles": "off",
+      },
+    },
   },
   "overrides": [
     {
@@ -162,10 +166,10 @@
       "linter": {
         "rules": {
           "performance": {
-            "noBarrelFile": "off"
-          }
-        }
-      }
+            "noBarrelFile": "off",
+          },
+        },
+      },
     },
     // noRestrictedImports: a later override replaces an earlier one's options
     // instead of merging them, so each override below repeats the restrictions
@@ -183,18 +187,18 @@
                 "patterns": [
                   {
                     "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
                   },
                   {
                     "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       // Components wrap TipTap, so the TipTap ban does not apply here. They are
@@ -208,19 +212,19 @@
               "options": {
                 "paths": {
                   "wouter": "Routing belongs to apps. Take navigation callbacks as props.",
-                  "@nanite/use-cases": "Components are domain-agnostic. Take plain props instead of domain types."
+                  "@nanite/use-cases": "Components are domain-agnostic. Take plain props instead of domain types.",
                 },
                 "patterns": [
                   {
                     "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       // Navigation reaches widgets and features only through their contracts.
@@ -232,23 +236,23 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "wouter": "Routing belongs to apps. Take navigate(to) through your contract."
+                  "wouter": "Routing belongs to apps. Take navigate(to) through your contract.",
                 },
                 "patterns": [
                   {
                     "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
                   },
                   {
                     "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       // The domain and its adapters know nothing about React or the UI libraries.
@@ -260,48 +264,64 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "wouter": "Routing belongs to apps."
+                  "wouter": "Routing belongs to apps.",
                 },
                 "patterns": [
                   {
                     "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it."
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
                   },
                   {
                     "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead."
+                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
                   },
                   {
-                    "group": ["react", "react/**", "react-dom", "react-dom/**", "@chakra-ui/**", "@emotion/**"],
-                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@chakra-ui/**",
+                      "@emotion/**",
+                    ],
+                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       // ARCHITECTURE.md: these layers may only import types from use-cases.
-      "includes": ["packages/widgets/**", "packages/features/**", "packages/adapters/**"],
-      "plugins": ["./.biome/use-cases-type-only.grit"]
+      "includes": [
+        "packages/widgets/**",
+        "packages/features/**",
+        "packages/adapters/**",
+      ],
+      "plugins": ["./.biome/use-cases-type-only.grit"],
     },
     {
       // Tooling config runs in Node and must default-export its config.
-      "includes": ["**/*.config.ts", "**/*.config.mts", "**/*.config.js", "**/*.config.mjs"],
+      "includes": [
+        "**/*.config.ts",
+        "**/*.config.mts",
+        "**/*.config.js",
+        "**/*.config.mjs",
+      ],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off",
-            "noProcessEnv": "off"
+            "noProcessEnv": "off",
           },
           "correctness": {
             "noNodejsModules": "off",
-            "noProcessGlobal": "off"
-          }
-        }
-      }
-    }
-  ]
+            "noProcessGlobal": "off",
+          },
+        },
+      },
+    },
+  ],
 }
