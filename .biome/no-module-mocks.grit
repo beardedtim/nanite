@@ -1,0 +1,11 @@
+language js
+
+// Tests fake at seams (a contract, a port's adapter), never by swapping modules.
+`$obj.$method($...)` where {
+  $obj <: `vi`,
+  $method <: or { `mock`, `doMock`, `spyOn` },
+  register_diagnostic(
+    span = $method,
+    message = "Don't mock modules or spy on internals. Fake the seam instead: a feature's contract, or the adapter behind a use-case port. See .docs/TESTING.md."
+  )
+}

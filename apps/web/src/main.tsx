@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { AppRoutes } from "./routes";
-import { Shell } from "./shell/Shell";
+import { useBrowserLocation } from "wouter/use-browser-location";
+import { App } from "./App";
 
 const container = document.querySelector("#root");
 if (container === null) {
@@ -10,8 +10,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <Shell>
-      <AppRoutes />
-    </Shell>
+    <App location={useBrowserLocation} />
   </StrictMode>,
 );

@@ -360,4 +360,5 @@ defines what each event means.
     `@nanite/use-cases` is a `devDependency` there.
 - **`noBarrelFile`** is off for `packages/*/index.ts` only: the single public entry is a barrel by
   design.
+- **Tests** follow [`TESTING.md`](TESTING.md): each layer is tested at its own contract or port seam.
 - **`pnpm code-check`** must pass with no warnings (see [`CODING_WORKFLOW.md`](CODING_WORKFLOW.md)).

@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Agent Scratchpad
 .scratch/
 
+
+# Vitest browser mode failure screenshots
+.vitest/

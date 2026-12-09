@@ -1,0 +1,18 @@
+language js
+
+// Find elements the way users and assistive tech do: by role, name, label or text.
+or {
+  `$obj.getByTestId($...)` as $call where {
+    register_diagnostic(
+      span = $call,
+      message = "Query by role, label or text, not a test id. See .docs/TESTING.md."
+    )
+  },
+  JsxAttribute(name = $name) as $attr where {
+    $name <: `data-testid`,
+    register_diagnostic(
+      span = $attr,
+      message = "Don't add test ids. Give the element an accessible role and name instead. See .docs/TESTING.md."
+    )
+  }
+}
