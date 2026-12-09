@@ -1,5 +1,14 @@
 # General
 
+## Workflow
+
+Before changing anything in this repo, read and follow [`.docs/CODING_WORKFLOW.md`](.docs/CODING_WORKFLOW.md).
+
+## Architecture
+
+Before writing or moving any code, read and follow [`.docs/ARCHITECTURE.md`](.docs/ARCHITECTURE.md).
+It defines the layers, what each may import, and how context and events flow between them.
+
 ## Sign Offs
 
 Ensure that all of your commits have the sign off of

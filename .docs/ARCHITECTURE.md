@@ -1,0 +1,329 @@
+# Architecture
+
+These are the rules for how the code in `nanite` fits together. They are rules, not suggestions:
+when code and this document disagree, the code is wrong. Each rule is followed by the reason for it,
+so you can apply its intent to cases the rule does not name.
+
+The design is hexagonal. The **domain** (use-cases) sits at the centre and drives everything else.
+React UI is built in layers that know nothing about how they are wired, and **apps** do all the wiring.
+
+## Layers at a glance
+
+| Layer | Package | One-line purpose |
+| --- | --- | --- |
+| lib | `@nanite/lib` | Small shared helpers with no knowledge of the app. |
+| components | `@nanite/components` | Domain-agnostic React building blocks. |
+| use-cases | `@nanite/use-cases` | Business logic, ports, events, commands, and reducers. No React. |
+| adapters | `@nanite/adapters` | Implementations of the ports declared by use-cases. |
+| widgets | `@nanite/widgets` | Components composed with internal state and a declared context. |
+| features | `@nanite/features` | Widgets and components grouped into a unit of value, providing their children's contexts. |
+| apps | `apps/<name>` | Inject the right context into the tree: auth, routing, state, wiring. |
+
+## Import matrix
+
+Read across: may the row layer import the column layer?
+
+| ↓ imports → | lib | components | use-cases | adapters | widgets | features | apps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **lib** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **components** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **use-cases** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **adapters** | ✅ | ❌ | 🔷 | ✅ | ❌ | ❌ | ❌ |
+| **widgets** | ✅ | ✅ | 🔷 | ❌ | ❌ | ❌ | ❌ |
+| **features** | ✅ | ✅ | 🔷 | ❌ | ✅ | ❌ | ❌ |
+| **apps** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+- ✅ allowed
+- ❌ forbidden
+- 🔷 **type-only** (`import type`). Value imports are forbidden.
+
+Within a layer: components may import other components, use-cases may import other use-cases, and
+adapters may share code with each other. Widgets **must not** import other widgets, and features
+**must not** import other features. Composing widgets is a feature's job, and composing features is
+an app's job. Apps never import other apps.
+
+Why: each layer is a flat set of independent units. Anything that needs two units together belongs
+to the layer above.
+
+## Repository layout
+
+```
+packages/
+  lib/
+  components/
+  use-cases/
+  adapters/
+  widgets/
+  features/
+apps/
+  <name>/
+```
+
+- Every directory above is a pnpm workspace package named `@nanite/<layer>`. Apps are named
+  `@nanite/app-<name>`.
+- Each package exposes **one public entry**, `index.ts`. Importing any other path inside another
+  package (a deep import) is forbidden.
+- A package's `package.json` dependencies **are** its import allowlist. If a layer may not import
+  something, it must not be listed as a dependency.
+
+Why: package boundaries make illegal imports fail when they resolve, not only when lint runs. A
+single entry point keeps each package's public surface deliberate.
+
+## Third-party packages
+
+- The pnpm **catalog** in `pnpm-workspace.yaml` is the only source of approved third-party packages
+  and their versions. Every third-party dependency in every package **must** use the `catalog:`
+  protocol (or a named catalog, `catalog:<name>`).
+- Being in the catalog does not make a package usable everywhere. Each layer may use only the catalog
+  entries its rules allow:
+
+| Layer | May use |
+| --- | --- |
+| lib | Small, dependency-light utilities. No React, no IO. |
+| components | `react` and UI/styling libraries. |
+| use-cases | Pure libraries (for example, validation). No React, no UI, no IO. |
+| adapters | IO libraries (HTTP clients, storage, SDKs). No React. |
+| widgets | `react` and UI/styling libraries. |
+| features | `react` and UI/styling libraries. |
+| apps | Anything in the catalog. |
+
+Why: one place to approve and pin dependencies, plus per-layer limits so that, for example, an HTTP
+client can never end up inside a component.
+
+## Context contracts
+
+Widgets and features get what they need from props or from a **context they declare themselves**.
+The consumer owns the contract, and the parent is responsible for providing it.
+
+A widget or feature that needs context **must** export exactly these three things:
+
+```ts
+// The interface: what the consumer needs, and nothing more.
+export interface ChatContract {
+  messages: readonly Message[]; // `Message` is `import type`d from @nanite/use-cases
+  status: ChatStatus;
+  ask(prompt: string): void;
+}
+
+// The React context. No default value.
+export const ChatContext = createContext<ChatContract | null>(null);
+
+// The accessor. Throws when no provider is present.
+export function useChat(): ChatContract {
+  const value = use(ChatContext);
+  if (value === null) {
+    throw new Error("useChat must be used inside a <ChatContext> provider");
+  }
+  return value;
+}
+```
+
+Rules:
+
+- Name them `XxxContract`, `XxxContext` and `useXxx`.
+- The context **must not** have a usable default value. A missing provider **must** throw.
+- Parents provide it with `<XxxContext value={...}>`.
+- **Each parent provides only its direct children's contracts.** A feature provides the contexts
+  of the widgets it renders, adapting from its own contract as needed. An app provides the contexts
+  of the features it renders. An app never provides a widget's context directly.
+- Navigation, identity and use-case calls reach features **only** as members of their contract
+  (`navigate(to)`, `currentUser`, `signOut()`, `ask(prompt)`). Features and widgets never import a
+  router, an auth library, an adapter or a state store.
+
+Why: the contract is the seam. Tests and mocks provide a fake contract one level down, and one
+feature can run under different apps (web, agent harness, tests) unchanged. A missing provider fails
+loudly instead of rendering wrong data quietly. Because each parent satisfies only its direct
+children, a widget's contract change ripples into the features that use it and no further.
+
+## Layers
+
+### lib — `@nanite/lib`
+
+Small, generic helpers such as `cn()`.
+
+**MUST**
+
+- Be usable by any layer.
+
+**MUST NOT**
+
+- Import any other `@nanite/*` package.
+- Contain React, IO, or domain knowledge.
+
+Why: lib sits below everything, so anything it imports becomes reachable from everywhere.
+
+### components — `@nanite/components`
+
+Domain-agnostic React building blocks that can be mixed and matched anywhere in the application.
+
+**MAY**
+
+- Import `react`, other components, `lib`, and approved UI/styling catalog packages.
+- Hold **local, UI-only** state: `useState`, `useRef`, `useId`, `useReducer` for interaction
+  mechanics such as an open dropdown or a focused item.
+
+**MUST NOT**
+
+- Import from `use-cases`, not even types. Components describe UI, not domain:
+  `<Price amount currency />`, not `<OrderTotal order />`.
+- Consume context.
+- Perform IO, or run effects that perform IO.
+- Hold data that outlives the component.
+
+Why: the rule is "no knowledge of the app," not "no hooks." A component that knows nothing about
+the app can be reused anywhere and needs nothing but props to render.
+
+### use-cases — `@nanite/use-cases`
+
+The domain: how the business delivers value. It defines the shapes every other layer follows.
+
+**MUST**
+
+- Contain no React and import nothing from any UI layer.
+- Declare the **ports** (interfaces such as `OrderRepository`, `AssistantApi`, `Clock`) that its
+  use-cases need, next to the use-cases that use them.
+- Receive every dependency as an argument. A use-case never imports an adapter or IO library.
+- Define its **events** as discriminated unions, next to the use-cases that produce them.
+- Define the **reducers** `(state, event) => state` that give events their meaning, as pure
+  functions.
+
+**Shape of a use-case**
+
+- Pure computation (validation, pricing, formatting) is a plain synchronous function.
+- Anything with IO or progress is an **async generator** that yields events and returns its result:
+
+  ```ts
+  export async function* askAssistant(
+    input: AskAssistantInput,
+    ports: { assistant: AssistantApi },
+  ): AsyncGenerator<AssistantEvent, AssistantResult> {
+    // yield events as they arrive; return the final result
+  }
+  ```
+
+  Callers cancel by calling `return()` on the generator or through an `AbortSignal` passed in the
+  ports.
+
+**MAY**
+
+- Import other use-cases, `lib`, and pure catalog packages.
+
+Why: the domain drives everything. Ports keep it testable with fakes and independent of
+technology. Every effectful use-case uses one streaming shape, so apps consume all of them the same
+way. Events streamed from an external API or LLM agent are how agents drive the app.
+
+### adapters — `@nanite/adapters`
+
+Implementations of the ports declared in use-cases, organized in folders by technology
+(`http/`, `storage/`, …).
+
+**MAY**
+
+- Import **types** from `use-cases` (to implement ports), plus `lib` and IO catalog packages.
+
+**MUST NOT**
+
+- Contain React or business rules.
+- Be imported by anything other than apps.
+
+Why: adapters are the outer ring of the hexagon. Only apps choose which adapter fills which port.
+If one technology's dependencies grow heavy, its folder can become its own package.
+
+### widgets — `@nanite/widgets`
+
+Components composed into something with internal state and a declared context.
+
+**MAY**
+
+- Import components, `lib`, approved UI/styling catalog packages, and **types only** from
+  `use-cases`.
+- Hold internal state.
+- Define custom hooks, which stay **private** to the widget. The exception is the exported
+  `useXxx` contract accessor.
+- Declare and consume its own context contract (see [Context contracts](#context-contracts)).
+
+**MUST NOT**
+
+- Import other widgets, features, adapters, apps, or use-case **values**.
+- Get anything except through props or its own declared contract.
+
+Why: widgets type against the domain, so a domain change breaks them at compile time, which is
+intended. Getting every behaviour through the contract keeps them testable with a mock provider.
+
+### features — `@nanite/features`
+
+A unit of user value: widgets and components grouped together, with the contexts they need set up.
+
+**MAY**
+
+- Import components, widgets, `lib`, approved UI/styling catalog packages, and **types only** from
+  `use-cases`.
+- Hold UI state.
+- Define custom hooks.
+- Declare and consume its own context contract.
+
+**MUST**
+
+- Provide the context contracts of every widget it renders, built from its own contract and state.
+
+**MUST NOT**
+
+- Import other features, adapters, apps, or use-case **values**.
+- See raw use-case events or call use-cases directly. It calls its contract (`ask(prompt)`) and
+  reads state from its contract.
+
+Why: a feature is the boundary an app plugs into. It hides its widgets from the app and its app
+from its widgets.
+
+### apps — `apps/<name>`
+
+The different ways to inject the right context into the tree. Each app is one way of wiring the
+system together (for example: web, agent harness).
+
+**MAY**
+
+- Import anything.
+
+**MUST**
+
+- Own auth, routing, and app state containers.
+- Connect adapters to use-case ports.
+- Provide the context contract of every feature it renders.
+- Expose app state to features **only** through their declared contracts. No feature imports a
+  store.
+
+The choice of state library is a catalog decision and is not fixed here.
+
+Why: all knowledge of *which* implementation is used lives here and nowhere else.
+
+## Event flow
+
+A use-case call and its event stream always take this path:
+
+1. A feature declares a contract (for example, `ChatContract { messages, status, ask(prompt) }`) and
+   reads it with `useChat()`.
+2. The feature, or one of its widgets through the feature, calls `ask(prompt)`.
+3. The app's implementation of `ask` runs the use-case (`askAssistant`) with adapters bound to its
+   ports.
+4. The app consumes the event stream and folds each event through the use-case's reducer
+   (`chatReducer`) into state it holds.
+5. The app provides that state through `ChatContext`, and the feature re-renders from its hook.
+
+```
+feature ──ask()──▶ app ──input, ports──▶ use-case ──events──▶ app
+                    ▲                                          │
+                    └──── state via ChatContext ◀── reducer ◀──┘
+```
+
+Features never see raw events. Apps never interpret events themselves: the reducer in use-cases
+defines what each event means.
+
+## Enforcement
+
+- **Package dependencies.** A layer can only resolve what its `package.json` lists, and only via
+  `catalog:`.
+- **Biome `noRestrictedImports`**:
+  - Deep imports into another `@nanite/*` package are forbidden.
+  - In widgets, features and adapters, imports from `@nanite/use-cases` must be `import type`.
+    `@nanite/use-cases` is a `devDependency` there.
+- **`pnpm code-check`** must pass with no warnings (see [`CODING_WORKFLOW.md`](CODING_WORKFLOW.md)).

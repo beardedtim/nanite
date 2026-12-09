@@ -1,0 +1,173 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "all",
+      "complexity": {
+        // JSX-heavy components routinely pass 50 lines; cognitive complexity
+        // is the better signal and stays on.
+        "noExcessiveLinesPerFunction": "off",
+        // `void promise` is the idiomatic way to fire-and-forget in effects.
+        "noVoid": "off",
+        // Playwright: not used (Vitest is the test runner).
+        "noPlaywrightUselessAwait": "off"
+      },
+      "correctness": {
+        // TypeScript already resolves imports and declarations; these duplicate
+        // tsc and misfire on path aliases and ambient globals.
+        "noUndeclaredVariables": "off",
+        "noUnresolvedImports": "off",
+        // Vite resolves extensionless imports; forcing `.ts`/`.js` adds noise.
+        "useImportExtensions": "off",
+
+        // Next.js
+        "noBeforeInteractiveScriptOutsideDocument": "off",
+        "noNextAsyncClientComponent": "off",
+        "useInlineScriptId": "off",
+        // Qwik
+        "noQwikUseVisibleTask": "off",
+        "useQwikClasslist": "off",
+        "useQwikLoaderLocation": "off",
+        "useQwikMethodUsage": "off",
+        "useQwikValidLexicalScope": "off",
+        // Solid
+        "noSolidDestructuredProps": "off",
+        // React Native
+        "noReactNativeRawText": "off",
+        "useReactNativePlatformComponents": "off",
+        // Playwright
+        "noPlaywrightMissingAwait": "off",
+        "usePlaywrightValidDescribeCallback": "off",
+        // GraphQL
+        "noDuplicateArgumentNames": "off",
+        "noDuplicateEnumValueNames": "off",
+        "noDuplicateFieldDefinitionNames": "off",
+        "noDuplicateInputFieldNames": "off",
+        "noDuplicateVariableNames": "off",
+        "useGraphqlNamedOperations": "off",
+        "useLoneAnonymousOperation": "off",
+        // Vue
+        "noVueDataObjectDeclaration": "off",
+        "noVueDuplicateKeys": "off",
+        "noVueImportCompilerMacros": "off",
+        "noVueRefAsOperand": "off",
+        "noVueReservedKeys": "off",
+        "noVueReservedProps": "off",
+        "noVueSetupPropsReactivityLoss": "off",
+        "noVueVIfWithVFor": "off",
+        "noVueVOnNumberValues": "off",
+        "useVueVForKey": "off",
+        "useVueValidTemplateRoot": "off",
+        "useVueValidVBind": "off",
+        "useVueValidVCloak": "off",
+        "useVueValidVElse": "off",
+        "useVueValidVElseIf": "off",
+        "useVueValidVFor": "off",
+        "useVueValidVHtml": "off",
+        "useVueValidVIf": "off",
+        "useVueValidVOn": "off",
+        "useVueValidVOnce": "off",
+        "useVueValidVPre": "off",
+        "useVueValidVText": "off"
+      },
+      "performance": {
+        // Next.js
+        "noImgElement": "off",
+        "noSyncScripts": "off",
+        "noUnwantedPolyfillio": "off",
+        "useGoogleFontPreconnect": "off",
+        // Solid
+        "useSolidForComponent": "off",
+        // Vue
+        "useVueVapor": "off"
+      },
+      "style": {
+        // `<Button disabled />` is the React convention.
+        "noImplicitBoolean": "off",
+        // Ternaries are the idiomatic conditional in JSX (nested ones stay banned).
+        "noTernary": "off",
+        // Bans every string literal in JSX; only useful with full i18n.
+        "noJsxLiterals": "off",
+
+        // Next.js
+        "noHeadElement": "off",
+        // React Native
+        "noReactNativeLiteralColors": "off",
+        // Playwright
+        "noPlaywrightElementHandle": "off",
+        "noPlaywrightEval": "off",
+        "noPlaywrightWaitForSelector": "off",
+        // GraphQL
+        "noRootType": "off",
+        "useConsistentGraphqlDescriptions": "off",
+        "useDeprecatedReason": "off",
+        "useGraphqlNamingConvention": "off",
+        "useInputName": "off",
+        "useLoneExecutableDefinition": "off",
+        // Vue
+        "noVueOptionsApi": "off",
+        "useVueConsistentDefinePropsDeclaration": "off",
+        "useVueConsistentVBindStyle": "off",
+        "useVueConsistentVOnStyle": "off",
+        "useVueDefineMacrosOrder": "off",
+        "useVueHyphenatedAttributes": "off",
+        "useVueMultiWordComponentNames": "off",
+        "useVueNextTickPromise": "off"
+      },
+      "suspicious": {
+        // Solid-only: would ban `className`/`htmlFor` in React.
+        "noReactSpecificProps": "off",
+        // Turborepo env declarations; not used here.
+        "noUndeclaredEnvVars": "off",
+
+        // Next.js
+        "noDocumentImportInPage": "off",
+        "noHeadImportInDocument": "off",
+        "useGoogleFontDisplay": "off",
+        // React Native
+        "noReactNativeDeepImports": "off",
+        // Drizzle
+        "noDrizzleDeleteWithoutWhere": "off",
+        "noDrizzleUpdateWithoutWhere": "off",
+        // Playwright
+        "noPlaywrightForceOption": "off",
+        "noPlaywrightNetworkidle": "off",
+        "noPlaywrightPagePause": "off",
+        "noPlaywrightWaitForNavigation": "off",
+        "noPlaywrightWaitForTimeout": "off",
+        // GraphQL
+        "noDuplicateGraphqlOperationName": "off",
+        // Vue / Astro
+        "noVueArrowFuncInWatch": "off",
+        "useScopedStyles": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // Tooling config runs in Node and must default-export its config.
+      "includes": ["**/*.config.ts", "**/*.config.mts", "**/*.config.js", "**/*.config.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "noProcessEnv": "off"
+          },
+          "correctness": {
+            "noNodejsModules": "off",
+            "noProcessGlobal": "off"
+          }
+        }
+      }
+    }
+  ]
+}
