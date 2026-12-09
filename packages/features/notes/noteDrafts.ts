@@ -217,7 +217,10 @@ export class NoteDrafts {
     });
   }
 
-  /** Saves every waiting or unconfirmed draft, as the feature goes away. */
+  /**
+   * Saves every waiting or unconfirmed draft at once, as the feature or the
+   * page goes away. Drafts stay open, so editing can carry on afterwards.
+   */
   flushAll(): void {
     for (const id of [...this.#sessions.keys()]) {
       this.#leave(id);

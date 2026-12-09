@@ -172,6 +172,16 @@ describe("Notes saving", () => {
     expect(parent.calls).toStrictEqual([groceriesSaved]);
   });
 
+  it("saves a waiting edit at once when the page is closed", async () => {
+    const parent = fakeParent();
+    const screen = await render(notesWith(parent));
+    await screen.getByRole("textbox", { name: "Title" }).fill("Groceries");
+
+    globalThis.dispatchEvent(new PageTransitionEvent("pagehide"));
+
+    expect(parent.calls).toStrictEqual([groceriesSaved]);
+  });
+
   it("keeps the user's typing when the stored note catches up", async () => {
     const parent = fakeParent();
     const screen = await render(notesWith(parent));

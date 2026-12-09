@@ -64,11 +64,12 @@ export function NotesScreen() {
     [navigate],
   );
   // Navigate only once the use-cases have settled, so the URL never points
-  // at a note the store does not hold, and only if the user has not moved
-  // on meanwhile.
+  // at a note the store does not hold, and only if the user is still where
+  // they asked: not on another note, and not on another page.
   const createAndOpen = useCallback(() => {
+    const askedFrom = whereNow.current;
     void create().then((note) => {
-      if (note !== undefined && whereNow.current !== undefined) {
+      if (note !== undefined && whereNow.current === askedFrom) {
         navigate(notePath(note.id));
       }
     });

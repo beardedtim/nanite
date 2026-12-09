@@ -18,8 +18,9 @@ const autosaveDelayMs = 500;
  *
  * Unsaved drafts live as long as the calling component (the Notes feature),
  * so leaving a note and coming back shows its draft. When the component
- * unmounts, each unsaved draft gets one last save; if that fails, nothing
- * here can show it, so the parent's `error` is how the user finds out.
+ * unmounts or the page is hidden, each unsaved draft is saved at once; if
+ * that fails after unmounting, nothing here can show it, so the parent's
+ * `error` is how the user finds out.
  */
 export function useNoteDrafts(
   selectedId: string | null,
@@ -52,12 +53,27 @@ export function useNoteDrafts(
     drafts.show(selectedId, selectedNote);
   }, [drafts, selectedId, selectedNote]);
 
-  useEffect(
-    () => () => {
+  // Closing or reloading the tab unmounts nothing, so waiting edits are also
+  // sent when the page is hidden or unloaded. Best effort: the parent's
+  // queue and storage usually write before the page goes, but not if the
+  // queue is still busy with earlier work.
+  useEffect(() => {
+    const flush = () => {
       drafts.flushAll();
-    },
-    [drafts],
-  );
+    };
+    const flushIfHidden = () => {
+      if (document.visibilityState === "hidden") {
+        drafts.flushAll();
+      }
+    };
+    globalThis.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flushIfHidden);
+    return () => {
+      globalThis.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flushIfHidden);
+      drafts.flushAll();
+    };
+  }, [drafts]);
 
   return useMemo<NoteEditorContract | undefined>(() => {
     if (view === undefined) {

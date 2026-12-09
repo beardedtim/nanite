@@ -4,6 +4,7 @@ import {
   deleteDialog,
   groceries,
   holdingSaves,
+  plans,
   recordingLists,
   settled,
 } from "./notesFixtures";
@@ -31,6 +32,31 @@ describe("moving on from notes", () => {
       .element(screen.getByRole("button", { name: "Untitled" }))
       .toBeVisible();
     expect(history()).toStrictEqual(["/notes", "/about", "/notes"]);
+  });
+
+  it("leaves the user on the note they opened while a new note waits", async () => {
+    const notes = createInMemoryNotesRepository([groceries, plans]);
+    const { repository, held, release } = holdingSaves(notes);
+    const { screen, history } = await renderApp({
+      path: "/notes",
+      notes: repository,
+    });
+
+    await screen.getByRole("button", { name: "New note" }).click();
+    await expect.poll(() => held.length).toBe(1);
+    await screen.getByRole("button", { name: "Groceries" }).click();
+    release();
+
+    await expect.poll(() => notes.get("note-1")).toBeDefined();
+    await expect
+      .element(screen.getByRole("button", { name: "Untitled" }))
+      .toBeVisible();
+    // A later click lands after the create has settled, so any navigation
+    // it made would show in the history before this one.
+    await screen.getByRole("button", { name: "Plans" }).click();
+    await expect
+      .poll(history)
+      .toStrictEqual(["/notes", "/notes/n1", "/notes/n2"]);
   });
 
   it("leaves the user where they went if they move on while a delete waits", async () => {
