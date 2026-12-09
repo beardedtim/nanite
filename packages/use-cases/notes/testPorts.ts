@@ -1,5 +1,6 @@
+import type { Clock, IdGenerator } from "../system/ports";
 import type { Note } from "./note";
-import type { Clock, IdGenerator, NotesRepository } from "./ports";
+import type { NotesRepository } from "./ports";
 
 /**
  * In-memory ports for the notes use-case tests. Not exported from the

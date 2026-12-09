@@ -1,7 +1,8 @@
 import type { z } from "zod";
+import type { Clock } from "../system/ports";
 import type { NotesEvent } from "./events";
 import { type Note, noteSchema } from "./note";
-import type { Clock, NotesRepository } from "./ports";
+import type { NotesRepository } from "./ports";
 
 const updateNoteInputSchema = noteSchema
   .unwrap()

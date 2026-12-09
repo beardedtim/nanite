@@ -13,6 +13,7 @@ export {
 } from "./notes/note";
 export type { NotesState, NotesStatus } from "./notes/notesReducer";
 export { initialNotesState, notesReducer } from "./notes/notesReducer";
-export type { Clock, IdGenerator, NotesRepository } from "./notes/ports";
+export type { NotesRepository } from "./notes/ports";
 export type { UpdateNoteInput } from "./notes/updateNote";
 export { updateNote } from "./notes/updateNote";
+export type { Clock, IdGenerator } from "./system/ports";

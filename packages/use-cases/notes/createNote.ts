@@ -1,6 +1,7 @@
+import type { Clock, IdGenerator } from "../system/ports";
 import type { NotesEvent } from "./events";
 import type { Note } from "./note";
-import type { Clock, IdGenerator, NotesRepository } from "./ports";
+import type { NotesRepository } from "./ports";
 
 /** New notes always start empty; the object keeps every use-case one shape. */
 export type CreateNoteInput = Readonly<Record<string, never>>;
