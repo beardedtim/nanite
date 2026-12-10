@@ -1,8 +1,9 @@
 import { Box, chakra, Link } from "@chakra-ui/react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useId, useMemo } from "react";
 import ReactMarkdown, {
   type Components,
   type ExtraProps,
+  type Options,
 } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -126,6 +127,45 @@ function MarkdownColumnHeader({ children, style }: ComponentProps<"th">) {
   );
 }
 
+/** The parts of a HAST node this file reads; enough to walk the tree. */
+interface HastNode {
+  readonly type: string;
+  properties?: Record<string, unknown>;
+  readonly children?: readonly HastNode[];
+}
+
+/** The one footnote id remark-rehype does not prefix. */
+const footnoteLabelId = "footnote-label";
+
+/**
+ * GFM footnotes give their elements ids, and a page can show many Markdown
+ * texts (a Transcript shows one per Message). `clobberPrefix` makes the
+ * footnote and reference ids unique; remark-rehype always calls the
+ * footnotes heading `footnote-label`, so this rehype plugin renames it and
+ * the references that point at it.
+ */
+function prefixFootnoteLabel(prefix: string) {
+  const id = `${prefix}${footnoteLabelId}`;
+  const visit = (node: HastNode) => {
+    const { properties } = node;
+    if (properties !== undefined) {
+      if (properties.id === footnoteLabelId) {
+        properties.id = id;
+      }
+      const describedBy = properties.ariaDescribedBy;
+      if (Array.isArray(describedBy)) {
+        properties.ariaDescribedBy = describedBy.map((each) =>
+          each === footnoteLabelId ? id : each,
+        );
+      }
+    }
+    for (const child of node.children ?? []) {
+      visit(child);
+    }
+  };
+  return () => visit;
+}
+
 const components: Components = {
   a: MarkdownLink,
   img: MarkdownImage,
@@ -149,9 +189,24 @@ export interface MarkdownProps {
  * Markdown library stays inside this component.
  */
 export function Markdown({ source, streaming = false }: MarkdownProps) {
+  // Unique per instance, so ids inside one text never clash with another's.
+  const prefix = `${useId()}-`;
+  const idOptions = useMemo<
+    Pick<Options, "rehypePlugins" | "remarkRehypeOptions">
+  >(
+    () => ({
+      rehypePlugins: [prefixFootnoteLabel(prefix)],
+      remarkRehypeOptions: { clobberPrefix: prefix },
+    }),
+    [prefix],
+  );
   return (
     <Box css={markdownCss}>
-      <ReactMarkdown components={components} remarkPlugins={remarkPlugins}>
+      <ReactMarkdown
+        components={components}
+        remarkPlugins={remarkPlugins}
+        {...idOptions}
+      >
         {source}
       </ReactMarkdown>
       {streaming ? (

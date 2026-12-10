@@ -12,6 +12,7 @@ function markdownFor(props: MarkdownProps) {
 }
 
 const cursor = "▍";
+const footnoteHref = /^#.+fn-1$/u;
 
 describe("Markdown", () => {
   it("shows headings at their levels", async () => {
@@ -150,11 +151,42 @@ describe("Markdown", () => {
     const reference = screen.getByRole("link", { name: "1", exact: true });
     await expect
       .element(reference)
-      .toHaveAttribute("href", "#user-content-fn-1");
+      .toHaveAttribute("href", expect.stringMatching(footnoteHref));
     await expect.element(reference).not.toHaveAttribute("target");
     await expect
       .element(screen.getByRole("link", { name: "Back to reference 1" }))
       .not.toHaveAttribute("target");
+  });
+
+  it("links each text's footnotes to its own notes, when several are shown", async () => {
+    const screen = await render(
+      <UiProvider>
+        <Markdown source={["First[^1].", "", "[^1]: First note."].join("\n")} />
+        <Markdown
+          source={["Second[^1].", "", "[^1]: Second note."].join("\n")}
+        />
+      </UiProvider>,
+    );
+
+    const references = screen.getByRole("link", { name: "1", exact: true });
+    await expect.element(references.nth(1)).toBeInTheDocument();
+    /** The text of the element a link jumps to. */
+    const target = (link: Element) =>
+      document.querySelector(
+        `#${CSS.escape(link.getAttribute("href")?.slice(1) ?? "")}`,
+      )?.textContent;
+    const [first, second] = references.elements();
+    expect(first && target(first)).toContain("First note.");
+    expect(second && target(second)).toContain("Second note.");
+    // Each reference is described by its own text's "Footnotes" heading.
+    await expect
+      .element(references.nth(0))
+      .toHaveAccessibleDescription("Footnotes");
+    await expect
+      .element(references.nth(1))
+      .toHaveAccessibleDescription("Footnotes");
+    const ids = [...document.querySelectorAll("[id]")].map((each) => each.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it.each([
