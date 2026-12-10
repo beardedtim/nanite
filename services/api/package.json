@@ -8,12 +8,17 @@
     ".": "./index.ts"
   },
   "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
     "check:types": "tsc --noEmit -p tsconfig.json",
     "test:slow": "vitest run"
   },
   "dependencies": {
+    "@hono/node-server": "catalog:",
     "hono": "catalog:",
-    "postgres": "catalog:"
+    "postgres": "catalog:",
+    "tsx": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "catalog:",

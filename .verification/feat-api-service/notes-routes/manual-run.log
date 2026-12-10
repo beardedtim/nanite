@@ -1,0 +1,77 @@
+## step 1
+ Network nanite-api_default Creating 
+ Volume nanite-api_database Creating 
+ Volume nanite-api_database Created 
+ Network nanite-api_default Created 
+ Container nanite-api-database-1 Creating 
+ Container nanite-api-database-1 Created 
+ Container nanite-api-database-1 Starting 
+ Container nanite-api-database-1 Started 
+ Container nanite-api-database-1 Waiting 
+ Container nanite-api-database-1 Healthy 
+exit=0
+## step 2
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+## step 3
+[{"pinned":true,"id":"019b0a3e-6f1c-7a2b-8c3d-4e5f60718293","title":"Groceries","body":"- milk","createdAt":"2026-12-01T09:00:00.000Z","updatedAt":"2026-12-01T09:00:00.000Z"}]
+## step 4
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 41
+
+{"error":"✖ Invalid UUID\n  → at id"}
+## step 5
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 25
+
+{"error":"No such note."}
+## step 6
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 26
+
+{"error":"No such route."}
+## step 7: put again
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 05:22:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+## step 7: stopped with SIGINT (Ctrl-C), gone=0
+## step 7: after restart
+[{"pinned":true,"id":"019b0a3e-6f1c-7a2b-8c3d-4e5f60718293","title":"Groceries","body":"- milk","createdAt":"2026-12-01T09:00:00.000Z","updatedAt":"2026-12-01T09:00:00.000Z"}]
+## stopped, gone=0
+## step 8
+ Container nanite-api-database-1 Stopping 
+ Container nanite-api-database-1 Stopped 
+ Container nanite-api-database-1 Removing 
+ Container nanite-api-database-1 Removed 
+ Network nanite-api_default Removing 
+ Network nanite-api_default Removed 
+exit=0
+curl after down: exit=7

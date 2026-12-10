@@ -1,0 +1,72 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-12b-lone-surrogate-refused.bak	2026-12-10 00:33:52.920774960 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:33:52.920853334 -0500
+@@ -26,9 +26,6 @@
+   if (text.includes(nul)) {
+     return "Postgres cannot store a NUL character (U+0000)";
+   }
+-  if (loneSurrogate.test(text)) {
+-    return "Text must be well-formed Unicode (it holds a lone surrogate)";
+-  }
+   return undefined;
+ }
+ 
+
+# $ pnpm exec vitest run test/unstorable-notes.test.ts -t "refuses a note Postgres cannot store: a lone surrogate"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/unstorable-notes.test.ts (8 tests | 2 failed | 6 skipped) 195ms
+   ❯ the notes API, given what Postgres cannot store (8)
+     × refuses a note Postgres cannot store: a lone surrogate in the title 118ms
+     × refuses a note Postgres cannot store: a lone surrogate in an unknown field 75ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 skipped (8)
+   Start at  00:33:53
+   Duration  3.10s (tests 73%, import 19%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a lone surrogate in the title
+AssertionError: expected 204 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 204
+
+ ❯ test/unstorable-notes.test.ts:56:31
+     54|       });
+     55|
+     56|       expect(response.status).toBe(badRequest);
+       |                               ^
+     57|       expect(await response.json()).toStrictEqual({
+     58|         error: expect.stringMatching(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a lone surrogate in an unknown field
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ test/unstorable-notes.test.ts:56:31
+     54|       });
+     55|
+     56|       expect(response.status).toBe(badRequest);
+       |                               ^
+     57|       expect(await response.json()).toStrictEqual({
+     58|         error: expect.stringMatching(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

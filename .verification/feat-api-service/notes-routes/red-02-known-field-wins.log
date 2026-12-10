@@ -1,0 +1,56 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-02-known-field-wins.bak	2026-12-10 00:33:03.552114981 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:33:03.552205007 -0500
+@@ -121,5 +121,5 @@
+ /** Joins a stored note back together. A known field wins over an unknown one. */
+ export function toSent(note: StoredNote): SentNote {
+   const { unknownFields, ...known } = note;
+-  return { ...unknownFields, ...known };
++  return { ...known, ...unknownFields };
+ }
+
+# $ pnpm exec vitest run test/notes.test.ts -t "lets a known field win over an unknown field of the same name"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 124ms
+   ❯ the notes API (11)
+     × lets a known field win over an unknown field of the same name 123ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:33:03
+   Duration  3.02s (tests 63%, import 26%, transform 10%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > lets a known field win over an unknown field of the same name
+AssertionError: expected { …(6) } to strictly equal { …(6) }
+
+- Expected
++ Received
+
+  {
+    "body": "- milk",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "id": "019b0a3e-6f1c-7a2b-8c3d-4e5f60718293",
+    "pinned": true,
+-   "title": "Groceries",
++   "title": "Old title",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+  }
+
+ ❯ test/notes.test.ts:48:31
+     46|     const read = await api.request(`/notes/${noteId}`);
+     47|
+     48|     expect(await read.json()).toStrictEqual({ ...groceries, pinned: tr…
+       |                               ^
+     49|   });
+     50|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

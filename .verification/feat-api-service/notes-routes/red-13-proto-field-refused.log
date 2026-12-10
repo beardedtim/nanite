@@ -1,0 +1,53 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-13-proto-field-refused.bak	2026-12-10 00:34:07.906743516 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:34:07.906811551 -0500
+@@ -33,10 +33,6 @@
+ }
+ 
+ function keyProblem(key: string): string | undefined {
+-  if (key === "__proto__") {
+-    // Parsing would set the object's prototype instead of keeping the field.
+-    return "A field cannot be named __proto__";
+-  }
+   const problem = unstorable(key);
+   return problem === undefined ? undefined : `${problem} (in a field name)`;
+ }
+
+# $ pnpm exec vitest run test/unstorable-notes.test.ts -t "refuses an unknown field named __proto__"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/unstorable-notes.test.ts (8 tests | 1 failed | 7 skipped) 122ms
+   ❯ the notes API, given what Postgres cannot store (8)
+     × refuses an unknown field named __proto__ 121ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  00:34:08
+   Duration  3.02s (tests 62%, import 26%, transform 10%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses an unknown field named __proto__
+AssertionError: expected 204 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 204
+
+ ❯ test/unstorable-notes.test.ts:82:29
+     80|     });
+     81|
+     82|     expect(response.status).toBe(badRequest);
+       |                             ^
+     83|     expect(await response.json()).toStrictEqual({
+     84|       error: expect.stringContaining("A field cannot be named __proto_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

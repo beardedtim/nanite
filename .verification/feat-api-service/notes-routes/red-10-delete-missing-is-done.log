@@ -1,0 +1,55 @@
+# Break in services/api/src/notes/routes.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-10-delete-missing-is-done.bak	2026-12-10 00:33:33.578984303 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/routes.ts	2026-12-10 00:33:33.579081692 -0500
+@@ -55,9 +55,10 @@
+ 
+   routes.delete("/:id", async (context) => {
+     const id = lookupIdSchema.safeParse(context.req.param("id"));
+-    if (id.success) {
+-      await deleteNote(sql, id.data);
++    if (!id.success || (await getNote(sql, id.data)) === undefined) {
++      return context.json(noSuchNote, notFound);
+     }
++    await deleteNote(sql, id.data);
+     return context.body(null, noContent);
+   });
+ 
+
+# $ pnpm exec vitest run test/notes.test.ts -t "deleting an unknown or malformed ID is done"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 122ms
+   ❯ the notes API (11)
+     × deleting an unknown or malformed ID is done 121ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:33:33
+   Duration  3.31s (tests 67%, import 28%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > deleting an unknown or malformed ID is done
+AssertionError: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ ❯ test/notes.test.ts:167:26
+    165|
+    166|     expect(deleted.status).toBe(noContent);
+    167|     expect(again.status).toBe(noContent);
+       |                          ^
+    168|     expect(malformed.status).toBe(noContent);
+    169|     expect(await listed(api)).toStrictEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

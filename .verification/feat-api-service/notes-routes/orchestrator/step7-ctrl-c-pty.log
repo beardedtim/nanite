@@ -1,0 +1,15 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED dev:api /home/mothew/Projects/nanite/.worktrees/notes-routes
+> pnpm --filter @nanite/service-api dev
+
+
+> @nanite/service-api@0.0.0 dev /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+> tsx watch src/main.ts
+
+No migration applied.
+Listening on http://localhost:5202
+^CStopping.
+/home/mothew/Projects/nanite/.worktrees/notes-routes/services/api:
+[41m[30m ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL [39m[49m [31m@nanite/service-api@0.0.0 dev: `tsx watch src/main.ts`[39m
+[31mCommand failed with signal "SIGINT"[39m
+[41m[30m ELIFECYCLE [39m[49m [31mCommand failed.[39m

@@ -1,0 +1,53 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-12d-checked-at-any-depth.bak	2026-12-10 00:34:00.442218738 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:34:00.442285290 -0500
+@@ -76,7 +76,9 @@
+     if (typeof key === "string") {
+       report(context, [...path, key], keyProblem(key));
+     }
+-    findUnstorable(item, [...path, key], context);
++    if (path.length === 0) {
++      findUnstorable(item, [...path, key], context);
++    }
+   }
+ }
+ 
+
+# $ pnpm exec vitest run test/unstorable-notes.test.ts -t "refuses a note Postgres cannot store: a NUL deep in an unknown field"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/unstorable-notes.test.ts (8 tests | 1 failed | 7 skipped) 115ms
+   ❯ the notes API, given what Postgres cannot store (8)
+     × refuses a note Postgres cannot store: a NUL deep in an unknown field 114ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  00:34:00
+   Duration  3.02s (tests 61%, import 27%, transform 11%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a NUL deep in an unknown field
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ test/unstorable-notes.test.ts:56:31
+     54|       });
+     55|
+     56|       expect(response.status).toBe(badRequest);
+       |                               ^
+     57|       expect(await response.json()).toStrictEqual({
+     58|         error: expect.stringMatching(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
