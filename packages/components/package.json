@@ -16,7 +16,9 @@
     "@tiptap/markdown": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
-    "@tiptap/starter-kit": "catalog:"
+    "@tiptap/starter-kit": "catalog:",
+    "react-markdown": "catalog:",
+    "remark-gfm": "catalog:"
   },
   "peerDependencies": {
     "@chakra-ui/react": "catalog:",
