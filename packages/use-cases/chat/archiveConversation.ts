@@ -6,9 +6,10 @@ export interface ArchiveConversationInput {
 
 /**
  * Archives a Conversation: it can still be read, but takes no new Messages.
- * Archiving does not Stop a Reply: the app Stops any Reply in progress first.
- * Archiving an Archived Conversation changes nothing. Pure, so it returns its
- * event rather than streaming it.
+ * Archiving Stops any Reply in progress, keeping what it said so far. The
+ * reducer settles that Reply; the caller also aborts the Reply's signal so the
+ * Assistant stops streaming. Archiving an Archived Conversation changes nothing.
+ * Pure, so it returns its event rather than streaming it.
  */
 export function archiveConversation(
   input: ArchiveConversationInput,

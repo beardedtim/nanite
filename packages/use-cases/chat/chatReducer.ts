@@ -2,6 +2,7 @@ import {
   type AssistantMessage,
   type Conversation,
   emptyConversation,
+  type Message,
   type Part,
   type PartKind,
   type ReplyOutcome,
@@ -67,6 +68,13 @@ function ending(outcome: ReplyOutcome) {
   });
 }
 
+/** A Reply still in progress, Stopped with what it said so far; any other Message as it is. */
+function stoppingReply(message: Message): Message {
+  return message.role === "assistant" && message.outcome.state === "replying"
+    ? { ...message, outcome: { state: "stopped" } }
+    : message;
+}
+
 /** Adds a Message, unless the Conversation is Archived. */
 function adding(
   state: ChatState,
@@ -94,7 +102,8 @@ export function conversationIn(state: ChatState, id: string): Conversation {
  * Gives each Chat event its meaning. Pure. A Conversation it has not seen
  * starts empty, active and idle. Events for a Reply that has ended, or for a
  * Message or Part it does not hold, leave state alone. An Archived
- * Conversation takes no new Messages, but a Reply already going may still end.
+ * Conversation takes no new Messages, and Archiving it Stops any Reply in
+ * progress.
  */
 export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
@@ -152,11 +161,15 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
         ending({ state: "failed", error: event.error }),
         true,
       );
-    case "conversationArchived":
+    case "conversationArchived": {
+      const conversation = conversationIn(state, event.conversationId);
       return withConversation(state, {
-        ...conversationIn(state, event.conversationId),
+        ...conversation,
+        messages: conversation.messages.map(stoppingReply),
+        status: "idle",
         lifecycle: "archived",
       });
+    }
     case "conversationUnarchived":
       return withConversation(state, {
         ...conversationIn(state, event.conversationId),

@@ -80,7 +80,7 @@ export interface ConversationsStore {
   readonly send: (id: string, text: string) => boolean;
   /** Stops the Reply in progress, keeping what it said so far. */
   readonly stop: (id: string) => void;
-  /** Stops any Reply in progress, then Archives the Conversation. */
+  /** Archives the Conversation, which Stops any Reply in progress. */
   readonly archive: (id: string) => void;
   readonly unarchive: (id: string) => void;
 }
@@ -193,8 +193,9 @@ export function useConversationsState(
 
   const archive = useCallback(
     (id: string) => {
-      stop(id);
       fold(archiveConversation({ conversationId: id }));
+      // The reducer has already Stopped the Reply; this ends the Assistant's stream.
+      stop(id);
     },
     [fold, stop],
   );
