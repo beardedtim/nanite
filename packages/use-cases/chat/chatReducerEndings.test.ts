@@ -112,15 +112,17 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
     });
   });
   describe("archiving", () => {
-    it("archives a Conversation, keeping its Messages", () => {
-      const state = chatReducer(stateWith({ status: "idle" }), {
-        type: "conversationArchived",
-        conversationId,
-      });
+    it("archives a Conversation, keeping its Messages and any Reply that has ended", () => {
+      const finished = aReply({ outcome: { state: "finished" } });
+
+      const state = chatReducer(
+        stateWith({ status: "idle", messages: [question, finished] }),
+        { type: "conversationArchived", conversationId },
+      );
 
       expect(conversationIn(state, conversationId)).toStrictEqual({
         id: conversationId,
-        messages: [question, aReply()],
+        messages: [question, finished],
         status: "idle",
         lifecycle: "archived",
       });
@@ -156,10 +158,25 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
       });
     });
 
-    it("lets a Reply already going end after the Conversation is Archived", () => {
+    it("Stops a Reply in progress when its Conversation is Archived, keeping what it said", () => {
+      const state = chatReducer(stateWith(), {
+        type: "conversationArchived",
+        conversationId,
+      });
+
+      expect(conversationIn(state, conversationId)).toStrictEqual({
+        id: conversationId,
+        messages: [question, aReply({ outcome: { state: "stopped" } })],
+        status: "idle",
+        lifecycle: "archived",
+      });
+    });
+
+    it("ignores a Reply's late Parts and ending once its Conversation is Archived", () => {
       const state = fold(stateWith(), [
         { type: "conversationArchived", conversationId },
-        { type: "replyStopped", ...ids },
+        { type: "textDelta", ...ids, index: 0, text: ", more" },
+        { type: "replyFailed", ...ids, error: "Could not reply." },
       ]);
 
       expect(conversationIn(state, conversationId)).toStrictEqual({

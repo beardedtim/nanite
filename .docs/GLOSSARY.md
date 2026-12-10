@@ -13,7 +13,7 @@ An ordered series of **Messages** between the **User** and the **Assistant**, id
 _Avoid_: Chat (for one instance), thread, session, history
 
 **Archived**:
-The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived.
+The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived. Archiving a **Conversation** Stops any **Reply** in progress.
 _Avoid_: Closed, deleted, ended, hidden
 
 **User**:
@@ -57,5 +57,5 @@ The area beside a **Chat** where **Feature Calls** bring features in for the **U
 _Avoid_: Canvas, panel, sidebar
 
 **Stopped**:
-How a **Reply** ends when the **User** cuts it short; whatever it said so far is kept.
+How a **Reply** ends when the **User** cuts it short, directly or by Archiving its **Conversation**; whatever it said so far is kept.
 _Avoid_: Cancelled, aborted, interrupted
