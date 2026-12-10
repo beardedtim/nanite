@@ -4,7 +4,7 @@
 
 ## What this repo shows
 
-nanite is an app built with coding agents. People design the architecture and the agents work
+`nanite` is an app built with coding agents. People design the architecture and the agents work
 inside it. A change made with `verify-work` carries its own evidence, and a person checks that
 evidence instead of reading the diff.
 
@@ -23,7 +23,7 @@ evidence instead of reading the diff.
   proposes a check that would have caught it (a lint rule, a hook, a test) rather than a written
   reminder.
 
-nanite is built by Tim Roberts, who teaches this way of working at
+`nanite` is built by Tim Roberts, who teaches this way of working at
 [ProductWard](https://productward.com).
 
 ## Overview
