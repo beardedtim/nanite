@@ -39,17 +39,4 @@ Reply with: files changed, test counts before and after per touched package, the
 
 ## Process hygiene
 
-- Wrap every test or check command in `timeout` (`timeout 300 pnpm code-check`). A timeout is a failure to investigate.
-- Run tests with `vitest run`, never in watch mode. Browser runs in other worktrees pick their own free port, so parallel runs are safe.
-- To wait on a process, wait on its PID under `timeout`: `timeout 60 bash -c 'while kill -0 $PID; do sleep 2; done'`. A loop on `pgrep -f <pattern>` matches its own command line and never ends.
-- Start the dev server on your own port, in its own process group, and stop it by the group:
-
-  ```sh
-  setsid pnpm --filter @nanite/app-web exec vite --port $PORT > dev.log 2>&1 < /dev/null & PID=$!
-  timeout 60 bash -c "until curl -s -o /dev/null http://localhost:$PORT/; do sleep 1; done"
-  # ...
-  kill -- -$PID   # done when curl on the port fails
-  ```
-
-  Killing only the `pnpm` PID leaves Vite running.
-- Some screens load lazily: in a script, wait for the page's own content, not just the URL.
+Follow [Running commands](../verify-work/SKILL.md#running-commands) in `verify-work`. Run the dev server on your own port as `PORT`, as [`RECORDING.md`](../verify-work/RECORDING.md) shows, since other worktrees run theirs at the same time.

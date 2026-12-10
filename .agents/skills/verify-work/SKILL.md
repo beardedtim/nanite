@@ -13,10 +13,10 @@ Every claim you make about your work needs **evidence**: output you ran and read
 2. **Take a baseline** before the first edit. Run the bar and record the pass count, failures already present, and timings of anything you expect to change. _Done when_ the numbers are written down. Started editing already? The baseline is unverified; say so in the report.
 
 
-3. **Run the full bar** after the last edit, and again after every fix. Read the exit status of the check command itself: a pipeline reports the status of its last command, so run it unpiped or capture `$?` straight after it. _Done when_ the whole bar passes on one clean run, with no warnings.
+3. **Run the full bar** after the last edit, and again after every fix. Read the exit status of the check command itself: a pipeline reports the status of its last command, so run it unpiped or capture `$?` straight after it. Follow [Running commands](#running-commands). _Done when_ the whole bar passes on one clean run, with no warnings.
 
 
-4. **See every new or tightened test go red.** Back up the file, break the behaviour the test guards with one deliberate bug, run the test, and watch it fail. Restore from the backup and confirm with `git diff` that the file is restored. _Done when_ each test you added or tightened has gone red once. A test you cannot make go red is unverified.
+4. **See every new or tightened test go red.** Back up the file, break the behaviour the test guards with one deliberate bug, run the test, and watch it fail. Restore from the backup and confirm with `cmp` against the backup that the file is byte-identical (`git diff` shows nothing for a file git does not track yet). _Done when_ each test you added or tightened has gone red once. A test you cannot make go red is unverified.
 
 
 5. **Repeat timing-sensitive runs.** For async code, debounces, concurrency or network, run the affected suites 3–5 times. _Done when_ every run passes.
@@ -57,3 +57,11 @@ Every claim you make about your work needs **evidence**: output you ran and read
 
 
 11. **Report.** State the results against the baseline and link the evidence folder, then close with an **Unverified** section: claims backed only by reasoning, tests never seen red, paths never run. _Done when_ the Unverified section names every gap from steps 2–7, or says "none".
+
+## Running commands
+
+- Wrap every test or check command in `timeout` (`timeout 300 pnpm code-check`). A timeout is a failure to investigate.
+- Run tests with `vitest run`, never in watch mode. Parallel runs are safe: each Vitest browser run takes a free port.
+- Wait on a process by its PID, under `timeout`: `timeout 60 bash -c 'while kill -0 $PID; do sleep 2; done'`. A loop on `pgrep -f <pattern>` matches its own command line and never ends.
+- Start and stop the dev server as [`RECORDING.md`](RECORDING.md) step 1 and step 5 say.
+- Before you report, check that no process you started is still running.
