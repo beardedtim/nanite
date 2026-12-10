@@ -48,11 +48,32 @@ Each layer is tested at its own boundary, and faked only at the seam it is built
 Why: the contract and port seams are part of the architecture, so they change only when behaviour
 changes. Faking anything between them couples the test to how the layers are composed today.
 
+## Services and contract tests
+
+A service is tested at its HTTP seam, against a real database. Tests send requests to the app that
+`createApi` returns (`api.request(...)`) and assert on the status, the body, and what a later request
+reads back. Each test gets a fresh database, and the database is never faked: the SQL is the part
+most likely to break.
+
+A client adapter for a service is proven by the shared port suite (for notes,
+`describeNotesRepository`), run through a **contract test**: the adapter talks to the real service
+in-process, on a real database. The contract test also fails when the client uses a route the service
+does not offer, and when the service offers a route no client uses.
+
+These are **slow tests**. They run in Node, not Chromium, they need Docker (Testcontainers starts a
+database for the run), and they run with `pnpm test:slow`, not `pnpm test`.
+
+Why: the wire and the database are the seams a service is built on. A fake database would test our
+guess at Postgres, and a fake service would test our guess at the API, which is the very thing the
+contract test exists to check.
+
 ## Where tests live
 
 - Widgets and features: next to the unit, as `kebab-name.test.tsx`.
 - Apps: in `apps/<name>/test/`, named for what the user does (`navigation.test.tsx`), not for the
   screen that does it. A user journey often crosses screens.
+- Services: in `services/<name>/test/`, with the database helpers (`globalSetup.ts`, `database.ts`).
+- Contract tests: next to the client adapter, as `<adapter>.contract.test.ts`.
 
 ## Tooling
 
@@ -61,6 +82,8 @@ render with `vitest-browser-react`. Use `expect.element(locator)` for anything t
 asynchronously; it retries until it passes or times out.
 
 - `pnpm test` runs every package's tests. `pnpm code-check` runs them too.
+- `pnpm test:slow` runs the slow tests: each service's tests and the client adapters' contract tests,
+  in Node. It needs Docker running, and `code-check` does not run it.
 - The first run on a machine needs a browser: `pnpm --filter @nanite/app-web exec playwright install chromium`.
 
 Visual regression (`toMatchScreenshot`) is not set up yet. It will slot into the same runner.

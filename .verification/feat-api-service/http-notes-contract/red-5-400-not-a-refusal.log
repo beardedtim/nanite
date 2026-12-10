@@ -1,0 +1,56 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-5-400-not-a-refusal.bak	2026-12-10 00:47:36.912844671 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 00:47:36.912916363 -0500
+@@ -115,11 +115,6 @@
+       const valid = noteToStore(note);
+       const path = notePath(valid.id);
+       const response = await request("PUT", path, valid);
+-      if (response.status === badRequest) {
+-        throw new Error(
+-          `Note "${valid.id}" cannot be saved:\n${await errorText(response)}`,
+-        );
+-      }
+       if (!response.ok) {
+         throw await unexpected("PUT", path, response);
+       }
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (15 tests | 1 failed) 1308ms
+   ❯ httpNotesRepository (2)
+     × rejects a note the API refuses, with the API's reason 69ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  00:47:37
+   Duration  4.27s (tests 94%, import 4%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects a note the API refuses, with the API's reason
+AssertionError: expected [Function] to throw error matching /^Note "note-1" cannot be saved:\n✖ I…/u but got 'PUT /notes/note-1 failed with 400: ✖ …'
+
+- Expected:
+/^Note "note-1" cannot be saved:\n✖ Invalid UUID\n {2}→ at id$/u
+
++ Received:
+"PUT /notes/note-1 failed with 400: ✖ Invalid UUID
+  → at id"
+
+ ❯ http/httpNotesRepository.contract.test.ts:115:54
+    113|
+    114|     // Valid for every adapter, but the API takes only UUIDv7 IDs.
+    115|     await expect(notes.save(aNote({ id: "note-1" }))).rejects.toThrow(
+       |                                                      ^
+    116|       refusedId,
+    117|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

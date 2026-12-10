@@ -1,0 +1,64 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-8-dot-ids-get-delete.bak	2026-12-10 01:00:32.608191476 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 01:00:32.608313901 -0500
+@@ -113,9 +113,6 @@
+       return await read(notesSchema, path, response);
+     },
+     get: async (id) => {
+-      if (dotSegments.has(id)) {
+-        return;
+-      }
+       const path = notePath(id);
+       const response = await request("GET", path);
+       if (response.status === notFound) {
+@@ -146,9 +143,6 @@
+       }
+     },
+     delete: async (id) => {
+-      if (dotSegments.has(id)) {
+-        return;
+-      }
+       const path = notePath(id);
+       const response = await request("DELETE", path);
+       if (!response.ok) {
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 2 failed) 1643ms
+   ❯ httpNotesRepository with the IDs . and .. (4)
+     × finds nothing for . and deletes it as done 78ms
+     × finds nothing for .. and deletes it as done 76ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  01:00:32
+   Duration  4.60s (tests 95%, import 3%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for . and deletes it as done
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for .. and deletes it as done
+AssertionError: promise rejected "Error: the client uses a route the API do…" instead of resolving
+ ❯ http/httpNotesRepository.contract.test.ts:156:34
+    154|       await notes.save(aNote());
+    155|
+    156|       await expect(notes.get(id)).resolves.toBeUndefined();
+       |                                  ^
+    157|       await expect(notes.delete(id)).resolves.toBeUndefined();
+    158|       await expect(notes.list()).resolves.toStrictEqual([aNote()]);
+
+Caused by: Error: the client uses a route the API does not offer: GET /notes/
+ ❯ http/httpNotesRepository.contract.test.ts:65:13
+ ❯ request http/httpNotesRepository.ts:94:18
+ ❯ Object.get http/httpNotesRepository.ts:117:30
+ ❯ http/httpNotesRepository.contract.test.ts:156:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

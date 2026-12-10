@@ -1,0 +1,10 @@
+# Why "." and ".." cannot be encoded into a path: URL parsing treats %2E as a dot segment too (WHATWG URL).
+$ node -e '…new Request("http://api.test/notes/"+p).url…'
+"." -> http://api.test/notes/
+".." -> http://api.test/
+"%2E" -> http://api.test/notes/
+"%2E%2E" -> http://api.test/
+"%2e" -> http://api.test/notes/
+".%2E" -> http://api.test/
+"%252E" -> http://api.test/notes/%252E
+exit=0

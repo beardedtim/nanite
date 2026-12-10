@@ -1,0 +1,93 @@
+$ npx biome lint --only=style/noRestrictedImports services/api/src/planted.ts services/api/src/planted2.ts services/api/test/planted3.ts services/api/test/planted4.ts packages/adapters/storage/planted5.ts packages/adapters/http/planted6.contract.test.ts packages/adapters/http/test/planted7.ts packages/adapters/http/planted8.contract.test.ts apps/web/src/planted9.ts packages/components/planted10.ts
+apps/web/src/planted9.ts:1:32 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.
+  
+  > 1 │ import { createApi as x } from "@nanite/service-api";
+      │                                ^^^^^^^^^^^^^^^^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/adapters/http/planted8.contract.test.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━
+
+  × Serving HTTP belongs to services. A contract test reaches the API through createApi from @nanite/service-api.
+  
+  > 1 │ import { Hono as x } from "hono";
+      │                           ^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/adapters/storage/planted5.ts:1:15 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.
+  
+  > 1 │ import x from "postgres";
+      │               ^^^^^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/components/planted10.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.
+  
+  > 1 │ import { Hono as x } from "hono";
+      │                           ^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+services/api/src/planted.ts:1:25 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.
+  
+  > 1 │ import { cn as x } from "@nanite/lib";
+      │                         ^^^^^^^^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+services/api/src/planted2.ts:1:39 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Testcontainers is for a service's slow tests, under test/.
+  
+  > 1 │ import { GenericContainer as x } from "testcontainers";
+      │                                       ^^^^^^^^^^^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+services/api/test/planted4.ts:1:15 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × a service is standalone and has no UI. React and UI libraries belong to components and above.
+  
+  > 1 │ import x from "react";
+      │               ^^^^^^^
+    2 │ export const planted = x;
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+Checked 10 files in 4ms. No fixes applied.
+Found 7 errors.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+exit=1

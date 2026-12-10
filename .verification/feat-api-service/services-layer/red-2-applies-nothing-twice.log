@@ -1,0 +1,49 @@
+# Break in services/api/src/migrate.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-2-applies-nothing-twice.bak	2026-12-09 23:59:33.491395208 -0500
++++ /home/mothew/Projects/nanite/.worktrees/services-layer/services/api/src/migrate.ts	2026-12-09 23:59:33.491473542 -0500
+@@ -37,7 +37,7 @@
+     .toSorted();
+ 
+   const applied: string[] = [];
+-  for (const name of files.filter((file) => !done.has(file))) {
++  for (const name of files) {
+     // biome-ignore lint/performance/noAwaitInLoops: migrations apply one after another, in order.
+     await apply(sql, name);
+     applied.push(name);
+
+# $ pnpm exec vitest run -t "applies nothing the second time"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/services/api
+
+ ❯ test/migrate.test.ts (3 tests | 1 failed | 2 skipped) 108ms
+   ❯ migrate (3)
+     × applies nothing the second time 107ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 3 skipped (4)
+   Start at  23:59:33
+   Duration  3.43s (tests 68%, import 24%, transform 5%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/migrate.test.ts > migrate > applies nothing the second time
+PostgresError: relation "notes" already exists
+ ❯ src/migrate.ts:16:5
+     14|   const migration = await readFile(join(migrationsDirectory, name), "u…
+     15|   await sql.begin(async (transaction) => {
+     16|     await transaction.unsafe(migration);
+       |     ^
+     17|     await transaction`insert into schema_migrations (name) values (${n…
+     18|   });
+ ❯ scope ../../node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/src/index.js:297:18
+ ❯ transaction ../../node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/src/index.js:257:14
+ ❯ apply src/migrate.ts:15:3
+ ❯ migrate src/migrate.ts:42:5
+ ❯ test/migrate.test.ts:27:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

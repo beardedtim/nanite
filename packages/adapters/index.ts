@@ -1,3 +1,5 @@
+export type { HttpNotesOptions } from "./http/httpNotesRepository";
+export { createHttpNotesRepository } from "./http/httpNotesRepository";
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
 export type { Script, ScriptStep } from "./memory/scriptedAssistant";
 export {

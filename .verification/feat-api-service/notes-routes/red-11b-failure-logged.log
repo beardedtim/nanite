@@ -1,0 +1,55 @@
+# Break in services/api/src/api.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-11b-failure-logged.bak	2026-12-10 00:33:41.281227638 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/api.ts	2026-12-10 00:33:41.281319277 -0500
+@@ -24,7 +24,6 @@
+     context.json({ error: "No such route." }, notFound),
+   );
+   app.onError((cause, context) => {
+-    dependencies.log("Request failed", cause);
+     return context.json({ error: "Something went wrong." }, failed);
+   });
+   app.route("/notes", notesRoutes(dependencies.sql));
+
+# $ pnpm exec vitest run test/notes.test.ts -t "answers a failure with a plain message, and logs the cause"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 104ms
+   ❯ the notes API (11)
+     × answers a failure with a plain message, and logs the cause 103ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:33:41
+   Duration  3.00s (tests 62%, import 32%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > answers a failure with a plain message, and logs the cause
+AssertionError: expected [] to strictly equal [ { message: 'Request failed', …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "cause": Any<Error>,
+-     "message": "Request failed",
+-   },
+- ]
++ []
+
+ ❯ test/notes.test.ts:183:20
+    181|       error: "Something went wrong.",
+    182|     });
+    183|     expect(logged).toStrictEqual([
+       |                    ^
+    184|       { message: "Request failed", cause: expect.any(Error) },
+    185|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

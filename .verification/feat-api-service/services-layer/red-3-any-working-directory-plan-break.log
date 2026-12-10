@@ -1,0 +1,45 @@
+# Break in services/api/src/migrate.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-3-any-working-directory-plan-break.bak	2026-12-10 00:08:52.749015884 -0500
++++ /home/mothew/Projects/nanite/.worktrees/services-layer/services/api/src/migrate.ts	2026-12-10 00:08:52.749105920 -0500
+@@ -4,7 +4,7 @@
+ 
+ // Found from this file, not the working directory, so the service can start
+ // from anywhere.
+-const migrationsDirectory = join(import.meta.dirname, "..", "migrations");
++const migrationsDirectory = join(process.cwd(), "migrations");
+ 
+ interface Applied {
+   readonly name: string;
+
+# $ pnpm exec vitest run -t "finds its migrations from any working directory"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/services/api
+
+ ❯ test/migrate.test.ts (3 tests | 1 failed | 2 skipped) 95ms
+   ❯ migrate (3)
+     × finds its migrations from any working directory 94ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 3 skipped (4)
+   Start at  00:08:53
+   Duration  3.03s (tests 67%, import 26%, worker 3%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/migrate.test.ts > migrate > finds its migrations from any working directory
+Error: ENOENT: no such file or directory, scandir '/tmp/migrations'
+ ❯ Module.migrate src/migrate.ts:35:18
+     33|   const rows = await sql<Applied[]>`select name from schema_migrations…
+     34|   const done = new Set(rows.map((row) => row.name));
+     35|   const files = (await readdir(migrationsDirectory))
+       |                  ^
+     36|     .filter((file) => file.endsWith(".sql"))
+     37|     .toSorted();
+ ❯ test/migrate.test.ts:45:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
