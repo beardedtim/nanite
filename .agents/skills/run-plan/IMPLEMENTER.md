@@ -17,7 +17,7 @@ All of these hold, in this order:
 1. Every behaviour the node asks for is built, with tests at its seam (`.docs/TESTING.md`).
 2. Every new or tightened test has gone **red** once: break the behaviour it guards with one deliberate bug, watch the test fail, restore, and confirm the file is byte-identical. Do this per behaviour, not per `it`.
 3. Timing-sensitive suites (streams, aborts, waits, scrolling) pass 3–5 runs in a row.
-4. Every evidence file below is written, then `pnpm fmt` has run, then the final `pnpm code-check` has run **last**, exiting 0 and printing no diagnostics. Nothing is written after it except its own log. (`.verification/` is checked by Prettier and Biome.)
+4. `pnpm fmt` has run, then the final `pnpm code-check` has run **last**, after your last code change, exiting 0 and printing no diagnostics.
 
 ## Evidence: `.verification/<feature branch>/<node id>/`
 

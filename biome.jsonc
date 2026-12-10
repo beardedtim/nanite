@@ -7,6 +7,8 @@
   },
   "files": {
     "ignoreUnknown": true,
+    // Verification evidence (logs, recording scripts, reviews) is not code.
+    "includes": ["**", "!**/.verification"],
   },
   // Prettier formats and Biome lints, so the two never disagree.
   "formatter": {

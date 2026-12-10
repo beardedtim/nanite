@@ -4,3 +4,6 @@ skills-lock.json
 
 # Third-party skill files we don't own.
 .agents/
+
+# Verification evidence (logs, recording scripts, reviews) is not code.
+.verification/

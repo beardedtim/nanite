@@ -16,7 +16,7 @@ Run the check command yourself in the worktree (`timeout 300 pnpm code-check`, u
 
 ## Output
 
-Write `REVIEW-<round>.md` in the node's evidence folder, run `pnpm exec prettier --write` on it, and confirm `pnpm check:fmt` still passes. Reply with the same content:
+Write `REVIEW-<round>.md` in the node's evidence folder, and reply with the same content:
 
 - A verdict line: `VERDICT: APPROVE` or `VERDICT: CHANGES REQUESTED`.
 - Findings ranked `blocker`, `should-fix` or `nit`, each with `file:line`, the defect, and a concrete failure scenario. Nits alone do not block approval.
