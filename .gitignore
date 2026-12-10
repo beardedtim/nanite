@@ -165,3 +165,6 @@ vite.config.ts.timestamp-*
 
 # Agent worktrees (run-plan skill)
 .worktrees/
+
+# Verification evidence keeps its logs (verify-work).
+!.verification/**/*.log
