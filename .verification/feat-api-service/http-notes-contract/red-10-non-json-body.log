@@ -1,0 +1,53 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-10-non-json-body.bak	2026-12-10 01:00:43.758180520 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 01:00:43.758271868 -0500
+@@ -41,11 +41,7 @@
+ ): Promise<z.output<Schema>> {
+   const cannotRead = `GET ${path} sent what this app cannot read as notes`;
+   let body: unknown;
+-  try {
+-    body = await response.json();
+-  } catch (cause) {
+-    throw new Error(`${cannotRead}: the body is not JSON.`, { cause });
+-  }
++  body = await response.json();
+   const parsed = schema.safeParse(body);
+   if (!parsed.success) {
+     throw new Error(`${cannotRead}:\n${z.prettifyError(parsed.error)}`, {
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 1 failed) 1796ms
+   ❯ httpNotesRepository when the API answers 200 with a body that is not JSON (1)
+     × rejects with its own message 4ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  01:00:44
+   Duration  4.76s (tests 96%, import 3%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository when the API answers 200 with a body that is not JSON > rejects with its own message
+AssertionError: expected [Function] to throw error including 'GET /notes sent what this app cannot …' but got 'Unexpected token \'<\', "<html>" is n…'
+
+Expected: "GET /notes sent what this app cannot read as notes: the body is not JSON."
+Received: "Unexpected token '<', "<html>" is not valid JSON"
+
+ ❯ http/httpNotesRepository.contract.test.ts:183:31
+    181|     });
+    182|
+    183|     await expect(notes.list()).rejects.toThrow(
+       |                               ^
+    184|       "GET /notes sent what this app cannot read as notes: the body is…
+    185|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

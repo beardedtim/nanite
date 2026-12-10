@@ -1,0 +1,99 @@
+# Break in packages/adapters/http/httpNotesRepository.contract.test.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-7-failing-on-log.bak	2026-12-10 00:47:47.333857462 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.contract.test.ts	2026-12-10 00:47:47.333962025 -0500
+@@ -124,7 +124,7 @@
+     const notes = createHttpNotesRepository({
+       baseUrl: "http://api.test/",
+       fetch: recording(
+-        createApi({ sql, log: (message) => logged.push(message) }),
++        createApi({ sql, log: failingOnLog() }),
+         offered,
+         used,
+       ),
+@@ -133,7 +133,7 @@
+     await expect(notes.list()).rejects.toThrow(
+       "GET /notes failed with 500: Something went wrong.",
+     );
+-    expect(logged).toStrictEqual(["Request failed"]);
++    expect(logged).toStrictEqual([]);
+   });
+ });
+ 
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (15 tests | 1 failed) 1342ms
+   ❯ httpNotesRepository (2)
+     × rejects with the status and the API's error when the API fails 123ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  00:47:47
+   Duration  4.29s (tests 94%, import 4%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects with the status and the API's error when the API fails
+Error: the API logged 1 failure(s)
+ ❯ http/httpNotesRepository.contract.test.ts:79:13
+     77|   onTestFinished(() => {
+     78|     if (causes.length > 0) {
+     79|       throw new Error(`the API logged ${causes.length} failure(s)`, {
+       |             ^
+     80|         cause: causes,
+     81|       });
+
+{
+  '0': {
+    stack: 'Error: write CONNECTION_ENDED localhost:32917\n' +
+      '    at async listNotes (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/store.ts:39:16)\n' +
+      '    at async Array.<anonymous> (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/routes.ts:19:19)\n' +
+      '    at async /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.contract.test.ts:69:12\n' +
+      '    at async request (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts:81:12)\n' +
+      '    at async Object.list (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts:96:24)\n' +
+      '    at async /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.contract.test.ts:133:5\n' +
+      '    at async file:///home/mothew/Projects/nanite/.worktrees/http-notes-contract/node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20',
+    message: 'write CONNECTION_ENDED localhost:32917',
+    code: 'CONNECTION_ENDED',
+    errno: 'CONNECTION_ENDED',
+    address: 'localhost',
+    port: 32917,
+    query: '\n' +
+      '    select id, title, body,\n' +
+      '      created_at as "createdAt", updated_at as "updatedAt",\n' +
+      '      unknown_fields as "unknownFields"\n' +
+      '    from notes\n' +
+      '  ',
+    parameters: [],
+    args: [],
+    types: [],
+    constructor: 'Function<Error>',
+    name: 'Error',
+    toString: 'Function<toString>'
+  },
+  name: 'Caused by',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { '0': { stack: 'Error: write CONNECTION_ENDED localhost:32917
+    at async listNotes (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/store.ts:39:16)
+    at async Array.<anonymous> (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/routes.ts:19:19)
+    at async /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.contract.test.ts:69:12
+    at async request (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts:81:12)
+    at async Object.list (/home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts:96:24)
+    at async /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.contract.test.ts:133:5
+    at async file:///home/mothew/Projects/nanite/.worktrees/http-notes-contract/node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20', message: 'write CONNECTION_ENDED localhost:32917', code: 'CONNECTION_ENDED', errno: 'CONNECTION_ENDED', address: 'localhost', port: 32917, query: '
+    select id, title, body,
+      created_at as "createdAt", updated_at as "updatedAt",
+      unknown_fields as "unknownFields"
+    from notes
+  ', parameters: [], args: [], types: [], constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.contract.test.ts: (nothing)

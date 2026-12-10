@@ -1,0 +1,68 @@
+## step 1
+exit=0
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > lists nothing before any note is saved 109ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > gives back a saved note by its ID 88ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > lists every saved note 90ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > finds nothing for an unknown ID 146ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > replaces the note with the same ID instead of adding another 85ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID 89ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > treats deleting an unknown ID as done 140ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > refuses to save a note without an ID and keeps what was stored 84ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 82ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > keeps a note as it was saved when the caller later changes it 140ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > keeps its notes as stored when a caller changes one it read 82ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > shares no part of a stored note with callers, nested fields included 88ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects a note the API refuses, with the API's reason 65ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects with the status and the API's error when the API fails 114ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for . and deletes it as done 76ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for .. and deletes it as done 82ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID . 120ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID .. 67ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository when the API answers 200 with a body that is not JSON > rejects with its own message 0ms
+✓ |contract| http/httpNotesRepository.contract.test.ts > the API and its clients > offers no route that no client adapter uses 0ms
+Tests  20 passed (20)
+## step 2
+exit=0
+24
+      Tests  67 passed (67)
+0
+## step 3
+ Container nanite-api-database-1 Healthy 
+Applied migrations: 0001_notes.sql.
+Listening on http://localhost:5203
+## step 4
+API: http://localhost:5203; new ID: 01a25e8f-84e8-75f4-81da-e1c204b1dcaf
+save(note) -> undefined
+get(id) -> {"id":"01a25e8f-84e8-75f4-81da-e1c204b1dcaf","title":"Groceries","body":"- milk","createdAt":"2026-12-10T06:06:33.704Z","updatedAt":"2026-12-10T06:06:33.704Z","pinned":true}
+list() holds it -> true
+get('missing') -> undefined
+save({ id: 'note-1' }) -> rejected: Note "note-1" cannot be saved:
+✖ Invalid UUID
+  → at id
+save({ id: '' }) -> rejected: Note "" cannot be saved:
+✖ Too small: expected string to have >=1 characters
+  → at id
+delete(id) -> undefined
+get(id) after delete -> undefined
+delete(id) again -> undefined
+exit=0
+## step 5
+API: http://localhost:5203; new ID: 01a25e8f-880e-7058-a9a8-c4f6e97a9fd7
+save(note) -> rejected: fetch failed
+get(id) -> rejected: fetch failed
+list() holds it -> rejected: fetch failed
+get('missing') -> rejected: fetch failed
+save({ id: 'note-1' }) -> rejected: fetch failed
+save({ id: '' }) -> rejected: Note "" cannot be saved:
+✖ Too small: expected string to have >=1 characters
+  → at id
+delete(id) -> rejected: fetch failed
+get(id) after delete -> rejected: fetch failed
+delete(id) again -> rejected: fetch failed
+exit=0
+## step 6
+ Container nanite-api-database-1 Removed 
+ Volume nanite-api_database Removed 
+ Network nanite-api_default Removed 
+## step 12
+(end step 12)

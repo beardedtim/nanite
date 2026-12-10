@@ -1,0 +1,69 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-3-get-rejects-on-404.bak	2026-12-10 00:47:26.394201640 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 00:47:26.394288640 -0500
+@@ -102,9 +102,6 @@
+     get: async (id) => {
+       const path = notePath(id);
+       const response = await request("GET", path);
+-      if (response.status === notFound) {
+-        return;
+-      }
+       if (!response.ok) {
+         throw await unexpected("GET", path, response);
+       }
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (15 tests | 2 failed) 1293ms
+   ❯ httpNotesRepository (NotesRepository) (12)
+     × finds nothing for an unknown ID 139ms
+     × deletes only the note with the given ID 72ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  00:47:26
+   Duration  4.26s (tests 94%, import 4%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > finds nothing for an unknown ID
+AssertionError: promise rejected "Error: GET /notes/missing failed with 404…" instead of resolving
+ ❯ shared/notesRepositorySuite.ts:56:46
+     54|       await repository.save(aNote({ id: noteA }));
+     55|
+     56|       await expect(repository.get("missing")).resolves.toBeUndefined();
+       |                                              ^
+     57|     });
+     58|
+
+Caused by: Error: GET /notes/missing failed with 404: No such note.
+ ❯ unexpected http/httpNotesRepository.ts:26:10
+ ❯ Object.get http/httpNotesRepository.ts:106:15
+ ❯ shared/notesRepositorySuite.ts:56:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID
+AssertionError: promise rejected "Error: GET /notes/019b0a3e-7000-7a2b-8c3d…" instead of resolving
+ ❯ shared/notesRepositorySuite.ts:82:42
+     80|
+     81|       await expect(repository.list()).resolves.toStrictEqual([kept]);
+     82|       await expect(repository.get(noteB)).resolves.toBeUndefined();
+       |                                          ^
+     83|     });
+     84|
+
+Caused by: Error: GET /notes/019b0a3e-7000-7a2b-8c3d-4e5f60718294 failed with 404: No such note.
+ ❯ unexpected http/httpNotesRepository.ts:26:10
+ ❯ Object.get http/httpNotesRepository.ts:106:15
+ ❯ shared/notesRepositorySuite.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

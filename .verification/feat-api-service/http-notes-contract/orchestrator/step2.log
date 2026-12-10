@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ✓ |browser (chromium)| system/clock.test.ts > systemClock > tells the current time as a UTC ISO 8601 string 1ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > gives a different lowercase UUIDv7 every time 3ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > starts with the millisecond it was drawn in 1ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > sorts IDs drawn in later milliseconds after earlier ones 2ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > says its text in one text Part, then finishes 2ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > splits text into deltas of chunkSize characters 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > streams consecutive says into the same Part 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > finishes with no Part when it says nothing 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > gives the script the Conversation it is replying to 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > fails with the scripted message after what it said before 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > fails before saying anything when a step is invalid 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > refuses a wait longer than a timer can last 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > says nothing when the signal has already aborted 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > stops between deltas once the signal aborts 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > waits the scripted time before saying more 5ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a wait at once when the signal aborts, leaving nothing behind 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > never finishes a hang until the signal aborts 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a hang that starts after an abort landing as a wait ends 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a wait that starts after an abort landing as a wait ends 5ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > lists nothing before any note is saved 2ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > gives back a saved note by its ID 2ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > lists every saved note 4ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > finds nothing for an unknown ID 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > replaces the note with the same ID instead of adding another 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > deletes only the note with the given ID 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > treats deleting an unknown ID as done 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note without an ID and keeps what was stored 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > keeps a note as it was saved when the caller later changes it 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > keeps its notes as stored when a caller changes one it read 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > shares no part of a stored note with callers, nested fields included 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > keeps notes for a later visit 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > stores each note under nanite:notes:<id> as version 1 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > uses the storage and prefix it is given 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > ignores keys that do not start with the prefix 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > leaves other notes' stored entries exactly as they were when saving 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > keeps fields it does not know when a note is read and saved back 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > refuses an empty prefix 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > rejects every call when storage is blocked 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > rejects getting it with an error naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > rejects getting it with an error naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > rejects getting it with an error naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > rejects getting it with an error naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > lists nothing before any note is saved 2ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > gives back a saved note by its ID 1ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > lists every saved note 3ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > finds nothing for an unknown ID 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > replaces the note with the same ID instead of adding another 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > deletes only the note with the given ID 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > treats deleting an unknown ID as done 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note without an ID and keeps what was stored 1ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > keeps a note as it was saved when the caller later changes it 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > keeps its notes as stored when a caller changes one it read 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > shares no part of a stored note with callers, nested fields included 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > createInMemoryNotesRepository > starts with the notes it is seeded with 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > createInMemoryNotesRepository > refuses an invalid seed note 0ms
+ ✓ |browser (chromium)| memory/echoScript.test.ts > echoScript > streams the User's last Message back word by word 17ms
+ ✓ |browser (chromium)| memory/echoScript.test.ts > echoScript > waits between words 13ms
+
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+   Start at  01:06:28
+   Duration  683ms (worker 85%, import 13%, tests 3%)
+

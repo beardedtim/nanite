@@ -1,0 +1,89 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite/.worktrees/http-notes-contract
+> pnpm --recursive test:slow
+
+Scope: 7 of 8 workspace projects
+services/api test:slow$ vitest run
+services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api
+services/api test:slow: ⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+services/api test:slow: Vitest caught 1 unhandled error during the test run.
+services/api test:slow: This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+services/api test:slow: ⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+services/api test:slow: Error: pnpm test:slow needs Docker running (the slow tests use a real ParadeDB database).
+services/api test:slow:  ❯ requireDocker test/globalSetup.ts:26:11
+services/api test:slow:      24|   } catch {
+services/api test:slow:      25|     // biome-ignore lint/style/useErrorCause: the `docker info` output…
+services/api test:slow:      26|     throw new Error(
+services/api test:slow:        |           ^
+services/api test:slow:      27|       "pnpm test:slow needs Docker running (the slow tests use a real …
+services/api test:slow:      28|     );
+services/api test:slow:  ❯ Object.setup test/globalSetup.ts:39:3
+services/api test:slow:  ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+services/api test:slow:  ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+services/api test:slow:  ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+services/api test:slow:  ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+services/api test:slow:  ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+services/api test:slow:  ❯ startVitest ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14855:8
+services/api test:slow:  ❯ start ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:2387:15
+services/api test:slow:  ❯ CAC.run ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:2363:2
+services/api test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+services/api test:slow:  Test Files  no tests
+services/api test:slow:       Tests  no tests
+services/api test:slow:      Errors  1 error
+services/api test:slow:    Start at  00:51:30
+services/api test:slow:    Duration  208ms
+services/api test:slow: Failed
+/home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/service-api@0.0.0 test:slow: `vitest run`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+seconds=0
+
+# The recursive run stops at services/api; the adapters contract project on its own:
+$ DOCKER_HOST=unix:///nonexistent pnpm --filter @nanite/adapters test:slow
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: pnpm test:slow needs Docker running (the slow tests use a real ParadeDB database).
+ ❯ requireDocker http/test/globalSetup.ts:29:11
+     27|   } catch {
+     28|     // biome-ignore lint/style/useErrorCause: the `docker info` output…
+     29|     throw new Error(
+       |           ^
+     30|       "pnpm test:slow needs Docker running (the slow tests use a real …
+     31|     );
+ ❯ Object.setup http/test/globalSetup.ts:43:3
+ ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+ ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+ ❯ startVitest ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14855:8
+ ❯ start ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:2387:15
+ ❯ CAC.run ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:2363:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  00:51:35
+   Duration  245ms
+
+/home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/adapters@0.0.0 test:slow: `vitest run --project contract`
+Exit status 1
+exit=1
+seconds=1

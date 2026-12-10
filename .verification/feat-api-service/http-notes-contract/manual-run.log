@@ -1,0 +1,60 @@
+$ docker compose -f services/api/compose.yaml up -d --wait
+ Network nanite-api_default Creating 
+ Volume nanite-api_database Creating 
+ Volume nanite-api_database Created 
+ Network nanite-api_default Created 
+ Container nanite-api-database-1 Creating 
+ Container nanite-api-database-1 Created 
+ Container nanite-api-database-1 Starting 
+ Container nanite-api-database-1 Started 
+ Container nanite-api-database-1 Waiting 
+ Container nanite-api-database-1 Healthy 
+exit=0
+
+# Step 4: API running on 5203
+$ pnpm --dir services/api exec tsx "$PWD/.verification/feat-api-service/http-notes-contract/drive-adapter.mts"
+API: http://localhost:5203; new ID: 01a25e8a-80c2-7586-9366-b1ddaefa7310
+save(note) -> undefined
+get(id) -> {"id":"01a25e8a-80c2-7586-9366-b1ddaefa7310","title":"Groceries","body":"- milk","createdAt":"2026-12-10T06:01:04.962Z","updatedAt":"2026-12-10T06:01:04.962Z","pinned":true}
+list() holds it -> true
+get('missing') -> undefined
+save({ id: 'note-1' }) -> rejected: Note "note-1" cannot be saved:
+✖ Invalid UUID
+  → at id
+save({ id: '' }) -> rejected: Note "" cannot be saved:
+✖ Too small: expected string to have >=1 characters
+  → at id
+delete(id) -> undefined
+get(id) after delete -> undefined
+delete(id) again -> undefined
+exit=0
+
+# Step 5: API stopped (process group killed); curl on the port:
+http=000
+curl exit=7
+$ pnpm --dir services/api exec tsx "$PWD/.verification/feat-api-service/http-notes-contract/drive-adapter.mts"
+API: http://localhost:5203; new ID: 01a25e8a-820d-7096-8cb8-6bbc417157d2
+save(note) -> rejected: fetch failed
+get(id) -> rejected: fetch failed
+list() holds it -> rejected: fetch failed
+get('missing') -> rejected: fetch failed
+save({ id: 'note-1' }) -> rejected: fetch failed
+save({ id: '' }) -> rejected: Note "" cannot be saved:
+✖ Too small: expected string to have >=1 characters
+  → at id
+delete(id) -> rejected: fetch failed
+get(id) after delete -> rejected: fetch failed
+delete(id) again -> rejected: fetch failed
+exit=0
+
+# Step 6
+$ docker compose -f services/api/compose.yaml down -v
+ Container nanite-api-database-1 Stopping 
+ Container nanite-api-database-1 Stopped 
+ Container nanite-api-database-1 Removing 
+ Container nanite-api-database-1 Removed 
+ Volume nanite-api_database Removing 
+ Network nanite-api_default Removing 
+ Volume nanite-api_database Removed 
+ Network nanite-api_default Removed 
+exit=0

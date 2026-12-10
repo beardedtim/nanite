@@ -1,0 +1,52 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-4-save-skips-noteToStore.bak	2026-12-10 00:47:31.552468776 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 00:47:31.552553352 -0500
+@@ -112,7 +112,7 @@
+     },
+     save: async (note) => {
+       // Refused here, before any request: an empty ID would become `PUT /notes/`.
+-      const valid = noteToStore(note);
++      const valid = note;
+       const path = notePath(valid.id);
+       const response = await request("PUT", path, valid);
+       if (response.status === badRequest) {
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (15 tests | 1 failed) 1480ms
+   ❯ httpNotesRepository (NotesRepository) (12)
+     × refuses to save a note without an ID and keeps what was stored 84ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  00:47:31
+   Duration  4.45s (tests 95%, import 4%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > refuses to save a note without an ID and keeps what was stored
+AssertionError: expected [Function] to throw error matching /cannot be saved/u but got 'the client uses a route the API does …'
+
+- Expected:
+/cannot be saved/u
+
++ Received:
+"the client uses a route the API does not offer: PUT /notes/"
+
+ ❯ shared/notesRepositorySuite.ts:104:50
+    102|         await repository.save(kept);
+    103|
+    104|         await expect(repository.save(aNote(bad))).rejects.toThrow(
+       |                                                  ^
+    105|           cannotBeSaved,
+    106|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

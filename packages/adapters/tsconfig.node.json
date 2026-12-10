@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The contract tests run in Node: Node's globals, and no DOM.
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["**/*.contract.test.ts", "http/test"],
+  "exclude": ["node_modules"]
+}
