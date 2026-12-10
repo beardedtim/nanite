@@ -209,8 +209,14 @@ The domain: how the business delivers value. It defines the shapes every other l
   }
   ```
 
-  Callers cancel by calling `return()` on the generator or through an `AbortSignal` passed in the
-  ports.
+  An effectful use-case **never throws** from its own work: every failure, expected or not, is
+  reported as an event, and the generator still returns its result. Apps therefore consume events
+  with `next()` and no `catch`. (A `throw()` the caller delivers into the generator is covered only
+  where the use-case says so.)
+
+  Callers cancel through an `AbortSignal` passed in the ports, and the use-case then ends with its
+  own event. A use-case that takes no signal cannot be cancelled. Calling `return()` on the
+  generator abandons it without that event and may leave state mid-operation.
 
   When the caller must know at once whether an action was accepted (for example, to clear an input
   only when a Message was sent), split the use-case in two. A synchronous `prepareXxx` checks the
