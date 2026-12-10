@@ -21,29 +21,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { drain } from "./drain";
 import { createSerialQueue } from "./serialQueue";
-
-type Dispatch = (event: NotesEvent) => void;
-
-// The use-cases report their own failures as events; this covers one that
-// throws anyway, so the user still hears about it.
-const unexpectedFailure: NotesEvent = {
-  type: "notesFailed",
-  message: "Something went wrong with your notes.",
-};
-
-/** Folds every event through `dispatch`, then resolves the return value. */
-async function drain<Result>(
-  events: AsyncGenerator<NotesEvent, Result>,
-  dispatch: Dispatch,
-): Promise<Result> {
-  const step = await events.next();
-  if (step.done === true) {
-    return step.value;
-  }
-  dispatch(step.value);
-  return drain(events, dispatch);
-}
 
 /** The adapters the notes use-cases run on. */
 export interface NotesAdapters {
@@ -92,23 +71,15 @@ export function useNotesState(adapters: NotesAdapters): NotesStore {
 
   /** Runs one use-case to its end. Call only from inside the queue. */
   const runNow = useCallback(
-    async <Result>(
+    <Result>(
       start: () => AsyncGenerator<NotesEvent, Result>,
-      fallback: Result,
-    ): Promise<Result> => {
-      try {
-        return await drain(start(), dispatch);
-      } catch {
-        dispatch(unexpectedFailure);
-        return fallback;
-      }
-    },
+    ): Promise<Result> => drain(start(), dispatch),
     [],
   );
 
   /** Loads the notes. Call only from inside the queue. */
   const loadNow = useCallback(async (): Promise<boolean> => {
-    const notes = await runNow(() => loadNotes({}, ports), undefined);
+    const notes = await runNow(() => loadNotes({}, ports));
     if (notes === undefined) {
       return false;
     }
@@ -126,7 +97,7 @@ export function useNotesState(adapters: NotesAdapters): NotesStore {
         if (!(loaded.current || (await loadNow()))) {
           return fallback;
         }
-        return runNow(start, fallback);
+        return runNow(start);
       }),
     [enqueue, loadNow, runNow],
   );

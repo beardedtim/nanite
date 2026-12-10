@@ -1,0 +1,60 @@
+=== run 1 ===
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  23:04:02
+   Duration  4.24s (tests 42%, import 42%, worker 15%)
+
+run 1 exit=0
+=== run 2 ===
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  23:04:07
+   Duration  4.12s (tests 43%, import 41%, worker 17%)
+
+run 2 exit=0
+=== run 3 ===
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  23:04:12
+   Duration  4.19s (import 42%, tests 42%, worker 16%)
+
+run 3 exit=0
+=== run 4 ===
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  23:04:17
+   Duration  4.15s (tests 43%, import 42%, worker 16%)
+
+run 4 exit=0
+=== run 5 ===
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  23:04:21
+   Duration  4.16s (tests 43%, import 42%, worker 16%)
+
+run 5 exit=0
