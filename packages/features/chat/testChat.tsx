@@ -1,0 +1,85 @@
+import { Box } from "@chakra-ui/react";
+import { UiProvider } from "@nanite/components";
+import type {
+  AssistantMessage,
+  Message,
+  ReplyOutcome,
+  UserMessage,
+} from "@nanite/use-cases";
+import { Chat } from "./Chat";
+import { type ChatContract, ChatContext } from "./ChatContext";
+
+// Test support, not exported from the package.
+
+const createdAt = "2026-12-09T10:00:00.000Z";
+
+/** What the feature asked its parent to do, in order. */
+export type ChatCall = readonly ["send", string] | readonly ["stop"];
+
+export function fromUser(id: string, markdown: string): UserMessage {
+  return {
+    id,
+    role: "user",
+    parts: [{ kind: "text", text: markdown }],
+    createdAt,
+  };
+}
+
+export function fromAssistant(
+  id: string,
+  markdown: string,
+  outcome: ReplyOutcome = { state: "finished" },
+): AssistantMessage {
+  return {
+    id,
+    role: "assistant",
+    parts: [{ kind: "text", text: markdown }],
+    createdAt,
+    outcome,
+  };
+}
+
+/** A Conversation long enough to scroll in `chatHeightPx`. */
+export function longConversation(count = 12): Message[] {
+  return Array.from({ length: count }, (_, index) =>
+    index % 2 === 0
+      ? fromUser(`m${index}`, `Question ${index}`)
+      : fromAssistant(`m${index}`, `Answer ${index}\n\nWith a second line.`),
+  );
+}
+
+/** The height the parent gives Chat in tests. */
+export const chatHeightPx = 400;
+
+/**
+ * Chat under a fake parent, which `overrides` can adjust. It records what
+ * Chat asks it to do into `calls`; `send` accepts unless `accepts` is false.
+ */
+export function chatWith(
+  calls: ChatCall[],
+  overrides: Partial<ChatContract> = {},
+  accepts = true,
+) {
+  const contract: ChatContract = {
+    messages: [],
+    status: "idle",
+    lifecycle: "active",
+    send: (text) => {
+      calls.push(["send", text]);
+      return accepts;
+    },
+    stop: () => {
+      calls.push(["stop"]);
+    },
+    ...overrides,
+  };
+  return (
+    <UiProvider>
+      <Box height={`${chatHeightPx}px`}>
+        <ChatContext value={contract}>
+          <Chat />
+        </ChatContext>
+      </Box>
+    </UiProvider>
+  );
+}

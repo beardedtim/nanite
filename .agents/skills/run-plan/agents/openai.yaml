@@ -1,0 +1,5 @@
+interface:
+  display_name: "Run Plan"
+  short_description: "Carry out a plan as a DAG of work in parallel worktrees, verifying and merging each node by hand."
+policy:
+  allow_implicit_invocation: false

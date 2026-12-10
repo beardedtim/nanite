@@ -10,13 +10,3 @@ export interface NotesRepository {
   /** Removes the note. Removing a missing ID is not an error. */
   readonly delete: (id: string) => Promise<void>;
 }
-
-/** The current time, as a UTC ISO 8601 string. A port so tests can fix it. */
-export interface Clock {
-  readonly now: () => string;
-}
-
-/** Fresh, unique note IDs. A port so tests get predictable ones. */
-export interface IdGenerator {
-  readonly next: () => string;
-}

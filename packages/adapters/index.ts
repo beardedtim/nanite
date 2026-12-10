@@ -1,4 +1,11 @@
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
+export type { Script, ScriptStep } from "./memory/scriptedAssistant";
+export {
+  createScriptedAssistant,
+  echoScript,
+  echoScriptWith,
+  echoWaitMs,
+} from "./memory/scriptedAssistant";
 export type { LocalStorageNotesOptions } from "./storage/localStorageNotesRepository";
 export { createLocalStorageNotesRepository } from "./storage/localStorageNotesRepository";
 export { systemClock } from "./system/clock";

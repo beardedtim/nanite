@@ -1,0 +1,56 @@
+# Re-run after review round 1 (final source)
+=== run 1
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  19:16:52
+   Duration  555ms (worker 78%, import 18%, tests 4%)
+
+exit=0
+=== run 2
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  19:16:53
+   Duration  552ms (worker 79%, import 17%, tests 4%)
+
+exit=0
+=== run 3
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  19:16:54
+   Duration  546ms (worker 78%, import 18%, tests 4%)
+
+exit=0
+=== run 4
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  19:16:55
+   Duration  556ms (worker 78%, import 18%, tests 4%)
+
+exit=0
+=== run 5
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  19:16:56
+   Duration  533ms (worker 78%, import 18%, tests 4%)
+
+exit=0

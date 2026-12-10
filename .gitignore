@@ -162,3 +162,9 @@ vite.config.ts.timestamp-*
 
 # Vitest browser mode failure screenshots
 .vitest/
+
+# Agent worktrees (run-plan skill)
+.worktrees/
+
+# Verification evidence keeps its logs (verify-work).
+!.verification/**/*.log

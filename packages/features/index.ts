@@ -1,3 +1,6 @@
+export { Chat } from "./chat/Chat";
+export type { ChatContract } from "./chat/ChatContext";
+export { ChatContext, useChat } from "./chat/ChatContext";
 export type {
   NavigationContract,
   NavigationLink,

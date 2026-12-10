@@ -1,0 +1,14 @@
+widgets (x3), then components (x3):
+      Tests  35 passed (35)
+      Tests  35 passed (35)
+      Tests  35 passed (35)
+      Tests  34 passed (34)
+      Tests  34 passed (34)
+      Tests  34 passed (34)
+
+Review round 1 (after the lint refactor): widgets x5 (includes the timing-sensitive Stop guard tests):
+      Tests  39 passed (39)
+      Tests  39 passed (39)
+      Tests  39 passed (39)
+      Tests  39 passed (39)
+      Tests  39 passed (39)

@@ -1,3 +1,45 @@
+export type { ArchiveConversationInput } from "./chat/archiveConversation";
+export {
+  archiveConversation,
+  unarchiveConversation,
+} from "./chat/archiveConversation";
+export type { ChatState } from "./chat/chatReducer";
+export {
+  chatReducer,
+  conversationIn,
+  initialChatState,
+} from "./chat/chatReducer";
+export type {
+  AssistantMessage,
+  Conversation,
+  ConversationLifecycle,
+  ConversationStatus,
+  Message,
+  Part,
+  PartKind,
+  ReplyOutcome,
+  Role,
+  TextPart,
+  UserMessage,
+} from "./chat/conversation";
+export {
+  assistantMessageSchema,
+  conversationSchema,
+  emptyConversation,
+  messageSchema,
+  partSchema,
+  replyOutcomeSchema,
+  textPartSchema,
+  userMessageSchema,
+} from "./chat/conversation";
+export type { ChatEvent } from "./chat/events";
+export type { AssistantApi, ReplyChunk } from "./chat/ports";
+export type { SendMessageInput, SendMessagePorts } from "./chat/sendMessage";
+export {
+  replyCutOffMessage,
+  replyFailedMessage,
+  sendMessage,
+} from "./chat/sendMessage";
 export type { CreateNoteInput } from "./notes/createNote";
 export { createNote } from "./notes/createNote";
 export type { DeleteNoteInput } from "./notes/deleteNote";
@@ -13,6 +55,7 @@ export {
 } from "./notes/note";
 export type { NotesState, NotesStatus } from "./notes/notesReducer";
 export { initialNotesState, notesReducer } from "./notes/notesReducer";
-export type { Clock, IdGenerator, NotesRepository } from "./notes/ports";
+export type { NotesRepository } from "./notes/ports";
 export type { UpdateNoteInput } from "./notes/updateNote";
 export { updateNote } from "./notes/updateNote";
+export type { Clock, IdGenerator } from "./system/ports";

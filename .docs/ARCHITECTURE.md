@@ -363,6 +363,8 @@ defines what each event means.
   - Components may not import `@nanite/use-cases` at all, not even types: they stay
     domain-agnostic.
   - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
+  - `react-markdown` and `remark-gfm` may be imported only in components, so Markdown rendering
+    stays inside one wrapper.
   - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
     `@chakra-ui/*`, `@emotion/*`).
   - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`

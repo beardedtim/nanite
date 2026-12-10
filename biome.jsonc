@@ -7,6 +7,8 @@
   },
   "files": {
     "ignoreUnknown": true,
+    // Verification evidence (logs, recording scripts, reviews) is not code.
+    "includes": ["**", "!**/.verification"],
   },
   // Prettier formats and Biome lints, so the two never disagree.
   "formatter": {
@@ -176,7 +178,8 @@
     // that apply to its files.
     {
       // Every package exposes one entry point; deep imports into it are banned.
-      // The editor library stays inside one wrapper component in components.
+      // The editor and Markdown libraries stay inside wrapper components in
+      // components.
       "includes": ["apps/**", "packages/**"],
       "linter": {
         "rules": {
@@ -193,6 +196,15 @@
                     "group": ["@tiptap/**"],
                     "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
                   },
+                  {
+                    "group": [
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
+                  },
                 ],
               },
             },
@@ -201,8 +213,8 @@
       },
     },
     {
-      // Components wrap TipTap, so the TipTap ban does not apply here. They are
-      // domain-agnostic, so not even types come from use-cases.
+      // Components wrap TipTap and react-markdown, so those bans do not apply
+      // here. They are domain-agnostic, so not even types come from use-cases.
       "includes": ["packages/components/**"],
       "linter": {
         "rules": {
@@ -247,6 +259,15 @@
                     "group": ["@tiptap/**"],
                     "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
                   },
+                  {
+                    "group": [
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
+                  },
                 ],
               },
             },
@@ -277,6 +298,15 @@
                   },
                   {
                     "group": [
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
+                  },
+                  {
+                    "group": [
                       "react",
                       "react/**",
                       "react-dom",
@@ -304,11 +334,13 @@
     },
     {
       // Tooling config runs in Node and must default-export its config.
+      // The lint scripts in .biome/ run in Node too.
       "includes": [
         "**/*.config.ts",
         "**/*.config.mts",
         "**/*.config.js",
         "**/*.config.mjs",
+        ".biome/**/*.mjs",
       ],
       "linter": {
         "rules": {

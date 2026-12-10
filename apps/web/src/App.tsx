@@ -1,8 +1,14 @@
 import { UiProvider } from "@nanite/components";
-import type { Clock, IdGenerator, NotesRepository } from "@nanite/use-cases";
+import type {
+  AssistantApi,
+  Clock,
+  IdGenerator,
+  NotesRepository,
+} from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
 import { AppRoutes } from "./routes";
 import { Shell } from "./shell/Shell";
+import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
 
 interface AppProps {
@@ -15,6 +21,7 @@ interface AppProps {
 /** Every adapter the app runs its use-cases on. */
 export interface AppAdapters {
   readonly notes: NotesRepository;
+  readonly assistant: AssistantApi;
   readonly clock: Clock;
   readonly ids: IdGenerator;
 }
@@ -32,11 +39,13 @@ export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
       <NotesStateProvider adapters={adapters}>
-        <Router hook={location}>
-          <Shell>
-            <AppRoutes />
-          </Shell>
-        </Router>
+        <ConversationsStateProvider adapters={adapters}>
+          <Router hook={location}>
+            <Shell>
+              <AppRoutes />
+            </Shell>
+          </Router>
+        </ConversationsStateProvider>
       </NotesStateProvider>
     </UiProvider>
   );

@@ -40,5 +40,9 @@ catalog:
   "@tiptap/starter-kit": 3.35.2
   "@tiptap/markdown": 3.35.2
 
+  # Markdown rendering (components only)
+  react-markdown: 10.1.0
+  remark-gfm: 4.0.1
+
   # Validation
   zod: 4.6.7

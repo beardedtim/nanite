@@ -1,0 +1,56 @@
+PASS [1] URL is /assistant — seen: http://localhost:5173/assistant
+PASS [1] link marked current
+PASS [1] heading Assistant
+PASS [1] empty-state text
+PASS [1] Message box empty
+PASS [1] Send greyed (aria-disabled)
+PASS [1] Send at bottom of window — seen: {"x":1197.296875,"y":664,"width":66.703125,"height":40}
+PASS [2] blank text not sent
+PASS [3] Shift+Enter adds lines, sends nothing — seen: "# Shopping list\n\n- milk\n- **eggs** and `flour`\n- see [the recipe](https://example.com/recipe) for more"
+PASS [4] box clears at once
+PASS [4] User bubble heading
+PASS [4] User bubble bold/code/link
+PASS [4] status 'Assistant is replying…' — seen: Assistant is replying…
+PASS [4] Stop replaces Send
+PASS [4] streaming cursor ▍ shown
+PASS [5] Reply matches: heading/bold/code/link
+PASS [5] status gone — seen: ""
+PASS [5] cursor gone
+PASS [6] link opens a new tab
+PASS [6] this tab stays on /assistant with Conversation
+PASS [7] tags shown literally — seen: Assistant
+
+How do I use a <form> here? <b>not bold</b>
+PASS [7] no form/b elements in log
+PASS [8] alt text 'a cat' shown
+PASS [8] no img element
+PASS [8] no request for cat.png
+PASS [9] Reply froze, text kept, 'Stopped' — seen: 16 word17 word18 word19 word20 word21 word22 word23
+
+Stopped
+PASS [9] Send back, status gone
+PASS [10] sent once
+PASS [10] Reply ran to the end, not Stopped — seen:  word146 word147 word148 word149 word150
+PASS [11] view stays where scrolled while Reply grows — seen: {"top":1229,"distance":425,"client":486,"height":2140} → {"top":1229,"distance":451,"client":486,"height":2166}, text 198→457
+PASS [11] back at bottom it follows again — seen: {"top":1731,"distance":0,"client":486,"height":2217}, text 527→702
+PASS [12] Tab reaches 'Messages'
+PASS [12] visible outline on focus — seen: solid rgb(37, 99, 235)
+PASS [12] PageUp/ArrowUp/PageDown scroll Messages — seen: 1749→1324→1284→1709
+PASS [12] heading and box stay put — seen: heading y=49
+PASS [13] no page scroll; only Messages scroll — seen: {"scroll":720,"inner":720} messages {"top":1709,"distance":40,"client":486,"height":2235}
+PASS [13] nav, heading, box, Send visible
+  [14] before leaving {"top":1709,"distance":40,"client":486,"height":2235}
+PASS [14] Notes page shows
+  [14] back +0ms {"top":1749,"distance":0,"client":486,"height":2235}
+  [14] back +100ms {"top":1749,"distance":0,"client":486,"height":2235}
+  [14] back +500ms {"top":1749,"distance":0,"client":486,"height":2235}
+  [14] back +1500ms {"top":1749,"distance":0,"client":486,"height":2235}
+PASS [14] every Message still there incl. Stopped — seen: 6 users
+PASS [14] scrolled to newest Message — seen: {"top":1749,"distance":0,"client":486,"height":2235}
+PASS [15] Reply finished while away — seen:  word146 word147 word148 word149 word150
+PASS [16] page scrolls — seen: {"scroll":393,"inner":300}
+PASS [16] Messages keep usable height — seen: 159px
+PASS [16] scrolling the page reaches Send
+PASS [17] reload starts fresh
+
+45/45 checks passed

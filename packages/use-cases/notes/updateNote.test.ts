@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  aNote,
-  brokenClock,
-  drain,
-  fakeNotesRepository,
-  fixedClock,
-  fixedNow,
-} from "./testPorts";
+import { brokenClock, drain, fixedClock, fixedNow } from "../system/testPorts";
+import { aNote, fakeNotesRepository } from "./testPorts";
 import { updateNote } from "./updateNote";
 
 const original = aNote({ id: "note-1", title: "Groceries", body: "- milk" });
