@@ -1,0 +1,1214 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+ ❯ |chromium| test/moving-on-from-notes.test.tsx (4 tests | 4 failed) 59859ms
+   ❯ moving on from notes (4)
+     × leaves the user where they went if they move on while a new note waits 15014ms
+     × leaves the user on the note they opened while a new note waits 14946ms
+     × leaves the user where they went if they move on while a delete waits 14948ms
+     × keeps the notes loaded while the user visits another page 14950ms
+ ❯ |chromium| test/recovering-from-storage-errors.test.tsx (4 tests | 4 failed) 59908ms
+   ❯ when notes storage fails (4)
+     × loads the notes again before creating one after a failed load 15056ms
+     × tells the user when the notes cannot be loaded 14956ms
+     × tells the user when an edit cannot be saved 14947ms
+     × still tells the user about a failed save after they leave the notes 14948ms
+ ❯ |chromium| test/managing-notes.test.tsx (9 tests | 8 failed) 119774ms
+   ❯ managing notes (9)
+     × creates a note and opens it 15019ms
+     × saves edits to the title and body, and shows them when the app opens again 14945ms
+     × deletes a note once the user confirms 14949ms
+     × opens a note from its URL 14951ms
+     × opens another note from the list 14948ms
+     × adds no history when the user picks the note already open 14951ms
+     × opens a note whose ID looks like an escape sequence 14949ms
+     × says so when the URL names a note that does not exist 14951ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > creates a note and opens it
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('textbox', { name: 'Title' })
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Note not found
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mNote not found[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---creates-a-note-and-opens-it.png
+
+ ❯ test/managing-notes.test.tsx:17:8
+     15|     await expect
+     16|       .element(screen.getByRole("textbox", { name: "Title" }))
+     17|       .toHaveValue("");
+       |        ^
+     18|     await expect
+     19|       .element(screen.getByRole("button", { name: "Untitled" }))
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +37ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'New note' })   +38ms     371ms  test/managing-notes.test.tsx:12:60
+  toHaveValue   page.getByRole('textbox', { name: 'Title' })    +409ms   14497ms  test/managing-notes.test.tsx:16:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > saves edits to the title and body, and shows them when the app opens again
+TimeoutError: locator.fill: Timeout 14890ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('textbox', { name: 'Title', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---saves-edits-to-the-title-and-body--and-shows-them-when-the-app-opens-again.png
+
+ ❯ test/managing-notes.test.tsx:45:64
+     43|     const first = await renderApp({ path: "/notes/n2", notes });
+     44|
+     45|     await first.screen.getByRole("textbox", { name: "Title" }).fill("T…
+       |                                                                ^
+     46|     await first.screen.getByRole("textbox", { name: "Body" }).click();
+     47|     await userEvent.keyboard("Pack bags");
+
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +10ms         -  test/renderApp.tsx:79:18
+  fill          page.getByRole('textbox', { name: 'Title' })  +10ms   14890ms  test/managing-notes.test.tsx:45:64
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > deletes a note once the user confirms
+TimeoutError: locator.click: Timeout 14888ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('button', { name: 'Delete', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---deletes-a-note-once-the-user-confirms.png
+
+ ❯ test/managing-notes.test.tsx:73:58
+     71|     });
+     72|
+     73|     await screen.getByRole("button", { name: "Delete" }).click();
+       |                                                          ^
+     74|     await deleteDialog.getByRole("button", { name: "Delete" }).click();
+     75|
+
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +12ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'Delete' })  +12ms   14889ms  test/managing-notes.test.tsx:73:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > opens a note from its URL
+Error: expect.poll() function didn't resolve in time.
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---opens-a-note-from-its-URL.png
+
+ ❯ test/managing-notes.test.tsx:97:8
+     95|     await expect
+     96|       .element(screen.getByRole("textbox", { name: "Title" }))
+     97|       .toHaveValue("Groceries");
+       |        ^
+     98|     await expect
+     99|       .element(screen.getByRole("textbox", { name: "Body" }))
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +12ms         -  test/renderApp.tsx:79:18
+  toHaveValue   page.getByRole('textbox', { name: 'Title' })  +12ms   14888ms  test/managing-notes.test.tsx:96:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > opens another note from the list
+TimeoutError: locator.click: Timeout 14889ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('button', { name: 'Plans', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---opens-another-note-from-the-list.png
+
+ ❯ test/managing-notes.test.tsx:119:57
+    117|     });
+    118|
+    119|     await screen.getByRole("button", { name: "Plans" }).click();
+       |                                                         ^
+    120|
+    121|     await expect.poll(url).toBe("/notes/n2");
+
+
+Trace:
+  step          locator                                      start  duration  location
+  react.render  page                                         +11ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'Plans' })  +11ms   14890ms  test/managing-notes.test.tsx:119:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > adds no history when the user picks the note already open
+TimeoutError: locator.click: Timeout 14888ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('button', { name: 'Groceries', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---adds-no-history-when-the-user-picks-the-note-already-open.png
+
+ ❯ test/managing-notes.test.tsx:133:61
+    131|     });
+    132|
+    133|     await screen.getByRole("button", { name: "Groceries" }).click();
+       |                                                             ^
+    134|
+    135|     await expect
+
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +12ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'Groceries' })  +12ms   14891ms  test/managing-notes.test.tsx:133:61
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > opens a note whose ID looks like an escape sequence
+TimeoutError: locator.click: Timeout 14889ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('button', { name: 'Escaped', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---opens-a-note-whose-ID-looks-like-an-escape-sequence.png
+
+ ❯ test/managing-notes.test.tsx:146:65
+    144|     const first = await renderApp({ path: "/notes", notes });
+    145|
+    146|     await first.screen.getByRole("button", { name: "Escaped" }).click(…
+       |                                                                 ^
+    147|
+    148|     await expect.poll(first.url).toBe("/notes/a%2541");
+
+
+Trace:
+  step          locator                                        start  duration  location
+  react.render  page                                           +11ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'Escaped' })  +11ms   14890ms  test/managing-notes.test.tsx:146:65
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  |chromium| test/managing-notes.test.tsx > managing notes > says so when the URL names a note that does not exist
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('button', { name: 'Groceries' })
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Note not found
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mNote not found[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/managing-notes.test.tsx/chromium-managing-notes---says-so-when-the-URL-names-a-note-that-does-not-exist.png
+
+ ❯ test/managing-notes.test.tsx:170:8
+    168|     await expect
+    169|       .element(screen.getByRole("button", { name: "Groceries" }))
+    170|       .toBeVisible();
+       |        ^
+    171|   });
+    172| });
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +10ms         -  test/renderApp.tsx:79:18
+  toBeVisible   page.getByText('Note not found')                 +11ms       1ms  test/managing-notes.test.tsx:167:18
+  toBeVisible   page.getByRole('button', { name: 'Groceries' })  +12ms   14894ms  test/managing-notes.test.tsx:169:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user where they went if they move on while a new note waits
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('button', { name: 'Untitled' })
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Select a note
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mSelect a note[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---leaves-the-user-where-they-went-if-they-move-on-while-a-new-note-waits.png
+
+ ❯ test/moving-on-from-notes.test.tsx:33:8
+     31|     await expect
+     32|       .element(screen.getByRole("button", { name: "Untitled" }))
+     33|       .toBeVisible();
+       |        ^
+     34|     expect(history()).toStrictEqual(["/notes", "/about", "/notes"]);
+     35|   });
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                                                                  start  duration  location
+  react.render  page                                                                                     +37ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'New note' })                                           +37ms     362ms  test/moving-on-from-notes.test.tsx:23:60
+  click         page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About' })  +400ms      47ms  test/moving-on-from-notes.test.tsx:25:52
+  click         page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Notes' })  +448ms      49ms  test/moving-on-from-notes.test.tsx:29:52
+  toBeVisible   page.getByRole('button', { name: 'Untitled' })                                          +497ms   14409ms  test/moving-on-from-notes.test.tsx:32:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user on the note they opened while a new note waits
+TimeoutError: locator.click: Timeout 14836ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('button', { name: 'Groceries', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---leaves-the-user-on-the-note-they-opened-while-a-new-note-waits.png
+
+ ❯ test/moving-on-from-notes.test.tsx:47:61
+     45|     await screen.getByRole("button", { name: "New note" }).click();
+     46|     await expect.poll(() => held.length).toBe(1);
+     47|     await screen.getByRole("button", { name: "Groceries" }).click();
+       |                                                             ^
+     48|     release();
+     49|
+
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +14ms         -  test/renderApp.tsx:79:18
+  click         page.getByRole('button', { name: 'New note' })   +14ms      51ms  test/moving-on-from-notes.test.tsx:45:60
+  click         page.getByRole('button', { name: 'Groceries' })  +66ms   14839ms  test/moving-on-from-notes.test.tsx:47:61
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user where they went if they move on while a delete waits
+TimeoutError: locator.fill: Timeout 14887ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('textbox', { name: 'Title', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---leaves-the-user-where-they-went-if-they-move-on-while-a-delete-waits.png
+
+ ❯ test/moving-on-from-notes.test.tsx:71:58
+     69|     const nav = screen.getByRole("navigation", { name: "Primary" });
+     70|
+     71|     await screen.getByRole("textbox", { name: "Title" }).fill("Shoppin…
+       |                                                          ^
+     72|     await expect.poll(() => held.length, settled).toBe(1);
+     73|     await screen.getByRole("button", { name: "Delete" }).click();
+
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +13ms         -  test/renderApp.tsx:79:18
+  fill          page.getByRole('textbox', { name: 'Title' })  +13ms   14887ms  test/moving-on-from-notes.test.tsx:71:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > keeps the notes loaded while the user visits another page
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('button', { name: 'Groceries' })
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Select a note
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mSelect a note[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---keeps-the-notes-loaded-while-the-user-visits-another-page.png
+
+ ❯ test/moving-on-from-notes.test.tsx:94:8
+     92|     await expect
+     93|       .element(screen.getByRole("button", { name: "Groceries" }))
+     94|       .toBeVisible();
+       |        ^
+     95|
+     96|     await nav.getByRole("link", { name: "About" }).click();
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +12ms         -  test/renderApp.tsx:79:18
+  toBeVisible   page.getByRole('button', { name: 'Groceries' })  +12ms   14893ms  test/moving-on-from-notes.test.tsx:93:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > loads the notes again before creating one after a failed load
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('alert')
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Loading notes…
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mLoading notes…[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/recovering-from-storage-errors.test.tsx/chromium-when-notes-storage-fails---loads-the-notes-again-before-creating-one-after-a-failed-load.png
+
+ ❯ test/recovering-from-storage-errors.test.tsx:20:8
+     18|     await expect
+     19|       .element(screen.getByRole("alert"))
+     20|       .toHaveTextContent("Could not load your notes.");
+       |        ^
+     21|
+     22|     await screen.getByRole("button", { name: "New note" }).click();
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                  start  duration  location
+  react.render       page                     +36ms         -  test/renderApp.tsx:79:18
+  toHaveTextContent  page.getByRole('alert')  +37ms   14870ms  test/recovering-from-storage-errors.test.tsx:19:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > tells the user when the notes cannot be loaded
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('alert')
+
+ARIA tree:
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Notes" [level=1]
+  - navigation "Notes":
+    - button "New note"
+    - paragraph: No notes yet
+  - status: Loading notes…
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-irwvew"[39m
+    [36m>[39m
+      [36m<header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Primary"[39m
+          [33mclass[39m=[32m"css-1oq19cu"[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"chakra-list__root css-1f7tf6x"[39m
+            [33mrole[39m=[32m"list"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33maria-current[39m=[32m"page"[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/notes"[39m
+              [36m>[39m
+                [0mNotes[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/assistant"[39m
+              [36m>[39m
+                [0mAssistant[0m
+              [36m</a>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"chakra-list__item css-llkd75"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"chakra-link css-5k314l"[39m
+                [33mhref[39m=[32m"/about"[39m
+              [36m>[39m
+                [0mAbout[0m
+              [36m</a>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</nav>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"css-b95f0i"[39m
+      [36m>[39m
+        [36m<h1>[39m
+          [0mNotes[0m
+        [36m</h1>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"chakra-stack css-1nkdwiq"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"css-uj8ic0"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Notes"[39m
+              [33mclass[39m=[32m"chakra-stack css-16p2oxl"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"chakra-button css-4s2gg8"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mNew note[0m
+              [36m</button>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+              [36m>[39m
+                [0mNo notes yet[0m
+              [36m</p>[39m
+            [36m</nav>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"css-31l7gp"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"css-1xrpz2b"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mLoading notes…[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/recovering-from-storage-errors.test.tsx/chromium-when-notes-storage-fails---tells-the-user-when-the-notes-cannot-be-loaded.png
+
+ ❯ test/recovering-from-storage-errors.test.tsx:42:8
+     40|     await expect
+     41|       .element(screen.getByRole("alert"))
+     42|       .toHaveTextContent("Could not load your notes.");
+       |        ^
+     43|     // Nothing loaded, so the app cannot know the note is missing.
+     44|     await expect
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                  start  duration  location
+  react.render       page                     +13ms         -  test/renderApp.tsx:79:18
+  toHaveTextContent  page.getByRole('alert')  +13ms   14892ms  test/recovering-from-storage-errors.test.tsx:41:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > tells the user when an edit cannot be saved
+TimeoutError: locator.fill: Timeout 14885ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('textbox', { name: 'Title', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/recovering-from-storage-errors.test.tsx/chromium-when-notes-storage-fails---tells-the-user-when-an-edit-cannot-be-saved.png
+
+ ❯ test/recovering-from-storage-errors.test.tsx:56:58
+     54|     });
+     55|
+     56|     await screen.getByRole("textbox", { name: "Title" }).fill("Shoppin…
+       |                                                          ^
+     57|
+     58|     await expect
+
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +15ms         -  test/renderApp.tsx:79:18
+  fill          page.getByRole('textbox', { name: 'Title' })  +15ms   14886ms  test/recovering-from-storage-errors.test.tsx:56:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > still tells the user about a failed save after they leave the notes
+TimeoutError: locator.fill: Timeout 14889ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vitest="true"]').contentFrame().getByTestId('__vitest_0__').getByRole('textbox', { name: 'Title', exact: true })[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/recovering-from-storage-errors.test.tsx/chromium-when-notes-storage-fails---still-tells-the-user-about-a-failed-save-after-they-leave-the-notes.png
+
+ ❯ test/recovering-from-storage-errors.test.tsx:79:58
+     77|     const nav = screen.getByRole("navigation", { name: "Primary" });
+     78|
+     79|     await screen.getByRole("textbox", { name: "Title" }).fill("Shoppin…
+       |                                                          ^
+     80|     // Leaving saves the waiting edit at once; the save fails off-scre…
+     81|     await nav.getByRole("link", { name: "About" }).click();
+
+
+Trace:
+  step          locator                                       start  duration  location
+  react.render  page                                          +11ms         -  test/renderApp.tsx:79:18
+  fill          page.getByRole('textbox', { name: 'Title' })  +11ms   14889ms  test/recovering-from-storage-errors.test.tsx:79:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  16 failed | 1 passed (17)
+   Start at  23:01:54
+   Duration  121.19s (tests 98%, import 1%)
+
+exit=1

@@ -1,0 +1,60 @@
+=== run 1: use-cases sendMessage* + prepareMessage
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+exit=0
+=== run 1: app talking-to-the-assistant
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+=== run 1: whole app suite
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+exit=0
+=== run 2: use-cases sendMessage* + prepareMessage
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+exit=0
+=== run 2: app talking-to-the-assistant
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+=== run 2: whole app suite
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+exit=0
+=== run 3: use-cases sendMessage* + prepareMessage
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+exit=0
+=== run 3: app talking-to-the-assistant
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+=== run 3: whole app suite
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+exit=0
+=== run 4: use-cases sendMessage* + prepareMessage
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+exit=0
+=== run 4: app talking-to-the-assistant
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+=== run 4: whole app suite
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+exit=0
+=== run 5: use-cases sendMessage* + prepareMessage
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+exit=0
+=== run 5: app talking-to-the-assistant
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+=== run 5: whole app suite
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+exit=0

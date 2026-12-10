@@ -13,7 +13,7 @@ An ordered series of **Messages** between the **User** and the **Assistant**, id
 _Avoid_: Chat (for one instance), thread, session, history
 
 **Archived**:
-The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived.
+The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived. Archiving a **Conversation** Stops any **Reply** in progress.
 _Avoid_: Closed, deleted, ended, hidden
 
 **User**:
@@ -27,6 +27,10 @@ _Avoid_: Bot, agent, AI, model, LLM
 **Message**:
 One turn in a **Conversation**, written by either the **User** or the **Assistant**, made of one or more **Parts**.
 _Avoid_: Chat message, post, entry
+
+**Refused**:
+What happens to a **Message** that cannot be sent: its text is blank, its **Conversation** is **Archived**, a **Reply** is in progress, or it cannot be sent right now. A Refused **Message** is not added to the **Conversation**, and the **User** keeps their text.
+_Avoid_: Rejected, blocked, invalid, dropped
 
 **Part**:
 One piece of a **Message**, of a single kind such as text; a **Message** can hold several **Parts** of different kinds.
@@ -57,5 +61,5 @@ The area beside a **Chat** where **Feature Calls** bring features in for the **U
 _Avoid_: Canvas, panel, sidebar
 
 **Stopped**:
-How a **Reply** ends when the **User** cuts it short; whatever it said so far is kept.
+How a **Reply** ends when the **User** cuts it short, directly or by Archiving its **Conversation**; whatever it said so far is kept.
 _Avoid_: Cancelled, aborted, interrupted

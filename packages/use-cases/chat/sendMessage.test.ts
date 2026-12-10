@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  brokenClock,
-  drain,
-  fixedNow,
-  sequentialIds,
-} from "../system/testPorts";
+import { drain, fixedNow } from "../system/testPorts";
 import { emptyConversation, type Message } from "./conversation";
 import type { ReplyChunk } from "./ports";
-import { sendMessage } from "./sendMessage";
 import {
   conversationId,
   folded,
@@ -201,79 +195,5 @@ describe("sendMessage", () => {
       { type: "replyFinished", ...reply },
     ]);
     expect(record.closed).toBe(1);
-  });
-
-  describe("what it will not send", () => {
-    it.each(["", "   ", "\n\t "])(
-      "sends nothing for blank text %j",
-      async (text) => {
-        const { assistant, record } = saying({ type: "finished" });
-
-        const { events, result } = await drain(send(assistant, { text }));
-
-        expect(events).toStrictEqual([]);
-        expect(result).toBeUndefined();
-        expect(record.calls).toHaveLength(0);
-      },
-    );
-
-    it("sends text as typed, surrounding space included", async () => {
-      const { assistant } = saying({ type: "finished" });
-
-      const { events } = await drain(send(assistant, { text: "  - item\n" }));
-
-      expect(events[0]).toMatchObject({
-        message: { parts: [{ kind: "text", text: "  - item\n" }] },
-      });
-    });
-
-    it("sends nothing to an Archived Conversation", async () => {
-      const { assistant, record } = saying({ type: "finished" });
-
-      const { events, result } = await drain(
-        send(assistant, {
-          conversation: {
-            ...emptyConversation(conversationId),
-            lifecycle: "archived",
-          },
-        }),
-      );
-
-      expect(events).toStrictEqual([]);
-      expect(result).toBeUndefined();
-      expect(record.calls).toHaveLength(0);
-    });
-
-    it("sends nothing while a Reply is in progress", async () => {
-      const { assistant, record } = saying({ type: "finished" });
-
-      const { events } = await drain(
-        send(assistant, {
-          conversation: {
-            ...emptyConversation(conversationId),
-            status: "replying",
-          },
-        }),
-      );
-
-      expect(events).toStrictEqual([]);
-      expect(record.calls).toHaveLength(0);
-    });
-  });
-
-  it("throws before reporting anything when the time cannot be read", async () => {
-    const { assistant, record } = saying({ type: "finished" });
-    const generator = sendMessage(
-      { conversation: emptyConversation(conversationId), text: "Hello" },
-      {
-        assistant,
-        clock: brokenClock,
-        ids: sequentialIds("m"),
-        signal: new AbortController().signal,
-      },
-    );
-
-    await expect(generator.next()).rejects.toThrow("clock unavailable");
-    expect(record.calls).toHaveLength(0);
   });
 });

@@ -1,16 +1,7 @@
-import { z } from "zod";
-import type { Clock, IdGenerator } from "../system/ports";
-import {
-  type Conversation,
-  isPartKind,
-  type PartKind,
-  type ReplyOutcome,
-  type UserMessage,
-} from "./conversation";
+import { isPartKind, type PartKind, type ReplyOutcome } from "./conversation";
 import type { ChatEvent } from "./events";
 import type { AssistantApi, ReplyChunk } from "./ports";
-
-const sendableTextSchema = z.string().trim().min(1);
+import type { PreparedMessage } from "./prepareMessage";
 
 const finishedChunk = Symbol("finished");
 
@@ -171,6 +162,26 @@ function endEvent(reply: ReplyRef, outcome: ReplyOutcome): ChatEvent[] {
   }
 }
 
+/** How the Assistant's stream ended, as far as `sendMessage` saw it. */
+type Ending = typeof finishedChunk | "cutOff" | "threw";
+
+/**
+ * How the Reply ended. The abort is checked before a throw, so anything
+ * thrown after a Stop still counts as Stopped.
+ */
+function outcomeOf(ending: Ending, aborted: boolean): ReplyOutcome {
+  if (ending === finishedChunk) {
+    return { state: "finished" };
+  }
+  if (aborted) {
+    return { state: "stopped" };
+  }
+  if (ending === "threw") {
+    return { state: "failed", error: replyFailedMessage };
+  }
+  return { state: "failed", error: replyCutOffMessage };
+}
+
 /** What the User sees when a Reply fails. The cause is never shown. */
 export const replyFailedMessage =
   "The Assistant ran into a problem and could not finish its reply.";
@@ -179,30 +190,19 @@ export const replyFailedMessage =
 export const replyCutOffMessage =
   "The Assistant's reply was cut off before it finished.";
 
-export interface SendMessageInput {
-  /** The Conversation as the app holds it now. */
-  readonly conversation: Conversation;
-  /** Markdown, sent as typed. Blank text is not sent. */
-  readonly text: string;
-}
-
 export interface SendMessagePorts {
   readonly assistant: AssistantApi;
-  readonly clock: Clock;
-  readonly ids: IdGenerator;
-  /** Aborting it Stops the Reply. */
+  /** Aborting it Stops the Reply. The only way to Stop one. */
   readonly signal: AbortSignal;
 }
 
 /**
- * Sends the User's Message and streams the Assistant's Reply as events:
+ * Sends a prepared Message and streams the Assistant's Reply as events:
  * `messageSent`, `replyStarted`, then Part events, ending with exactly one of
  * `replyFinished`, `replyStopped` or `replyFailed`. Returns how the Reply
  * ended. The Assistant is given the whole Conversation, ending with the new
- * Message.
- *
- * Sends nothing and returns `undefined` when the text is blank, the
- * Conversation is Archived, or a Reply is already in progress.
+ * Message. `prepareMessage` decides whether a Message may be sent; this does
+ * not check it again.
  *
  * Aborting `signal` Stops the Reply, keeping what it said so far; if it is
  * already aborted, the Reply is Stopped before the Assistant is asked.
@@ -212,38 +212,34 @@ export interface SendMessagePorts {
  * `AbortError`, because the User did not ask to stop. A stream that ends
  * without its `finished` chunk counts as failed.
  *
- * Throws, before yielding anything, if the clock or ID ports fail.
+ * Never throws once `replyStarted` is yielded. A throw, even one the caller
+ * delivers with `throw()`, ends the Reply as Stopped if `signal` has aborted,
+ * else as failed. A throw while the Reply's closing events are being yielded
+ * changes nothing. A throw the caller delivers at `messageSent`, before any
+ * Reply exists, still propagates.
+ *
+ * Stop a Reply only through `signal`. Closing the generator with `return()`
+ * abandons the Reply without an ending event, so it stays "replying" in state.
  */
 export async function* sendMessage(
-  input: SendMessageInput,
+  input: PreparedMessage,
   ports: SendMessagePorts,
-): AsyncGenerator<ChatEvent, ReplyOutcome | undefined> {
-  const { conversation, text } = input;
-  if (
-    !sendableTextSchema.safeParse(text).success ||
-    conversation.lifecycle === "archived" ||
-    conversation.status === "replying"
-  ) {
-    return undefined;
-  }
-
+): AsyncGenerator<ChatEvent, ReplyOutcome> {
+  const { conversation, message } = input;
   const conversationId = conversation.id;
-  const message: UserMessage = {
-    id: ports.ids.next(),
-    role: "user",
-    parts: [{ kind: "text", text }],
-    createdAt: ports.clock.now(),
-  };
-  const reply: ReplyRef = { conversationId, messageId: ports.ids.next() };
-  const createdAt = ports.clock.now();
+  const reply: ReplyRef = { conversationId, messageId: input.reply.messageId };
 
   yield { type: "messageSent", conversationId, message };
-  yield { type: "replyStarted", ...reply, createdAt };
 
   const parts = partEvents(reply);
-  let ending: typeof finishedChunk | "cutOff" | "threw" = "cutOff";
-  if (!ports.signal.aborted) {
-    try {
+  let ending: Ending = "cutOff";
+  try {
+    yield {
+      type: "replyStarted",
+      ...reply,
+      createdAt: input.reply.createdAt,
+    };
+    if (!ports.signal.aborted) {
       const stream = ports.assistant.reply(
         [...conversation.messages, message],
         ports.signal,
@@ -255,22 +251,18 @@ export async function* sendMessage(
         }
         yield* parts.from(chunk);
       }
-    } catch {
-      ending = "threw";
     }
+  } catch {
+    ending = "threw";
   }
 
-  let outcome: ReplyOutcome;
-  if (ending === finishedChunk) {
-    outcome = { state: "finished" };
-  } else if (ports.signal.aborted) {
-    outcome = { state: "stopped" };
-  } else if (ending === "threw") {
-    outcome = { state: "failed", error: replyFailedMessage };
-  } else {
-    outcome = { state: "failed", error: replyCutOffMessage };
+  const outcome = outcomeOf(ending, ports.signal.aborted);
+  for (const event of [...parts.finish(), ...endEvent(reply, outcome)]) {
+    try {
+      yield event;
+    } catch {
+      // The Reply is already ending: a throw now changes nothing.
+    }
   }
-  yield* parts.finish();
-  yield* endEvent(reply, outcome);
   return outcome;
 }

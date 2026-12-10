@@ -1,0 +1,7 @@
+1. composer after send: ""
+1. reply: "Assistant\n\nHello there"
+2. stopped reply ends: "d19 word20 word21 word22 word23\n\nStopped"
+3. user messages before/after: 2 2 composer: "   "
+4. user messages before/after: 2 3 composer: "Second try"
+5. url: http://localhost:5173/notes listed: 1 alerts: 0
+6. user messages kept: 3 page errors: 0

@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-pipe/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  23:01:46
+   Duration  3.90s (tests 59%, import 29%, worker 12%)
+
+exit=0

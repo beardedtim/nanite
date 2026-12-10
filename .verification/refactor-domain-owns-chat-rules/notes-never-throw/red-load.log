@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-never-throw/packages/use-cases
+
+ ❯ notes/neverThrows.test.ts (5 tests | 1 failed) 6ms
+   ❯ loadNotes (1)
+     × reports a failure instead of throwing when something goes wrong after its first event 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/neverThrows.test.ts > loadNotes > reports a failure instead of throwing when something goes wrong after its first event
+Error: boom
+ ❯ notes/neverThrows.test.ts:47:42
+     45|     await generator.next();
+     46|
+     47|     const failed = await generator.throw(new Error("boom"));
+       |                                          ^
+     48|
+     49|     expect(failed).toStrictEqual({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  22:41:43
+   Duration  133ms (import 60%, transform 27%, tests 9%, worker 3%)
+
+undefined
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run notes/neverThrows.test.ts
+exit=1
+restored byte-identical: notes/loadNotes.ts

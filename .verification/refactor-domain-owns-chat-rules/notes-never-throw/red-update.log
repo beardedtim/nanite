@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-never-throw/packages/use-cases
+
+ ❯ notes/neverThrows.test.ts (5 tests | 1 failed) 8ms
+   ❯ updateNote (1)
+     × reports a failure instead of throwing when something goes wrong after its first event 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/neverThrows.test.ts > updateNote > reports a failure instead of throwing when something goes wrong after its first event
+AssertionError: expected { value: { …(2) }, done: false } to strictly equal { done: false, value: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "done": false,
+    "value": {
+-     "message": "Could not save the note.",
++     "message": "Something went wrong with your notes.",
+      "type": "notesFailed",
+    },
+  }
+
+ ❯ notes/neverThrows.test.ts:49:20
+     47|     const failed = await generator.throw(new Error("boom"));
+     48|
+     49|     expect(failed).toStrictEqual({
+       |                    ^
+     50|       done: false,
+     51|       value: { type: "notesFailed", message } satisfies NotesEvent,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  22:41:45
+   Duration  135ms (import 52%, transform 33%, tests 11%, worker 3%)
+
+undefined
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run notes/neverThrows.test.ts
+exit=1
+restored byte-identical: notes/updateNote.ts

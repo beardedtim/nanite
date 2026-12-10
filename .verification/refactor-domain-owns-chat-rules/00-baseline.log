@@ -1,0 +1,85 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite
+> pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 162 files in 124ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite
+> pnpm --recursive --parallel check:types
+
+Scope: 6 of 7 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types: Done
+packages/adapters check:types: Done
+packages/components check:types: Done
+packages/widgets check:types: Done
+packages/features check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite
+> pnpm --recursive test
+
+Scope: 6 of 7 workspace projects
+packages/components test$ vitest run
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/use-cases
+packages/use-cases test:  Test Files  14 passed (14)
+packages/use-cases test:       Tests  119 passed (119)
+packages/use-cases test:    Start at  22:39:43
+packages/use-cases test:    Duration  254ms (import 65%, transform 22%, tests 8%, worker 5%)
+packages/use-cases test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  Test Files  3 passed (3)
+packages/components test:       Tests  34 passed (34)
+packages/components test:    Start at  22:39:44
+packages/components test:    Duration  2.50s (import 37%, tests 36%, worker 26%)
+packages/components test: Done
+packages/adapters test$ vitest run
+packages/widgets test$ vitest run
+packages/adapters test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+packages/adapters test:       API started at http://localhost:23316/
+packages/widgets test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/widgets
+packages/widgets test:       API started at http://localhost:23315/
+packages/adapters test:  Test Files  7 passed (7)
+packages/adapters test:       Tests  65 passed (65)
+packages/adapters test:    Start at  22:39:47
+packages/adapters test:    Duration  759ms (worker 85%, import 13%, tests 3%)
+packages/adapters test: Done
+packages/widgets test:  Test Files  4 passed (4)
+packages/widgets test:       Tests  39 passed (39)
+packages/widgets test:    Start at  22:39:47
+packages/widgets test:    Duration  2.92s (import 41%, tests 37%, worker 22%)
+packages/widgets test: Done
+packages/features test$ vitest run
+packages/features test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/features
+packages/features test:       API started at http://localhost:23315/
+packages/features test:  Test Files  6 passed (6)
+packages/features test:       Tests  60 passed (60)
+packages/features test:    Start at  22:39:50
+packages/features test:    Duration  5.81s (tests 46%, import 38%, worker 17%)
+packages/features test: Done
+apps/web test$ vitest run
+apps/web test:  RUN  v5.1.2 /home/mothew/Projects/nanite/apps/web
+apps/web test:       API started at http://localhost:23315/
+apps/web test:  Test Files  7 passed (7)
+apps/web test:       Tests  33 passed (33)
+apps/web test:    Start at  22:39:56
+apps/web test:    Duration  4.16s (tests 43%, import 41%, worker 16%)
+apps/web test: Done
+exit=0
