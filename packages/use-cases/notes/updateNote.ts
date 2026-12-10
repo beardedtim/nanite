@@ -3,23 +3,14 @@ import type { Clock } from "../system/ports";
 import type { NotesEvent } from "./events";
 import { type Note, noteSchema } from "./note";
 import type { NotesRepository } from "./ports";
+import { reportingFailures } from "./reportingFailures";
 
 const updateNoteInputSchema = noteSchema
   .unwrap()
   .pick({ id: true, title: true, body: true })
   .readonly();
 
-export type UpdateNoteInput = z.infer<typeof updateNoteInputSchema>;
-
-/**
- * Replaces a note's title and body and stamps `updatedAt`. An edit that
- * changes nothing is not stored and keeps the old `updatedAt`, so opening and
- * leaving a note does not move it up the list; it still yields `noteUpdated`
- * so `status` settles. Returns `undefined` if the input is invalid, the note
- * does not exist, or a port fails. Run one notes use-case at a time and do
- * not cancel it mid-flight (see `NotesEvent`).
- */
-export async function* updateNote(
+async function* updating(
   input: UpdateNoteInput,
   ports: { readonly notes: NotesRepository; readonly clock: Clock },
 ): AsyncGenerator<NotesEvent, Note | undefined> {
@@ -56,4 +47,22 @@ export async function* updateNote(
   }
   yield { type: "noteUpdated", note };
   return note;
+}
+
+export type UpdateNoteInput = z.infer<typeof updateNoteInputSchema>;
+
+/**
+ * Replaces a note's title and body and stamps `updatedAt`. An edit that
+ * changes nothing is not stored and keeps the old `updatedAt`, so opening and
+ * leaving a note does not move it up the list; it still yields `noteUpdated`
+ * so `status` settles. Returns `undefined` if the input is invalid, the note
+ * does not exist, or a port fails. Never throws: every failure is reported as
+ * `notesFailed`. Run one notes use-case at a time and do not cancel it
+ * mid-flight (see `NotesEvent`).
+ */
+export async function* updateNote(
+  input: UpdateNoteInput,
+  ports: { readonly notes: NotesRepository; readonly clock: Clock },
+): AsyncGenerator<NotesEvent, Note | undefined> {
+  return yield* reportingFailures(updating(input, ports), undefined);
 }
