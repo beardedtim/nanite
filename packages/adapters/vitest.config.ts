@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // Parallel runs (other worktrees) take the next free port instead of failing.
+    api: { strictPort: false },
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**"],
     passWithNoTests: true,
