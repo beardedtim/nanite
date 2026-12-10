@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/adapters
+      API started at http://localhost:23315/
+
+ ❯ |chromium| system/ids.test.ts (3 tests | 1 failed) 121ms
+   ❯ randomIds (3)
+     × gives a different lowercase UUIDv7 every time 117ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| system/ids.test.ts > randomIds > gives a different lowercase UUIDv7 every time
+AssertionError: expected '01a25e50-69fa-4b3d-a1d3-8b232621fcde' to match /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3…/u
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/ids.test.ts/chromium-randomIds---gives-a-different-lowercase-UUIDv7-every-time.png
+
+[32m- Expected:[39m
+/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
+
+[31m+ Received:[39m
+"01a25e50-69fa-4b3d-a1d3-8b232621fcde"
+
+ ❯ system/ids.test.ts:22:18
+     20|
+     21|     for (const id of ids) {
+     22|       expect(id).toMatch(uuidV7);
+       |                  ^
+     23|     }
+     24|     expect(new Set(ids).size).toBe(ids.length);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  23:57:37
+   Duration  443ms (worker 62%, tests 37%, import 1%)
+
