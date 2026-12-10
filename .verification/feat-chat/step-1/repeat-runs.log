@@ -1,0 +1,40 @@
+--- run 1: npx vitest run chat
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+vitest exit=0
+--- run 2: npx vitest run chat
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+vitest exit=0
+--- run 3: npx vitest run chat
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+vitest exit=0
+--- run 4: npx vitest run chat
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+vitest exit=0
+--- run 5: npx vitest run chat
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+vitest exit=0
+--- round 2 run 1: npx vitest run chat
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+vitest exit=0
+--- round 2 run 2: npx vitest run chat
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+vitest exit=0
+--- round 2 run 3: npx vitest run chat
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+vitest exit=0
+--- round 2 run 4: npx vitest run chat
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+vitest exit=0
+--- round 2 run 5: npx vitest run chat
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+vitest exit=0

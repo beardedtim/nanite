@@ -1,0 +1,157 @@
+===== BUG plain-text: Render the source as one plain-text paragraph instead of through ReactMarkdown
+===== exit=1
+     × shows headings at their levels 15013ms
+     × shows bulleted and numbered lists 14952ms
+     × shows inline and fenced code as code 14947ms
+     × shows emphasis 14950ms
+      Tests  4 failed | 6 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows headings at their levels
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('heading', { name: 'Groceries', level: 1 })
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-headings-at-their-levels.png
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows bulleted and numbered lists
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('list').first()
+        - Milk
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-bulleted-and-numbered-lists.png
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows inline and fenced code as code
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('code').first()
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-inline-and-fenced-code-as-code.png
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows emphasis
+Error: expect.poll() function didn't resolve in time.
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-emphasis.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG no-gfm: Drop remark-gfm from remarkPlugins
+===== exit=1
+     × shows GitHub Flavored tables and strikethrough 15022ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows GitHub Flavored tables and strikethrough
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('table').getByRole('columnheader', { name: 'Item' })
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-GitHub-Flavored-tables-and-strikethrough.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG no-scope: Drop scope="col" from the header cell
+===== exit=1
+     × shows GitHub Flavored tables and strikethrough 15024ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows GitHub Flavored tables and strikethrough
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('table').getByRole('columnheader', { name: 'Item' })
+  - rowgroup:
+    - row "Item Qty":
+      - cell "Item"
+      - cell "Qty"
+  - rowgroup:
+    - row "Milk 2":
+      - cell "Milk"
+      - cell "2"
+  - deletion: Eggs
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-GitHub-Flavored-tables-and-strikethrough.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG same-tab: Drop target and rel from links
+===== exit=1
+     × opens links in a new tab, without giving that tab access to the app 15006ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > opens links in a new tab, without giving that tab access to the app
+Error: expect(element).toHaveAttribute("target", "_blank") // element.getAttribute("target") === "_blank"
+Expected the element to have attribute:
+Received:
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---opens-links-in-a-new-tab--without-giving-that-tab-access-to-the-app.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG unsafe-url: Pass every URL through unchanged (urlTransform identity)
+===== exit=1
+     × shows a javascript: link as plain text 15020ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows a javascript: link as plain text
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <a
+  href="javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')"
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-a-javascript--link-as-plain-text.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG raw-html: Render the source as raw HTML (dangerouslySetInnerHTML) instead of through ReactMarkdown
+===== exit=1
+     × never renders HTML from the source 15023ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > never renders HTML from the source
+VitestBrowserElementError: Cannot find element with locator: page.getByText('The end.')
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---never-renders-HTML-from-the-source.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG cursor-exposed: Drop aria-hidden from the cursor
+===== exit=1
+     × shows a cursor, hidden from assistive tech, while streaming 15036ms
+      Tests  1 failed | 1 passed | 8 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows a cursor, hidden from assistive tech, while streaming
+Error: expect(element).toHaveAttribute("aria-hidden", "true") // element.getAttribute("aria-hidden") === "true"
+Expected the element to have attribute:
+Received:
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-a-cursor--hidden-from-assistive-tech--while-streaming.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG cursor-always: Show the cursor whether or not streaming
+===== exit=1
+     × shows no cursor once the source is complete 15030ms
+      Tests  1 failed | 1 passed | 8 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > shows no cursor once the source is complete
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <span
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---shows-no-cursor-once-the-source-is-complete.png
+Caused by: Error: Matcher did not succeed in time.
+
+restored identical to backup: True
+===== BUG raw-html: Render the source as raw HTML (dangerouslySetInnerHTML) instead of through ReactMarkdown
+===== exit=1
+     × never renders HTML from the source 15009ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > never renders HTML from the source
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <strong>
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---never-renders-HTML-from-the-source.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG strong-only: Let raw <strong> through: render a strong after the markdown
+===== exit=1
+     × never renders HTML from the source 15020ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > never renders HTML from the source
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <strong>
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---never-renders-HTML-from-the-source.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG skiphtml-false: skipHtml={false} (react-markdown's default)
+===== exit=1
+     × never renders HTML from the source 15015ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > never renders HTML from the source
+VitestBrowserElementError: Cannot find element with locator: page.getByText('Some big bold text.')
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---never-renders-HTML-from-the-source.png
+Caused by: Error: Matcher did not succeed in time.
+
+===== BUG img-only: Let raw <img> through: render an img after the markdown
+===== exit=1
+     × never renders HTML from the source 15022ms
+      Tests  1 failed | 9 skipped (10)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| markdown/markdown.test.tsx > Markdown > never renders HTML from the source
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <img
+  - .vitest/attachments/failure-screenshots/markdown.test.tsx/chromium-Markdown---never-renders-HTML-from-the-source.png
+Caused by: Error: Matcher did not succeed in time.
+
+restored identical to backup: True

@@ -1,0 +1,81 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite
+> pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite
+> biome lint --error-on-warnings
+
+Checked 138 files in 105ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite
+> pnpm --recursive --parallel check:types
+
+Scope: 6 of 7 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types: Done
+packages/adapters check:types: Done
+packages/components check:types: Done
+packages/features check:types: Done
+packages/widgets check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite
+> pnpm --recursive test
+
+Scope: 6 of 7 workspace projects
+packages/components test$ vitest run
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/use-cases
+packages/use-cases test:  Test Files  14 passed (14)
+packages/use-cases test:       Tests  119 passed (119)
+packages/use-cases test:    Start at  19:07:02
+packages/use-cases test:    Duration  258ms (import 71%, transform 14%, tests 9%, worker 6%)
+packages/use-cases test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/components
+packages/components test:  Test Files  2 passed (2)
+packages/components test:       Tests  14 passed (14)
+packages/components test:    Start at  19:07:02
+packages/components test:    Duration  2.34s (tests 51%, worker 25%, import 24%)
+packages/components test: Done
+packages/adapters test$ vitest run
+packages/widgets test$ vitest run
+packages/widgets test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/widgets
+packages/adapters test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+packages/adapters test:  Test Files  4 passed (4)
+packages/adapters test:       Tests  48 passed (48)
+packages/adapters test:    Start at  19:07:05
+packages/adapters test:    Duration  578ms (worker 88%, import 9%, tests 2%)
+packages/adapters test: Done
+packages/widgets test:  Test Files  2 passed (2)
+packages/widgets test:       Tests  17 passed (17)
+packages/widgets test:    Start at  19:07:05
+packages/widgets test:    Duration  2.52s (tests 49%, import 27%, worker 24%)
+packages/widgets test: Done
+packages/features test$ vitest run
+packages/features test:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/features
+packages/features test:  Test Files  4 passed (4)
+packages/features test:       Tests  40 passed (40)
+packages/features test:    Start at  19:07:08
+packages/features test:    Duration  5.44s (tests 55%, import 29%, worker 16%)
+packages/features test: Done
+apps/web test$ vitest run
+apps/web test:  RUN  v5.1.2 /home/mothew/Projects/nanite/apps/web
+apps/web test:  Test Files  6 passed (6)
+apps/web test:       Tests  25 passed (25)
+apps/web test:    Start at  19:07:14
+apps/web test:    Duration  3.86s (import 43%, tests 41%, worker 16%)
+apps/web test: Done
+exit=0
+orchestrator red check: removed post-race abort check in untilAborted -> 'drops a chunk that arrives in the same moment as the Stop' failed; restored (cmp ok)

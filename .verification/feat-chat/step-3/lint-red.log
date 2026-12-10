@@ -1,0 +1,229 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite
+> biome lint --error-on-warnings
+
+apps/web/src/zz-tmp.ts:1:27 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency react-markdown isn't specified in apps/web/package.json.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+apps/web/src/zz-tmp.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+apps/web/src/zz-tmp.ts:2:23 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+apps/web/src/zz-tmp.ts:2:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency remark-gfm isn't specified in apps/web/package.json.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/adapters/zz-tmp.ts:1:27 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency react-markdown isn't specified in packages/adapters/package.json.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/adapters/zz-tmp.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/adapters/zz-tmp.ts:2:23 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/adapters/zz-tmp.ts:2:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency remark-gfm isn't specified in packages/adapters/package.json.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/features/zz-tmp.ts:1:27 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency react-markdown isn't specified in packages/features/package.json.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/features/zz-tmp.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/features/zz-tmp.ts:2:23 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/features/zz-tmp.ts:2:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency remark-gfm isn't specified in packages/features/package.json.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/widgets/zz-tmp.ts:1:27 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency react-markdown isn't specified in packages/widgets/package.json.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+packages/widgets/zz-tmp.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+  > 1 │ import ReactMarkdown from "react-markdown";
+      │                           ^^^^^^^^^^^^^^^^
+    2 │ import remarkGfm from "remark-gfm";
+    3 │ 
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/widgets/zz-tmp.ts:2:23 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This import is restricted by the paths or patterns options in your configuration. Use an allowed import, or update the configuration if this import should be allowed.
+  
+
+packages/widgets/zz-tmp.ts:2:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Dependency remark-gfm isn't specified in packages/widgets/package.json.
+  
+    1 │ import ReactMarkdown from "react-markdown";
+  > 2 │ import remarkGfm from "remark-gfm";
+      │                       ^^^^^^^^^^^^
+    3 │ 
+    4 │ export const used = [ReactMarkdown, remarkGfm];
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+Checked 153 files in 107ms. No fixes applied.
+Found 16 errors.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

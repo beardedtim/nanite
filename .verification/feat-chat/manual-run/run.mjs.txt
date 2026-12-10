@@ -1,0 +1,460 @@
+// Orchestrator's own run of MANUAL_TEST_STEPS.md against the real dev server.
+// Run from apps/web: node --input-type=module < <abs path>/run.mjs
+import { chromium } from "playwright";
+
+const dir = "/home/mothew/Projects/nanite/.verification/feat-chat/manual-run";
+const base = "http://localhost:5173";
+const long = `A long one: ${Array.from({ length: 150 }, (_, i) => `word${i + 1}`).join(" ")}`;
+const results = [];
+const check = (step, what, ok, seen = "") => {
+  results.push({ step, what, ok, seen });
+  console.log(
+    `${ok ? "PASS" : "FAIL"} [${step}] ${what}${seen === "" ? "" : ` — seen: ${seen}`}`,
+  );
+};
+const inView = async (locator) => {
+  const b = await locator.boundingBox();
+  const v = await locator
+    .page()
+    .evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  return (
+    b !== null &&
+    b.y >= 0 &&
+    b.x >= 0 &&
+    b.y + b.height <= v.h &&
+    b.x + b.width <= v.w
+  );
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: { width: 1280, height: 720 },
+  recordVideo: { dir, size: { width: 1280, height: 720 } },
+});
+const requests = [];
+context.on("request", (r) => requests.push(r.url()));
+await context.route("**://example.com/**", (r) => r.abort());
+const page = await context.newPage();
+const shot = (name) => page.screenshot({ path: `${dir}/${name}.png` });
+
+const textbox = page.getByRole("textbox", { name: "Message" });
+const send = page.getByRole("button", { name: "Send" });
+const stop = page.getByRole("button", { name: "Stop" });
+const log = page.getByRole("log", { name: "Conversation" });
+const users = log.getByRole("article", { name: "User" });
+const assistants = log.getByRole("article", { name: "Assistant" });
+const lastReply = assistants.last();
+const messages = page.getByRole("group", { name: "Messages" });
+const status = page.getByRole("status");
+const waitIdle = (ms = 10_000) => send.waitFor({ timeout: ms });
+const scrollInfo = () =>
+  messages.evaluate((e) => ({
+    top: Math.round(e.scrollTop),
+    distance: Math.round(e.scrollHeight - e.scrollTop - e.clientHeight),
+    client: e.clientHeight,
+    height: e.scrollHeight,
+  }));
+
+// 1
+await page.goto(base);
+await page.getByRole("link", { name: "Assistant" }).click();
+check(1, "URL is /assistant", page.url() === `${base}/assistant`, page.url());
+check(
+  1,
+  "link marked current",
+  (await page
+    .getByRole("link", { name: "Assistant" })
+    .getAttribute("aria-current")) === "page",
+);
+check(
+  1,
+  "heading Assistant",
+  await page.getByRole("heading", { name: "Assistant", level: 1 }).isVisible(),
+);
+check(
+  1,
+  "empty-state text",
+  await page.getByText("Ask the Assistant anything.").isVisible(),
+);
+check(1, "Message box empty", (await textbox.inputValue()) === "");
+check(
+  1,
+  "Send greyed (aria-disabled)",
+  (await send.getAttribute("aria-disabled")) === "true",
+);
+const sendBox = await send.boundingBox();
+check(
+  1,
+  "Send at bottom of window",
+  sendBox !== null && sendBox.y + sendBox.height > 650,
+  JSON.stringify(sendBox),
+);
+await shot("01-empty");
+
+// 2 (force: a person can click an aria-disabled button; Playwright won't by default)
+await send.click({ force: true });
+await textbox.fill("    ");
+await send.click({ force: true });
+check(
+  2,
+  "blank text not sent",
+  (await users.count()) === 0 &&
+    (await page.getByText("Ask the Assistant anything.").isVisible()),
+);
+
+// 3
+await textbox.fill("");
+await textbox.click();
+const lines = [
+  "# Shopping list",
+  "",
+  "- milk",
+  "- **eggs** and `flour`",
+  "- see [the recipe](https://example.com/recipe) for more",
+];
+for (const [i, line] of lines.entries()) {
+  // biome-ignore lint/performance/noAwaitInLoops: keystrokes must be in order
+  await page.keyboard.type(line);
+  if (i < lines.length - 1) await page.keyboard.press("Shift+Enter");
+}
+check(
+  3,
+  "Shift+Enter adds lines, sends nothing",
+  (await textbox.inputValue()) === lines.join("\n") &&
+    (await users.count()) === 0,
+  JSON.stringify(await textbox.inputValue()),
+);
+
+// 4
+await page.keyboard.press("Enter");
+await stop.waitFor({ timeout: 2000 });
+check(4, "box clears at once", (await textbox.inputValue()) === "");
+check(
+  4,
+  "User bubble heading",
+  await users
+    .first()
+    .getByRole("heading", { name: "Shopping list" })
+    .isVisible(),
+);
+check(
+  4,
+  "User bubble bold/code/link",
+  (await users.first().locator("strong").innerText()) === "eggs" &&
+    (await users.first().locator("code").innerText()) === "flour" &&
+    (await users.first().getByRole("link", { name: "the recipe" }).isVisible()),
+);
+check(
+  4,
+  "status 'Assistant is replying…'",
+  (await status.innerText()).includes("Assistant is replying…"),
+  await status.innerText(),
+);
+check(
+  4,
+  "Stop replaces Send",
+  (await stop.isVisible()) && (await send.count()) === 0,
+);
+check(
+  4,
+  "streaming cursor ▍ shown",
+  (await lastReply.innerText()).includes("▍") ||
+    (await lastReply.locator("[aria-hidden=true]").count()) > 0,
+);
+await shot("04-streaming");
+
+// 5
+await waitIdle(3000);
+check(
+  5,
+  "Reply matches: heading/bold/code/link",
+  (await lastReply
+    .getByRole("heading", { name: "Shopping list" })
+    .isVisible()) &&
+    (await lastReply.locator("strong").innerText()) === "eggs" &&
+    (await lastReply.locator("code").innerText()) === "flour" &&
+    (await lastReply.getByRole("link", { name: "the recipe" }).isVisible()),
+);
+check(
+  5,
+  "status gone",
+  !(await status.innerText()).includes("replying"),
+  JSON.stringify(await status.innerText()),
+);
+check(
+  5,
+  "cursor gone",
+  (await lastReply.locator("[aria-hidden=true]").count()) === 0,
+);
+await shot("05-finished");
+
+// 6
+const popup = context.waitForEvent("page", { timeout: 3000 });
+await lastReply.getByRole("link", { name: "the recipe" }).click();
+const tab = await popup.catch(() => null);
+check(6, "link opens a new tab", tab !== null);
+await tab?.close();
+check(
+  6,
+  "this tab stays on /assistant with Conversation",
+  page.url() === `${base}/assistant` && (await users.count()) === 1,
+);
+
+// 7
+await textbox.fill("How do I use a <form> here? <b>not bold</b>");
+await send.click();
+await stop.waitFor();
+await waitIdle();
+const t7 = await lastReply.innerText();
+check(
+  7,
+  "tags shown literally",
+  t7.includes("How do I use a <form> here? <b>not bold</b>"),
+  t7,
+);
+check(
+  7,
+  "no form/b elements in log",
+  (await log.locator("form, b").count()) === 0,
+);
+
+// 8
+await textbox.fill("![a cat](https://example.com/cat.png)");
+await send.click();
+await stop.waitFor();
+await waitIdle();
+check(
+  8,
+  "alt text 'a cat' shown",
+  (await lastReply.innerText()).includes("a cat"),
+);
+check(8, "no img element", (await page.locator("img").count()) === 0);
+check(
+  8,
+  "no request for cat.png",
+  !requests.some((u) => u.includes("cat.png")),
+);
+
+// 9
+await textbox.fill(long);
+await send.click();
+await sleep(1000);
+await stop.click();
+await page.getByText("Stopped").first().waitFor({ timeout: 1000 });
+const t9a = await lastReply.innerText();
+await sleep(800);
+const t9b = await lastReply.innerText();
+check(
+  9,
+  "Reply froze, text kept, 'Stopped'",
+  t9a === t9b && t9a.includes("A long one: word1") && t9a.includes("Stopped"),
+  t9a.slice(-60),
+);
+check(
+  9,
+  "Send back, status gone",
+  (await send.isVisible()) && !(await status.innerText()).includes("replying"),
+);
+await shot("09-stopped");
+
+// 10
+const userCount10 = await users.count();
+await textbox.fill(long);
+await send.dblclick();
+await waitIdle(10_000);
+const t10 = await lastReply.innerText();
+check(10, "sent once", (await users.count()) === userCount10 + 1);
+check(
+  10,
+  "Reply ran to the end, not Stopped",
+  t10.includes("word150") && !t10.includes("Stopped"),
+  t10.slice(-40),
+);
+
+// 11 (real mouse wheel)
+await textbox.fill(long);
+await send.click();
+await sleep(800);
+const box = await messages.boundingBox();
+await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await page.mouse.wheel(0, -400);
+await sleep(300);
+const s11a = await scrollInfo();
+const len11a = (await lastReply.innerText()).length;
+await sleep(1500);
+const s11b = await scrollInfo();
+const len11b = (await lastReply.innerText()).length;
+check(
+  11,
+  "view stays where scrolled while Reply grows",
+  Math.abs(s11a.top - s11b.top) <= 2 && len11b > len11a && s11b.distance > 32,
+  `${JSON.stringify(s11a)} → ${JSON.stringify(s11b)}, text ${len11a}→${len11b}`,
+);
+await shot("11-scrolled-up");
+await page.mouse.wheel(0, 5000);
+await sleep(300);
+const len11c = (await lastReply.innerText()).length;
+await sleep(1000);
+const s11c = await scrollInfo();
+const len11d = (await lastReply.innerText()).length;
+check(
+  11,
+  "back at bottom it follows again",
+  s11c.distance <= 32 && len11d > len11c,
+  `${JSON.stringify(s11c)}, text ${len11c}→${len11d}`,
+);
+await waitIdle(10_000);
+
+// 12 (keyboard)
+await page.locator("body").click({ position: { x: 5, y: 700 } });
+await page.evaluate(() => {
+  document.activeElement?.blur();
+  window.scrollTo(0, 0);
+});
+let reached = false;
+for (let i = 0; i < 25 && !reached; i++) {
+  // biome-ignore lint/performance/noAwaitInLoops: Tab presses are sequential
+  await page.keyboard.press("Tab");
+  reached = await messages.evaluate((e) => e === document.activeElement);
+}
+const outline = await messages.evaluate(
+  (e) =>
+    getComputedStyle(e).outlineStyle + " " + getComputedStyle(e).outlineColor,
+);
+check(12, "Tab reaches 'Messages'", reached);
+check(12, "visible outline on focus", !outline.startsWith("none"), outline);
+await shot("12-keyboard-focus");
+const k0 = await scrollInfo();
+await page.keyboard.press("PageUp");
+await sleep(400);
+const k1 = await scrollInfo();
+await page.keyboard.press("ArrowUp");
+await sleep(300);
+const k2 = await scrollInfo();
+await page.keyboard.press("PageDown");
+await sleep(400);
+const k3 = await scrollInfo();
+const headY = (
+  await page.getByRole("heading", { name: "Assistant", level: 1 }).boundingBox()
+).y;
+check(
+  12,
+  "PageUp/ArrowUp/PageDown scroll Messages",
+  k1.top < k0.top && k2.top < k1.top && k3.top > k2.top,
+  `${k0.top}→${k1.top}→${k2.top}→${k3.top}`,
+);
+check(
+  12,
+  "heading and box stay put",
+  headY < 80 && (await textbox.isVisible()),
+  `heading y=${headY}`,
+);
+
+// 13
+const page13 = await page.evaluate(() => ({
+  scroll: document.scrollingElement.scrollHeight,
+  inner: window.innerHeight,
+}));
+const m13 = await scrollInfo();
+check(
+  13,
+  "no page scroll; only Messages scroll",
+  page13.scroll <= page13.inner && m13.height > m13.client,
+  `${JSON.stringify(page13)} messages ${JSON.stringify(m13)}`,
+);
+check(
+  13,
+  "nav, heading, box, Send visible",
+  (await page.getByRole("link", { name: "Notes" }).isVisible()) &&
+    (await inView(textbox)) &&
+    (await inView(send)),
+);
+
+// 14
+const n14 = await users.count();
+console.log("  [14] before leaving", JSON.stringify(await scrollInfo()));
+await page.getByRole("link", { name: "Notes" }).click();
+await page.waitForURL(`${base}/notes`);
+// The Notes screen loads lazily; the step says "the Notes page shows", so wait for it.
+await page
+  .getByText("Loading…")
+  .waitFor({ state: "detached", timeout: 10_000 });
+check(
+  14,
+  "Notes page shows",
+  await page.getByRole("button", { name: "New note" }).isVisible(),
+);
+await shot("14-on-notes");
+await page.getByRole("link", { name: "Assistant" }).click();
+await log.waitFor();
+for (const t of [0, 100, 500, 1500]) {
+  // biome-ignore lint/performance/noAwaitInLoops: sampling over time
+  await sleep(t);
+  console.log(`  [14] back +${t}ms`, JSON.stringify(await scrollInfo()));
+}
+const s14 = await scrollInfo();
+check(
+  14,
+  "every Message still there incl. Stopped",
+  (await users.count()) === n14 &&
+    (await page.getByText("Stopped").count()) >= 1,
+  `${await users.count()} users`,
+);
+check(
+  14,
+  "scrolled to newest Message",
+  s14.distance <= 32,
+  JSON.stringify(s14),
+);
+await shot("14-back");
+
+// 15
+await textbox.fill(long);
+await send.click();
+await stop.waitFor();
+await page.getByRole("link", { name: "Notes" }).click();
+await sleep(8000);
+await page.getByRole("link", { name: "Assistant" }).click();
+await log.waitFor();
+const t15 = await lastReply.innerText();
+check(
+  15,
+  "Reply finished while away",
+  t15.includes("word150") &&
+    !t15.includes("Stopped") &&
+    (await send.isVisible()),
+  t15.slice(-40),
+);
+
+// 16
+await page.setViewportSize({ width: 800, height: 300 });
+await sleep(400);
+const p16 = await page.evaluate(() => ({
+  scroll: document.scrollingElement.scrollHeight,
+  inner: window.innerHeight,
+}));
+const m16 = await scrollInfo();
+check(16, "page scrolls", p16.scroll > p16.inner, JSON.stringify(p16));
+check(16, "Messages keep usable height", m16.client >= 100, `${m16.client}px`);
+await shot("16-short-window");
+await send.scrollIntoViewIfNeeded();
+check(16, "scrolling the page reaches Send", await inView(send));
+await page.setViewportSize({ width: 1280, height: 720 });
+
+// 17
+await page.reload();
+await page.getByText("Ask the Assistant anything.").waitFor({ timeout: 5000 });
+check(17, "reload starts fresh", (await users.count()) === 0);
+await shot("17-reloaded");
+
+const video = page.video();
+await context.close();
+await video.saveAs(`${dir}/manual-run.webm`);
+await video.delete();
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(
+  `\n${results.length - failed.length}/${results.length} checks passed`,
+);
+process.exitCode = failed.length === 0 ? 0 : 1;
