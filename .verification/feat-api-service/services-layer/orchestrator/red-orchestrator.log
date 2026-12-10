@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/services/api
+
+ ❯ test/migrate.test.ts (3 tests | 1 failed) 278ms
+   ❯ migrate (3)
+     × applies nothing the second time 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/migrate.test.ts > migrate > applies nothing the second time
+PostgresError: relation "notes" already exists
+ ❯ src/migrate.ts:16:5
+     14|   const migration = await readFile(join(migrationsDirectory, name), "u…
+     15|   await sql.begin(async (transaction) => {
+     16|     await transaction.unsafe(migration);
+       |     ^
+     17|   });
+     18| }
+ ❯ scope ../../node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/src/index.js:297:18
+ ❯ transaction ../../node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/src/index.js:257:14
+ ❯ apply src/migrate.ts:15:3
+ ❯ migrate src/migrate.ts:41:5
+ ❯ test/migrate.test.ts:27:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  00:14:59
+   Duration  3.43s (tests 85%, import 11%, transform 2%, worker 1%)
+

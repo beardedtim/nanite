@@ -162,9 +162,10 @@
   },
   "overrides": [
     {
-      // ARCHITECTURE.md: each package exposes exactly one public entry, index.ts,
-      // which re-exports its public surface. That is a barrel by design.
-      "includes": ["packages/*/index.ts"],
+      // ARCHITECTURE.md: each package and service exposes exactly one public
+      // entry, index.ts, which re-exports its public surface. That is a barrel
+      // by design.
+      "includes": ["packages/*/index.ts", "services/*/index.ts"],
       "linter": {
         "rules": {
           "performance": {
@@ -187,7 +188,23 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
+                },
                 "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "@hono/**",
+                      "postgres",
+                      "postgres/**",
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
+                  },
                   {
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
@@ -225,8 +242,22 @@
                 "paths": {
                   "wouter": "Routing belongs to apps. Take navigation callbacks as props.",
                   "@nanite/use-cases": "Components are domain-agnostic. Take plain props instead of domain types.",
+                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
                 },
                 "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "@hono/**",
+                      "postgres",
+                      "postgres/**",
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
+                  },
                   {
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
@@ -249,8 +280,22 @@
               "options": {
                 "paths": {
                   "wouter": "Routing belongs to apps. Take navigate(to) through your contract.",
+                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
                 },
                 "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "@hono/**",
+                      "postgres",
+                      "postgres/**",
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
+                  },
                   {
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
@@ -286,8 +331,22 @@
               "options": {
                 "paths": {
                   "wouter": "Routing belongs to apps.",
+                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
                 },
                 "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "@hono/**",
+                      "postgres",
+                      "postgres/**",
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
+                  },
                   {
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
@@ -315,6 +374,161 @@
                       "@emotion/**",
                     ],
                     "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      // The client adapters' contract tests run the API in-process against a
+      // real database, so they may import the service, postgres and
+      // Testcontainers, and use Node modules. The other adapter restrictions
+      // still apply.
+      "includes": [
+        "packages/adapters/**/*.contract.test.ts",
+        "packages/adapters/http/test/**",
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off",
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "wouter": "Routing belongs to apps.",
+                },
+                "patterns": [
+                  {
+                    "group": ["hono", "hono/**", "@hono/**"],
+                    "message": "Serving HTTP belongs to services. A contract test reaches the API through createApi from @nanite/service-api.",
+                  },
+                  {
+                    "group": ["@nanite/*/**"],
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
+                  },
+                  {
+                    "group": ["@tiptap/**"],
+                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
+                  },
+                  {
+                    "group": [
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
+                  },
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@chakra-ui/**",
+                      "@emotion/**",
+                    ],
+                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      // ARCHITECTURE.md: a service is standalone. It imports no @nanite/*
+      // package and no UI library; hono, @hono/* and postgres are its own. It is
+      // Node server code, so Node modules and process are allowed.
+      "includes": ["services/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off",
+            "noProcessGlobal": "off",
+          },
+          "style": {
+            "noProcessEnv": "off",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@nanite/*", "@nanite/*/**"],
+                    "message": "a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.",
+                  },
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@chakra-ui/**",
+                      "@emotion/**",
+                      "wouter",
+                      "wouter/**",
+                      "@tiptap/**",
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "a service is standalone and has no UI. React and UI libraries belong to components and above.",
+                  },
+                  {
+                    "group": [
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Testcontainers is for a service's slow tests, under test/.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      // The service's slow tests start their database with Testcontainers. The
+      // other service restrictions still apply.
+      "includes": ["services/api/test/**", "services/api/vitest.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@nanite/*", "@nanite/*/**"],
+                    "message": "a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.",
+                  },
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@chakra-ui/**",
+                      "@emotion/**",
+                      "wouter",
+                      "wouter/**",
+                      "@tiptap/**",
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "a service is standalone and has no UI. React and UI libraries belong to components and above.",
                   },
                 ],
               },

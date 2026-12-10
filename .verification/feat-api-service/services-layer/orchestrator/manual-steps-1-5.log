@@ -1,0 +1,30 @@
+## step 1
+services/api test:slow:  Test Files  2 passed (2)
+services/api test:slow:       Tests  4 passed (4)
+exit=
+-- docker ps (testcontainers):
+## step 2
+services/api test:slow: ⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+services/api test:slow: ⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+services/api test:slow: Error: pnpm test:slow needs Docker running (the slow tests use a real ParadeDB database).
+services/api test:slow:      25|     // biome-ignore lint/style/useErrorCause: the `docker info` output…
+services/api test:slow:      26|     throw new Error(
+services/api test:slow:      27|       "pnpm test:slow needs Docker running (the slow tests use a real …
+services/api test:slow:      Errors  1 error
+services/api test:slow:    Start at  00:14:12
+exit=
+elapsed=.651981147
+## step 3
+check:types test:slow
+## step 4
+services/api/src/planted.ts:1:20 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  × a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.
+## step 5
+apps/web/src/planted9.ts:1:32 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+packages/adapters/http/planted8.contract.test.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━
+packages/adapters/storage/planted5.ts:1:15 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━
+packages/components/planted10.ts:1:27 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+services/api/src/planted.ts:1:25 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+services/api/src/planted2.ts:1:39 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+services/api/test/planted4.ts:1:15 lint/style/noRestrictedImports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+planted-left=1

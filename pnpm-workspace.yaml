@@ -3,6 +3,7 @@ saveExact: true
 packages:
   - apps/*
   - packages/*
+  - services/*
 
 catalog:
   # Tooling
@@ -46,3 +47,18 @@ catalog:
 
   # Validation
   zod: 4.6.7
+
+  # Node runtime (services only)
+  "@types/node": 24.19.4
+  tsx: 4.23.15
+
+  # HTTP server (services only)
+  hono: 5.0.0
+  "@hono/node-server": 2.1.11
+
+  # Postgres (services, and the client adapters' contract tests)
+  postgres: 4.3.0
+
+  # Slow tests: a real database in Docker
+  testcontainers: 12.2.2
+  "@testcontainers/postgresql": 12.2.2

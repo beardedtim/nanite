@@ -6,6 +6,8 @@ so you can apply its intent to cases the rule does not name.
 
 The design is hexagonal. The **domain** (use-cases) sits at the centre and drives everything else.
 React UI is built in layers that know nothing about how they are wired, and **apps** do all the wiring.
+**Services** are server processes that run beside the apps. They stand alone, and the client reaches
+them through a port and an adapter.
 
 ## Layers at a glance
 
@@ -18,29 +20,34 @@ React UI is built in layers that know nothing about how they are wired, and **ap
 | widgets    | `@nanite/widgets`    | Components composed with internal state and a declared context.                           |
 | features   | `@nanite/features`   | Widgets and components grouped into a unit of value, providing their children's contexts. |
 | apps       | `apps/<name>`        | Inject the right context into the tree: auth, routing, state, wiring.                     |
+| services   | `services/<name>`    | Standalone server processes (the API). Reached over the network, never imported.          |
 
 ## Import matrix
 
 Read across: may the row layer import the column layer?
 
-| ↓ imports →    | lib | components | use-cases | adapters | widgets | features | apps |
-| -------------- | --- | ---------- | --------- | -------- | ------- | -------- | ---- |
-| **lib**        | ✅  | ❌         | ❌        | ❌       | ❌      | ❌       | ❌   |
-| **components** | ✅  | ✅         | ❌        | ❌       | ❌      | ❌       | ❌   |
-| **use-cases**  | ✅  | ❌         | ✅        | ❌       | ❌      | ❌       | ❌   |
-| **adapters**   | ✅  | ❌         | 🔷        | ✅       | ❌      | ❌       | ❌   |
-| **widgets**    | ✅  | ✅         | 🔷        | ❌       | ❌      | ❌       | ❌   |
-| **features**   | ✅  | ✅         | 🔷        | ❌       | ✅      | ❌       | ❌   |
-| **apps**       | ✅  | ✅         | ✅        | ✅       | ✅      | ✅       | ❌   |
+| ↓ imports →    | lib | components | use-cases | adapters | widgets | features | apps | services |
+| -------------- | --- | ---------- | --------- | -------- | ------- | -------- | ---- | -------- |
+| **lib**        | ✅  | ❌         | ❌        | ❌       | ❌      | ❌       | ❌   | ❌       |
+| **components** | ✅  | ✅         | ❌        | ❌       | ❌      | ❌       | ❌   | ❌       |
+| **use-cases**  | ✅  | ❌         | ✅        | ❌       | ❌      | ❌       | ❌   | ❌       |
+| **adapters**   | ✅  | ❌         | 🔷        | ✅       | ❌      | ❌       | ❌   | 🧪       |
+| **widgets**    | ✅  | ✅         | 🔷        | ❌       | ❌      | ❌       | ❌   | ❌       |
+| **features**   | ✅  | ✅         | 🔷        | ❌       | ✅      | ❌       | ❌   | ❌       |
+| **apps**       | ✅  | ✅         | ✅        | ✅       | ✅      | ✅       | ❌   | ❌       |
+| **services**   | ❌  | ❌         | ❌        | ❌       | ❌      | ❌       | ❌   | ❌       |
 
 - ✅ allowed
 - ❌ forbidden
 - 🔷 **type-only** (`import type`). Value imports are forbidden.
+- 🧪 **contract tests only**: `packages/adapters/**/*.contract.test.ts` and
+  `packages/adapters/http/test/**`, with the service as a `devDependency`. Adapter code never imports
+  a service.
 
 Within a layer: components may import other components, use-cases may import other use-cases, and
 adapters may share code with each other. Widgets **must not** import other widgets, and features
 **must not** import other features. Composing widgets is a feature's job, and composing features is
-an app's job. Apps never import other apps.
+an app's job. Apps never import other apps, and services never import other services.
 
 Why: each layer is a flat set of independent units. Anything that needs two units together belongs
 to the layer above.
@@ -62,10 +69,16 @@ apps/
       routes.tsx    # route table: path → screen
       shell/        # persistent chrome around every screen
       screens/      # one folder per screen
+services/
+  <name>/
+    index.ts        # public entry, for the client adapters' contract tests only
+    src/            # the server: routes, wire schemas, storage
+    migrations/     # its database's schema, as ordered SQL files
+    test/           # slow tests against a real database
 ```
 
 - Every directory above is a pnpm workspace package named `@nanite/<layer>`. Apps are named
-  `@nanite/app-<name>`.
+  `@nanite/app-<name>`, and services `@nanite/service-<name>`.
 - Each package exposes **one public entry**, `index.ts`. Importing any other path inside another
   package (a deep import) is forbidden.
 - A package's `package.json` dependencies **are** its import allowlist. If a layer may not import
@@ -91,9 +104,14 @@ single entry point keeps each package's public surface deliberate.
 | widgets    | `react` and UI/styling libraries.                                 |
 | features   | `react` and UI/styling libraries.                                 |
 | apps       | Anything in the catalog.                                          |
+| services   | Server and database libraries, and any entry that is not UI.      |
 
 Validation uses `zod`, the catalog's only validation library, in any layer that validates; adapters
 own the schemas for data they read from IO and type them against the domain types.
+
+Server and database libraries (`hono`, `@hono/*`, `postgres`) belong to services. Testcontainers
+belongs to slow tests: a service's own, and the client adapters' contract tests, which may also use
+`postgres`.
 
 Why: one place to approve and pin dependencies, plus per-layer limits so that, for example, an HTTP
 client can never end up inside a component.
@@ -342,6 +360,38 @@ Why: features are units of value and know nothing about pages. Deciding which fe
 page, and wiring them to the URL, is the app's job. Screens stay inside the app until a second app
 needs the same ones; only then do they move to their own package.
 
+### services — `services/<name>`
+
+Server processes that run beside the apps, such as the API (`services/api`), which serves notes from
+Postgres. Recorded in [ADR 0002](adr/0002-services-are-a-layer-beside-apps.md).
+
+**MAY**
+
+- Import Node built-ins (`node:*`), read `process`, and use any catalog entry that is not React or UI:
+  server and database libraries, and `zod` for what it accepts. Testcontainers is the exception: only
+  a service's tests (`services/<name>/test/**`) may import it.
+- Own its storage: its database access and its migrations live inside the service.
+
+**MUST**
+
+- Stand alone: hold its own routes, wire schemas, storage and migrations.
+- Take its dependencies (database client, logger) as arguments, and hold no state of its own between
+  requests.
+- Be tested at its HTTP seam against a real database (see [`TESTING.md`](TESTING.md)).
+
+**MUST NOT**
+
+- Import any `@nanite/*` package, not even `lib`, or another service.
+- Import React or any UI library.
+- Be imported by anything at runtime. Only the client adapters' contract tests import it, to run it
+  in-process.
+
+Why: a service has no tree, no contracts and no state containers, so the app rules do not fit it.
+Standing alone means the client and the service meet only at the wire, where the port and the
+contract test pin what each side needs. A package shared by both would couple them at build time
+instead. The client's contract test decides which routes exist: it fails when the client uses a route
+the service does not offer, and when the service offers one no client uses.
+
 ## Event flow
 
 A use-case call and its event stream always take this path:
@@ -380,12 +430,20 @@ defines what each event means.
     stays inside one wrapper.
   - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
     `@chakra-ui/*`, `@emotion/*`).
+  - Apps and packages may not import a service (`@nanite/service-api`) or the server and database
+    libraries (`hono`, `@hono/*`, `postgres`, `testcontainers`, `@testcontainers/*`). The client
+    adapters' contract tests (`packages/adapters/**/*.contract.test.ts`,
+    `packages/adapters/http/test/**`) are the exception: they may import the service, `postgres` and
+    Testcontainers, and use Node modules.
+  - Services may not import `@nanite/*` (the message says "a service is standalone"), React or UI
+    libraries. Only a service's own tests (`services/api/test/**`, `services/api/vitest.config.ts`)
+    may import Testcontainers. Node modules, `process` and `process.env` are allowed in services.
   - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`
     override in `biome.jsonc` repeats every restriction that applies to its files.
 - **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
   imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
   there. (`noRestrictedImports` cannot tell type imports from value imports.)
-- **`noBarrelFile`** is off for `packages/*/index.ts` only: the single public entry is a barrel by
-  design.
+- **`noBarrelFile`** is off for `packages/*/index.ts` and `services/*/index.ts` only: the single
+  public entry is a barrel by design.
 - **Tests** follow [`TESTING.md`](TESTING.md): each layer is tested at its own contract or port seam.
 - **`pnpm code-check`** must pass with no warnings (see [`CODING_WORKFLOW.md`](CODING_WORKFLOW.md)).

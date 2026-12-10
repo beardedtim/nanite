@@ -9,7 +9,8 @@
     "check:types": "pnpm --recursive --parallel check:types",
     "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
-    "test": "pnpm --recursive test"
+    "test": "pnpm --recursive test",
+    "test:slow": "pnpm --recursive test:slow"
   },
   "keywords": [],
   "author": "Tim Roberts <tim@mck-p.com>",
