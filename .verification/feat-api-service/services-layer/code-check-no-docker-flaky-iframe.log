@@ -1,0 +1,94 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite/.worktrees/services-layer
+> pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/services-layer
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/services-layer
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 179 files in 141ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite/.worktrees/services-layer
+> pnpm --recursive --parallel check:types
+
+Scope: 7 of 8 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json
+services/api check:types$ tsc --noEmit -p tsconfig.json
+services/api check:types: Done
+packages/use-cases check:types: Done
+packages/adapters check:types: Done
+packages/components check:types: Done
+packages/widgets check:types: Done
+packages/features check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite/.worktrees/services-layer
+> pnpm --recursive test
+
+Scope: 7 of 8 workspace projects
+packages/components test$ vitest run
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/packages/use-cases
+packages/use-cases test:  Test Files  16 passed (16)
+packages/use-cases test:       Tests  133 passed (133)
+packages/use-cases test:    Start at  00:09:22
+packages/use-cases test:    Duration  308ms (import 66%, transform 19%, tests 9%, worker 6%)
+packages/use-cases test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  Test Files  3 passed (3)
+packages/components test:       Tests  34 passed (34)
+packages/components test:    Start at  00:09:23
+packages/components test:    Duration  2.48s (import 39%, tests 35%, worker 26%)
+packages/components test: Done
+packages/adapters test$ vitest run
+packages/widgets test$ vitest run
+packages/widgets test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/packages/widgets
+packages/widgets test:       API started at http://localhost:23315/
+packages/adapters test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/packages/adapters
+packages/adapters test:       API started at http://localhost:23316/
+packages/adapters test:  Test Files  7 passed (7)
+packages/adapters test:       Tests  65 passed (65)
+packages/adapters test:    Start at  00:09:26
+packages/adapters test:    Duration  754ms (worker 83%, import 14%, tests 2%)
+packages/adapters test: Done
+packages/widgets test:  Test Files  4 passed (4)
+packages/widgets test:       Tests  39 passed (39)
+packages/widgets test:    Start at  00:09:26
+packages/widgets test:    Duration  2.92s (import 40%, tests 36%, worker 23%)
+packages/widgets test: Done
+packages/features test$ vitest run
+packages/features test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/services-layer/packages/features
+packages/features test:       API started at http://localhost:23315/
+packages/features test: ⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+packages/features test: Vitest caught 1 unhandled error during the test run.
+packages/features test: This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+packages/features test: ⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+packages/features test: Error: Failed to run the test /home/mothew/Projects/nanite/.worktrees/services-layer/packages/features/chat/chat.test.tsx.
+packages/features test:  ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_a23edd4547f6dd0fd80c979195f39339/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:4824:17
+packages/features test: Caused by: Error: The iframe "/home/mothew/Projects/nanite/.worktrees/services-layer/packages/features/chat/chat.test.tsx" did not become ready within 60000ms. The tester likely failed to initialize, check the browser console for errors.
+packages/features test:  ❯ ../../../../../../../../__vitest_browser__/orchestrator-DN2UN49N.js:205:28
+packages/features test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+packages/features test:  Test Files   (6)
+packages/features test:       Tests  no tests
+packages/features test:      Errors  1 error
+packages/features test:    Start at  00:09:29
+packages/features test:    Duration  60.93s
+packages/features test: Failed
+/home/mothew/Projects/nanite/.worktrees/services-layer/packages/features:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/features@0.0.0 test: `vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
