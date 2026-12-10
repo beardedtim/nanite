@@ -1,0 +1,150 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/adapters
+      API started at http://localhost:23315/
+
+ ❯ |chromium| system/ids.test.ts (3 tests | 2 failed) 187ms
+   ❯ randomIds (3)
+     × starts with the millisecond it was drawn in 117ms
+     × sorts IDs drawn in later milliseconds after earlier ones 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| system/ids.test.ts > randomIds > starts with the millisecond it was drawn in
+AssertionError: expected 71402174367109 to be 1796819696789 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/ids.test.ts/chromium-randomIds---starts-with-the-millisecond-it-was-drawn-in.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1796819696789[39m
+[31m+ 71402174367109[39m
+
+ ❯ system/ids.test.ts:34:44
+     32|
+     33|     const timestamp = id.replaceAll("-", "").slice(0, TIMESTAMP_HEX_DI…
+     34|     expect(Number.parseInt(timestamp, 16)).toBe(DRAWN_AT);
+       |                                            ^
+     35|   });
+     36|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| system/ids.test.ts > randomIds > sorts IDs drawn in later milliseconds after earlier ones
+AssertionError: expected [ …(50) ] to deeply equal [ …(50) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/ids.test.ts/chromium-randomIds---sorts-IDs-drawn-in-later-milliseconds-after-earlier-ones.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "37cff0e2-cc56-7a51-b465-aceaf655b784",[39m
+[32m-   "c088bcce-ee21-7b7d-923e-32346b82134c",[39m
+[32m-   "17625315-c348-7282-9a40-e62472762784",[39m
+[32m-   "be62859f-278b-7e38-a6d5-17df5af14331",[39m
+[32m-   "9be2f942-7c9c-7916-9734-865b61916178",[39m
+[32m-   "cdecbc80-c376-7192-8b8b-c7c6e5085fec",[39m
+[2m    "04cb777b-70e8-7a28-afd1-9f690eb886b8",[22m
+[32m-   "fd407c8a-5262-73e0-8caf-3651dcd1db3e",[39m
+[32m-   "3b3dba56-1eaf-7273-b7d1-81f4b9fc6661",[39m
+[32m-   "7b4a6ca8-c9d4-7025-9ca3-001479625516",[39m
+[31m+   "057bcdb3-ecf0-7d4a-9716-061bc2208114",[39m
+[31m+   "08cb1472-cbab-749e-9a11-509008210f5b",[39m
+[31m+   "0d3af6b3-7896-7026-9aae-9c02c2b7d83a",[39m
+[31m+   "10b99752-10e2-7654-9e65-c7d2f28e4ec3",[39m
+[31m+   "17625315-c348-7282-9a40-e62472762784",[39m
+[2m    "2b1e65e2-2f58-75b0-8fb9-dc80e2323437",[22m
+[32m-   "edbb0fe8-327a-738e-ae8c-663984f4d679",[39m
+[32m-   "93b43882-bb04-7d63-991f-5754e89df57b",[39m
+[32m-   "9a22ea2f-c92f-7c3a-95d7-e4fe5d50f872",[39m
+[32m-   "495aeb1b-b43b-7158-8fe0-6db9785b6341",[39m
+[32m-   "871b3a8c-250e-76b3-861b-8650be5156a5",[39m
+[32m-   "d0168eb8-4ca3-738c-8e94-f8901197f21e",[39m
+[32m-   "8309a5bf-3da8-7ee9-a2ad-852e1be45245",[39m
+[32m-   "4f175f59-fd54-7ba8-8d8a-aea53897b213",[39m
+[2m    "2c7ed0b1-83da-7360-98d4-229dc4a35cc4",[22m
+[31m+   "2d5d0057-ab78-7f09-94b6-2959afe1802f",[39m
+[31m+   "2e5ab003-b16c-7553-aa4d-e2ad189899cd",[39m
+[31m+   "2eec6172-ae4e-737d-804c-ccd31fa24d6e",[39m
+[31m+   "3047a00b-1a37-74d0-a7dd-848968d4e656",[39m
+[31m+   "30d31141-3e91-7e94-97a3-16ffa0dc4e0e",[39m
+[31m+   "37cff0e2-cc56-7a51-b465-aceaf655b784",[39m
+[2m    "3868b916-9f7c-7e61-a187-41096f56e438",[22m
+[31m+   "3b3dba56-1eaf-7273-b7d1-81f4b9fc6661",[39m
+[2m    "432a168b-42ec-76f9-91a5-7f755d8ba31f",[22m
+[32m-   "76d0f613-571f-73aa-a34e-b4576f11a07f",[39m
+[32m-   "fa3f1ef5-f592-7950-85bd-77e3de6034fc",[39m
+[32m-   "7cc076d0-0394-7e1c-b4c4-ef9a81b226d9",[39m
+[32m-   "057bcdb3-ecf0-7d4a-9716-061bc2208114",[39m
+[32m-   "10b99752-10e2-7654-9e65-c7d2f28e4ec3",[39m
+[32m-   "30d31141-3e91-7e94-97a3-16ffa0dc4e0e",[39m
+[32m-   "d911946c-7699-752c-9af5-f54c01d476d9",[39m
+[32m-   "08cb1472-cbab-749e-9a11-509008210f5b",[39m
+[32m-   "f97030f2-b348-7ce7-8c9d-08efe90c9b14",[39m
+[32m-   "bb40309a-d817-7baa-a248-14782d094a2b",[39m
+[2m    "48f72a4b-4c47-7093-848e-38498b9e97c6",[22m
+[32m-   "2e5ab003-b16c-7553-aa4d-e2ad189899cd",[39m
+[32m-   "82fd8ec8-a2a7-7b43-abb0-229211947109",[39m
+[31m+   "495aeb1b-b43b-7158-8fe0-6db9785b6341",[39m
+[31m+   "4f175f59-fd54-7ba8-8d8a-aea53897b213",[39m
+[2m    "52cb300e-a17a-7178-b03e-6be57c31e07f",[22m
+[2m    "539e6c9c-d729-7afe-b29e-2ecba25e4c3c",[22m
+[32m-   "aa05d2cc-4a3a-7e26-93ae-f490972e146b",[39m
+[32m-   "a403ed6d-60e6-7b63-a048-dc67144725c2",[39m
+[2m    "53e0e52b-84f8-7ccc-8191-8c7172df397a",[22m
+[32m-   "d96c49f1-1aca-7823-ab15-019906fb9a95",[39m
+[32m-   "fbc5f401-4e47-7703-971c-e75e94b95168",[39m
+[32m-   "2eec6172-ae4e-737d-804c-ccd31fa24d6e",[39m
+[32m-   "3047a00b-1a37-74d0-a7dd-848968d4e656",[39m
+[32m-   "c3362897-e45b-7ccc-b80b-62f6dc64949e",[39m
+[31m+   "63ee2a4b-049e-7b39-8818-2a63697170f5",[39m
+[31m+   "76d0f613-571f-73aa-a34e-b4576f11a07f",[39m
+[31m+   "7b4a6ca8-c9d4-7025-9ca3-001479625516",[39m
+[2m    "7b61823f-bf78-7968-a8d2-c2f8dea95a5e",[22m
+[32m-   "63ee2a4b-049e-7b39-8818-2a63697170f5",[39m
+[31m+   "7cc076d0-0394-7e1c-b4c4-ef9a81b226d9",[39m
+[31m+   "82fd8ec8-a2a7-7b43-abb0-229211947109",[39m
+[31m+   "8309a5bf-3da8-7ee9-a2ad-852e1be45245",[39m
+[31m+   "871b3a8c-250e-76b3-861b-8650be5156a5",[39m
+[31m+   "93b43882-bb04-7d63-991f-5754e89df57b",[39m
+[31m+   "9a22ea2f-c92f-7c3a-95d7-e4fe5d50f872",[39m
+[31m+   "9be2f942-7c9c-7916-9734-865b61916178",[39m
+[31m+   "a403ed6d-60e6-7b63-a048-dc67144725c2",[39m
+[31m+   "aa05d2cc-4a3a-7e26-93ae-f490972e146b",[39m
+[31m+   "bb40309a-d817-7baa-a248-14782d094a2b",[39m
+[31m+   "be62859f-278b-7e38-a6d5-17df5af14331",[39m
+[31m+   "c088bcce-ee21-7b7d-923e-32346b82134c",[39m
+[31m+   "c3362897-e45b-7ccc-b80b-62f6dc64949e",[39m
+[2m    "c8acb1ce-62a4-7b22-a831-c64688cbda23",[22m
+[32m-   "0d3af6b3-7896-7026-9aae-9c02c2b7d83a",[39m
+[32m-   "2d5d0057-ab78-7f09-94b6-2959afe1802f",[39m
+[31m+   "cdecbc80-c376-7192-8b8b-c7c6e5085fec",[39m
+[31m+   "d0168eb8-4ca3-738c-8e94-f8901197f21e",[39m
+[31m+   "d911946c-7699-752c-9af5-f54c01d476d9",[39m
+[31m+   "d96c49f1-1aca-7823-ab15-019906fb9a95",[39m
+[31m+   "edbb0fe8-327a-738e-ae8c-663984f4d679",[39m
+[31m+   "f97030f2-b348-7ce7-8c9d-08efe90c9b14",[39m
+[31m+   "fa3f1ef5-f592-7950-85bd-77e3de6034fc",[39m
+[31m+   "fbc5f401-4e47-7703-971c-e75e94b95168",[39m
+[31m+   "fd407c8a-5262-73e0-8caf-3651dcd1db3e",[39m
+[2m  ][22m
+
+ ❯ system/ids.test.ts:47:39
+     45|     }
+     46|
+     47|     expect([...ids].sort(byCodeUnit)).toEqual(ids);
+       |                                       ^
+     48|   });
+     49| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  23:57:38
+   Duration  516ms (worker 53%, tests 46%, import 1%)
+

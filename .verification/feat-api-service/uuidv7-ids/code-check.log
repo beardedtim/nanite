@@ -1,0 +1,85 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite/.worktrees/uuidv7-ids
+> pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/uuidv7-ids
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/uuidv7-ids
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 167 files in 125ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite/.worktrees/uuidv7-ids
+> pnpm --recursive --parallel check:types
+
+Scope: 6 of 7 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json
+packages/use-cases check:types: Done
+packages/adapters check:types: Done
+packages/components check:types: Done
+packages/features check:types: Done
+packages/widgets check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite/.worktrees/uuidv7-ids
+> pnpm --recursive test
+
+Scope: 6 of 7 workspace projects
+packages/components test$ vitest run
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/use-cases
+packages/use-cases test:  Test Files  16 passed (16)
+packages/use-cases test:       Tests  133 passed (133)
+packages/use-cases test:    Start at  00:01:49
+packages/use-cases test:    Duration  301ms (import 64%, transform 22%, tests 8%, worker 5%)
+packages/use-cases test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  Test Files  3 passed (3)
+packages/components test:       Tests  34 passed (34)
+packages/components test:    Start at  00:01:50
+packages/components test:    Duration  2.34s (import 40%, tests 34%, worker 26%)
+packages/components test: Done
+packages/adapters test$ vitest run
+packages/widgets test$ vitest run
+packages/widgets test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/widgets
+packages/widgets test:       API started at http://localhost:23315/
+packages/adapters test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/adapters
+packages/adapters test:       API started at http://localhost:23316/
+packages/adapters test:  Test Files  7 passed (7)
+packages/adapters test:       Tests  67 passed (67)
+packages/adapters test:    Start at  00:01:52
+packages/adapters test:    Duration  750ms (worker 83%, import 14%, tests 3%)
+packages/adapters test: Done
+packages/widgets test:  Test Files  4 passed (4)
+packages/widgets test:       Tests  39 passed (39)
+packages/widgets test:    Start at  00:01:52
+packages/widgets test:    Duration  2.91s (import 40%, tests 37%, worker 23%)
+packages/widgets test: Done
+packages/features test$ vitest run
+packages/features test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/packages/features
+packages/features test:       API started at http://localhost:23315/
+packages/features test:  Test Files  6 passed (6)
+packages/features test:       Tests  60 passed (60)
+packages/features test:    Start at  00:01:56
+packages/features test:    Duration  5.87s (tests 47%, import 36%, worker 17%)
+packages/features test: Done
+apps/web test$ vitest run
+apps/web test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/uuidv7-ids/apps/web
+apps/web test:       API started at http://localhost:23315/
+apps/web test:  Test Files  7 passed (7)
+apps/web test:       Tests  33 passed (33)
+apps/web test:    Start at  00:02:02
+apps/web test:    Duration  4.20s (tests 42%, import 37%, worker 21%)
+apps/web test: Done
+exit=0

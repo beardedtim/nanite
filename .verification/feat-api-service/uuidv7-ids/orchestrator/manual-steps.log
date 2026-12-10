@@ -1,0 +1,11 @@
+$ node .verification/feat-api-service/uuidv7-ids/draw-ids.mjs; echo exit=$?
+01a25e55-58bd-7d2f-818b-07f9497084f7 uuidv7
+01a25e55-58c1-7e5a-8fef-08f7cf98d05d uuidv7
+01a25e55-58c7-7148-872e-bb330ff6fad2 uuidv7
+01a25e55-58cc-71b1-a0f5-6953f2ae53cd uuidv7
+01a25e55-58d1-7699-9beb-a314253d7882 uuidv7
+sorted equals drawn: true
+exit=0
+
+$ cd packages/adapters && pnpm exec vitest run system/ids.test.ts
+      Tests  3 passed (3)
