@@ -332,11 +332,13 @@
     },
     {
       // Tooling config runs in Node and must default-export its config.
+      // The lint scripts in .biome/ run in Node too.
       "includes": [
         "**/*.config.ts",
         "**/*.config.mts",
         "**/*.config.js",
         "**/*.config.mjs",
+        ".biome/**/*.mjs",
       ],
       "linter": {
         "rules": {
