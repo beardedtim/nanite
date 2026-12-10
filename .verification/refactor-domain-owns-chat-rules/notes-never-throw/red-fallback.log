@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-never-throw/packages/use-cases
+
+ ❯ notes/neverThrows.test.ts (5 tests | 1 failed) 6ms
+   ❯ reportingFailures (1)
+     × keeps its fallback when something goes wrong after the failure is reported 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/neverThrows.test.ts > reportingFailures > keeps its fallback when something goes wrong after the failure is reported
+Error: again
+ ❯ notes/neverThrows.test.ts:66:34
+     64|     await generator.throw(new Error("boom"));
+     65|
+     66|     expect(await generator.throw(new Error("again"))).toStrictEqual({
+       |                                  ^
+     67|       done: true,
+     68|       value: undefined,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  22:41:51
+   Duration  132ms (import 62%, transform 25%, tests 10%, worker 4%)
+
+undefined
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run notes/neverThrows.test.ts
+exit=1
+restored byte-identical: notes/reportingFailures.ts
