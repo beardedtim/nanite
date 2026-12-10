@@ -1,0 +1,265 @@
+=== prepares … with fresh IDs: swap the two ids.next() draws
+break: packages/use-cases/chat/prepareMessage.ts
+71a72
+>     const replyId = ports.ids.next();
+78c79
+<     const reply = { messageId: ports.ids.next(), createdAt: ports.clock.now() };
+---
+>     const reply = { messageId: replyId, createdAt: ports.clock.now() };
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > prepares the User's Message and the Reply, with fresh IDs and the time
+AssertionError: expected { accepted: true, prepared: { …(3) } } to strictly equal { accepted: true, prepared: { …(3) } }
+- Expected
++ Received
+-       "id": "m-1",
++       "id": "m-2",
+-       "messageId": "m-2",
++       "messageId": "m-1",
+      Tests  1 failed | 9 skipped (10)
+restore: cmp identical
+
+=== keeps the text as typed: store input.text.trim()
+break: packages/use-cases/chat/prepareMessage.ts
+75c75
+<       parts: [{ kind: "text", text: input.text }],
+---
+>       parts: [{ kind: "text", text: input.text.trim() }],
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > keeps the text as typed, surrounding space included
+AssertionError: expected [ { kind: 'text', text: '- item' } ] to strictly equal [ Array(1) ]
+- Expected
++ Received
+-     "text": "  - item
+- ",
++     "text": "- item",
+      Tests  1 failed | 9 skipped (10)
+restore: cmp identical
+
+=== Refuses blank text: schema without .trim().min(1)
+break: packages/use-cases/chat/prepareMessage.ts
+5c5
+< const sendableTextSchema = z.string().trim().min(1);
+---
+> const sendableTextSchema = z.string();
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > Refuses blank text ""
+AssertionError: expected { accepted: true, prepared: { …(3) } } to strictly equal { accepted: false, refusal: 'blank' }
+- Expected
++ Received
+-   "accepted": false,
+-   "refusal": "blank",
++   "accepted": true,
++   "prepared": {
++     "conversation": {
++       "id": "c-1",
++       "lifecycle": "active",
++       "messages": [],
++       "status": "idle",
++     },
++     "message": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "id": "m-1",
++       "parts": [
++         {
++           "kind": "text",
++           "text": "",
++         },
++       ],
++       "role": "user",
++     },
++     "reply": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "messageId": "m-2",
++     },
+restore: cmp identical
+
+=== Refuses … Archived: delete the archived check
+break: packages/use-cases/chat/prepareMessage.ts
+17,19d16
+<   if (conversation.lifecycle === "archived") {
+<     return "archived";
+<   }
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > Refuses a Message to an Archived Conversation
+AssertionError: expected { accepted: true, prepared: { …(3) } } to strictly equal { Object (accepted, refusal) }
+- Expected
++ Received
+-   "accepted": false,
+-   "refusal": "archived",
++   "accepted": true,
++   "prepared": {
++     "conversation": {
++       "id": "c-1",
++       "lifecycle": "archived",
++       "messages": [],
++       "status": "idle",
++     },
++     "message": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "id": "m-1",
++       "parts": [
++         {
++           "kind": "text",
++           "text": "Hello",
++         },
++       ],
++       "role": "user",
++     },
++     "reply": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "messageId": "m-2",
++     },
+restore: cmp identical
+
+=== Refuses … in progress: delete the replying check
+break: packages/use-cases/chat/prepareMessage.ts
+20,22d19
+<   if (conversation.status === "replying") {
+<     return "replying";
+<   }
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > Refuses a Message while a Reply is in progress
+AssertionError: expected { accepted: true, prepared: { …(3) } } to strictly equal { Object (accepted, refusal) }
+- Expected
++ Received
+-   "accepted": false,
+-   "refusal": "replying",
++   "accepted": true,
++   "prepared": {
++     "conversation": {
++       "id": "c-1",
++       "lifecycle": "active",
++       "messages": [],
++       "status": "replying",
++     },
++     "message": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "id": "m-1",
++       "parts": [
++         {
++           "kind": "text",
++           "text": "Hello",
++         },
++       ],
++       "role": "user",
++     },
++     "reply": {
++       "createdAt": "2026-12-09T10:00:00.000Z",
++       "messageId": "m-2",
++     },
+restore: cmp identical
+
+=== Refuses … time cannot be read: remove the try/catch around the draws
+break: packages/use-cases/chat/prepareMessage.ts
+83,84c83,84
+<   } catch {
+<     return { accepted: false, refusal: "unavailable" };
+---
+>   } finally {
+>     // break: no catch
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > Refuses, without throwing, when the time cannot be read
+Error: clock unavailable
+     27|     throw new Error("clock unavailable");
+      Tests  1 failed | 9 skipped (10)
+restore: cmp identical
+
+=== Refuses … no ID can be made: remove the try/catch around the draws
+break: packages/use-cases/chat/prepareMessage.ts
+83,84c83,84
+<   } catch {
+<     return { accepted: false, refusal: "unavailable" };
+---
+>   } finally {
+>     // break: no catch
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > Refuses, without throwing, when no ID can be made
+Error: ids unavailable
+     34|     throw new Error("ids unavailable");
+      Tests  1 failed | 9 skipped (10)
+restore: cmp identical
+
+=== draws no ID for a Message it Refuses: refusal check below the draws
+break: packages/use-cases/chat/prepareMessage.ts
+67,70d66
+<   const refusal = sendRefusal(input.conversation, input.text);
+<   if (refusal !== undefined) {
+<     return { accepted: false, refusal };
+<   }
+78a75,78
+>     const refusal = sendRefusal(input.conversation, input.text);
+>     if (refusal !== undefined) {
+>       return { accepted: false, refusal };
+>     }
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  chat/prepareMessage.test.ts > prepareMessage > draws no ID for a Message it Refuses
+AssertionError: expected 2 to be +0 // Object.is equality
+- Expected
++ Received
+- 0
++ 2
+      Tests  1 failed | 9 skipped (10)
+restore: cmp identical
+
+=== App keeps the User's text…: send returns true when !result.accepted
+break: apps/web/src/state/useConversationsState.ts
+82c82
+<         return false;
+---
+>         return true;
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > keeps the User's text in the Composer when the Message cannot be sent
+Error: expect(element).toHaveValue(Keep me)
+Expected the element to have value:
+Received:
+  - .vitest/attachments/failure-screenshots/talking-to-the-assistant.test.tsx/chromium-talking-to-the-Assistant---keeps-the-User-s-text-in-the-Composer-when-the-Message-cannot-be-sent.png
+Caused by: Error: Matcher did not succeed in time.
+      Tests  1 failed | 5 skipped (6)
+restore: cmp identical
+
+=== Pipe: drain skips fold
+break: apps/web/src/state/drain.ts
+10d9
+<   fold(step.value);
+vitest exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > sends a Message with Enter, and sees the Reply stream in and finish
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('log', { name: 'Conversation' }).getByRole('article', { name: 'User' })
+- banner:
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Notes":
+          - /url: /notes
+      - listitem:
+        - link "Assistant":
+          - /url: /assistant
+      - listitem:
+        - link "About":
+          - /url: /about
+- main:
+  - heading "Assistant" [level=1]
+  - group "Messages":
+    - paragraph: Ask the Assistant anything.
+    - log "Conversation"
+    - status
+  - group:
+    - text: Message
+    - textbox "Message"
+  - button "Send" [disabled]
+  - .vitest/attachments/failure-screenshots/talking-to-the-assistant.test.tsx/chromium-talking-to-the-Assistant---sends-a-Message-with-Enter--and-sees-the-Reply-stream-in-and-finish.png
+Caused by: Error: Matcher did not succeed in time.
+restore: cmp identical
+

@@ -34,7 +34,15 @@ export {
 } from "./chat/conversation";
 export type { ChatEvent } from "./chat/events";
 export type { AssistantApi, ReplyChunk } from "./chat/ports";
-export type { SendMessageInput, SendMessagePorts } from "./chat/sendMessage";
+export type {
+  PreparedMessage,
+  PrepareMessageInput,
+  PrepareMessagePorts,
+  PrepareMessageResult,
+  SendRefusal,
+} from "./chat/prepareMessage";
+export { prepareMessage } from "./chat/prepareMessage";
+export type { SendMessagePorts } from "./chat/sendMessage";
 export {
   replyCutOffMessage,
   replyFailedMessage,

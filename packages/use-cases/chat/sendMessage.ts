@@ -1,16 +1,7 @@
-import { z } from "zod";
-import type { Clock, IdGenerator } from "../system/ports";
-import {
-  type Conversation,
-  isPartKind,
-  type PartKind,
-  type ReplyOutcome,
-  type UserMessage,
-} from "./conversation";
+import { isPartKind, type PartKind, type ReplyOutcome } from "./conversation";
 import type { ChatEvent } from "./events";
 import type { AssistantApi, ReplyChunk } from "./ports";
-
-const sendableTextSchema = z.string().trim().min(1);
+import type { PreparedMessage } from "./prepareMessage";
 
 const finishedChunk = Symbol("finished");
 
@@ -199,30 +190,19 @@ export const replyFailedMessage =
 export const replyCutOffMessage =
   "The Assistant's reply was cut off before it finished.";
 
-export interface SendMessageInput {
-  /** The Conversation as the app holds it now. */
-  readonly conversation: Conversation;
-  /** Markdown, sent as typed. Blank text is not sent. */
-  readonly text: string;
-}
-
 export interface SendMessagePorts {
   readonly assistant: AssistantApi;
-  readonly clock: Clock;
-  readonly ids: IdGenerator;
   /** Aborting it Stops the Reply. The only way to Stop one. */
   readonly signal: AbortSignal;
 }
 
 /**
- * Sends the User's Message and streams the Assistant's Reply as events:
+ * Sends a prepared Message and streams the Assistant's Reply as events:
  * `messageSent`, `replyStarted`, then Part events, ending with exactly one of
  * `replyFinished`, `replyStopped` or `replyFailed`. Returns how the Reply
  * ended. The Assistant is given the whole Conversation, ending with the new
- * Message.
- *
- * Sends nothing and returns `undefined` when the text is blank, the
- * Conversation is Archived, or a Reply is already in progress.
+ * Message. `prepareMessage` decides whether a Message may be sent; this does
+ * not check it again.
  *
  * Aborting `signal` Stops the Reply, keeping what it said so far; if it is
  * already aborted, the Reply is Stopped before the Assistant is asked.
@@ -235,42 +215,30 @@ export interface SendMessagePorts {
  * Never throws once `replyStarted` is yielded. A throw, even one the caller
  * delivers with `throw()`, ends the Reply as Stopped if `signal` has aborted,
  * else as failed. A throw while the Reply's closing events are being yielded
- * changes nothing.
+ * changes nothing. A throw the caller delivers at `messageSent`, before any
+ * Reply exists, still propagates.
  *
  * Stop a Reply only through `signal`. Closing the generator with `return()`
  * abandons the Reply without an ending event, so it stays "replying" in state.
- *
- * Throws, before yielding anything, if the clock or ID ports fail.
  */
 export async function* sendMessage(
-  input: SendMessageInput,
+  input: PreparedMessage,
   ports: SendMessagePorts,
-): AsyncGenerator<ChatEvent, ReplyOutcome | undefined> {
-  const { conversation, text } = input;
-  if (
-    !sendableTextSchema.safeParse(text).success ||
-    conversation.lifecycle === "archived" ||
-    conversation.status === "replying"
-  ) {
-    return undefined;
-  }
-
+): AsyncGenerator<ChatEvent, ReplyOutcome> {
+  const { conversation, message } = input;
   const conversationId = conversation.id;
-  const message: UserMessage = {
-    id: ports.ids.next(),
-    role: "user",
-    parts: [{ kind: "text", text }],
-    createdAt: ports.clock.now(),
-  };
-  const reply: ReplyRef = { conversationId, messageId: ports.ids.next() };
-  const createdAt = ports.clock.now();
+  const reply: ReplyRef = { conversationId, messageId: input.reply.messageId };
 
   yield { type: "messageSent", conversationId, message };
 
   const parts = partEvents(reply);
   let ending: Ending = "cutOff";
   try {
-    yield { type: "replyStarted", ...reply, createdAt };
+    yield {
+      type: "replyStarted",
+      ...reply,
+      createdAt: input.reply.createdAt,
+    };
     if (!ports.signal.aborted) {
       const stream = ports.assistant.reply(
         [...conversation.messages, message],

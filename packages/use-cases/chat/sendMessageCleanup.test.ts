@@ -70,7 +70,7 @@ describe("sendMessage cleanup", () => {
     const generator = send(assistant, { signal });
 
     await pullUntil(generator, (e) => e.type === "textDelta");
-    await generator.return(undefined);
+    await generator.return({ state: "stopped" });
 
     expect(attached.size).toBe(0);
     expect(record.closed).toBe(1);

@@ -1,0 +1,8 @@
+$ cd apps/web && PORT=5203 node --input-type=module < .../prepare-message/record.mjs   (dev server: vite --port 5203)
+1. composer after send: ""
+1. reply: "Assistant\n\nHello there"
+2. stopped reply: "16 word17 word18 word19 word20 word21 word22 word23\n\nStopped"
+3. user messages before/after: 2 2 composer: "   "
+4. user messages before/after: 2 3 composer: "Second try"
+rec=0
+server-stopped   (curl on :5203 failed after kill -- -$PID)
