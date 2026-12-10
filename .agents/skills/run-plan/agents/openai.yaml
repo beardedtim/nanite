@@ -1,0 +1,5 @@
+interface:
+  display_name: "Run Plan"
+  short_description: "Carry out a written plan step by step, verifying each step by hand."
+policy:
+  allow_implicit_invocation: false
