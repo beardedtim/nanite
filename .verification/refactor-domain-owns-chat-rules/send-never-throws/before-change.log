@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/send-never-throws/packages/use-cases
+
+ ❯ chat/sendMessageFailure.test.ts (8 tests | 3 failed) 7ms
+   ❯ sendMessage failure (8)
+     × fails, not throws, when something goes wrong as the Reply starts 2ms
+     × carries on, not throws, when something goes wrong as the Reply ends 1ms
+     × keeps how the Reply ended when something goes wrong after its ending 0ms
+ ❯ chat/sendMessageStop.test.ts (9 tests | 1 failed) 8ms
+   ❯ sendMessage Stop (9)
+     × Stops, not fails, when something goes wrong after the abort 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/sendMessageFailure.test.ts > sendMessage failure > fails, not throws, when something goes wrong as the Reply starts
+Error: boom
+ ❯ chat/sendMessageFailure.test.ts:95:42
+     93|
+     94|     await pullUntil(generator, (e) => e.type === "replyStarted");
+     95|     const thrown = await generator.throw(new Error("boom"));
+       |                                          ^
+     96|     const { result } = await drain(generator);
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  chat/sendMessageFailure.test.ts > sendMessage failure > carries on, not throws, when something goes wrong as the Reply ends
+TypeError: The iterator does not provide a 'throw' method.
+ ❯ sendMessage chat/sendMessage.ts:273:3
+    271|     outcome = { state: "failed", error: replyCutOffMessage };
+    272|   }
+    273|   yield* parts.finish();
+       |   ^
+    274|   yield* endEvent(reply, outcome);
+    275|   return outcome;
+ ❯ chat/sendMessageFailure.test.ts:139:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  chat/sendMessageFailure.test.ts > sendMessage failure > keeps how the Reply ended when something goes wrong after its ending
+TypeError: The iterator does not provide a 'throw' method.
+ ❯ sendMessage chat/sendMessage.ts:274:3
+    272|   }
+    273|   yield* parts.finish();
+    274|   yield* endEvent(reply, outcome);
+       |   ^
+    275|   return outcome;
+    276| }
+ ❯ chat/sendMessageFailure.test.ts:157:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  chat/sendMessageStop.test.ts > sendMessage Stop > Stops, not fails, when something goes wrong after the abort
+Error: boom
+ ❯ chat/sendMessageStop.test.ts:152:42
+    150|     await pullUntil(generator, (e) => e.type === "replyStarted");
+    151|     controller.abort();
+    152|     const thrown = await generator.throw(new Error("boom"));
+       |                                          ^
+    153|
+    154|     expect(thrown).toStrictEqual({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 13 passed (17)
+   Start at  22:41:30
+   Duration  124ms (import 70%, tests 15%, transform 10%, worker 5%)
+
+undefined
+/home/mothew/Projects/nanite/.worktrees/send-never-throws/packages/use-cases:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run chat/sendMessageFailure.test.ts chat/sendMessageStop.test.ts
+exit=1

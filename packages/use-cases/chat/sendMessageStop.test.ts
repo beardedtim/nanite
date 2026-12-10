@@ -142,6 +142,23 @@ describe("sendMessage Stop", () => {
     });
   });
 
+  it("Stops, not fails, when something goes wrong after the abort", async () => {
+    const { assistant } = fakeAssistant(() => ({
+      [Symbol.asyncIterator]: () => ({ next: never }),
+    }));
+    const controller = new AbortController();
+    const generator = send(assistant, { signal: controller.signal });
+
+    await pullUntil(generator, (e) => e.type === "replyStarted");
+    controller.abort();
+    const thrown = await generator.throw(new Error("boom"));
+
+    expect(thrown).toStrictEqual({
+      done: false,
+      value: { type: "replyStopped", ...reply },
+    });
+  });
+
   describe("with an Assistant whose reads resolve at once and ignore Stop", () => {
     /** Enough reads to show a Stop was ignored, without streaming forever. */
     const readLimit = 50;
