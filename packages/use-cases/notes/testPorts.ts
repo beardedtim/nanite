@@ -1,27 +1,11 @@
-import type { Clock, IdGenerator } from "../system/ports";
 import type { Note } from "./note";
 import type { NotesRepository } from "./ports";
 
 /**
  * In-memory ports for the notes use-case tests. Not exported from the
  * package: adapters ship their own fake that runs the shared repository suite.
+ * Generic ports (clock, IDs, `drain`) live in `system/testPorts.ts`.
  */
-
-export const fixedNow = "2026-12-09T10:00:00.000Z";
-
-export function fixedClock(now: string = fixedNow): Clock {
-  return { now: () => now };
-}
-
-export function sequentialIds(prefix = "note"): IdGenerator {
-  let count = 0;
-  return {
-    next: () => {
-      count += 1;
-      return `${prefix}-${count}`;
-    },
-  };
-}
 
 export function aNote(overrides: Partial<Note> = {}): Note {
   return {
@@ -33,20 +17,6 @@ export function aNote(overrides: Partial<Note> = {}): Note {
     ...overrides,
   };
 }
-
-/** A clock whose time cannot be read. */
-export const brokenClock: Clock = {
-  now: () => {
-    throw new Error("clock unavailable");
-  },
-};
-
-/** An ID source that has run dry. */
-export const brokenIds: IdGenerator = {
-  next: () => {
-    throw new Error("ids unavailable");
-  },
-};
 
 /**
  * Records what reached storage. `failing: "everything"` makes every call
@@ -91,17 +61,4 @@ export function fakeNotesRepository(
   };
 
   return { repository, saved, deleted, stored };
-}
-
-/** Runs a use-case to the end, collecting what it yields and returns. */
-export async function drain<Event, Result>(
-  generator: AsyncGenerator<Event, Result>,
-  events: Event[] = [],
-): Promise<{ events: Event[]; result: Result }> {
-  const step = await generator.next();
-  if (step.done === true) {
-    return { events, result: step.value };
-  }
-  events.push(step.value);
-  return drain(generator, events);
 }

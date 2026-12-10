@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadNotes } from "./loadNotes";
-import { aNote, drain, fakeNotesRepository } from "./testPorts";
+import { drain } from "../system/testPorts";
+import { aNote, fakeNotesRepository } from "./testPorts";
 
 describe("loadNotes", () => {
   it("reports loading, then every stored note, and returns them", async () => {

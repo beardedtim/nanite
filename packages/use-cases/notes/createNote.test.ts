@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createNote } from "./createNote";
 import {
   brokenClock,
   brokenIds,
   drain,
-  fakeNotesRepository,
   fixedClock,
   fixedNow,
   sequentialIds,
-} from "./testPorts";
+} from "../system/testPorts";
+import { createNote } from "./createNote";
+import { fakeNotesRepository } from "./testPorts";
 
 const emptyNote = {
   id: "note-1",
@@ -25,7 +25,7 @@ describe("createNote", () => {
     const { result } = await drain(
       createNote(
         {},
-        { notes: repository, clock: fixedClock(), ids: sequentialIds() },
+        { notes: repository, clock: fixedClock(), ids: sequentialIds("note") },
       ),
     );
 
@@ -39,7 +39,7 @@ describe("createNote", () => {
     const { events } = await drain(
       createNote(
         {},
-        { notes: repository, clock: fixedClock(), ids: sequentialIds() },
+        { notes: repository, clock: fixedClock(), ids: sequentialIds("note") },
       ),
     );
 
@@ -54,7 +54,7 @@ describe("createNote", () => {
     const ports = {
       notes: repository,
       clock: fixedClock(),
-      ids: sequentialIds(),
+      ids: sequentialIds("note"),
     };
 
     await drain(createNote({}, ports));
@@ -69,7 +69,7 @@ describe("createNote", () => {
     const { events, result } = await drain(
       createNote(
         {},
-        { notes: repository, clock: fixedClock(), ids: sequentialIds() },
+        { notes: repository, clock: fixedClock(), ids: sequentialIds("note") },
       ),
     );
 
@@ -86,7 +86,7 @@ describe("createNote", () => {
     const { events, result } = await drain(
       createNote(
         {},
-        { notes: repository, clock: brokenClock, ids: sequentialIds() },
+        { notes: repository, clock: brokenClock, ids: sequentialIds("note") },
       ),
     );
 
