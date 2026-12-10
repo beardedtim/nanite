@@ -1,0 +1,25 @@
+## red 1: process.env in browser source (packages/adapters/system/clock.ts)
+system/clock.ts(7,22): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+source exit=1
+tsconfig.json exit=0 (the old check, still blind)
+restored-byte-identical
+
+## red 2: process in apps/web/src (main.tsx)
+src/main.tsx(31,22): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+source exit=1
+restored-byte-identical
+
+## red 3: vitest.config.ts pulled into packages/widgets/tsconfig.source.json (its exclude dropped); Node's types arrive and the guard catches it
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx"]
+../../typecheck/no-node-globals.ts(6,1): error TS2578: Unused '@ts-expect-error' directive.
+../../typecheck/no-node-globals.ts(9,1): error TS2578: Unused '@ts-expect-error' directive.
+source exit=1
+restored-byte-identical
+
+## red 4: Node types named in packages/adapters/tsconfig.source.json (types: [node]); the guard catches it
+../../typecheck/no-node-globals.ts(6,1): error TS2578: Unused '@ts-expect-error' directive.
+../../typecheck/no-node-globals.ts(9,1): error TS2578: Unused '@ts-expect-error' directive.
+source exit=1
+restored-byte-identical
+
+## not red: test files alone (packages/widgets, *.test.tsx exclude dropped) bring Vitest's browser types but not Node's: source exit 0. Node's types arrive only through vitest.config.ts.

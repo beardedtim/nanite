@@ -8,7 +8,7 @@
     ".": "./index.ts"
   },
   "scripts": {
-    "check:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "check:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run --project browser",
     "test:slow": "vitest run --project contract"
   },

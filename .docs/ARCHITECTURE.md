@@ -443,6 +443,11 @@ defines what each event means.
 - **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
   imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
   there. (`noRestrictedImports` cannot tell type imports from value imports.)
+- **Browser code type-checks without Node's types.** Vitest's config pulls in `@types/node`, so
+  each browser package (`packages/*`, `apps/web`) has a `tsconfig.source.json` that leaves out the
+  tests, test support and `vitest.config.ts`, and its `check:types` runs it. Each one includes
+  `typecheck/no-node-globals.ts`, which fails the check if `process` or `Buffer` type-checks there.
+  A new browser package needs the same config.
 - **`noBarrelFile`** is off for `packages/*/index.ts` and `services/*/index.ts` only: the single
   public entry is a barrel by design.
 - **Tests** follow [`TESTING.md`](TESTING.md): each layer is tested at its own contract or port seam.

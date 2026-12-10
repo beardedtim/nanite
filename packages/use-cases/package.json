@@ -8,7 +8,7 @@
     ".": "./index.ts"
   },
   "scripts": {
-    "check:types": "tsc --noEmit -p tsconfig.json",
+    "check:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json",
     "test": "vitest run"
   },
   "devDependencies": {

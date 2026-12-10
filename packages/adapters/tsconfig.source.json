@@ -1,0 +1,15 @@
+{
+  // Browser code only. The tests and the shared suite import Vitest, whose
+  // types pull in Node's, so they stay in tsconfig.json (and the contract tests
+  // in tsconfig.node.json); keeping them out here keeps Node's globals out.
+  "extends": "./tsconfig.json",
+  "include": ["**/*.ts", "**/*.tsx", "../../typecheck/no-node-globals.ts"],
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "shared/notesRepositorySuite.ts",
+    "http/test",
+    "vitest.config.ts"
+  ]
+}
