@@ -1,0 +1,36 @@
+$ bash .verification/refactor-domain-owns-chat-rules/prepare-message/run-guard-probe.sh   # as written
+PROBE results=[true,false] userMessages=1 assistantReplyCalls=1
+ ✓ |chromium| test/zz-guard-probe.test.tsx > accepts only the first of two sends in the same tick 292ms
+      Tests  1 passed (1)
+vitest exit=0
+worktree outside .verification: unchanged (git status and checksums identical)
+
+=== Break: guard removed, from a backup copy
+74c74
+<       if (controllers.has(id)) {
+---
+>       if (false && controllers.has(id)) {
+$ bash .verification/refactor-domain-owns-chat-rules/prepare-message/run-guard-probe.sh   # guard removed
+PROBE results=[true,true] userMessages=2 assistantReplyCalls=2
+ × |chromium| test/zz-guard-probe.test.tsx > accepts only the first of two sends in the same tick 374ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| test/zz-guard-probe.test.tsx > accepts only the first of two sends in the same tick
+AssertionError: expected '[true,true]' to be '[true,false]' // Object.is equality
+Expected: "[true,false]"
+Received: "[true,true]"
+     86|     `PROBE results=${results} userMessages=${users} assistantReplyCall…
+      Tests  1 failed (1)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --reporter=verbose test/zz-guard-probe.test.tsx
+vitest exit=1
+worktree outside .verification: unchanged (git status and checksums identical)
+(note: each run snapshots the worktree after the break was applied, so "unchanged" means the probe copy was removed; the break itself is undone below from the backup)
+$ timeout 300 pnpm --filter @nanite/app-web exec vitest run test/talking-to-the-assistant.test.tsx   # guard removed
+      Tests  6 passed (6)
+restore: cmp identical
+
+$ bash .verification/refactor-domain-owns-chat-rules/prepare-message/run-guard-probe.sh   # after restore
+PROBE results=[true,false] userMessages=1 assistantReplyCalls=1
+ ✓ |chromium| test/zz-guard-probe.test.tsx > accepts only the first of two sends in the same tick 282ms
+      Tests  1 passed (1)
+vitest exit=0
+worktree outside .verification: unchanged (git status and checksums identical)

@@ -28,6 +28,10 @@ _Avoid_: Bot, agent, AI, model, LLM
 One turn in a **Conversation**, written by either the **User** or the **Assistant**, made of one or more **Parts**.
 _Avoid_: Chat message, post, entry
 
+**Refused**:
+What happens to a **Message** that cannot be sent: its text is blank, its **Conversation** is **Archived**, a **Reply** is in progress, or it cannot be sent right now. A Refused **Message** is not added to the **Conversation**, and the **User** keeps their text.
+_Avoid_: Rejected, blocked, invalid, dropped
+
 **Part**:
 One piece of a **Message**, of a single kind such as text; a **Message** can hold several **Parts** of different kinds.
 _Avoid_: Block, chunk, segment, content

@@ -212,6 +212,12 @@ The domain: how the business delivers value. It defines the shapes every other l
   Callers cancel by calling `return()` on the generator or through an `AbortSignal` passed in the
   ports.
 
+  When the caller must know at once whether an action was accepted (for example, to clear an input
+  only when a Message was sent), split the use-case in two. A synchronous `prepareXxx` checks the
+  input, draws IDs and times, and returns a typed result: `{ accepted: true, prepared }` or
+  `{ accepted: false, refusal }`. It never throws; a port failure is one of its refusals. The async
+  generator then takes the prepared value.
+
 **MAY**
 
 - Import other use-cases, `lib`, and pure catalog packages.
@@ -338,7 +344,8 @@ A use-case call and its event stream always take this path:
    reads it with `useChat()`.
 2. The feature, or one of its widgets through the feature, calls `ask(prompt)`.
 3. The app's implementation of `ask` runs the use-case (`askAssistant`) with adapters bound to its
-   ports.
+   ports (first its synchronous `prepare…` step, if it has one, which answers at once whether the
+   action was accepted).
 4. The app consumes the event stream and folds each event through the use-case's reducer
    (`chatReducer`) into state it holds.
 5. The app provides that state through `ChatContext`, and the feature re-renders from its hook.

@@ -14,6 +14,7 @@ import {
 } from "./conversation";
 import type { ChatEvent } from "./events";
 import type { AssistantApi, ReplyChunk } from "./ports";
+import { prepareMessage } from "./prepareMessage";
 import { sendMessage } from "./sendMessage";
 
 /**
@@ -86,7 +87,10 @@ export function saying(...chunks: ReplyChunk[]) {
   return fakeAssistant(() => chunks);
 }
 
-/** Runs `sendMessage` with fixed time and IDs. */
+/**
+ * Prepares a Message with fixed time and IDs, then runs `sendMessage` on it.
+ * Fails the test loudly if the Message is Refused.
+ */
 export function send(
   assistant: AssistantApi,
   options: {
@@ -95,18 +99,20 @@ export function send(
     signal?: AbortSignal;
   } = {},
 ) {
-  return sendMessage(
+  const result = prepareMessage(
     {
       conversation: options.conversation ?? emptyConversation(conversationId),
       text: options.text ?? "Hello",
     },
-    {
-      assistant,
-      clock: fixedClock(),
-      ids: sequentialIds("m"),
-      signal: options.signal ?? new AbortController().signal,
-    },
+    { clock: fixedClock(), ids: sequentialIds("m") },
   );
+  if (!result.accepted) {
+    throw new Error(`The test Message was Refused: ${result.refusal}`);
+  }
+  return sendMessage(result.prepared, {
+    assistant,
+    signal: options.signal ?? new AbortController().signal,
+  });
 }
 
 /** Pulls events until `stop` matches one, returning those pulled. */
