@@ -1,0 +1,41 @@
+# appended `export const probe = process.env["X"];` to packages/adapters/system/clock.ts
+$ tsc --noEmit -p tsconfig.json
+exit=0
+# restore cmp exit=0 ; git diff --stat: 
+
+# Same probe with the tsconfig.json from HEAD (before this node), saved as tsconfig.probe.json:
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}
+$ tsc --noEmit -p tsconfig.probe.json  (errors filtered to clock.ts and process)
+clock.ts/process errors above (none = process typed)
+# restore cmp exit=0; tsconfig.probe.json removed
+
+# The HEAD-config probe above is not conclusive: @types/node is now a devDependency, so it is auto-included there.
+# Why Node types reach tsconfig.json even with "types": [] :
+$ tsc --noEmit -p tsconfig.json --explainFiles | grep -A2 "@types+node.*/index.d.ts$"
+../../node_modules/.pnpm/@types+node@24.19.4/node_modules/@types/node/index.d.ts
+   Type library referenced via 'node' from file '../../node_modules/.pnpm/vite@8.4.2_@types+node@24.19.4_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/index.d.ts'
+   Type library referenced via 'node' from file '../../node_modules/.pnpm/undici-types@7.24.6/node_modules/undici-types/formdata.d.ts'
+--
+../../node_modules/.pnpm/vite@8.4.2_@types+node@24.19.4_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/index.d.ts
+   Imported via 'vite' from file '../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/node.d.ts' with packageId 'vite/dist/node/index.d.ts@8.4.2+@types/node@24.19.4+esbuild@0.28.2+tsx@4.23.15+yaml@2.9.1'
+   Imported via 'vite' from file '../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/node.d.ts' with packageId 'vite/dist/node/index.d.ts@8.4.2+@types/node@24.19.4+esbuild@0.28.2+tsx@4.23.15+yaml@2.9.1'
+--
+../../node_modules/.pnpm/@vitest+mocker@5.1.2_vite@8.4.2_@types+node@24.19.4_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1_/node_modules/@vitest/mocker/dist/index.d.ts
+   Imported via '@vitest/mocker' from file '../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/chunks/plugin.d.Bx2wJglX.d.ts' with packageId '@vitest/mocker/dist/index.d.ts@5.1.2+vite@8.4.2'
+   Imported via '@vitest/mocker' from file '../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/index.d.ts' with packageId '@vitest/mocker/dist/index.d.ts@5.1.2+vite@8.4.2'
+--
+../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/index.d.ts
+   Imported via 'vitest' from file '../../node_modules/.pnpm/@vitest+browser@5.1.2_vite@8.4.2_@types+node@24.19.4_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1__vitest@5.1.2/node_modules/@vitest/browser/context.d.ts' with packageId 'vitest/dist/index.d.ts@5.1.2+@types/node@24.19.4+@vitest/browser-playwright@5.1.2+@vitest/ui@5.1.2+vite@8.4.2'
+   Imported via './index.js' from file '../../node_modules/.pnpm/vitest@5.1.2_@types+node@24.19.4_@vitest+browser-playwright@5.1.2_@vitest+ui@5.1.2_vite_b77e42952c76d4f37dad4aca663b4cbc/node_modules/vitest/dist/browser.d.ts' with packageId 'vitest/dist/index.d.ts@5.1.2+@types/node@24.19.4+@vitest/browser-playwright@5.1.2+@vitest/ui@5.1.2+vite@8.4.2'
+--
+../../node_modules/.pnpm/@vitest+browser@5.1.2_vite@8.4.2_@types+node@24.19.4_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1__vitest@5.1.2/node_modules/@vitest/browser/dist/index.d.ts
+   Imported via '@vitest/browser' from file '../../node_modules/.pnpm/@vitest+browser-playwright@5.1.2_playwright@1.65.2_vite@8.4.2_@types+node@24.19.4_esbui_287374d2dcbe5966c5264bafe322cbe7/node_modules/@vitest/browser-playwright/dist/index.d.ts' with packageId '@vitest/browser/dist/index.d.ts@5.1.2+vitest@5.1.2'
+   Imported via '@vitest/browser' from file '../../node_modules/.pnpm/@vitest+browser-playwright@5.1.2_playwright@1.65.2_vite@8.4.2_@types+node@24.19.4_esbui_287374d2dcbe5966c5264bafe322cbe7/node_modules/@vitest/browser-playwright/dist/index.d.ts' with packageId '@vitest/browser/dist/index.d.ts@5.1.2+vitest@5.1.2'
+--
+../../node_modules/.pnpm/@vitest+browser-playwright@5.1.2_playwright@1.65.2_vite@8.4.2_@types+node@24.19.4_esbui_287374d2dcbe5966c5264bafe322cbe7/node_modules/@vitest/browser-playwright/dist/index.d.ts
+   Imported via "@vitest/browser-playwright" from file 'vitest.config.ts' with packageId '@vitest/browser-playwright/dist/index.d.ts@5.1.2+playwright@1.65.2+vitest@5.1.2'
+   File is ECMAScript module because '../../node_modules/.pnpm/@vitest+browser-playwright@5.1.2_playwright@1.65.2_vite@8.4.2_@types+node@24.19.4_esbui_287374d2dcbe5966c5264bafe322cbe7/node_modules/@vitest/browser-playwright/package.json' has field "type" with value "module"

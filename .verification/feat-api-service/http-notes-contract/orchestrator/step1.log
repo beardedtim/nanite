@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > lists nothing before any note is saved 109ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > gives back a saved note by its ID 88ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > lists every saved note 90ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > finds nothing for an unknown ID 146ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > replaces the note with the same ID instead of adding another 85ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID 89ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > treats deleting an unknown ID as done 140ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > refuses to save a note without an ID and keeps what was stored 84ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 82ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > keeps a note as it was saved when the caller later changes it 140ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > keeps its notes as stored when a caller changes one it read 82ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > shares no part of a stored note with callers, nested fields included 88ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects a note the API refuses, with the API's reason 65ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects with the status and the API's error when the API fails 114ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for . and deletes it as done 76ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > finds nothing for .. and deletes it as done 82ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID . 120ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID .. 67ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository when the API answers 200 with a body that is not JSON > rejects with its own message 0ms
+ ✓ |contract| http/httpNotesRepository.contract.test.ts > the API and its clients > offers no route that no client adapter uses 0ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  01:06:22
+   Duration  5.08s (tests 96%, import 3%)
+

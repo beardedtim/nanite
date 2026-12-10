@@ -1,5 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Browser code. @types/node is listed for the contract tests, so keep it
+    // from being included here automatically (vitest's own types still
+    // reference it).
+    "types": []
+  },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  // The contract tests run in Node; tsconfig.node.json checks them.
+  "exclude": ["node_modules", "**/*.contract.test.ts", "http/test"]
 }

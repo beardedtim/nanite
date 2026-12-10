@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest";
 
 const cannotBeSaved = /cannot be saved/u;
 
+// Lowercase UUIDv7s, as `randomIds` draws them: the API accepts no other ID.
+// "missing" stays a plain word, since an ID that is not a UUID must also find
+// nothing.
+const noteA = "019b0a3e-6f1c-7a2b-8c3d-4e5f60718293";
+const noteB = "019b0a3e-7000-7a2b-8c3d-4e5f60718294";
+
 // The port promises no order, so compare listings sorted by ID.
 function byId(notes: readonly Note[]): readonly Note[] {
   return notes.toSorted((a, b) => a.id.localeCompare(b.id));
@@ -11,19 +17,20 @@ function byId(notes: readonly Note[]): readonly Note[] {
 /**
  * The behaviour every `NotesRepository` must share. Run against the real
  * adapter and the in-memory fake, so app tests on the fake hold for the app.
- * `create` must return an empty repository that no other test touches.
+ * `create` must return (or resolve to) an empty repository that no other
+ * test touches.
  */
 export function describeNotesRepository(
   name: string,
-  create: () => NotesRepository,
+  create: () => NotesRepository | Promise<NotesRepository>,
 ): void {
   describe(`${name} (NotesRepository)`, () => {
     it("lists nothing before any note is saved", async () => {
-      await expect(create().list()).resolves.toStrictEqual([]);
+      await expect((await create()).list()).resolves.toStrictEqual([]);
     });
 
     it("gives back a saved note by its ID", async () => {
-      const repository = create();
+      const repository = await create();
       const note = aNote();
 
       await repository.save(note);
@@ -32,9 +39,9 @@ export function describeNotesRepository(
     });
 
     it("lists every saved note", async () => {
-      const repository = create();
-      const first = aNote({ id: "a" });
-      const second = aNote({ id: "b", title: "Ideas" });
+      const repository = await create();
+      const first = aNote({ id: noteA });
+      const second = aNote({ id: noteB, title: "Ideas" });
 
       await repository.save(first);
       await repository.save(second);
@@ -43,17 +50,17 @@ export function describeNotesRepository(
     });
 
     it("finds nothing for an unknown ID", async () => {
-      const repository = create();
-      await repository.save(aNote({ id: "a" }));
+      const repository = await create();
+      await repository.save(aNote({ id: noteA }));
 
       await expect(repository.get("missing")).resolves.toBeUndefined();
     });
 
     it("replaces the note with the same ID instead of adding another", async () => {
-      const repository = create();
-      await repository.save(aNote({ id: "a", title: "Draft" }));
+      const repository = await create();
+      await repository.save(aNote({ id: noteA, title: "Draft" }));
       const edited = aNote({
-        id: "a",
+        id: noteA,
         title: "Final",
         updatedAt: "2026-12-02T09:00:00.000Z",
       });
@@ -64,19 +71,19 @@ export function describeNotesRepository(
     });
 
     it("deletes only the note with the given ID", async () => {
-      const repository = create();
-      const kept = aNote({ id: "a" });
+      const repository = await create();
+      const kept = aNote({ id: noteA });
       await repository.save(kept);
-      await repository.save(aNote({ id: "b" }));
+      await repository.save(aNote({ id: noteB }));
 
-      await repository.delete("b");
+      await repository.delete(noteB);
 
       await expect(repository.list()).resolves.toStrictEqual([kept]);
-      await expect(repository.get("b")).resolves.toBeUndefined();
+      await expect(repository.get(noteB)).resolves.toBeUndefined();
     });
 
     it("treats deleting an unknown ID as done", async () => {
-      const repository = create();
+      const repository = await create();
       const kept = aNote();
       await repository.save(kept);
 
@@ -90,8 +97,8 @@ export function describeNotesRepository(
     ])(
       "refuses to save a note %s and keeps what was stored",
       async (_case, bad) => {
-        const repository = create();
-        const kept = aNote({ id: "a" });
+        const repository = await create();
+        const kept = aNote({ id: noteA });
         await repository.save(kept);
 
         await expect(repository.save(aNote(bad))).rejects.toThrow(
@@ -102,7 +109,7 @@ export function describeNotesRepository(
     );
 
     it("keeps a note as it was saved when the caller later changes it", async () => {
-      const repository = create();
+      const repository = await create();
       const note = { ...aNote({ title: "Saved" }) };
       await repository.save(note);
 
@@ -114,7 +121,7 @@ export function describeNotesRepository(
     });
 
     it("keeps its notes as stored when a caller changes one it read", async () => {
-      const repository = create();
+      const repository = await create();
       const note = aNote({ title: "Saved" });
       await repository.save(note);
 
@@ -127,7 +134,7 @@ export function describeNotesRepository(
     });
 
     it("shares no part of a stored note with callers, nested fields included", async () => {
-      const repository = create();
+      const repository = await create();
       const tags = ["work"];
       const note = { ...aNote(), extra: { tags } };
       await repository.save(note);
@@ -145,7 +152,7 @@ export function describeNotesRepository(
 
 export function aNote(overrides: Partial<Note> = {}): Note {
   return {
-    id: "note-1",
+    id: noteA,
     title: "Groceries",
     body: "- milk",
     createdAt: "2026-12-01T09:00:00.000Z",

@@ -8,13 +8,19 @@
     ".": "./index.ts"
   },
   "scripts": {
-    "check:types": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "check:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run --project browser",
+    "test:slow": "vitest run --project contract"
   },
   "devDependencies": {
+    "@nanite/service-api": "workspace:*",
     "@nanite/use-cases": "workspace:*",
+    "@testcontainers/postgresql": "catalog:",
+    "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
+    "postgres": "catalog:",
+    "testcontainers": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

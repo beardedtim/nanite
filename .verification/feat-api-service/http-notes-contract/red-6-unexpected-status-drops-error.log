@@ -1,0 +1,70 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-6-unexpected-status-drops-error.bak	2026-12-10 00:47:42.070961484 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 00:47:42.071030741 -0500
+@@ -15,7 +15,7 @@
+ async function errorText(response: Response): Promise<string> {
+   const body: unknown = await response.json().catch(() => undefined);
+   const parsed = errorBodySchema.safeParse(body);
+-  return parsed.success ? parsed.data.error : response.statusText;
++  return response.statusText;
+ }
+ 
+ async function unexpected(
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (15 tests | 2 failed) 1433ms
+   ❯ httpNotesRepository (2)
+     × rejects a note the API refuses, with the API's reason 79ms
+     × rejects with the status and the API's error when the API fails 126ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  00:47:42
+   Duration  4.38s (tests 95%, import 4%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects a note the API refuses, with the API's reason
+AssertionError: expected [Function] to throw error matching /^Note "note-1" cannot be saved:\n✖ I…/u but got 'Note "note-1" cannot be saved:\n'
+
+- Expected:
+/^Note "note-1" cannot be saved:\n✖ Invalid UUID\n {2}→ at id$/u
+
++ Received:
+"Note \"note-1\" cannot be saved:
+"
+
+ ❯ http/httpNotesRepository.contract.test.ts:115:54
+    113|
+    114|     // Valid for every adapter, but the API takes only UUIDv7 IDs.
+    115|     await expect(notes.save(aNote({ id: "note-1" }))).rejects.toThrow(
+       |                                                      ^
+    116|       refusedId,
+    117|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects with the status and the API's error when the API fails
+AssertionError: expected [Function] to throw error including 'GET /notes failed with 500: Something…' but got 'GET /notes failed with 500: '
+
+Expected: "GET /notes failed with 500: Something went wrong."
+Received: "GET /notes failed with 500: "
+
+ ❯ http/httpNotesRepository.contract.test.ts:133:31
+    131|     });
+    132|
+    133|     await expect(notes.list()).rejects.toThrow(
+       |                               ^
+    134|       "GET /notes failed with 500: Something went wrong.",
+    135|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

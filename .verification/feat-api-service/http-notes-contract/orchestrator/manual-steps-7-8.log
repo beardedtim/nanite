@@ -1,0 +1,8 @@
+## step 7
+red-1-delete-route-removed exit 1 restored identical
+Error: the client uses a route the API does not offer: DELETE /notes/019b0a3e-7000-7a2b-8c3d-4e5f60718294
+(end diff)
+## step 8
+red-2-unused-history-route exit 1 restored identical
+AssertionError: expected [ 'GET /notes/:id/history' ] to strictly equal []
+(end diff)

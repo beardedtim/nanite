@@ -1,0 +1,72 @@
+# Break in packages/adapters/http/httpNotesRepository.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-9-dot-ids-save.bak	2026-12-10 01:00:38.122118843 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters/http/httpNotesRepository.ts	2026-12-10 01:00:38.122214088 -0500
+@@ -129,7 +129,7 @@
+     save: async (note) => {
+       // Refused here, before any request: an empty ID would become `PUT /notes/`.
+       const valid = noteToStore(note);
+-      if (dotSegments.has(valid.id)) {
++      if (false) {
+         throw new Error(
+           `Note "${valid.id}" cannot be saved:\n✖ An ID cannot be "." or "..": it cannot go into a URL path.`,
+         );
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 2 failed) 1658ms
+   ❯ httpNotesRepository with the IDs . and .. (4)
+     × refuses to save a note with the ID . 117ms
+     × refuses to save a note with the ID .. 64ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  01:00:38
+   Duration  4.68s (tests 95%, import 3%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID .
+AssertionError: expected [Function] to throw error matching /cannot be saved/u but got 'the client uses a route the API does …'
+
+- Expected:
+/cannot be saved/u
+
++ Received:
+"the client uses a route the API does not offer: PUT /notes/"
+
+ ❯ http/httpNotesRepository.contract.test.ts:172:44
+    170|     });
+    171|
+    172|     await expect(notes.save(aNote({ id }))).rejects.toThrow(cannotBeSa…
+       |                                            ^
+    173|   });
+    174| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository with the IDs . and .. > refuses to save a note with the ID ..
+AssertionError: expected [Function] to throw error matching /cannot be saved/u but got 'the client uses a route the API does …'
+
+- Expected:
+/cannot be saved/u
+
++ Received:
+"the client uses a route the API does not offer: PUT /"
+
+ ❯ http/httpNotesRepository.contract.test.ts:172:44
+    170|     });
+    171|
+    172|     await expect(notes.save(aNote({ id }))).rejects.toThrow(cannotBeSa…
+       |                                            ^
+    173|   });
+    174| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- packages/adapters/http/httpNotesRepository.ts: (nothing)

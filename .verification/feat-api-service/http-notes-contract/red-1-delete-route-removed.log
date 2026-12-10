@@ -1,0 +1,72 @@
+# Break in services/api/src/notes/routes.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-1-delete-route-removed.bak	2026-12-10 01:06:42.582774330 -0500
++++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/routes.ts	2026-12-10 01:06:42.582864025 -0500
+@@ -53,13 +53,5 @@
+     return context.body(null, noContent);
+   });
+ 
+-  routes.delete("/:id", async (context) => {
+-    const id = lookupIdSchema.safeParse(context.req.param("id"));
+-    if (id.success) {
+-      await deleteNote(sql, id.data);
+-    }
+-    return context.body(null, noContent);
+-  });
+-
+   return routes;
+ }
+
+# $ pnpm exec vitest run --project contract  (in packages/adapters)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 2 failed) 1795ms
+   ❯ httpNotesRepository (NotesRepository) (12)
+     × deletes only the note with the given ID 82ms
+     × treats deleting an unknown ID as done 197ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  01:06:42
+   Duration  5.09s (tests 96%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID
+Error: the client uses a route the API does not offer: DELETE /notes/019b0a3e-7000-7a2b-8c3d-4e5f60718294
+ ❯ http/httpNotesRepository.contract.test.ts:65:13
+     63|     );
+     64|     if (route === undefined) {
+     65|       throw new Error(
+       |             ^
+     66|         `the client uses a route the API does not offer: ${request.met…
+     67|       );
+ ❯ request http/httpNotesRepository.ts:94:18
+ ❯ Object.delete http/httpNotesRepository.ts:153:30
+ ❯ shared/notesRepositorySuite.ts:79:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > treats deleting an unknown ID as done
+AssertionError: promise rejected "Error: the client uses a route the API do…" instead of resolving
+ ❯ shared/notesRepositorySuite.ts:90:49
+     88|       await repository.save(kept);
+     89|
+     90|       await expect(repository.delete("missing")).resolves.toBeUndefine…
+       |                                                 ^
+     91|       await expect(repository.list()).resolves.toStrictEqual([kept]);
+     92|     });
+
+Caused by: Error: the client uses a route the API does not offer: DELETE /notes/missing
+ ❯ http/httpNotesRepository.contract.test.ts:65:13
+ ❯ request http/httpNotesRepository.ts:94:18
+ ❯ Object.delete http/httpNotesRepository.ts:153:30
+ ❯ shared/notesRepositorySuite.ts:90:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical
+# git diff --stat -- services/api/src/notes/routes.ts: (nothing)

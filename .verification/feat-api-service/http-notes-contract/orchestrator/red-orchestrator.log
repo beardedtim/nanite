@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 1 failed) 1685ms
+   ❯ httpNotesRepository (2)
+     × rejects with the status and the API's error when the API fails 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects with the status and the API's error when the API fails
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ http/httpNotesRepository.contract.test.ts:134:31
+    132|     });
+    133|
+    134|     await expect(notes.list()).rejects.toThrow(
+       |                               ^
+    135|       "GET /notes failed with 500: Something went wrong.",
+    136|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  01:07:38
+   Duration  5.01s (tests 95%, import 3%, transform 1%)
+
