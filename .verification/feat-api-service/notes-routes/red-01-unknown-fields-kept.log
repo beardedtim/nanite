@@ -1,0 +1,77 @@
+# Break in services/api/src/notes/store.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-01-unknown-fields-kept.bak	2026-12-10 00:32:59.468406921 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/store.ts	2026-12-10 00:32:59.468532612 -0500
+@@ -38,8 +38,7 @@
+ export async function listNotes(sql: Sql): Promise<StoredNote[]> {
+   const rows = await sql<NoteRow[]>`
+     select id, title, body,
+-      created_at as "createdAt", updated_at as "updatedAt",
+-      unknown_fields as "unknownFields"
++      created_at as "createdAt", updated_at as "updatedAt"
+     from notes
+   `;
+   return rows.map(fromRow);
+@@ -52,8 +51,7 @@
+ ): Promise<StoredNote | undefined> {
+   const [row] = await sql<NoteRow[]>`
+     select id, title, body,
+-      created_at as "createdAt", updated_at as "updatedAt",
+-      unknown_fields as "unknownFields"
++      created_at as "createdAt", updated_at as "updatedAt"
+     from notes
+     where id = ${id}
+   `;
+
+# $ pnpm exec vitest run test/notes.test.ts -t "gives back a note as it was put, unknown fields included"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 121ms
+   ❯ the notes API (11)
+     × gives back a note as it was put, unknown fields included 120ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:32:59
+   Duration  3.41s (tests 65%, import 30%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > gives back a note as it was put, unknown fields included
+AssertionError: expected { …(5) } to strictly equal { …(9) }
+
+- Expected
++ Received
+
+  {
+    "body": "- milk",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+-   "created_at": "yesterday",
+-   "extra": {
+-     "tags": [
+-       "home",
+-     ],
+-   },
+    "id": "019b0a3e-6f1c-7a2b-8c3d-4e5f60718293",
+-   "pinned": true,
+    "title": "Groceries",
+-   "unknownFields": {
+-     "colour": "green",
+-   },
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+  }
+
+ ❯ test/notes.test.ts:33:31
+     31|     const read = await api.request(`/notes/${noteId}`);
+     32|     expect(read.status).toBe(ok);
+     33|     expect(await read.json()).toStrictEqual(note);
+       |                               ^
+     34|     expect(await listed(api)).toStrictEqual([note]);
+     35|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

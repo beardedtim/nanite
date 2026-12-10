@@ -3,6 +3,7 @@
   "version": "0.0.0-SEMANTICALLY_RELEASED",
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
+    "dev:api": "pnpm --filter @nanite/service-api dev",
     "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:types && pnpm test",
     "check:fmt": "prettier --check .",
     "check:lint": "biome lint --error-on-warnings && node .biome/no-infos.mjs",

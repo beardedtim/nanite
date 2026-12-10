@@ -1,0 +1,24 @@
+# The dev database for `pnpm dev:api`. The slow tests start their own.
+name: nanite-api
+
+services:
+  database:
+    image: paradedb/paradedb:0.28.0-pg18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nanite
+    ports:
+      # 5432 is often taken by another project's database.
+      - "9999:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    # Over TCP, so the server the image runs while it initialises does not count.
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d nanite
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database:

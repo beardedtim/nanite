@@ -1,0 +1,55 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-12e-year-0000-refused.bak	2026-12-10 00:34:04.177291942 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:34:04.177358604 -0500
+@@ -10,11 +10,7 @@
+ // Only the form `toISOString()` gives reads back exactly as it was sent: the
+ // column keeps milliseconds, in UTC. Postgres has no year 0.
+ const timestamp = z.iso
+-  .datetime({ precision: 3 })
+-  .refine(
+-    (time) => !time.startsWith("0000-"),
+-    "Postgres cannot store year 0000",
+-  );
++  .datetime({ precision: 3 });
+ 
+ const nul = "\u0000";
+ // With the `u` flag, a surrogate pair reads as one code point, so this matches
+
+# $ pnpm exec vitest run test/unstorable-notes.test.ts -t "refuses a note Postgres cannot store: year 0000"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/unstorable-notes.test.ts (8 tests | 1 failed | 7 skipped) 110ms
+   ❯ the notes API, given what Postgres cannot store (8)
+     × refuses a note Postgres cannot store: year 0000 109ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  00:34:04
+   Duration  3.04s (tests 60%, import 28%, transform 11%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: year 0000
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ test/unstorable-notes.test.ts:56:31
+     54|       });
+     55|
+     56|       expect(response.status).toBe(badRequest);
+       |                               ^
+     57|       expect(await response.json()).toStrictEqual({
+     58|         error: expect.stringMatching(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

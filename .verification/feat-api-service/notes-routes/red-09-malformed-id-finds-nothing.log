@@ -1,0 +1,51 @@
+# Break in services/api/src/notes/routes.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-09-malformed-id-finds-nothing.bak	2026-12-10 00:33:29.884454111 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/routes.ts	2026-12-10 00:33:29.884567700 -0500
+@@ -21,7 +21,7 @@
+   });
+ 
+   routes.get("/:id", async (context) => {
+-    const id = lookupIdSchema.safeParse(context.req.param("id"));
++    const id = z.string().safeParse(context.req.param("id"));
+     if (!id.success) {
+       return context.json(noSuchNote, notFound);
+     }
+
+# $ pnpm exec vitest run test/notes.test.ts -t "finds no note for an unknown or malformed ID"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 113ms
+   ❯ the notes API (11)
+     × finds no note for an unknown or malformed ID 112ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:33:30
+   Duration  3.01s (tests 66%, import 29%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > finds no note for an unknown or malformed ID
+AssertionError: expected 500 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 500
+
+ ❯ test/notes.test.ts:153:30
+    151|     expect(unknown.status).toBe(notFound);
+    152|     expect(await unknown.json()).toStrictEqual({ error: "No such note.…
+    153|     expect(malformed.status).toBe(notFound);
+       |                              ^
+    154|     expect(await malformed.json()).toStrictEqual({ error: "No such not…
+    155|     expect(logged).toStrictEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

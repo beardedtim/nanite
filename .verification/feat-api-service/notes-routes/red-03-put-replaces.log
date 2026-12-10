@@ -1,0 +1,67 @@
+# Break in services/api/src/notes/store.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-03-put-replaces.bak	2026-12-10 00:33:07.280348944 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/store.ts	2026-12-10 00:33:07.280438078 -0500
+@@ -68,12 +68,7 @@
+       ${note.id}, ${note.title}, ${note.body},
+       ${note.createdAt}, ${note.updatedAt}, ${sql.json(note.unknownFields)}
+     )
+-    on conflict (id) do update set
+-      title = excluded.title,
+-      body = excluded.body,
+-      created_at = excluded.created_at,
+-      updated_at = excluded.updated_at,
+-      unknown_fields = excluded.unknown_fields
++    on conflict do nothing
+   `;
+ }
+ 
+
+# $ pnpm exec vitest run test/notes.test.ts -t "replaces a note put again under the same ID"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/notes.test.ts (11 tests | 1 failed | 10 skipped) 123ms
+   ❯ the notes API (11)
+     × replaces a note put again under the same ID 122ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:33:07
+   Duration  3.04s (tests 67%, import 28%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/notes.test.ts > the notes API > replaces a note put again under the same ID
+AssertionError: expected [ { pinned: true, …(5) } ] to strictly equal [ { …(6) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "body": "- milk",
+-     "colour": "green",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "id": "019b0a3e-6f1c-7a2b-8c3d-4e5f60718293",
+-     "title": "Shopping",
+-     "updatedAt": "2026-12-02T10:30:00.000Z",
++     "pinned": true,
++     "title": "Groceries",
++     "updatedAt": "2026-12-01T09:00:00.000Z",
+    },
+  ]
+
+ ❯ test/notes.test.ts:64:31
+     62|
+     63|     expect(response.status).toBe(noContent);
+     64|     expect(await listed(api)).toStrictEqual([replacement]);
+       |                               ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

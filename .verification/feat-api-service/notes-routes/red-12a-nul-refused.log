@@ -1,0 +1,58 @@
+# Break in services/api/src/notes/wire.ts
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-12a-nul-refused.bak	2026-12-10 00:33:48.654695900 -0500
++++ /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api/src/notes/wire.ts	2026-12-10 00:33:48.654763795 -0500
+@@ -23,9 +23,6 @@
+ 
+ /** Why Postgres cannot store `text` as it was sent, if it cannot. */
+ function unstorable(text: string): string | undefined {
+-  if (text.includes(nul)) {
+-    return "Postgres cannot store a NUL character (U+0000)";
+-  }
+   if (loneSurrogate.test(text)) {
+     return "Text must be well-formed Unicode (it holds a lone surrogate)";
+   }
+
+# $ pnpm exec vitest run test/unstorable-notes.test.ts -t "refuses a note Postgres cannot store: a NUL"  (in services/api)
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+
+ ❯ test/unstorable-notes.test.ts (8 tests | 4 failed | 4 skipped) 380ms
+   ❯ the notes API, given what Postgres cannot store (8)
+     × refuses a note Postgres cannot store: a NUL in the title 109ms
+     × refuses a note Postgres cannot store: a NUL in the body 74ms
+     × refuses a note Postgres cannot store: a NUL deep in an unknown field 73ms
+     × refuses a note Postgres cannot store: a NUL in a field name 123ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 skipped (8)
+   Start at  00:33:48
+   Duration  3.55s (tests 83%, import 11%, transform 5%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a NUL in the title
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a NUL in the body
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a NUL deep in an unknown field
+ FAIL  test/unstorable-notes.test.ts > the notes API, given what Postgres cannot store > refuses a note Postgres cannot store: a NUL in a field name
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ test/unstorable-notes.test.ts:56:31
+     54|       });
+     55|
+     56|       expect(response.status).toBe(badRequest);
+       |                               ^
+     57|       expect(await response.json()).toStrictEqual({
+     58|         error: expect.stringMatching(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
+# restore: cmp backup file -> exit=0 identical

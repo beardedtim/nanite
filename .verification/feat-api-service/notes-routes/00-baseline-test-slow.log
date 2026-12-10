@@ -1,0 +1,13 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite/.worktrees/notes-routes
+> pnpm --recursive test:slow
+
+Scope: 7 of 8 workspace projects
+services/api test:slow$ vitest run
+services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/notes-routes/services/api
+services/api test:slow:  Test Files  2 passed (2)
+services/api test:slow:       Tests  4 passed (4)
+services/api test:slow:    Start at  00:16:30
+services/api test:slow:    Duration  3.94s (tests 81%, import 12%, transform 5%, worker 1%)
+services/api test:slow: Done
+exit=0

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { Sql } from "postgres";
+import { notesRoutes } from "./notes/routes";
 
 const notFound = 404;
 const failed = 500;
@@ -26,5 +27,6 @@ export function createApi(dependencies: ApiDependencies): Hono {
     dependencies.log("Request failed", cause);
     return context.json({ error: "Something went wrong." }, failed);
   });
+  app.route("/notes", notesRoutes(dependencies.sql));
   return app;
 }
