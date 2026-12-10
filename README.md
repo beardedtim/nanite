@@ -1,6 +1,30 @@
 # `nanite`
 
-> A framework for building web applications drive by both Humans and Agents
+> A framework for building web applications driven by both Humans and Agents
+
+## What this repo shows
+
+`nanite` is an app built with coding agents. People design the architecture and the agents work
+inside it. A change made with `verify-work` carries its own evidence, and a person checks that
+evidence instead of reading the diff.
+
+- **The evidence** lives in [`.verification/`](.verification/), one folder per branch. Start with
+  [`feat-chat`](.verification/feat-chat/), the Chat screen: [manual test
+  steps](.verification/feat-chat/MANUAL_TEST_STEPS.md) with screenshots, a video of the whole flow
+  (`flow.webm`), and a folder per plan step holding the agent's summary, the reviews, and
+  `red-tests.md`, which shows each new test failing against a deliberately broken version.
+- **The architecture** is in [`ARCHITECTURE.md`](.docs/ARCHITECTURE.md): the layers and what each
+  may import. Biome lint enforces the imports between layers, so a change that crosses a layer
+  boundary fails `pnpm check:lint`.
+- **[`verify-work`](.agents/skills/verify-work/SKILL.md)** is what an agent runs before it calls a
+  change done: run the checks, watch each new test go red, record what changed on screen, and back
+  every claim with output.
+- **[`retro`](.agents/skills/retro/SKILL.md)** looks at where an agent went wrong in a session and
+  proposes a check that would have caught it (a lint rule, a hook, a test) rather than a written
+  reminder.
+
+`nanite` is built by Tim Roberts, who teaches this way of working at
+[ProductWard](https://productward.com).
 
 ## Overview
 
