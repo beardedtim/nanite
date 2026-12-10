@@ -1,5 +1,7 @@
 import {
   createLocalStorageNotesRepository,
+  createScriptedAssistant,
+  echoScript,
   randomIds,
   systemClock,
 } from "@nanite/adapters";
@@ -15,6 +17,8 @@ if (container === null) {
 
 const adapters: AppAdapters = {
   notes: createLocalStorageNotesRepository(),
+  // No real Assistant service yet: this one echoes the User's Message.
+  assistant: createScriptedAssistant(echoScript),
   clock: systemClock,
   ids: randomIds,
 };

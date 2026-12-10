@@ -126,12 +126,18 @@ describe("Chat scrolling", () => {
     await expect.element(screen.getByText("Paragraph 1")).toBeInViewport();
     const messages = screen.getByRole("group", { name: "Messages" }).element();
 
-    for (let step = 1; step <= smallSteps; step += 1) {
+    // One step at a time: each scroll and growth settles before the next.
+    async function scrollUpWhileGrowing(step: number): Promise<void> {
+      if (step > smallSteps) {
+        return;
+      }
       messages.scrollTop -= smallStepPx;
       await nextFrames();
       await screen.rerender(view(1 + step));
       await nextFrames();
+      return scrollUpWhileGrowing(step + 1);
     }
+    await scrollUpWhileGrowing(1);
 
     await expect
       .element(screen.getByText(`Paragraph ${1 + smallSteps}`))

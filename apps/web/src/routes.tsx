@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
 import { AboutScreen } from "./screens/about/AboutScreen";
+import { AssistantScreen } from "./screens/assistant/AssistantScreen";
 import { HomeScreen } from "./screens/home/HomeScreen";
 import { NotFoundScreen } from "./screens/not-found/NotFoundScreen";
 
@@ -21,6 +22,7 @@ export function AppRoutes() {
         {/* One route for the list and each note, so moving between notes
             keeps the same NotesScreen (and the feature's unsaved drafts). */}
         <Route component={NotesScreen} path="/notes/:id?" />
+        <Route component={AssistantScreen} path="/assistant" />
         <Route component={AboutScreen} path="/about" />
         <Route component={NotFoundScreen} />
       </Switch>

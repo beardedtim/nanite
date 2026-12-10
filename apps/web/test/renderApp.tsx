@@ -1,5 +1,13 @@
-import { createInMemoryNotesRepository } from "@nanite/adapters";
-import type { Clock, IdGenerator, NotesRepository } from "@nanite/use-cases";
+import {
+  createInMemoryNotesRepository,
+  createScriptedAssistant,
+} from "@nanite/adapters";
+import type {
+  AssistantApi,
+  Clock,
+  IdGenerator,
+  NotesRepository,
+} from "@nanite/use-cases";
 import { StrictMode } from "react";
 import { render } from "vitest-browser-react";
 import { memoryLocation } from "wouter/memory-location";
@@ -42,20 +50,32 @@ interface RenderAppOptions {
    * app again on the same data. Defaults to a fresh, empty one.
    */
   notes?: NotesRepository;
+  /**
+   * The Assistant service. Defaults to one that replies at once with
+   * `defaultReplyText`.
+   */
+  assistant?: AssistantApi;
+  /** Where IDs come from. Defaults to `note-1`, `note-2`, … per repository. */
+  ids?: IdGenerator;
 }
+
+/** What the default Assistant says, at once, to every Message. */
+export const defaultReplyText = "Hello from the Assistant.";
 
 /**
  * Renders the whole app, as a user would open it, at `path`.
  * Only the edge is faked: the URL lives in memory instead of the address
- * bar, notes live in memory instead of localStorage, and the clock and IDs
- * are predictable.
+ * bar, notes live in memory instead of localStorage, the Assistant is
+ * scripted, and the clock and IDs are predictable.
  */
 export async function renderApp({
   path = "/",
   notes = createInMemoryNotesRepository(),
+  assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
+  ids = sequentialIds(notes),
 }: RenderAppOptions = {}) {
   const location = memoryLocation({ path, record: true });
-  const adapters = { notes, clock: fixedClock, ids: sequentialIds(notes) };
+  const adapters = { notes, assistant, clock: fixedClock, ids };
   const screen = await render(
     <StrictMode>
       <App adapters={adapters} location={location.hook} />
