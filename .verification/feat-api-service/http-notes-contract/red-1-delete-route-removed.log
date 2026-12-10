@@ -1,6 +1,6 @@
 # Break in services/api/src/notes/routes.ts
---- /tmp/claude-1000/s/534319145632/scratchpad/red-1-delete-route-removed.bak	2026-12-10 01:06:42.582774330 -0500
-+++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/routes.ts	2026-12-10 01:06:42.582864025 -0500
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-1-delete-route-removed.bak	2026-12-10 01:10:38.401847846 -0500
++++ /home/mothew/Projects/nanite/services/api/src/notes/routes.ts	2026-12-10 01:10:38.401976051 -0500
 @@ -53,13 +53,5 @@
      return context.body(null, noContent);
    });
@@ -18,17 +18,17 @@
 
 # $ pnpm exec vitest run --project contract  (in packages/adapters)
 
- RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
 
- ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 2 failed) 1795ms
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 2 failed) 1664ms
    ❯ httpNotesRepository (NotesRepository) (12)
-     × deletes only the note with the given ID 82ms
-     × treats deleting an unknown ID as done 197ms
+     × deletes only the note with the given ID 80ms
+     × treats deleting an unknown ID as done 135ms
 
  Test Files  1 failed (1)
       Tests  2 failed | 18 passed (20)
-   Start at  01:06:42
-   Duration  5.09s (tests 96%, import 3%)
+   Start at  01:10:38
+   Duration  4.98s (tests 96%, import 3%, transform 1%)
 
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯

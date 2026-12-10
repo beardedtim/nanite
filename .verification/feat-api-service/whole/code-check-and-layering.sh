@@ -1,0 +1,4 @@
+echo "# step 15"; DOCKER_HOST=unix:///nonexistent timeout 600 pnpm code-check > /tmp/claude-1000/s/534319145632/scratchpad/cc.log 2>&1; echo "exit=$?"; grep -E "Tests +[0-9]|Checked|tsconfig.node" /tmp/claude-1000/s/534319145632/scratchpad/cc.log; echo "contract lines: $(grep -c '|contract|' /tmp/claude-1000/s/534319145632/scratchpad/cc.log)"
+echo "# step 16"; printf 'import { cn } from "@nanite/lib";\nexport const planted = cn;\n' > services/api/src/planted.ts; pnpm check:lint 2>&1 | grep -E "noRestrictedImports|a service is standalone"; rm services/api/src/planted.ts
+echo "# step 17"; git --no-pager diff --stat main -- apps/web; echo "(end diff)"
+echo "# step 18"; ls services/api/AGENTS.md packages/adapters/AGENTS.md && grep -n "test:slow" services/api/AGENTS.md packages/adapters/AGENTS.md .docs/CODING_WORKFLOW.md

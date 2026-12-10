@@ -1,6 +1,6 @@
 # Break in services/api/src/notes/routes.ts
---- /tmp/claude-1000/s/534319145632/scratchpad/red-2-unused-history-route.bak	2026-12-10 01:06:48.643287960 -0500
-+++ /home/mothew/Projects/nanite/.worktrees/http-notes-contract/services/api/src/notes/routes.ts	2026-12-10 01:06:48.643374519 -0500
+--- /tmp/claude-1000/s/534319145632/scratchpad/red-2-unused-history-route.bak	2026-12-10 01:10:44.411584123 -0500
++++ /home/mothew/Projects/nanite/services/api/src/notes/routes.ts	2026-12-10 01:10:44.411705166 -0500
 @@ -61,5 +61,7 @@
      return context.body(null, noContent);
    });
@@ -12,16 +12,16 @@
 
 # $ pnpm exec vitest run --project contract  (in packages/adapters)
 
- RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/http-notes-contract/packages/adapters
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
 
- ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 1 failed) 1675ms
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (20 tests | 1 failed) 1657ms
    ❯ the API and its clients (1)
      × offers no route that no client adapter uses 3ms
 
  Test Files  1 failed (1)
       Tests  1 failed | 19 passed (20)
-   Start at  01:06:48
-   Duration  4.62s (tests 96%, import 3%, transform 1%)
+   Start at  01:10:44
+   Duration  4.67s (tests 96%, import 3%, transform 1%)
 
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
