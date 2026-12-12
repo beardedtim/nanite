@@ -31,6 +31,12 @@ exit=1
 <tmp>/cases/cases.yml:4: "org/repo/.github/workflows/x.yml@v1" is not pinned to a full commit SHA
 3 action reference(s) not pinned to a commit SHA.
 exit=1
+--- review round 1: a CRLF file is still checked (expect 1 error, exit 1)
+<tmp>/crlf/crlf.yml:2: "actions/checkout@v1" is not pinned to a full commit SHA
+1 action reference(s) not pinned to a commit SHA.
+exit=1
+--- review round 1: a directory named *.yml is skipped, not read (expect exit 0, no output)
+exit=0
 
 ===== A5 a missing directory, and a directory with no YAML, are refused =====
 No workflow files found under /nonexistent.
@@ -45,7 +51,6 @@ code-check exit=1
  ELIFECYCLE  Command failed with exit code 1.
  ELIFECYCLE  Command failed with exit code 1.
 ci.yml restored, byte-identical
-M  .github/workflows/ci.yml
 
 ===== A7 gate needs both new jobs; every checkout drops credentials =====
 137:    needs: [fmt, lint, deps, types, test, test-slow, actions, zizmor]
@@ -79,7 +84,7 @@ github-actions=1 npm=1 default-days-7=2
 install exit=0
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-Done in 339ms using pnpm v10.28.0
+Done in 300ms using pnpm v10.28.0
 --- git diff --stat pnpm-lock.yaml (expect nothing):
 
 ===== A11 CODEOWNERS =====
