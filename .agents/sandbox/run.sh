@@ -81,6 +81,22 @@ else
   tail -n 1 "$log" | jq -r '.result // empty' 2>/dev/null || true
 fi
 
+# Our own gate on whatever the agent left checked out, so a run's result never
+# rests on the agent's word alone. The sandbox has its own Docker daemon, so
+# test:slow's Testcontainers (Postgres) run there too.
+checks="${log%.log}.checks.log"
+head_desc="$(in_sandbox git log -1 --format='%h %s (%D)')"
+echo
+echo "Checking the sandbox's HEAD: $head_desc"
+: >"$checks"
+for check in code-check test:slow; do
+  if in_sandbox pnpm "$check" >>"$checks" 2>&1; then
+    echo "  PASS  pnpm $check"
+  else
+    echo "  FAIL  pnpm $check   (see $checks)"
+  fi
+done
+
 git fetch --quiet "sandbox-$name"
 echo
 echo "Branches from $name:"

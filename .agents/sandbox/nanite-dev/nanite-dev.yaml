@@ -33,6 +33,14 @@ capabilities:
         allow:
           - deb.debian.org
           - dhi.io
+      runtime:
+        # `pnpm install`, and the images `pnpm test:slow` pulls through
+        # Testcontainers (Postgres, Ryuk) into the sandbox's own Docker.
+        allow:
+          - registry.npmjs.org
+          - registry-1.docker.io
+          - auth.docker.io
+          - production.cloudflare.docker.com
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
