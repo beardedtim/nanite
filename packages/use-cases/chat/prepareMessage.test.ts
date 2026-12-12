@@ -1,3 +1,4 @@
+import { err, ok } from "@nanite/lib";
 import { describe, expect, it } from "vitest";
 import type { IdGenerator } from "../system/ports";
 import {
@@ -8,7 +9,7 @@ import {
   sequentialIds,
 } from "../system/testPorts";
 import { type Conversation, emptyConversation } from "./conversation";
-import { type PrepareMessageResult, prepareMessage } from "./prepareMessage";
+import { prepareMessage } from "./prepareMessage";
 import { conversationId, sentMessage } from "./testChat";
 
 const ports = () => ({ clock: fixedClock(), ids: sequentialIds("m") });
@@ -36,14 +37,13 @@ describe("prepareMessage", () => {
       ports(),
     );
 
-    expect(result).toStrictEqual({
-      accepted: true,
-      prepared: {
+    expect(result).toStrictEqual(
+      ok({
         conversation: emptyConversation(conversationId),
         message: sentMessage,
         reply: { messageId: "m-2", createdAt: fixedNow },
-      },
-    } satisfies PrepareMessageResult);
+      }),
+    );
   });
 
   it("keeps the text as typed, surrounding space included", () => {
@@ -52,7 +52,7 @@ describe("prepareMessage", () => {
       ports(),
     );
 
-    expect(result.accepted && result.prepared.message.parts).toStrictEqual([
+    expect(result.ok && result.value.message.parts).toStrictEqual([
       { kind: "text", text: "  - item\n" },
     ]);
   });
@@ -63,7 +63,7 @@ describe("prepareMessage", () => {
       ports(),
     );
 
-    expect(result).toStrictEqual({ accepted: false, refusal: "blank" });
+    expect(result).toStrictEqual(err("blank"));
   });
 
   it("Refuses a Message to an Archived Conversation", () => {
@@ -75,7 +75,7 @@ describe("prepareMessage", () => {
       ports(),
     );
 
-    expect(result).toStrictEqual({ accepted: false, refusal: "archived" });
+    expect(result).toStrictEqual(err("archived"));
   });
 
   it("Refuses a Message while a Reply is in progress", () => {
@@ -84,7 +84,7 @@ describe("prepareMessage", () => {
       ports(),
     );
 
-    expect(result).toStrictEqual({ accepted: false, refusal: "replying" });
+    expect(result).toStrictEqual(err("replying"));
   });
 
   it("Refuses, without throwing, when the time cannot be read", () => {
@@ -93,7 +93,7 @@ describe("prepareMessage", () => {
       { clock: brokenClock, ids: sequentialIds("m") },
     );
 
-    expect(result).toStrictEqual({ accepted: false, refusal: "unavailable" });
+    expect(result).toStrictEqual(err("unavailable"));
   });
 
   it("Refuses, without throwing, when no ID can be made", () => {
@@ -102,7 +102,7 @@ describe("prepareMessage", () => {
       { clock: fixedClock(), ids: brokenIds },
     );
 
-    expect(result).toStrictEqual({ accepted: false, refusal: "unavailable" });
+    expect(result).toStrictEqual(err("unavailable"));
   });
 
   it("draws no ID for a Message it Refuses", () => {

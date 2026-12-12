@@ -1,3 +1,4 @@
+import { err, ok, type Result } from "@nanite/lib";
 import { z } from "zod";
 import type { Clock, IdGenerator } from "../system/ports";
 import type { Conversation, UserMessage } from "./conversation";
@@ -50,23 +51,22 @@ export interface PreparedMessage {
   readonly reply: { readonly messageId: string; readonly createdAt: string };
 }
 
-export type PrepareMessageResult =
-  | { readonly accepted: true; readonly prepared: PreparedMessage }
-  | { readonly accepted: false; readonly refusal: SendRefusal };
-
 /**
  * Checks that the User's Message can be sent, then draws its IDs and times.
- * Synchronous, so the caller knows at once whether the Message was accepted.
- * Draws nothing for a Message it Refuses. Never throws: when the clock or ID
- * ports fail, the Message is Refused as "unavailable" and nothing is sent.
+ * Synchronous, so the caller knows at once whether the Message was accepted:
+ * `ok` with the prepared Message, or `err` with why it was Refused. Draws
+ * nothing for a Message it Refuses. Never throws. The clock and ID ports have
+ * no `Result`, so a throw from them is a bug; with no safety-net wrapper around
+ * this use-case, its `catch` is the bug net, and Refuses the Message as
+ * "unavailable" so nothing is sent.
  */
 export function prepareMessage(
   input: PrepareMessageInput,
   ports: PrepareMessagePorts,
-): PrepareMessageResult {
+): Result<PreparedMessage, SendRefusal> {
   const refusal = sendRefusal(input.conversation, input.text);
   if (refusal !== undefined) {
-    return { accepted: false, refusal };
+    return err(refusal);
   }
   try {
     const message: UserMessage = {
@@ -76,11 +76,8 @@ export function prepareMessage(
       createdAt: ports.clock.now(),
     };
     const reply = { messageId: ports.ids.next(), createdAt: ports.clock.now() };
-    return {
-      accepted: true,
-      prepared: { conversation: input.conversation, message, reply },
-    };
+    return ok({ conversation: input.conversation, message, reply });
   } catch {
-    return { accepted: false, refusal: "unavailable" };
+    return err("unavailable");
   }
 }
