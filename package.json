@@ -19,6 +19,7 @@
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "dependency-cruiser": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
