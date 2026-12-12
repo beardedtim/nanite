@@ -1,7 +1,7 @@
 /** Runs a task once every task queued before it has settled. */
-export type SerialQueue = <Result>(
-  task: () => Promise<Result>,
-) => Promise<Result>;
+export type SerialQueue = <Returned>(
+  task: () => Promise<Returned>,
+) => Promise<Returned>;
 
 /**
  * Tasks run one at a time, in the order they were queued. A task that

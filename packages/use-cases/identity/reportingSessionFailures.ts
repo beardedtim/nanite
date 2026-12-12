@@ -9,10 +9,10 @@ export const unexpectedSessionFailure = "Signing in didn't work. Try again.";
  * returns `fallback`. `return()` is not covered: it abandons the use-case
  * without an ending event.
  */
-export async function* reportingSessionFailures<Result>(
-  events: AsyncGenerator<IdentityEvent, Result>,
-  fallback: Result,
-): AsyncGenerator<IdentityEvent, Result> {
+export async function* reportingSessionFailures<Returned>(
+  events: AsyncGenerator<IdentityEvent, Returned>,
+  fallback: Returned,
+): AsyncGenerator<IdentityEvent, Returned> {
   try {
     return yield* events;
   } catch {

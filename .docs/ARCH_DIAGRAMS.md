@@ -44,8 +44,6 @@ flowchart TD
     class usecases domain
 ```
 
-`lib` is part of the design, but no `packages/lib` package exists yet.
-
 ## One use-case call, end to end
 
 A feature never sees a use-case or its events. It calls a function on its contract, and re-renders

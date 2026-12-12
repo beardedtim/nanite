@@ -13,7 +13,7 @@ const noteEntrySchema = z.object({
 
 // Storage is synchronous. Running each call inside a promise turns what it
 // throws into a rejection, which is how the port reports failure.
-function attempt<Result>(run: () => Result): Promise<Result> {
+function attempt<Returned>(run: () => Returned): Promise<Returned> {
   return new Promise((resolve) => {
     resolve(run());
   });
