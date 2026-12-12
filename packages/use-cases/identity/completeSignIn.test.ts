@@ -36,8 +36,24 @@ describe("completeSignIn", () => {
     expect(result).toBe("/");
   });
 
-  it("reports a failure instead of throwing, and returns /, when the callback fails", async () => {
+  it("reports a failure, and returns /, when the URL holds no callback", async () => {
+    // `fakeIdentity` with no callback answers `rejected`.
     const { identity } = fakeIdentity();
+
+    const { events, result } = await drain(completeSignIn({ identity }));
+
+    expect(events).toStrictEqual([
+      { type: "signInCompleting" },
+      { type: "sessionFailed", message: unexpectedSessionFailure },
+    ]);
+    expect(result).toBe("/");
+  });
+
+  it("reports a failure, and returns /, when the provider can't be reached", async () => {
+    const { identity } = fakeIdentity({
+      callback: { user: aSignedInUser(), returnTo: "/notes" },
+      failing: ["handleSignInCallback"],
+    });
 
     const { events, result } = await drain(completeSignIn({ identity }));
 

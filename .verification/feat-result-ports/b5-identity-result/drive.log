@@ -1,0 +1,41 @@
+1. The in-memory adapter answers errors as values, by kind
+    OK   storedUser (told to fail): {"ok":false,"error":{"kind":"unavailable","detail":"storedUser failed (in-memory identity told to fail)"}}
+    OK   handleSignInCallback (no callback in the URL): {"ok":false,"error":{"kind":"rejected","detail":"No sign-in callback in this URL."}}
+    OK   endSession (told to fail): false
+    OK   stored User after the failed endSession: undefined
+2. Signing out when the provider can't end its session
+  signOut
+    event {"type":"signedOut"} -> state signedOut
+    event {"type":"signOutIncomplete"} -> state signedOut
+    returns false
+    OK   events: ["signedOut","signOutIncomplete"]
+    OK   final state: "signedOut"
+    OK   error shown: undefined
+    OK   returns: false
+3. Signing out when endSession throws (a bug)
+  signOut
+    event {"type":"signedOut"} -> state signedOut
+    event {"type":"sessionFailed","message":"Signing in didn't work. Try again."} -> state failed "Signing in didn't work. Try again."
+    returns false
+    OK   events: ["signedOut","sessionFailed"]
+    OK   final state: "failed"
+    OK   User shown: undefined
+    OK   returns: false
+4. Every other use-case reports an err as sessionFailed
+  restoreSession
+    event {"type":"sessionFailed","message":"Signing in didn't work. Try again."} -> state failed "Signing in didn't work. Try again."
+    returns undefined
+    OK   restoreSession events: ["sessionFailed"]
+  signIn
+    event {"type":"signInStarted"} -> state redirecting
+    event {"type":"sessionFailed","message":"Signing in didn't work. Try again."} -> state failed "Signing in didn't work. Try again."
+    returns undefined
+    OK   signIn events: ["signInStarted","sessionFailed"]
+  completeSignIn (no callback)
+    event {"type":"signInCompleting"} -> state completing
+    event {"type":"sessionFailed","message":"Signing in didn't work. Try again."} -> state failed "Signing in didn't work. Try again."
+    returns "/"
+    OK   completeSignIn events: ["signInCompleting","sessionFailed"]
+    OK   completeSignIn returns: "/"
+all scenarios OK
+exit=0
