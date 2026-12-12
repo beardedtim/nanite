@@ -1,0 +1,9 @@
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters
+
+
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
+   Start at  10:18:22
+   Duration  806ms (worker 84%, import 13%, tests 3%)
+
+exit=

@@ -1,0 +1,364 @@
+$ timeout 300 pnpm --filter @nanite/adapters exec vitest run --project browser
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters
+
+ ❯ |browser (chromium)| memory/scriptedAssistantTiming.test.ts (7 tests | 5 failed) 362ms
+   ❯ createScriptedAssistant timing (7)
+     × has not started during a wait before its first text 131ms
+     × never starts during a hang before its first text 70ms
+     × ends a wait at once when the signal aborts, leaving nothing behind 54ms
+     × ends a hang that starts after an abort landing as a wait ends 49ms
+     × ends a wait that starts after an abort landing as a wait ends 51ms
+ ❯ |browser (chromium)| memory/scriptedAssistant.test.ts (18 tests | 6 failed) 382ms
+   ❯ createScriptedAssistant (10)
+     × fails before saying anything when a step is invalid 129ms
+     × refuses a wait longer than a timer can last 50ms
+   ❯ createScriptedAssistant start (8)
+     × does not start on a say with no text 53ms
+     × never starts when it fails before saying anything 47ms
+     × fails before sending anything when it starts twice 51ms
+     × fails before sending anything when it starts after saying text 44ms
+ ❯ |browser (chromium)| memory/echoScript.test.ts (3 tests | 2 failed) 15232ms
+   ❯ echoScript (3)
+     × waits before it starts 153ms
+     × waits between words 15051ms
+
+ Test Files  3 failed | 4 passed (7)
+      Tests  13 failed | 65 passed (78)
+   Start at  10:21:40
+   Duration  15.86s (tests 84%, worker 14%, import 2%)
+
+undefined
+/home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| memory/echoScript.test.ts > echoScript > waits before it starts
+AssertionError: expected { early: true, onTime: true } to strictly equal { early: false, onTime: true }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/echoScript.test.ts/browser--chromium--echoScript---waits-before-it-starts.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "early": false,[39m
+[31m+   "early": true,[39m
+[2m    "onTime": true,[22m
+[2m  }[22m
+
+ ❯ memory/echoScript.test.ts:95:54
+     93|     const next = reply.next();
+     94|
+     95|     await expect(settlesAfter(next, echoStartWaitMs)).resolves.toStric…
+       |                                                      ^
+     96|       early: false,
+     97|       onTime: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  |browser (chromium)| memory/echoScript.test.ts > echoScript > waits between words
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/echoScript.test.ts/browser--chromium--echoScript---waits-between-words.png
+
+ ❯ memory/echoScript.test.ts:105:3
+    103|   });
+    104|
+    105|   it("waits between words", async () => {
+       |   ^
+    106|     const reply = createScriptedAssistant(echoScript)
+    107|       .reply(conversation, new AbortController().signal)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > fails before saying anything when a step is invalid
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant---fails-before-saying-anything-when-a-step-is-invalid.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:123:20
+    121|     ]);
+    122|
+    123|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    124|     expect((error as Error).message).toMatch(scriptIsInvalid);
+    125|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > refuses a wait longer than a timer can last
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant---refuses-a-wait-longer-than-a-timer-can-last.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:130:20
+    128|     const { chunks, error } = await play(() => [{ wait: 2_147_483_648 …
+    129|
+    130|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    131|     expect((error as Error).message).toMatch(scriptIsInvalid);
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > does not start on a say with no text
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant-start---does-not-start-on-a-say-with-no-text.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:212:20
+    210|     ]);
+    211|
+    212|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    213|     expect((error as Error).message).toBe("service down");
+    214|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > never starts when it fails before saying anything
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant-start---never-starts-when-it-fails-before-saying-anything.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:222:20
+    220|     ]);
+    221|
+    222|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    223|     expect((error as Error).message).toBe("service down");
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > fails before sending anything when it starts twice
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant-start---fails-before-sending-anything-when-it-starts-twice.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:250:20
+    248|     ]);
+    249|
+    250|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    251|     expect((error as Error).message).toMatch(scriptIsInvalid);
+    252|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > fails before sending anything when it starts after saying text
+AssertionError: expected [ { type: 'started' } ] to strictly equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant-start---fails-before-sending-anything-when-it-starts-after-saying-text.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ memory/scriptedAssistant.test.ts:260:20
+    258|     ]);
+    259|
+    260|     expect(chunks).toStrictEqual([]);
+       |                    ^
+    261|     expect((error as Error).message).toMatch(scriptIsInvalid);
+    262|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > has not started during a wait before its first text
+AssertionError: expected true to be false // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistantTiming.test.ts/browser--chromium--createScriptedAssistant-timing---has-not-started-during-a-wait-before-its-first-text.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ memory/scriptedAssistantTiming.test.ts:96:29
+     94|     const waiting = watch(next);
+     95|     await vi.advanceTimersByTimeAsync(pause - 1);
+     96|     expect(waiting.settled).toBe(false);
+       |                             ^
+     97|     await vi.advanceTimersByTimeAsync(1);
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > never starts during a hang before its first text
+AssertionError: expected true to be false // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistantTiming.test.ts/browser--chromium--createScriptedAssistant-timing---never-starts-during-a-hang-before-its-first-text.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ memory/scriptedAssistantTiming.test.ts:112:29
+    110|     const hanging = watch(next);
+    111|     await vi.advanceTimersByTimeAsync(anHour);
+    112|     expect(hanging.settled).toBe(false);
+       |                             ^
+    113|     controller.abort();
+    114|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a wait at once when the signal aborts, leaving nothing behind
+AssertionError: promise resolved "{ value: { type: 'started' }, …(1) }" instead of rejecting
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistantTiming.test.ts/browser--chromium--createScriptedAssistant-timing---ends-a-wait-at-once-when-the-signal-aborts--leaving-nothing-behind.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "done": false,[39m
+[31m+   "value": {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[2m  }[22m
+
+ ❯ memory/scriptedAssistantTiming.test.ts:126:23
+    124|     controller.abort();
+    125|
+    126|     await expect(next).rejects.toBe(controller.signal.reason);
+       |                       ^
+    127|     expect(vi.getTimerCount()).toBe(0);
+    128|     expect(attached.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a hang that starts after an abort landing as a wait ends
+AssertionError: promise resolved "{ value: { type: 'started' }, …(1) }" instead of rejecting
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistantTiming.test.ts/browser--chromium--createScriptedAssistant-timing---ends-a-hang-that-starts-after-an-abort-landing-as-a-wait-ends.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "done": false,[39m
+[31m+   "value": {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[2m  }[22m
+
+ ❯ memory/scriptedAssistantTiming.test.ts:160:23
+    158|
+    159|     expect(pending.settled).toBe(true);
+    160|     await expect(next).rejects.toBe(controller.signal.reason);
+       |                       ^
+    161|     expect(attached.size).toBe(0);
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a wait that starts after an abort landing as a wait ends
+AssertionError: promise resolved "{ value: { type: 'started' }, …(1) }" instead of rejecting
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistantTiming.test.ts/browser--chromium--createScriptedAssistant-timing---ends-a-wait-that-starts-after-an-abort-landing-as-a-wait-ends.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "done": false,[39m
+[31m+   "value": {[39m
+[31m+     "type": "started",[39m
+[31m+   },[39m
+[2m  }[22m
+
+ ❯ memory/scriptedAssistantTiming.test.ts:178:23
+    176|
+    177|     expect(pending.settled).toBe(true);
+    178|     await expect(next).rejects.toBe(controller.signal.reason);
+       |                       ^
+    179|     expect(vi.getTimerCount()).toBe(0);
+    180|     expect(attached.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+exit=1
