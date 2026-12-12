@@ -1,5 +1,11 @@
 export type { HttpNotesOptions } from "./http/httpNotesRepository";
 export { createHttpNotesRepository } from "./http/httpNotesRepository";
+export type {
+  IdentityMethod,
+  InMemoryIdentity,
+  InMemoryIdentityOptions,
+} from "./memory/inMemoryIdentity";
+export { createInMemoryIdentity } from "./memory/inMemoryIdentity";
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
 export type { Script, ScriptStep } from "./memory/scriptedAssistant";
 export {

@@ -1,0 +1,116 @@
+import type { Identity, SignedInUser } from "@nanite/use-cases";
+
+function copied<Value>(value: Value): Value {
+  return structuredClone(value);
+}
+
+/** A method of the `Identity` port, by name. */
+export type IdentityMethod = keyof Identity;
+
+export interface InMemoryIdentityOptions {
+  /** The User in the stored session at the start; none when left out. */
+  readonly user?: SignedInUser;
+  /**
+   * What the sign-in callback in the URL holds. Without it,
+   * `handleSignInCallback` rejects, as it does on a URL with no callback.
+   */
+  readonly callback?: {
+    readonly user: SignedInUser;
+    readonly returnTo: string;
+  };
+  /**
+   * Methods that reject. `endSession` still clears the stored session first,
+   * as the port requires.
+   */
+  readonly failing?: readonly IdentityMethod[];
+  /**
+   * Methods whose calls wait, before doing anything, until the test calls
+   * `release` for them. Lets a test choose which of two calls settles first.
+   */
+  readonly holding?: readonly IdentityMethod[];
+}
+
+export interface InMemoryIdentity extends Identity {
+  /** The name of every method called so far, in call order. */
+  readonly calls: readonly IdentityMethod[];
+  /** The `returnTo` of every `redirectToSignIn` call, in order. */
+  readonly redirects: readonly string[];
+  /** The User in the stored session now. */
+  readonly currentUser: () => SignedInUser | undefined;
+  /** Lets the held calls of `method`, waiting now or made later, go on. */
+  readonly release: (method: IdentityMethod) => void;
+}
+
+/**
+ * A sign-in provider kept in memory, for tests and `renderApp`. It behaves
+ * like the real one through the port: a handled callback stores its User, so
+ * `storedUser` returns it afterwards, and every call answers the same callback
+ * (as the OIDC adapter does for StrictMode's second run). Users are copied in
+ * and out, so callers never share one.
+ */
+export function createInMemoryIdentity(
+  options: InMemoryIdentityOptions = {},
+): InMemoryIdentity {
+  let stored = options.user === undefined ? undefined : copied(options.user);
+  const callback =
+    options.callback === undefined ? undefined : copied(options.callback);
+  const failing = new Set(options.failing);
+  const held = new Set(options.holding);
+  const waiting = new Map<IdentityMethod, (() => void)[]>();
+  const calls: IdentityMethod[] = [];
+  const redirects: string[] = [];
+
+  /** Records the call, then waits while `method` is held. */
+  function arrive(method: IdentityMethod): Promise<void> {
+    calls.push(method);
+    if (!held.has(method)) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      waiting.set(method, [...(waiting.get(method) ?? []), resolve]);
+    });
+  }
+
+  function failIfTold(method: IdentityMethod): void {
+    if (failing.has(method)) {
+      throw new Error(`${method} failed (in-memory identity told to fail)`);
+    }
+  }
+
+  return {
+    calls,
+    redirects,
+    currentUser: () => (stored === undefined ? undefined : copied(stored)),
+    release: (method) => {
+      held.delete(method);
+      for (const resolve of waiting.get(method) ?? []) {
+        resolve();
+      }
+      waiting.delete(method);
+    },
+    storedUser: async () => {
+      await arrive("storedUser");
+      failIfTold("storedUser");
+      return stored === undefined ? undefined : copied(stored);
+    },
+    redirectToSignIn: async (returnTo) => {
+      await arrive("redirectToSignIn");
+      redirects.push(returnTo);
+      failIfTold("redirectToSignIn");
+    },
+    handleSignInCallback: async () => {
+      await arrive("handleSignInCallback");
+      failIfTold("handleSignInCallback");
+      if (callback === undefined) {
+        throw new Error("No sign-in callback in this URL.");
+      }
+      stored = copied(callback.user);
+      return copied(callback);
+    },
+    endSession: async () => {
+      await arrive("endSession");
+      stored = undefined;
+      failIfTold("endSession");
+    },
+  };
+}
