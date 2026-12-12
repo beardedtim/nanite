@@ -40,7 +40,6 @@ export type {
   PreparedMessage,
   PrepareMessageInput,
   PrepareMessagePorts,
-  PrepareMessageResult,
   SendRefusal,
 } from "./chat/prepareMessage";
 export { prepareMessage } from "./chat/prepareMessage";

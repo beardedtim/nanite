@@ -111,10 +111,10 @@ export function send(
     },
     { clock: fixedClock(), ids: sequentialIds("m") },
   );
-  if (!result.accepted) {
-    throw new Error(`The test Message was Refused: ${result.refusal}`);
+  if (!result.ok) {
+    throw new Error(`The test Message was Refused: ${result.error}`);
   }
-  return sendMessage(result.prepared, {
+  return sendMessage(result.value, {
     assistant,
     signal: options.signal ?? new AbortController().signal,
   });
