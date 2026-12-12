@@ -16,3 +16,11 @@ restored, byte-identical
 --- bug 3: missing-directory guard removed (A5 exits 0 silently)
 exit=0
 restored, byte-identical
+--- bug 4: split on \n only (a CRLF file with a tag pin passes silently)
+intact:
+<tmp>/crlf/crlf.yml:2: "actions/checkout@v1" is not pinned to a full commit SHA
+1 action reference(s) not pinned to a commit SHA.
+exit=1
+broken:
+exit=0
+restored, byte-identical

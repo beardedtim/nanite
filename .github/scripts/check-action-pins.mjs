@@ -7,6 +7,10 @@
 // comes from this repo, so it passes; everything else needs a 40-character
 // SHA after its last `@`.
 //
+// It reads lines, not YAML: it sees block-style `uses:` keys (`uses: x` or
+// `- uses: x`), the form every workflow here uses. Flow mappings such as
+// `{ uses: x }` are not seen; GitHub's own pinning setting still catches them.
+//
 // Usage: node .github/scripts/check-action-pins.mjs [dir]   (default .github)
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,15 +22,16 @@ const fullLineComment = /^\s*#/u;
 const trailingComment = /\s+#.*$/u;
 const quoted = /^(?<quote>["'])(?<inner>.*)\k<quote>$/u;
 const yamlFile = /\.ya?ml$/u;
+const lineBreak = /\r?\n/u;
 const localPrefixes = ["./", "$/"];
 
 /** Every YAML file under `root`, sorted, or none when `root` is missing. */
 const yamlFilesUnder = (root) => {
   try {
-    return readdirSync(root, { recursive: true })
-      .filter((name) => yamlFile.test(name))
-      .sort()
-      .map((name) => join(root, name));
+    return readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && yamlFile.test(entry.name))
+      .map((entry) => join(entry.parentPath, entry.name))
+      .sort();
   } catch {
     return [];
   }
@@ -61,7 +66,7 @@ if (files.length === 0) {
 
 const problems = files.flatMap((path) =>
   readFileSync(path, "utf8")
-    .split("\n")
+    .split(lineBreak)
     .flatMap((line, index) => {
       const value = usesValue(line);
       return value === null || isPinned(value)

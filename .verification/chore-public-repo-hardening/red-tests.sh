@@ -29,3 +29,11 @@ echo "--- bug 3: missing-directory guard removed (A5 exits 0 silently)"
 sed -i 's/files.length === 0/false/' "$f"
 node "$f" /nonexistent; echo "exit=$?"
 restore
+
+echo "--- bug 4: split on \\n only (a CRLF file with a tag pin passes silently)"
+mkdir "$t/crlf"
+printf 'steps:\r\n  - uses: actions/checkout@v1\r\n' > "$t/crlf/crlf.yml"
+echo "intact:"; node "$f" "$t/crlf" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPESTATUS[0]}"
+sed -i 's/.split(lineBreak)/.split("\\n")/' "$f"
+echo "broken:"; node "$f" "$t/crlf" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPESTATUS[0]}"
+restore
