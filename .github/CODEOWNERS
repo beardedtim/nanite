@@ -1,0 +1,27 @@
+# Changes to these paths need an approving review from @beardedtim before they
+# merge to main. They are the rules agents work under and the checks that
+# enforce them. Everything else merges on a green `gate` check alone.
+#
+# A later pattern overrides an earlier one for the same file, so keep the
+# self-protecting entries at the bottom.
+
+# Agent instructions, at any depth, and the docs they point to
+AGENTS.md                   @beardedtim
+/.docs/                     @beardedtim
+/.agents/                   @beardedtim
+/.claude/                   @beardedtim
+/skills-lock.json           @beardedtim
+
+# The checks behind `pnpm code-check` and the CI gate
+/package.json               @beardedtim
+/pnpm-workspace.yaml        @beardedtim
+/biome.jsonc                @beardedtim
+/.biome/                    @beardedtim
+/.dependency-cruiser.mjs    @beardedtim
+/tsconfig.base.json         @beardedtim
+/typecheck/                 @beardedtim
+/.prettierignore            @beardedtim
+/.github/                   @beardedtim
+
+# This file
+/.github/CODEOWNERS         @beardedtim
