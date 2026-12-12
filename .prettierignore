@@ -7,3 +7,6 @@ skills-lock.json
 
 # Verification evidence (logs, recording scripts, reviews) is not code.
 .verification/
+
+# ignore this entirely
+.claude/
