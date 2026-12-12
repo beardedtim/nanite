@@ -1,0 +1,83 @@
+diff --git a/.docs/ARCHITECTURE.md b/.docs/ARCHITECTURE.md
+index 20fea29..f6eef93 100644
+--- a/.docs/ARCHITECTURE.md
++++ b/.docs/ARCHITECTURE.md
+@@ -280,7 +280,10 @@ A port reports every **expected failure** as a value, and throws only for a bug.
+   invariants is broken. The use-case's safety net reports it as an unexpected failure, so the
+   use-case still never throws.
+ 
+-Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call.
++Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call to
++handle an expected failure. A use-case with no safety-net wrapper (`prepareMessage`, the stream in
++`sendMessage`) may `catch` only as its bug net: a throw or rejection there is a bug, never an
++expected failure.
+ 
+ Why: a `catch` cannot tell an outage from a bug, and a port that throws says nothing in its type
+ about how it fails. As values, failures are part of the port, so the type checker makes each
+@@ -513,9 +516,13 @@ defines what each event means.
+ - **Biome `noNodejsModules`, `noProcessGlobal` and `noProcessEnv`** keep Node out of the browser
+   code. Services and tooling config may use Node modules, `process` and `process.env`. The client
+   adapters' contract tests may use Node modules.
+-- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` in `packages/adapters/**`,
+-  outside tests, fails lint unless a `biome-ignore` comment says why it is a bug. Port types make
+-  callers handle a `Result`, but only this plugin stops an adapter from throwing anyway.
++- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` statement in
++  `packages/adapters/**`, outside tests and their support files, fails lint unless a
++  `// biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>` comment says why it is a bug.
++  It sees only `throw` statements. A `Promise.reject`, a `new Promise` that calls `reject`,
++  `signal.throwIfAborted()`, and a library call that throws with no `try` around it all pass it. A
++  file-wide `biome-ignore-all` or a plugin-wide `biome-ignore lint/plugin` also silences it. Review
++  catches those.
+ - **Browser code type-checks without Node's types.** Vitest's config pulls in `@types/node`, so
+   each browser package (`packages/*`, `apps/web`) has a `tsconfig.source.json` that leaves out the
+   tests, test support and `vitest.config.ts`, and its `check:types` runs it. Each one includes
+diff --git a/.docs/TESTING.md b/.docs/TESTING.md
+index fd5b641..59d514c 100644
+--- a/.docs/TESTING.md
++++ b/.docs/TESTING.md
+@@ -56,11 +56,14 @@ A port returns its expected failures as values (see
+ - A fake port fails by returning an `err` of the port's error type. It does not throw or reject.
+ - The shared port suites check each failure as the `err` an adapter returns, with its `kind`, not
+   with `rejects.toThrow(...)`.
+-- Each use-case area's `neverThrows` test keeps one fake that **throws**, standing in for a bug. It
+-  proves the safety net: the use-case still reports a failure and returns, and nothing escapes it.
+-
+-Why: what reaches the caller is the `Result`, so that is what the test asserts on. Without the one
+-throwing fake, nothing would show that a bug still ends as a failure event rather than an uncaught
++- Each use-case that calls a port is tested against a fake of that port that **throws**, standing
++  in for a bug. It proves the safety net: the use-case still reports a failure and returns, and
++  nothing escapes it. The tests need not sit in a file called `neverThrows`: chat's are the
++  throwing clock and IDs in `prepareMessage.test.ts` and the throwing-Assistant cases in
++  `sendMessageFailure.test.ts`.
++
++Why: what reaches the caller is the `Result`, so that is what the test asserts on. Without the
++throwing fakes, nothing would show that a bug still ends as a failure event rather than an uncaught
+ error.
+ 
+ ## Services and contract tests
+diff --git a/.docs/adr/0004-ports-return-a-result-and-only-bugs-throw.md b/.docs/adr/0004-ports-return-a-result-and-only-bugs-throw.md
+index c367c9c..e3bdbe5 100644
+--- a/.docs/adr/0004-ports-return-a-result-and-only-bugs-throw.md
++++ b/.docs/adr/0004-ports-return-a-result-and-only-bugs-throw.md
+@@ -11,6 +11,6 @@ Adapters threw for ordinary failures, such as a request that failed or a server
+ ## Consequences
+ 
+ - "Not found" is not a failure. A port answers it with `ok(undefined)`, and `err` means only that the port could not do what it was asked.
+-- A port that returns a stream (`AssistantApi.reply`) has no single value to wrap. It reports an expected failure as a final `{ type: "failed", error }` item, and nothing comes after it.
++- A port that returns a stream (`AssistantApi.reply`) has no single value to wrap. It reports an expected failure as a final `{ type: "failed", error }` item, and nothing comes after it. When the caller aborts, the stream just ends: a Stop is not a failure, so an adapter wrapping `fetch` must not let its `AbortError` reject the stream.
+ - The synchronous `prepareXxx` step of a use-case is not a port, but it returns `Result<Prepared, Refusal>` too, so the codebase has one success-or-failure shape.
+-- An adapter may still throw at a real bug site, but only with a `biome-ignore` comment saying why it is a bug. A GritQL plugin flags every other `throw` in the adapters.
++- An adapter may still throw at a real bug site, but only with a `biome-ignore` comment saying why it is a bug. A GritQL plugin flags every other `throw` statement in the adapters, outside their tests. It cannot see a rejection, or a library call that throws, so review still has to.
+diff --git a/packages/adapters/memory/scriptedAssistant.ts b/packages/adapters/memory/scriptedAssistant.ts
+index de78435..649c54b 100644
+--- a/packages/adapters/memory/scriptedAssistant.ts
++++ b/packages/adapters/memory/scriptedAssistant.ts
+@@ -250,7 +250,7 @@ export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
+  * more, and clears its timer and listener. A `fail` leaves the Part open, as
+  * a dropped connection would. An invalid script (a bad step, or a `start`
+  * twice or after text) is a bug in the caller: the stream rejects before
+- * anything is sent.
++ * anything is sent, unless `signal` has already aborted, when it just ends.
+  */
+ export function createScriptedAssistant(script: Script): AssistantApi {
+   return {

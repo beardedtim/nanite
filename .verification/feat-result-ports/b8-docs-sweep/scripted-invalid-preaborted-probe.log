@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b8-docs-sweep/packages/adapters
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:33:04
+   Duration  388ms (worker 83%, import 15%, tests 2%)
+
