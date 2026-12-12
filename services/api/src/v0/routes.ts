@@ -1,6 +1,7 @@
 import type { Hono } from "hono";
 import { type Authed, authedRoutes } from "../auth/authedRoutes";
 import type { VerifyToken } from "../auth/verifyToken";
+import { manifestFor } from "../manifest/manifest";
 
 const ok = 200;
 
@@ -8,13 +9,8 @@ const ok = 200;
 export function v0Routes(verifyToken: VerifyToken): Hono<Authed> {
   const routes = authedRoutes(verifyToken);
 
-  // A mock that proves the router authenticates and stores the user. It goes
-  // when the first real route moves under /v0.
-  routes.get("/hello", (context) =>
-    context.json(
-      { message: "Hello, world!", userId: context.get("user").id },
-      ok,
-    ),
+  routes.get("/manifest", (context) =>
+    context.json(manifestFor(context.get("user")), ok),
   );
 
   return routes;

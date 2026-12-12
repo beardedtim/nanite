@@ -36,6 +36,11 @@ function isTokenError(cause: unknown): boolean {
 export interface User {
   /** The token's `sub`: who the identity provider says signed in. */
   readonly id: string;
+  /**
+   * The token's `preferred_username` when it is non-empty text, else its
+   * `sub`. The web app names a User the same way.
+   */
+  readonly name: string;
 }
 
 /** The user the token belongs to, or `undefined` when the token is not valid. */
@@ -67,9 +72,17 @@ export function createJwtVerifier(options: JwtVerifierOptions): VerifyToken {
         requiredClaims: ["exp"],
       });
       // `jose` does not check the type of `sub`.
-      return typeof payload.sub !== "string" || payload.sub === ""
-        ? undefined
-        : { id: payload.sub };
+      if (typeof payload.sub !== "string" || payload.sub === "") {
+        return;
+      }
+      const username = payload.preferred_username;
+      return {
+        id: payload.sub,
+        name:
+          typeof username === "string" && username !== ""
+            ? username
+            : payload.sub,
+      };
     } catch (cause) {
       if (isTokenError(cause)) {
         return;

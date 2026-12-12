@@ -1,0 +1,115 @@
+== A: the Manifest leaves out the assistant Section
+   bug: in services/api/src/manifest/manifest.ts, replaced [sections: [{ id: "notes" }, { id: "assistant" }]] with [sections: [{ id: "notes" }]]
+        × answers the Manifest of the user the token belongs to 18ms
+        × names the user by their sub when the token has no preferred_username 4ms
+        × names the user by their sub when the token has an empty preferred_username 2ms
+        × names the user by their sub when the token has a preferred_username that is not text 2ms
+        × reads the scheme "bearer" case-insensitively, with any number of spaces 2ms
+        × reads the scheme "BEARER" case-insensitively, with any number of spaces 2ms
+        × reads the scheme "Bearer " case-insensitively, with any number of spaces 2ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > answers the Manifest of the user the token belongs to
+   AssertionError: expected { user: { …(2) }, …(1) } to strictly equal { user: { …(2) }, sections: [ …(2) ] }
+   - Expected
+   + Received
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== B: name ignores preferred_username
+   bug: in services/api/src/auth/verifyToken.ts, replaced [? username] with [? payload.sub]
+        × answers the Manifest of the user the token belongs to 12ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > answers the Manifest of the user the token belongs to
+   AssertionError: expected { user: { …(2) }, sections: [ …(2) ] } to strictly equal { user: { …(2) }, sections: [ …(2) ] }
+   - Expected
+   + Received
+         Tests  1 failed | 26 passed (27)
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== C: an empty preferred_username is used as the name
+   bug: in services/api/src/auth/verifyToken.ts, replaced [typeof username === "string" && username !== ""] with [typeof username === "string"]
+        × names the user by their sub when the token has an empty preferred_username 5ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has an empty preferred_username
+   AssertionError: expected { user: { …(2) }, sections: [ …(2) ] } to strictly equal { user: { …(2) }, sections: [ …(2) ] }
+   - Expected
+   + Received
+         Tests  1 failed | 26 passed (27)
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== D: a non-text preferred_username is used as the name
+   bug: in services/api/src/auth/verifyToken.ts, replaced [typeof username === "string" && username !== ""] with [username !== undefined && username !== ""]
+        × names the user by their sub when the token has a preferred_username that is not text 7ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has a preferred_username that is not text
+   AssertionError: expected { user: { …(2) }, sections: [ …(2) ] } to strictly equal { user: { …(2) }, sections: [ …(2) ] }
+   - Expected
+   + Received
+         Tests  1 failed | 26 passed (27)
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== E: /v0 lets a request with no valid token through
+   bug: in services/api/src/auth/authedRoutes.ts, replaced [return context.json({ error: "Sign in to use the API." }, unauthorized);] with [context.set("user", { id: "nobody", name: "nobody" });]
+        × answers 401 to no Authorization header, and logs nothing 4ms
+        × answers 401 to a scheme other than Bearer, and logs nothing 1ms
+        × answers 401 to a Bearer with no token, and logs nothing 1ms
+        × answers 401 to a malformed token, and logs nothing 1ms
+        × answers 401 to a token signed by a key the issuer does not publish, and logs nothing 1ms
+        × answers 401 to an expired token, and logs nothing 1ms
+        × answers 401 to a token for another audience, and logs nothing 1ms
+        × answers 401 to a token from another issuer, and logs nothing 1ms
+        × answers 401 to a token that never expires, and logs nothing 1ms
+        × answers 401 to a token with no sub, and logs nothing 1ms
+        × answers 401 to a token whose sub is not text, and logs nothing 1ms
+        × answers 401 to /v0 without a token, so routes cannot be probed 1ms
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== F: /v0/manifest is not routed
+   bug: in services/api/src/v0/routes.ts, replaced [routes.get("/manifest"] with [routes.get("/manifests"]
+        × answers the Manifest of the user the token belongs to 10ms
+        × names the user by their sub when the token has no preferred_username 2ms
+        × names the user by their sub when the token has an empty preferred_username 1ms
+        × names the user by their sub when the token has a preferred_username that is not text 1ms
+        × reads the scheme "bearer" case-insensitively, with any number of spaces 1ms
+        × reads the scheme "BEARER" case-insensitively, with any number of spaces 1ms
+        × reads the scheme "Bearer " case-insensitively, with any number of spaces 1ms
+        × accepts a token whose aud lists the API among others 1ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > answers the Manifest of the user the token belongs to
+   AssertionError: expected 404 to be 200 // Object.is equality
+   - Expected
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== G: a key set that cannot be read is treated as a bad token (401, not 500)
+   bug: in services/api/src/auth/verifyToken.ts, replaced [      throw cause;] with [      return;]
+        × answers 500 and logs why when the key set answers other than 200 20ms
+        × answers 500 and logs why when the key set cannot be reached 5ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > answers 500 and logs why when the key set answers other than 200
+   AssertionError: expected 401 to be 500 // Object.is equality
+   - Expected
+   + Received
+    FAIL  test/v0.test.ts > GET /v0/manifest > answers 500 and logs why when the key set cannot be reached
+   AssertionError: expected 401 to be 500 // Object.is equality
+   - Expected
+   + Received
+         Tests  2 failed | 25 passed (27)
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== H: a missing preferred_username is used as the name (undefined)
+   bug: in services/api/src/auth/verifyToken.ts, replaced [typeof username === "string" && username !== ""] with [username !== "" && typeof username !== "number"]
+        × names the user by their sub when the token has no preferred_username 5ms
+        × reads the scheme "bearer" case-insensitively, with any number of spaces 1ms
+        × reads the scheme "BEARER" case-insensitively, with any number of spaces 1ms
+        × reads the scheme "Bearer " case-insensitively, with any number of spaces 1ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+    FAIL  test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has no preferred_username
+   AssertionError: expected { …(2) } to strictly equal { user: { …(2) }, sections: [ …(2) ] }
+   - Expected
+   + Received
+    FAIL  test/v0.test.ts > GET /v0/manifest > reads the scheme "bearer" case-insensitively, with any number of spaces
+    FAIL  test/v0.test.ts > GET /v0/manifest > reads the scheme "BEARER" case-insensitively, with any number of spaces
+    FAIL  test/v0.test.ts > GET /v0/manifest > reads the scheme "Bearer " case-insensitively, with any number of spaces
+   vitest exit=1 (non-zero means red)
+   restored: byte-identical
+== all cases went red and were restored
+script exit=0
