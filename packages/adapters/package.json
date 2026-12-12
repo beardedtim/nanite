@@ -26,6 +26,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "oidc-client-ts": "catalog:",
     "zod": "catalog:"
   }
 }

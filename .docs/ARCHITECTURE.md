@@ -430,6 +430,8 @@ defines what each event means.
   - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
   - `react-markdown` and `remark-gfm` may be imported only in components, so Markdown rendering
     stays inside one wrapper.
+  - `oidc-client-ts` may be imported only in adapters, so the OIDC client stays behind the
+    `Identity` port. Apps build its manager with `createOidcManager` from `@nanite/adapters`.
   - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
     `@chakra-ui/*`, `@emotion/*`).
   - Apps and packages may not import a service (`@nanite/service-api`) or the server and database

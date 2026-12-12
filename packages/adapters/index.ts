@@ -14,6 +14,14 @@ export {
   echoScriptWith,
   echoWaitMs,
 } from "./memory/scriptedAssistant";
+export type {
+  OidcIdentityOptions,
+  OidcManager,
+  OidcUser,
+} from "./oidc/oidcIdentity";
+export { createOidcIdentity } from "./oidc/oidcIdentity";
+export type { OidcManagerOptions } from "./oidc/oidcManager";
+export { createOidcManager } from "./oidc/oidcManager";
 export type { LocalStorageNotesOptions } from "./storage/localStorageNotesRepository";
 export { createLocalStorageNotesRepository } from "./storage/localStorageNotesRepository";
 export { systemClock } from "./system/clock";

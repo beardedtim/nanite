@@ -180,7 +180,8 @@
     {
       // Every package exposes one entry point; deep imports into it are banned.
       // The editor and Markdown libraries stay inside wrapper components in
-      // components.
+      // components. The OIDC client stays inside adapters, whose own override
+      // below leaves that ban out.
       "includes": ["apps/**", "packages/**"],
       "linter": {
         "rules": {
@@ -208,6 +209,10 @@
                   {
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
+                  },
+                  {
+                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
+                    "message": "The OIDC client belongs to @nanite/adapters.",
                   },
                   {
                     "group": ["@tiptap/**"],
@@ -262,6 +267,10 @@
                     "group": ["@nanite/*/**"],
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
                   },
+                  {
+                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
+                    "message": "The OIDC client belongs to @nanite/adapters.",
+                  },
                 ],
               },
             },
@@ -301,6 +310,10 @@
                     "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
                   },
                   {
+                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
+                    "message": "The OIDC client belongs to @nanite/adapters.",
+                  },
+                  {
                     "group": ["@tiptap/**"],
                     "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
                   },
@@ -321,8 +334,77 @@
       },
     },
     {
-      // The domain and its adapters know nothing about React or the UI libraries.
-      "includes": ["packages/use-cases/**", "packages/adapters/**"],
+      // The domain knows nothing about React, the UI libraries or the OIDC
+      // client.
+      "includes": ["packages/use-cases/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "wouter": "Routing belongs to apps.",
+                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "hono",
+                      "hono/**",
+                      "@hono/**",
+                      "postgres",
+                      "postgres/**",
+                      "testcontainers",
+                      "testcontainers/**",
+                      "@testcontainers/**",
+                    ],
+                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
+                  },
+                  {
+                    "group": ["@nanite/*/**"],
+                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
+                  },
+                  {
+                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
+                    "message": "The OIDC client belongs to @nanite/adapters.",
+                  },
+                  {
+                    "group": ["@tiptap/**"],
+                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
+                  },
+                  {
+                    "group": [
+                      "react-markdown",
+                      "react-markdown/**",
+                      "remark-gfm",
+                      "remark-gfm/**",
+                    ],
+                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
+                  },
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@chakra-ui/**",
+                      "@emotion/**",
+                    ],
+                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      // Adapters know nothing about React or the UI libraries. They are the one
+      // layer that may use the OIDC client, so this override, which replaces
+      // the apps/** + packages/** one for their files, leaves its ban out.
+      "includes": ["packages/adapters/**"],
       "linter": {
         "rules": {
           "style": {
