@@ -1,0 +1,73 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (23 tests | 2 failed) 1723ms
+   ❯ httpNotesRepository (5)
+     × rejects instead of reporting an outage when a note cannot be written as JSON 4ms
+     × reports a body that fails while it is read as unavailable 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects instead of reporting an outage when a note cannot be written as JSON
+AssertionError: promise resolved "{ ok: false, error: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "error": {
++     "detail": "PUT /notes/019b0a3e-6f1c-7a2b-8c3d-4e5f60718293 could not be sent: TypeError: Do not know how to serialize a BigInt",
++     "kind": "unavailable",
++   },
++   "ok": false,
+  }
+
+ ❯ http/httpNotesRepository.contract.test.ts:193:45
+    191|     const unserialisable = { ...aNote(), extra: 1n };
+    192|
+    193|     await expect(notes.save(unserialisable)).rejects.toThrow(TypeError…
+       |                                             ^
+    194|   });
+    195|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > reports a body that fails while it is read as unavailable
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "error": {
+-     "detail": "GET /notes could not be read: TypeError: network error",
+-     "kind": "unavailable",
++     "detail": "GET /notes sent what this app cannot read as notes: the body is not JSON.",
++     "kind": "unreadable",
+    },
+    "ok": false,
+  }
+
+ ❯ http/httpNotesRepository.contract.test.ts:207:31
+    205|     });
+    206|
+    207|     await expect(notes.list()).resolves.toStrictEqual(
+       |                               ^
+    208|       err({
+    209|         kind: "unavailable",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Start at  13:01:29
+   Duration  5.57s (tests 95%, import 3%, transform 2%)
+
+ ELIFECYCLE  Command failed with exit code 1.

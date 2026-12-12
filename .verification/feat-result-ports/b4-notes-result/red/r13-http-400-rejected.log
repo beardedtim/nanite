@@ -1,0 +1,47 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (21 tests | 1 failed) 1698ms
+   ❯ httpNotesRepository (3)
+     × reports a note the API refuses as rejected, with the API's reason 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > reports a note the API refuses as rejected, with the API's reason
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "error": {
+-     "kind": "rejected",
+-     "reason": "✖ Invalid UUID
++     "detail": "✖ Invalid UUID
+    → at id",
++     "kind": "unavailable",
+    },
+    "ok": false,
+  }
+
+ ❯ http/httpNotesRepository.contract.test.ts:152:54
+    150|
+    151|     // Valid for every adapter, but the API takes only UUIDv7 IDs.
+    152|     await expect(notes.save(aNote({ id: "note-1" }))).resolves.toStric…
+       |                                                      ^
+    153|       err({ kind: "rejected", reason: "✖ Invalid UUID\n  → at id" }),
+    154|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  12:51:07
+   Duration  5.40s (tests 95%, import 3%, transform 2%)
+
+ ELIFECYCLE  Command failed with exit code 1.

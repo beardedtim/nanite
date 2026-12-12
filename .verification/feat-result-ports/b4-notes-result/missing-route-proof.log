@@ -1,0 +1,97 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (21 tests | 2 failed) 1648ms
+   ❯ httpNotesRepository (NotesRepository) (12)
+     × deletes only the note with the given ID 85ms
+     × treats deleting an unknown ID as done 127ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: undefined }
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "value": undefined,
++   "error": {
++     "detail": "DELETE /notes/019b0a3e-7000-7a2b-8c3d-4e5f60718294 failed with 404: The API does not offer this route.",
++     "kind": "unavailable",
++   },
++   "ok": false,
+  }
+
+ ❯ shared/notesRepositorySuite.ts:90:45
+     88|       await okValue(repository.save(aNote({ id: noteB })));
+     89|
+     90|       await expect(repository.delete(noteB)).resolves.toStrictEqual(ok…
+       |                                             ^
+     91|
+     92|       await expect(repository.list()).resolves.toStrictEqual(ok([kept]…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > deletes only the note with the given ID
+Error: the client uses a route the API does not offer: DELETE /notes/019b0a3e-7000-7a2b-8c3d-4e5f60718294
+ ❯ http/httpNotesRepository.contract.test.ts:75:13
+     73|   onTestFinished(() => {
+     74|     if (missing.length > 0) {
+     75|       throw new Error(
+       |             ^
+     76|         `the client uses a route the API does not offer: ${missing.joi…
+     77|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > treats deleting an unknown ID as done
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: undefined }
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "value": undefined,
++   "error": {
++     "detail": "DELETE /notes/missing failed with 404: The API does not offer this route.",
++     "kind": "unavailable",
++   },
++   "ok": false,
+  }
+
+ ❯ shared/notesRepositorySuite.ts:103:49
+    101|       await okValue(repository.save(kept));
+    102|
+    103|       await expect(repository.delete("missing")).resolves.toStrictEqua…
+       |                                                 ^
+    104|       await expect(repository.list()).resolves.toStrictEqual(ok([kept]…
+    105|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository (NotesRepository) > treats deleting an unknown ID as done
+Error: the client uses a route the API does not offer: DELETE /notes/missing
+ ❯ http/httpNotesRepository.contract.test.ts:75:13
+     73|   onTestFinished(() => {
+     74|     if (missing.length > 0) {
+     75|       throw new Error(
+       |             ^
+     76|         `the client uses a route the API does not offer: ${missing.joi…
+     77|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 19 passed (21)
+   Start at  12:48:16
+   Duration  9.16s (tests 96%, import 3%, transform 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.

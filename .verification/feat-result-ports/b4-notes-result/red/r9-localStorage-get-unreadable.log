@@ -1,0 +1,138 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |browser (chromium)| storage/localStorageNotesRepository.test.ts (33 tests | 4 failed) 400ms
+   ❯ createLocalStorageNotesRepository (21)
+     ❯ when a stored entry is not JSON (3)
+       × reports getting it as unreadable, naming its key 149ms
+     ❯ when a stored entry has another version (3)
+       × reports getting it as unreadable, naming its key 76ms
+     ❯ when a stored entry holds a malformed note (3)
+       × reports getting it as unreadable, naming its key 86ms
+     ❯ when a stored entry holds a different note (3)
+       × reports getting it as unreadable, naming its key 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > reports getting it as unreadable, naming its key
+AssertionError: expected { ok: true, value: undefined } to strictly equal { ok: false, error: { …(2) } }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---when-a-stored-entry-is-not-JSON---reports-getting-it-as-unreadable--naming-its-key.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "error": {[39m
+[32m-     "detail": StringMatching /"nanite:notes:a" is not valid JSON/u,[39m
+[32m-     "kind": "unreadable",[39m
+[32m-   },[39m
+[32m-   "ok": false,[39m
+[31m+   "ok": true,[39m
+[31m+   "value": undefined,[39m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:209:40
+    207|       localStorage.setItem("nanite:notes:a", stored);
+    208|
+    209|       await expect(repository.get("a")).resolves.toStrictEqual({
+       |                                        ^
+    210|         ok: false,
+    211|         error: { kind: "unreadable", detail: expect.stringMatching(mes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > reports getting it as unreadable, naming its key
+AssertionError: expected { ok: true, value: undefined } to strictly equal { ok: false, error: { …(2) } }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---when-a-stored-entry-has-another-version---reports-getting-it-as-unreadable--naming-its-key.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "error": {[39m
+[32m-     "detail": StringMatching /"nanite:notes:a" is not in a format[\s\S]*version/u,[39m
+[32m-     "kind": "unreadable",[39m
+[32m-   },[39m
+[32m-   "ok": false,[39m
+[31m+   "ok": true,[39m
+[31m+   "value": undefined,[39m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:209:40
+    207|       localStorage.setItem("nanite:notes:a", stored);
+    208|
+    209|       await expect(repository.get("a")).resolves.toStrictEqual({
+       |                                        ^
+    210|         ok: false,
+    211|         error: { kind: "unreadable", detail: expect.stringMatching(mes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > reports getting it as unreadable, naming its key
+AssertionError: expected { ok: true, value: undefined } to strictly equal { ok: false, error: { …(2) } }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---when-a-stored-entry-holds-a-malformed-note---reports-getting-it-as-unreadable--naming-its-key.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "error": {[39m
+[32m-     "detail": StringMatching /"nanite:notes:a" is not in a format[\s\S]*note\.title/u,[39m
+[32m-     "kind": "unreadable",[39m
+[32m-   },[39m
+[32m-   "ok": false,[39m
+[31m+   "ok": true,[39m
+[31m+   "value": undefined,[39m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:209:40
+    207|       localStorage.setItem("nanite:notes:a", stored);
+    208|
+    209|       await expect(repository.get("a")).resolves.toStrictEqual({
+       |                                        ^
+    210|         ok: false,
+    211|         error: { kind: "unreadable", detail: expect.stringMatching(mes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > reports getting it as unreadable, naming its key
+AssertionError: expected { ok: true, value: undefined } to strictly equal { ok: false, error: { …(2) } }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---when-a-stored-entry-holds-a-different-note---reports-getting-it-as-unreadable--naming-its-key.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "error": {[39m
+[32m-     "detail": StringMatching /"nanite:notes:a" holds note "b" instead/u,[39m
+[32m-     "kind": "unreadable",[39m
+[32m-   },[39m
+[32m-   "ok": false,[39m
+[31m+   "ok": true,[39m
+[31m+   "value": undefined,[39m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:209:40
+    207|       localStorage.setItem("nanite:notes:a", stored);
+    208|
+    209|       await expect(repository.get("a")).resolves.toStrictEqual({
+       |                                        ^
+    210|         ok: false,
+    211|         error: { kind: "unreadable", detail: expect.stringMatching(mes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 29 passed (33)
+   Start at  12:50:31
+   Duration  906ms (tests 53%, worker 41%, import 6%)
+

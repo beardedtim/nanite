@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { fixedClock, sequentialIds } from "../system/testPorts";
+import { drain, fixedClock, sequentialIds } from "../system/testPorts";
 import { createNote } from "./createNote";
 import { deleteNote } from "./deleteNote";
 import type { NotesEvent } from "./events";
 import { loadNotes } from "./loadNotes";
 import { unexpectedNotesFailure } from "./reportingFailures";
-import { aNote, fakeNotesRepository } from "./testPorts";
+import {
+  aNote,
+  fakeNotesRepository,
+  throwingNotesRepository,
+} from "./testPorts";
 import { updateNote } from "./updateNote";
 
 function portsWithOneNote() {
@@ -30,8 +34,7 @@ describe.each([
     "updateNote",
     () =>
       updateNote({ id: "note-1", title: "New", body: "" }, portsWithOneNote()),
-    // Its first event, `notesSaving`, is inside its own `try`.
-    "Could not save the note.",
+    unexpectedNotesFailure,
     undefined,
   ],
   [
@@ -55,6 +58,35 @@ describe.each([
       done: true,
       value: fallback,
     });
+  });
+});
+
+// A repository that throws is a bug, not storage failing: the safety net
+// reports it, and the use-case still returns its fallback.
+const throwingPorts = {
+  notes: throwingNotesRepository,
+  clock: fixedClock(),
+  ids: sequentialIds("note"),
+};
+
+describe.each([
+  ["loadNotes", () => loadNotes({}, throwingPorts), undefined],
+  ["createNote", () => createNote({}, throwingPorts), undefined],
+  [
+    "updateNote",
+    () => updateNote({ id: "note-1", title: "New", body: "" }, throwingPorts),
+    undefined,
+  ],
+  ["deleteNote", () => deleteNote({ id: "note-1" }, throwingPorts), false],
+])("%s on a repository that throws", (_name, start, fallback) => {
+  it("reports the unexpected failure last and returns its fallback", async () => {
+    const { events, result } = await drain<NotesEvent, unknown>(start());
+
+    expect(events.at(-1)).toStrictEqual({
+      type: "notesFailed",
+      message: unexpectedNotesFailure,
+    });
+    expect(result).toStrictEqual(fallback);
   });
 });
 

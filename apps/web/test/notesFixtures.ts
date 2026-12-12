@@ -1,7 +1,18 @@
-import type { Note, NotesRepository } from "@nanite/use-cases";
+import { err, type Result } from "@nanite/lib";
+import type {
+  Note,
+  NotesRepository,
+  NotesStorageError,
+} from "@nanite/use-cases";
 import { page } from "vitest/browser";
 
 // Test support for the notes journeys, not a test file.
+
+function blocked(): Promise<Result<never, NotesStorageError>> {
+  return Promise.resolve(
+    err({ kind: "unavailable", detail: "Storage is blocked" }),
+  );
+}
 
 export const groceries: Note = {
   id: "n1",
@@ -66,7 +77,9 @@ export function failingFirstList(inner: NotesRepository): NotesRepository {
     list: () => {
       lists += 1;
       return lists === 1
-        ? Promise.reject(new Error("Storage is busy"))
+        ? Promise.resolve(
+            err({ kind: "unavailable", detail: "Storage is busy" }),
+          )
         : inner.list();
     },
   };
@@ -74,16 +87,30 @@ export function failingFirstList(inner: NotesRepository): NotesRepository {
 
 /** Storage that cannot be read, as when the browser blocks it. */
 export const brokenRepository: NotesRepository = {
-  list: () => Promise.reject(new Error("Storage is blocked")),
-  get: () => Promise.reject(new Error("Storage is blocked")),
-  save: () => Promise.reject(new Error("Storage is blocked")),
-  delete: () => Promise.reject(new Error("Storage is blocked")),
+  list: blocked,
+  get: blocked,
+  save: blocked,
+  delete: blocked,
 };
 
 /** A repository that reads as usual but refuses every save, as when full. */
 export function refusingSaves(inner: NotesRepository): NotesRepository {
   return {
     ...inner,
-    save: () => Promise.reject(new Error("Storage is full")),
+    save: () =>
+      Promise.resolve(err({ kind: "unavailable", detail: "Storage is full" })),
   };
+}
+
+/**
+ * What a repository call gave back, for a test reading storage directly. An
+ * `err` fails the test, so a check on the value cannot pass on a failure.
+ */
+export function okValue<T>(result: Result<T, NotesStorageError>): T {
+  if (!result.ok) {
+    throw new Error(
+      `the notes repository failed: ${JSON.stringify(result.error)}`,
+    );
+  }
+  return result.value;
 }

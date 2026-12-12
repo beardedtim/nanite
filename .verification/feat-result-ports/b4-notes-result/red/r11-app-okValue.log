@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/apps/web
+      API started at http://localhost:23316/
+
+ ❯ |chromium| test/moving-on-from-notes.test.tsx (4 tests | 2 failed) 4131ms
+   ❯ moving on from notes (4)
+     × leaves the user where they went if they move on while a new note waits 1554ms
+     × leaves the user on the note they opened while a new note waits 1229ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user where they went if they move on while a new note waits
+Error: the notes repository failed: {"kind":"unavailable","detail":"deliberate"}
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---leaves-the-user-where-they-went-if-they-move-on-while-a-new-note-waits.png
+
+ ❯ test/moving-on-from-notes.test.tsx:31:8
+     29|     await expect
+     30|       .poll(async () => okValue(await notes.get("note-1")))
+     31|       .toBeDefined();
+       |        ^
+     32|     await nav.getByRole("link", { name: "Notes" }).click();
+     33|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ test/moving-on-from-notes.test.tsx:29:5
+
+
+Trace:
+  step          locator                                                                                  start  duration  location
+  react.render  page                                                                                     +46ms         -  test/renderApp.tsx:88:18
+  click         page.getByRole('button', { name: 'New note' })                                           +46ms     352ms  test/moving-on-from-notes.test.tsx:24:60
+  click         page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About' })  +399ms      47ms  test/moving-on-from-notes.test.tsx:26:52
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user on the note they opened while a new note waits
+Error: the notes repository failed: {"kind":"unavailable","detail":"deliberate"}
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/moving-on-from-notes.test.tsx/chromium-moving-on-from-notes---leaves-the-user-on-the-note-they-opened-while-a-new-note-waits.png
+
+ ❯ test/moving-on-from-notes.test.tsx:55:8
+     53|     await expect
+     54|       .poll(async () => okValue(await notes.get("note-1")))
+     55|       .toBeDefined();
+       |        ^
+     56|     await expect
+     57|       .element(screen.getByRole("button", { name: "Untitled" }))
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ test/moving-on-from-notes.test.tsx:53:5
+
+
+Trace:
+  step          locator                                          start  duration  location
+  react.render  page                                             +25ms         -  test/renderApp.tsx:88:18
+  click         page.getByRole('button', { name: 'New note' })   +25ms      50ms  test/moving-on-from-notes.test.tsx:48:60
+  click         page.getByRole('button', { name: 'Groceries' })  +75ms      87ms  test/moving-on-from-notes.test.tsx:50:61
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  12:50:46
+   Duration  5.26s (tests 81%, import 12%, worker 7%)
+

@@ -10,18 +10,16 @@ async function* creating(ports: {
   readonly ids: IdGenerator;
 }): AsyncGenerator<NotesEvent, Note | undefined> {
   yield { type: "notesSaving" };
-  let note: Note;
-  try {
-    const now = ports.clock.now();
-    note = {
-      id: ports.ids.next(),
-      title: "",
-      body: "",
-      createdAt: now,
-      updatedAt: now,
-    };
-    await ports.notes.save(note);
-  } catch {
+  const now = ports.clock.now();
+  const note: Note = {
+    id: ports.ids.next(),
+    title: "",
+    body: "",
+    createdAt: now,
+    updatedAt: now,
+  };
+  const saved = await ports.notes.save(note);
+  if (!saved.ok) {
     yield { type: "notesFailed", message: "Could not create the note." };
     return undefined;
   }
@@ -34,8 +32,9 @@ export type CreateNoteInput = Readonly<Record<string, never>>;
 
 /**
  * Stores a new, empty note. Returns `undefined` if any port fails. Never
- * throws: every failure is reported as `notesFailed`. Run one notes use-case
- * at a time and do not cancel it mid-flight (see `NotesEvent`).
+ * throws: every failure is reported as `notesFailed`, and a clock or ID
+ * source that throws is a bug, reported as `unexpectedNotesFailure`. Run one
+ * notes use-case at a time and do not cancel it mid-flight (see `NotesEvent`).
  */
 export async function* createNote(
   _input: CreateNoteInput,

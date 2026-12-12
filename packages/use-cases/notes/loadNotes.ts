@@ -7,15 +7,13 @@ async function* loading(ports: {
   readonly notes: NotesRepository;
 }): AsyncGenerator<NotesEvent, readonly Note[] | undefined> {
   yield { type: "notesLoading" };
-  let notes: readonly Note[];
-  try {
-    notes = await ports.notes.list();
-  } catch {
+  const listed = await ports.notes.list();
+  if (!listed.ok) {
     yield { type: "notesFailed", message: "Could not load your notes." };
     return undefined;
   }
-  yield { type: "notesLoaded", notes };
-  return notes;
+  yield { type: "notesLoaded", notes: listed.value };
+  return listed.value;
 }
 
 /** Loading takes no options yet; the object keeps every use-case one shape. */
@@ -23,7 +21,7 @@ export type LoadNotesInput = Readonly<Record<string, never>>;
 
 /**
  * Reads every note. Returns `undefined` if the repository fails. Never throws:
- * every failure is reported as `notesFailed`.
+ * every failure, a repository `err` or a bug, is reported as `notesFailed`.
  */
 export async function* loadNotes(
   _input: LoadNotesInput,

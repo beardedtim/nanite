@@ -1,3 +1,4 @@
+import { ok } from "@nanite/lib";
 import { describe, expect, it } from "vitest";
 import { aNote, describeNotesRepository } from "../shared/notesRepositorySuite";
 import { createInMemoryNotesRepository } from "./inMemoryNotesRepository";
@@ -12,7 +13,7 @@ describe("createInMemoryNotesRepository", () => {
 
     const repository = createInMemoryNotesRepository([note]);
 
-    await expect(repository.list()).resolves.toStrictEqual([note]);
+    await expect(repository.list()).resolves.toStrictEqual(ok([note]));
   });
 
   it("refuses an invalid seed note", () => {
