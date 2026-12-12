@@ -1,0 +1,11 @@
+46:  # The realm has two public clients. Both add `nanite-api` to the access token's `aud`.
+47-  #
+48-  # `nanite-dev` is for curl only: it allows just the password grant. Get an access token for the
+49-  # test user alice (password alice):
+50-  #   curl -s -d grant_type=password -d client_id=nanite-dev -d username=alice -d password=alice \
+51-  #     http://localhost:8180/realms/nanite/protocol/openid-connect/token | jq -r .access_token
+52-  #
+53-  # `nanite-web` is the web app's client. It allows only the Authorization Code flow, and only with a
+54-  # PKCE S256 code_challenge: no password grant, no implicit flow. It sends the User back only to
+55-  # http://localhost:5173/auth/callback after sign-in and to http://localhost:5173/ after sign-out,
+56-  # and allows CORS from http://localhost:5173. These URIs are exact, with no wildcards, so the web
