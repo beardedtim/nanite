@@ -5,7 +5,7 @@
 Before changing anything in this repo, read and follow [`.docs/CODING_WORKFLOW.md`](.docs/CODING_WORKFLOW.md).
 
 Plans run in a Docker sandbox, not in this checkout. Unless `NANITE_SANDBOX` is `1`, run
-`implement-plan` and `run-plan` through [`sandbox-plan`](.agents/skills/sandbox-plan/SKILL.md).
+`implement-plan` through [`sandbox-plan`](.agents/skills/sandbox-plan/SKILL.md).
 Inside the sandbox Docker is available, so `pnpm test:slow` (Postgres through Testcontainers) runs
 there: a change is not done until it passes along with `pnpm code-check`.
 

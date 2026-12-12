@@ -3,7 +3,7 @@
 #
 #   .agents/sandbox/run.sh [--attach] [--base <ref>] <skill> <plan-path>
 #
-#   <skill>      a skill committed to this repo: implement-plan, run-plan, make-plan, ...
+#   <skill>      a skill committed to this repo: implement-plan, make-plan, ...
 #   <plan-path>  the plan (or, for make-plan, the brief); copied in if not on the base.
 #   --base       start from <ref> instead of origin's default branch (fetched first).
 #

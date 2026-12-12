@@ -1,6 +1,6 @@
 ---
 name: sandbox-plan
-description: "Run implement-plan or run-plan in a fresh Docker sandbox (sbx) cloned from the latest origin main, then bring its branches back. Use whenever a plan is to be implemented or run in this repo and NANITE_SANDBOX is not 1, including when /implement-plan or /run-plan was typed directly."
+description: "Run implement-plan in a fresh Docker sandbox (sbx) cloned from the latest origin main, then bring its branches back. Use whenever a plan is to be implemented or run in this repo and NANITE_SANDBOX is not 1, including when /implement-plan was typed directly."
 ---
 
 Plans are built in a sandbox, never in the host checkout. The sandbox is declared in [`.agents/sandbox/sbxenv.yaml`](../../sandbox/sbxenv.yaml), and its toolchain (pnpm, Node managed by pnpm, Playwright Chromium) comes from the kit in [`.agents/sandbox/nanite-dev/`](../../sandbox/nanite-dev/). Versions are read from the repo at launch.
@@ -9,7 +9,7 @@ If `NANITE_SANDBOX` is `1`, you are already inside the sandbox: run the plan ski
 
 ## Steps
 
-1. **Get the skill and the plan path.** The skill is `implement-plan` or `run-plan` (any skill in `.claude/skills` works). Ask for the plan path if there is none.
+1. **Get the skill and the plan path.** The skill is `implement-plan` (any skill in `.claude/skills` works). Ask for the plan path if there is none.
 2. **Launch** from the repo root, in the background, since a run can take hours:
 
    ```sh
