@@ -2,6 +2,24 @@
 
 A framework for web applications that Humans use and Agents drive through events.
 
+## Identity
+
+**User**:
+The human using nanite. A **User** may be signed in, and takes part in **Conversations** with the **Assistant**.
+_Avoid_: Human, person, customer, account
+
+**Session**:
+The period during which the app knows which **User** is signed in, from **Sign in** to **Sign out** or until it expires.
+_Avoid_: Login, auth, token (and never a **Conversation**)
+
+**Sign in**:
+How a **User** proves who they are to start a **Session**, on the sign-in provider's own page, coming back to the page they started on.
+_Avoid_: Log in, login, authenticate
+
+**Sign out**:
+How a **User** ends their **Session**; the app forgets them even when the sign-in provider cannot be reached.
+_Avoid_: Log out, logout
+
 ## Chat
 
 **Chat**:
@@ -15,10 +33,6 @@ _Avoid_: Chat (for one instance), thread, session, history
 **Archived**:
 The state of a **Conversation** the **User** has put away: it can still be read, but nothing more can be added to it until it is unarchived. Archiving a **Conversation** Stops any **Reply** in progress.
 _Avoid_: Closed, deleted, ended, hidden
-
-**User**:
-The human taking part in a **Conversation**.
-_Avoid_: Human, person, customer
 
 **Assistant**:
 The AI participant that answers the **User** in a **Conversation**.

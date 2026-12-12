@@ -1,0 +1,15 @@
+
+> @nanite/app-web@0.0.0 test /home/mothew/Projects/nanite/.worktrees/web-wiring/apps/web
+> vitest run
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/web-wiring/apps/web
+      API started at http://localhost:23316/
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  21:40:11
+   Duration  4.76s (import 43%, tests 41%, worker 16%)
+
+exit=0

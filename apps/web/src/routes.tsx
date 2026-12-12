@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
+import { authCallbackPath } from "./paths";
 import { AboutScreen } from "./screens/about/AboutScreen";
 import { AssistantScreen } from "./screens/assistant/AssistantScreen";
+import { AuthCallbackScreen } from "./screens/auth-callback/AuthCallbackScreen";
 import { HomeScreen } from "./screens/home/HomeScreen";
 import { NotFoundScreen } from "./screens/not-found/NotFoundScreen";
 
@@ -24,6 +26,9 @@ export function AppRoutes() {
         <Route component={NotesScreen} path="/notes/:id?" />
         <Route component={AssistantScreen} path="/assistant" />
         <Route component={AboutScreen} path="/about" />
+        {/* Not lazy, so on a page load here the callback is queued ahead of
+            the Session's restore. */}
+        <Route component={AuthCallbackScreen} path={authCallbackPath} />
         <Route component={NotFoundScreen} />
       </Switch>
     </Suspense>

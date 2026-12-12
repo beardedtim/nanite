@@ -1,0 +1,2 @@
+failure page: http://localhost:5173/auth/callback?error=access_denied&state=unknown; body "Signing in didn't workUse Sign in at the top of the page to try again.Go to Home"; header "Signing in didn't work. Try again.Sign in"
+after signing in again: http://localhost:5173/; header "aliceSign out"; main "Home"
