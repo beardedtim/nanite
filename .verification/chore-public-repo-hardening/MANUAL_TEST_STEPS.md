@@ -38,7 +38,7 @@ pnpm install --frozen-lockfile
    - A12: `advisory links: 1`, nothing under the email line, four `##` sections.
      (evidence: `criteria.log`)
 3. `bash .verification/chore-public-repo-hardening/red-tests.sh`
-   **Expect:** each of the four bugs changes the output as its heading says, then
+   **Expect:** each of the five bugs changes the output as its heading says, then
    `restored, byte-identical`; `git status --short .github/scripts` shows no change afterwards.
    (evidence: `red-tests.log`)
 4. `pnpm fmt && git status --short`, then `pnpm code-check; echo "exit=$?"`

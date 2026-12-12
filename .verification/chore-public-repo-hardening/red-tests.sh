@@ -37,3 +37,12 @@ echo "intact:"; node "$f" "$t/crlf" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPES
 sed -i 's/.split(lineBreak)/.split("\\n")/' "$f"
 echo "broken:"; node "$f" "$t/crlf" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPESTATUS[0]}"
 restore
+
+echo "--- bug 5: symlinks dropped (a linked tag-pinned file is never read)"
+mkdir "$t/links"
+printf 'steps:\n  - uses: actions/checkout@v1\n' > "$t/target.txt"
+ln -s "$t/target.txt" "$t/links/link.yml"
+echo "intact:"; node "$f" "$t/links" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPESTATUS[0]}"
+sed -i 's/(entry.isFile() || entry.isSymbolicLink())/entry.isFile()/' "$f"
+echo "broken:"; node "$f" "$t/links" 2>&1 | sed "s|$t|<tmp>|"; echo "exit=${PIPESTATUS[0]}"
+restore
