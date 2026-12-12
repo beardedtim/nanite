@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/use-cases
+
+ ❯ manifest/loadManifest.test.ts (9 tests | 2 failed) 8ms
+   ❯ loadManifest (5)
+     × reports a failure, with a message for the User, when the API is unauthorized 4ms
+     × exports the messages it reports 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unauthorized
+AssertionError: expected [ { type: 'manifestLoading' }, …(1) ] to strictly equal [ { type: 'manifestLoading' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "manifestLoading",
+    },
+    {
+-     "message": "Your Session has ended. Sign out, then sign in again.",
++     "message": "Could not load the app. Check your connection, then try again.",
+      "type": "manifestFailed",
+    },
+  ]
+
+ ❯ manifest/loadManifest.test.ts:47:22
+     45|       );
+     46|
+     47|       expect(events).toStrictEqual([
+       |                      ^
+     48|         { type: "manifestLoading" },
+     49|         { type: "manifestFailed", message },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  manifest/loadManifest.test.ts > loadManifest > exports the messages it reports
+AssertionError: expected { type: 'manifestFailed', …(1) } to strictly equal { type: 'manifestFailed', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Your Session has ended. Sign out, then sign in again.",
++   "message": "Could not load the app. Check your connection, then try again.",
+    "type": "manifestFailed",
+  }
+
+ ❯ manifest/loadManifest.test.ts:63:27
+     61|     );
+     62|
+     63|     expect(events.at(-1)).toStrictEqual({
+       |                           ^
+     64|       type: "manifestFailed",
+     65|       message: manifestSessionEndedMessage,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 21 passed (23)
+   Start at  18:08:49
+   Duration  93ms (import 39%, tests 30%, transform 19%, worker 13%)
+
+undefined
+/home/mothew/Projects/nanite/.worktrees/domain/packages/use-cases:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run manifest
+restored byte-identical

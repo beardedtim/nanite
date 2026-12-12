@@ -1,0 +1,14 @@
+
+> @nanite/use-cases@0.0.0 test /home/mothew/Projects/nanite/.worktrees/domain/packages/use-cases
+> vitest run
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/use-cases
+
+
+ Test Files  27 passed (27)
+      Tests  268 passed (268)
+   Start at  18:01:30
+   Duration  478ms (import 53%, transform 31%, tests 11%, worker 5%)
+
+exit=0

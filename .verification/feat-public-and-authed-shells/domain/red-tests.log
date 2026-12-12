@@ -1,0 +1,132 @@
+### loadManifest: success yields no manifestLoaded
+RED as expected. Failures:
+     × reports loading, then the Manifest, and returns it 5ms
+ FAIL  manifest/loadManifest.test.ts > loadManifest > reports loading, then the Manifest, and returns it
+AssertionError: expected [ { type: 'manifestLoading' } ] to strictly equal [ { type: 'manifestLoading' }, …(1) ]
+- Expected
++ Received
+-   {
+-     "manifest": {
+-       "sections": [
+-         "assistant",
+-       ],
+-       "user": {
+-         "id": "user-1",
+restored: byte-identical
+
+### loadManifest: unauthorized gets the generic message
+RED as expected. Failures:
+     × reports a failure, with a message for the User, when the API is unauthorized 4ms
+     × exports the messages it reports 1ms
+ FAIL  manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unauthorized
+AssertionError: expected [ { type: 'manifestLoading' }, …(1) ] to strictly equal [ { type: 'manifestLoading' }, …(1) ]
+- Expected
++ Received
+-     "message": "Your Session has ended. Sign out, then sign in again.",
++     "message": "Could not load the app. Check your connection, then try again.",
+ FAIL  manifest/loadManifest.test.ts > loadManifest > exports the messages it reports
+AssertionError: expected { type: 'manifestFailed', …(1) } to strictly equal { type: 'manifestFailed', …(1) }
+- Expected
++ Received
+restored: byte-identical
+
+### loadManifest: unreadable gets the Session-ended message
+RED as expected. Failures:
+     × reports a failure, with a message for the User, when the API is unreadable 4ms
+ FAIL  manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unreadable
+AssertionError: expected [ { type: 'manifestLoading' }, …(1) ] to strictly equal [ { type: 'manifestLoading' }, …(1) ]
+- Expected
++ Received
+-     "message": "Could not load the app. Check your connection, then try again.",
++     "message": "Your Session has ended. Sign out, then sign in again.",
+restored: byte-identical
+
+### safety net: a throw or rejection escapes
+RED as expected. Failures:
+     × ends in manifestFailed and returns undefined, without throwing 2ms
+     × ends in manifestFailed and returns undefined, without throwing 0ms
+     × reports a failure instead of throwing when something goes wrong after its first event 0ms
+     × keeps its fallback when something goes wrong after the failure is reported 0ms
+ FAIL  manifest/loadManifest.test.ts > loadManifest on a Manifest API that throws > ends in manifestFailed and returns undefined, without throwing
+ FAIL  manifest/loadManifest.test.ts > loadManifest on a Manifest API that rejects > ends in manifestFailed and returns undefined, without throwing
+ FAIL  manifest/loadManifest.test.ts > reportingManifestFailures > reports a failure instead of throwing when something goes wrong after its first event
+ FAIL  manifest/loadManifest.test.ts > reportingManifestFailures > keeps its fallback when something goes wrong after the failure is reported
+restored: byte-identical
+
+### safety net: a throw after the failure escapes
+RED as expected. Failures:
+     × keeps its fallback when something goes wrong after the failure is reported 2ms
+ FAIL  manifest/loadManifest.test.ts > reportingManifestFailures > keeps its fallback when something goes wrong after the failure is reported
+restored: byte-identical
+
+### reducer: manifestLoading keeps the held Manifest and error
+RED as expected. Failures:
+     × is loading from loaded, clearing the Manifest and any error 4ms
+     × is loading from failed, clearing the Manifest and any error 1ms
+ FAIL  manifest/manifestReducer.test.ts > manifestReducer > is loading from loaded, clearing the Manifest and any error
+AssertionError: expected { status: 'loading', …(2) } to strictly equal { status: 'loading', …(2) }
+- Expected
++ Received
+-   "manifest": undefined,
++   "manifest": {
++     "sections": [
++       "notes",
++       "assistant",
++     ],
+restored: byte-identical
+
+### reducer: manifestLoaded keeps the old error
+RED as expected. Failures:
+     × is loaded with the new Manifest from failed, with no error 4ms
+ FAIL  manifest/manifestReducer.test.ts > manifestReducer > is loaded with the new Manifest from failed, with no error
+AssertionError: expected { status: 'loaded', …(2) } to strictly equal { status: 'loaded', …(2) }
+- Expected
++ Received
+-   "error": undefined,
++   "error": "Your Session has ended. Sign out, then sign in again.",
+restored: byte-identical
+
+### reducer: manifestFailed keeps the held Manifest
+RED as expected. Failures:
+     × is failed with the message from loaded, dropping any Manifest 4ms
+ FAIL  manifest/manifestReducer.test.ts > manifestReducer > is failed with the message from loaded, dropping any Manifest
+AssertionError: expected { status: 'failed', …(2) } to strictly equal { status: 'failed', …(2) }
+- Expected
++ Received
+-   "manifest": undefined,
++   "manifest": {
++     "sections": [
++       "notes",
++       "assistant",
++     ],
++     "user": {
+restored: byte-identical
+
+### reducer: initial state is loading
+RED as expected. Failures:
+     × starts idle, with no Manifest and no error 5ms
+ FAIL  manifest/manifestReducer.test.ts > manifestReducer > starts idle, with no Manifest and no error
+AssertionError: expected { status: 'loading', …(2) } to strictly equal { status: 'idle', …(2) }
+- Expected
++ Received
+-   "status": "idle",
++   "status": "loading",
+restored: byte-identical
+
+### reducer: unknown event resets state
+RED as expected. Failures:
+     × leaves state alone for an event it does not know 4ms
+ FAIL  manifest/manifestReducer.test.ts > manifestReducer > leaves state alone for an event it does not know
+AssertionError: expected { status: 'idle', …(2) } to be { status: 'loaded', …(2) } // Object.is equality
+- Expected
++ Received
+-   "manifest": {
+-     "sections": [
+-       "notes",
+-       "assistant",
+-     ],
+-     "user": {
+-       "id": "user-1",
+restored: byte-identical
+
+script exit=0
