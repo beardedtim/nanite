@@ -19,3 +19,10 @@
 - 2026-12-12T21:50:21Z Cut `sandbox-user-script` from main.
 - 2026-12-12T21:50:21Z Baseline on main: `pnpm code-check` exit 0, 587 fast tests (lib 6, components 34, use-cases 245, adapters 144, widgets 41, features 71, web 46), no warnings (00-baseline.log). `pnpm test:slow` not taken: no service or adapter is touched.
 - 2026-12-12T21:50:21Z Path: light. One piece, six files, a few dozen lines; nothing runs in parallel.
+- 2026-12-12T21:53:08Z Moved `.agents/sandbox` → `scripts/sandbox` with git mv, in its own commit (b086cdd).
+- 2026-12-12T21:53:08Z Built: interactive-only run.sh with terminal guard, sbxenv.yaml without NANITE_SANDBOX, AGENTS.md paragraph removed, skill and symlink deleted, .prettierignore and CODEOWNERS entries.
+- 2026-12-12T21:53:08Z Own run: criteria.sh A1–A11, A14, A15 all as expected (criteria.log). My first criteria.sh had a check bug (`script -c` runs sh, no PIPESTATUS, printed exit=0); fixed to run bash inside, now exit=2.
+- 2026-12-12T21:53:08Z Red: removing the guard turns the no-terminal check into 'plan not found', exit=1; restored, cmp byte-identical (red-tests.log).
+- 2026-12-12T21:53:08Z Rewrapped run.sh header comment lines past the file's width (comment only); reran everything.
+- 2026-12-12T21:53:08Z pnpm fmt changed nothing; pnpm code-check exit 0, 587 tests as at baseline, no warnings (check.log). Manual steps 2–4 run as written (manual-steps.log).
+- 2026-12-12T21:53:08Z Redacted the absolute repo path from the check logs, and kept sbx ls output out of evidence (it lists other projects on the host).
