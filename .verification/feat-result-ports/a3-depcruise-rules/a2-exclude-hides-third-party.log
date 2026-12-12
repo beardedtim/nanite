@@ -1,0 +1,13 @@
+$ cat probe config
+import base from "/home/mothew/Projects/nanite/.worktrees/a3-depcruise-rules/.dependency-cruiser.mjs";
+export default { ...base, forbidden: [{ name: "probe-postgres", severity: "error", from: { path: "^packages/adapters/" }, to: { path: "postgres" } }] };
+$ npx depcruise apps packages services --config <probe>
+
+✔ no dependency violations found (198 modules, 475 dependencies cruised)
+
+exit=0
+$ grep -rln "\"postgres\"" packages/adapters --exclude-dir=node_modules
+packages/adapters/package.json
+packages/adapters/http/httpNotesRepository.contract.test.ts
+packages/adapters/http/test/database.ts
+packages/adapters/http/test/globalSetup.ts

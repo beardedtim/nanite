@@ -1,0 +1,29 @@
+--- deliberate bug: thirdParty() without the @types/ forms
+18:const thirdParty = (name) =>
+19-  `(^|/node_modules/|/node_modules/\\.pnpm/[^/]+/node_modules/)(${name})(/|$)`;
+  error ui-libraries-not-in-ui-free-layers: packages/lib/probe.ts → react
+  error not-to-unresolvable: packages/lib/probe.ts → react
+  x 2 dependency violations (2 errors, 0 warnings). 226 modules, 702 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+PASS
+  error ui-libraries-not-in-ui-free-layers: packages/use-cases/probe.ts → react-dom
+  error not-to-unresolvable: packages/use-cases/probe.ts → react-dom
+  x 2 dependency violations (2 errors, 0 warnings). 226 modules, 702 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+PASS
+  error ui-libraries-not-in-ui-free-layers: packages/adapters/probe.ts → @chakra-ui/react
+  error not-to-unresolvable: packages/adapters/probe.ts → @chakra-ui/react
+  x 2 dependency violations (2 errors, 0 warnings). 226 modules, 702 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+PASS
+  error ui-libraries-not-in-ui-free-layers: packages/adapters/probe.ts → @emotion/react
+  error not-to-unresolvable: packages/adapters/probe.ts → @emotion/react
+  x 2 dependency violations (2 errors, 0 warnings). 226 modules, 702 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+PASS
+link: packages/use-cases/node_modules/@types/react -> /home/mothew/Projects/nanite/.worktrees/a3-depcruise-rules/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react
+rules seen: (none)
+FAIL
+probes passed=4 failed=1
+--- restored
+cmp: byte-identical
