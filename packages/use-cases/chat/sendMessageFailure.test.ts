@@ -91,7 +91,7 @@ describe("sendMessage failure", () => {
     const { assistant, record } = saying({ type: "finished" });
     const generator = send(assistant);
 
-    await pullUntil(generator, (e) => e.type === "replyStarted");
+    await pullUntil(generator, (e) => e.type === "replyRequested");
     const thrown = await generator.throw(new Error("boom"));
     const { result } = await drain(generator);
 

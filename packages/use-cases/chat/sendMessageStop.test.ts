@@ -149,7 +149,7 @@ describe("sendMessage Stop", () => {
     const controller = new AbortController();
     const generator = send(assistant, { signal: controller.signal });
 
-    await pullUntil(generator, (e) => e.type === "replyStarted");
+    await pullUntil(generator, (e) => e.type === "replyRequested");
     controller.abort();
     const thrown = await generator.throw(new Error("boom"));
 

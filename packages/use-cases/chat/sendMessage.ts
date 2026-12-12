@@ -198,7 +198,7 @@ export interface SendMessagePorts {
 
 /**
  * Sends a prepared Message and streams the Assistant's Reply as events:
- * `messageSent`, `replyStarted`, then Part events, ending with exactly one of
+ * `messageSent`, `replyRequested`, then Part events, ending with exactly one of
  * `replyFinished`, `replyStopped` or `replyFailed`. Returns how the Reply
  * ended. The Assistant is given the whole Conversation, ending with the new
  * Message. `prepareMessage` decides whether a Message may be sent; this does
@@ -212,7 +212,7 @@ export interface SendMessagePorts {
  * `AbortError`, because the User did not ask to stop. A stream that ends
  * without its `finished` chunk counts as failed.
  *
- * Never throws once `replyStarted` is yielded. A throw, even one the caller
+ * Never throws once `replyRequested` is yielded. A throw, even one the caller
  * delivers with `throw()`, ends the Reply as Stopped if `signal` has aborted,
  * else as failed. A throw while the Reply's closing events are being yielded
  * changes nothing. A throw the caller delivers at `messageSent`, before any
@@ -235,7 +235,7 @@ export async function* sendMessage(
   let ending: Ending = "cutOff";
   try {
     yield {
-      type: "replyStarted",
+      type: "replyRequested",
       ...reply,
       createdAt: input.reply.createdAt,
     };

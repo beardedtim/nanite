@@ -38,7 +38,7 @@ export const sentMessage: UserMessage = {
 /** What `send()` yields before the Assistant says anything. */
 export const opening: readonly ChatEvent[] = [
   { type: "messageSent", conversationId, message: sentMessage },
-  { type: "replyStarted", ...reply, createdAt: fixedNow },
+  { type: "replyRequested", ...reply, createdAt: fixedNow },
 ];
 
 /** A promise that never settles: an Assistant that has gone quiet. */

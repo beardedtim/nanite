@@ -86,7 +86,7 @@ describe("chatReducer", () => {
     });
   });
 
-  describe("replyStarted", () => {
+  describe("replyRequested", () => {
     it("adds an empty Reply and marks the Conversation replying", () => {
       const before = chatReducer(initialChatState, {
         type: "messageSent",
@@ -95,7 +95,7 @@ describe("chatReducer", () => {
       });
 
       const state = chatReducer(before, {
-        type: "replyStarted",
+        type: "replyRequested",
         ...ids,
         createdAt: fixedNow,
       });
@@ -116,7 +116,7 @@ describe("chatReducer", () => {
       });
 
       const state = chatReducer(before, {
-        type: "replyStarted",
+        type: "replyRequested",
         ...ids,
         createdAt: fixedNow,
       });

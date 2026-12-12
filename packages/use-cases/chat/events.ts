@@ -13,7 +13,7 @@ export type ChatEvent =
       readonly message: UserMessage;
     }
   | {
-      readonly type: "replyStarted";
+      readonly type: "replyRequested";
       readonly conversationId: string;
       readonly messageId: string;
       readonly createdAt: string;

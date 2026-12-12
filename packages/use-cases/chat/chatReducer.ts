@@ -112,7 +112,7 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
         ...conversation,
         messages: [...conversation.messages, event.message],
       }));
-    case "replyStarted":
+    case "replyRequested":
       return adding(state, event.conversationId, (conversation) => ({
         ...conversation,
         status: "replying",
