@@ -51,7 +51,7 @@ export {
 } from "./chat/sendMessage";
 export { completeSignIn } from "./identity/completeSignIn";
 export type { IdentityEvent } from "./identity/events";
-export type { Identity, IdentityPorts } from "./identity/ports";
+export type { Identity, IdentityError, IdentityPorts } from "./identity/ports";
 export { unexpectedSessionFailure } from "./identity/reportingSessionFailures";
 export { restoreSession } from "./identity/restoreSession";
 export { homePath, safeReturnTo } from "./identity/safeReturnTo";

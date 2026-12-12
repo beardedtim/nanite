@@ -1,4 +1,5 @@
-import type { SignedInUser } from "@nanite/use-cases";
+import { err, ok, type Result } from "@nanite/lib";
+import type { IdentityError, SignedInUser } from "@nanite/use-cases";
 import { z } from "zod";
 
 /**
@@ -19,15 +20,17 @@ const profileSchema = z
 
 /**
  * Reads the signed-in User from an OIDC profile (the ID token's claims).
- * Throws when the profile has no usable `sub`.
+ * Answers `unreadable` when the profile has no usable `sub`.
  */
-export function toSignedInUser(profile: unknown): SignedInUser {
+export function toSignedInUser(
+  profile: unknown,
+): Result<SignedInUser, IdentityError> {
   const parsed = profileSchema.safeParse(profile);
   if (!parsed.success) {
-    throw new Error(
-      `The sign-in profile has no usable subject:\n${z.prettifyError(parsed.error)}`,
-      { cause: parsed.error },
-    );
+    return err({
+      kind: "unreadable",
+      detail: `The sign-in profile has no usable subject:\n${z.prettifyError(parsed.error)}`,
+    });
   }
-  return parsed.data;
+  return ok(parsed.data);
 }

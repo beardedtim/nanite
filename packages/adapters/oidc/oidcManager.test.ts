@@ -1,3 +1,4 @@
+import { ok } from "@nanite/lib";
 import { afterEach, describe, expect, it } from "vitest";
 import { createOidcIdentity } from "./oidcIdentity";
 import { createOidcManager } from "./oidcManager";
@@ -31,11 +32,24 @@ function nowInSeconds(): number {
   return Math.floor(Date.now() / millisecondsPerSecond);
 }
 
-function identityOnTheRealManager() {
+function identityOnTheRealManager(
+  options: { readonly authority?: string; readonly currentUrl?: string } = {},
+) {
+  const { currentUrl } = options;
   return createOidcIdentity(
-    createOidcManager({ authority, clientId, origin: "http://localhost:5173" }),
+    createOidcManager({
+      authority: options.authority ?? authority,
+      clientId,
+      origin: "http://localhost:5173",
+    }),
+    currentUrl === undefined ? {} : { currentUrl: () => currentUrl },
   );
 }
+
+const appCallback = "http://localhost:5173/auth/callback";
+
+/** A provider nobody answers at: the browser refuses the port. */
+const unreachableAuthority = "http://127.0.0.1:9/realms/nanite";
 
 describe("createOidcManager", () => {
   afterEach(() => {
@@ -51,7 +65,7 @@ describe("createOidcManager", () => {
 
     await expect(
       identityOnTheRealManager().storedUser(),
-    ).resolves.toStrictEqual({ id: "user-1", name: "alice" });
+    ).resolves.toStrictEqual(ok({ id: "user-1", name: "alice" }));
   });
 
   it("does not read a session from localStorage", async () => {
@@ -62,7 +76,7 @@ describe("createOidcManager", () => {
 
     await expect(
       identityOnTheRealManager().storedUser(),
-    ).resolves.toBeUndefined();
+    ).resolves.toStrictEqual(ok(undefined));
   });
 
   it("counts a stored session whose access token has expired as none", async () => {
@@ -73,6 +87,39 @@ describe("createOidcManager", () => {
 
     await expect(
       identityOnTheRealManager().storedUser(),
-    ).resolves.toBeUndefined();
+    ).resolves.toStrictEqual(ok(undefined));
+  });
+
+  it.each([
+    ["holds no callback", appCallback],
+    [
+      "answers a sign-in that never started here",
+      `${appCallback}?code=one&state=unknown`,
+    ],
+  ])("answers rejected when the URL %s", async (_, currentUrl) => {
+    await expect(
+      identityOnTheRealManager({ currentUrl }).handleSignInCallback(),
+    ).resolves.toStrictEqual({
+      ok: false,
+      error: { kind: "rejected", detail: expect.any(String) },
+    });
+  });
+
+  it("clears the session, then answers unavailable, when the provider can't be reached to sign out", async () => {
+    const unreachableKey = `oidc.user:${unreachableAuthority}:${clientId}`;
+    globalThis.sessionStorage.setItem(
+      unreachableKey,
+      storedSession(nowInSeconds() + tokenLifetimeSeconds),
+    );
+    const identity = identityOnTheRealManager({
+      authority: unreachableAuthority,
+    });
+
+    await expect(identity.endSession()).resolves.toStrictEqual({
+      ok: false,
+      error: { kind: "unavailable", detail: expect.any(String) },
+    });
+
+    expect(globalThis.sessionStorage.getItem(unreachableKey)).toBeNull();
   });
 });

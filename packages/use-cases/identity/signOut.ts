@@ -5,25 +5,23 @@ import { reportingSessionFailures } from "./reportingSessionFailures";
 async function* signingOut(
   ports: IdentityPorts,
 ): AsyncGenerator<IdentityEvent, boolean> {
-  let ended = true;
-  try {
-    await ports.identity.endSession();
-  } catch {
-    // `endSession` clears the stored session before it rejects.
-    ended = false;
-  }
+  // Reported first: the provider's sign-out page may replace the app before
+  // `endSession` settles, and a bug in it must not leave the User shown as
+  // signed in. `endSession` always clears the stored session.
   yield { type: "signedOut" };
-  if (!ended) {
+  const ended = await ports.identity.endSession();
+  if (!ended.ok) {
     yield { type: "signOutIncomplete" };
   }
-  return ended;
+  return ended.ok;
 }
 
 /**
  * Ends the session. Returns whether the provider ended its own session too.
- * The stored session is always cleared, so it always yields `signedOut`;
- * when the provider could not be reached, `signOutIncomplete` follows. Never
- * throws: anything unexpected is reported as `sessionFailed`.
+ * The stored session is always cleared, so it yields `signedOut` first,
+ * before it asks the provider; when the provider could not be reached,
+ * `signOutIncomplete` follows. Never throws: anything unexpected is reported
+ * as `sessionFailed`, after `signedOut`.
  */
 export async function* signOut(
   ports: IdentityPorts,

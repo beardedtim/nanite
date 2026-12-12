@@ -1,4 +1,5 @@
-import type { Identity, SignedInUser } from "@nanite/use-cases";
+import { err, ok, type Result } from "@nanite/lib";
+import type { Identity, IdentityError, SignedInUser } from "@nanite/use-cases";
 
 function copied<Value>(value: Value): Value {
   return structuredClone(value);
@@ -12,15 +13,16 @@ export interface InMemoryIdentityOptions {
   readonly user?: SignedInUser;
   /**
    * What the sign-in callback in the URL holds. Without it,
-   * `handleSignInCallback` rejects, as it does on a URL with no callback.
+   * `handleSignInCallback` answers `rejected`, as it does on a URL with no
+   * callback.
    */
   readonly callback?: {
     readonly user: SignedInUser;
     readonly returnTo: string;
   };
   /**
-   * Methods that reject. `endSession` still clears the stored session first,
-   * as the port requires.
+   * Methods that answer `unavailable`. `endSession` still clears the stored
+   * session first, as the port requires.
    */
   readonly failing?: readonly IdentityMethod[];
   /**
@@ -58,8 +60,8 @@ export interface InMemoryIdentity extends Identity {
  * `storedUser` returns it afterwards, and every call answers the same callback
  * (as the OIDC adapter does for StrictMode's second run). `redirectToSignIn`
  * leaves the page, so it stays pending until the test calls `comeBack` (or
- * rejects at once when told to fail). Users are copied in and out, so callers
- * never share one.
+ * answers `unavailable` at once when told to fail). Users are copied in and
+ * out, so callers never share one.
  */
 export function createInMemoryIdentity(
   options: InMemoryIdentityOptions = {},
@@ -86,10 +88,14 @@ export function createInMemoryIdentity(
     });
   }
 
-  function failIfTold(method: IdentityMethod): void {
-    if (failing.has(method)) {
-      throw new Error(`${method} failed (in-memory identity told to fail)`);
-    }
+  /** An `unavailable` error when `method` is told to fail. */
+  function failure(method: IdentityMethod): Result<void, IdentityError> {
+    return failing.has(method)
+      ? err({
+          kind: "unavailable",
+          detail: `${method} failed (in-memory identity told to fail)`,
+        })
+      : ok();
   }
 
   return {
@@ -112,31 +118,44 @@ export function createInMemoryIdentity(
     },
     storedUser: async () => {
       await arrive("storedUser");
-      failIfTold("storedUser");
-      return stored === undefined ? undefined : copied(stored);
+      const failed = failure("storedUser");
+      if (!failed.ok) {
+        return failed;
+      }
+      return ok(stored === undefined ? undefined : copied(stored));
     },
     redirectToSignIn: async (returnTo) => {
       redirects.push(returnTo);
       await arrive("redirectToSignIn");
-      failIfTold("redirectToSignIn");
+      const failed = failure("redirectToSignIn");
+      if (!failed.ok) {
+        return failed;
+      }
       // The page has left; it settles only if it comes back.
       await new Promise<void>((resolve) => {
         away.push(resolve);
       });
+      return ok();
     },
     handleSignInCallback: async () => {
       await arrive("handleSignInCallback");
-      failIfTold("handleSignInCallback");
+      const failed = failure("handleSignInCallback");
+      if (!failed.ok) {
+        return failed;
+      }
       if (callback === undefined) {
-        throw new Error("No sign-in callback in this URL.");
+        return err({
+          kind: "rejected",
+          detail: "No sign-in callback in this URL.",
+        });
       }
       stored = copied(callback.user);
-      return copied(callback);
+      return ok(copied(callback));
     },
     endSession: async () => {
       await arrive("endSession");
       stored = undefined;
-      failIfTold("endSession");
+      return failure("endSession");
     },
   };
 }

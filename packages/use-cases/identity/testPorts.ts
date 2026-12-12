@@ -1,4 +1,5 @@
-import type { Identity } from "./ports";
+import { err, ok, type Result } from "@nanite/lib";
+import type { Identity, IdentityError } from "./ports";
 import type { SignedInUser } from "./user";
 
 type IdentityMethod = keyof Identity;
@@ -16,9 +17,9 @@ export function aSignedInUser(
 
 /**
  * Records what reached the provider. `stored` is the User in the stored
- * session; `callback` is what `handleSignInCallback` answers (it rejects
- * without one). Each method in `failing` rejects; `endSession` clears the
- * stored session first, as the port requires.
+ * session; `callback` is what `handleSignInCallback` answers (`rejected`
+ * without one). Each method in `failing` returns an `unavailable` error;
+ * `endSession` clears the stored session first, as the port requires.
  */
 export function fakeIdentity(
   options: {
@@ -36,33 +37,39 @@ export function fakeIdentity(
   const redirects: string[] = [];
   let endSessionCalls = 0;
 
-  function guard(method: IdentityMethod): Promise<void> {
+  /** An `unavailable` error when `method` is told to fail. */
+  function failure(method: IdentityMethod): Result<void, IdentityError> {
     return options.failing?.includes(method) === true
-      ? Promise.reject(new Error("provider unavailable"))
-      : Promise.resolve();
+      ? err({ kind: "unavailable", detail: "provider unavailable" })
+      : ok();
   }
 
   const identity: Identity = {
-    storedUser: async () => {
-      await guard("storedUser");
-      return state.stored;
+    storedUser: () => {
+      const failed = failure("storedUser");
+      return Promise.resolve(failed.ok ? ok(state.stored) : failed);
     },
-    redirectToSignIn: async (returnTo) => {
+    redirectToSignIn: (returnTo) => {
       redirects.push(returnTo);
-      await guard("redirectToSignIn");
+      return Promise.resolve(failure("redirectToSignIn"));
     },
-    handleSignInCallback: async () => {
-      await guard("handleSignInCallback");
+    handleSignInCallback: () => {
+      const failed = failure("handleSignInCallback");
+      if (!failed.ok) {
+        return Promise.resolve(failed);
+      }
       if (options.callback === undefined) {
-        throw new Error("no sign-in callback in this URL");
+        return Promise.resolve(
+          err({ kind: "rejected", detail: "no sign-in callback in this URL" }),
+        );
       }
       state.stored = options.callback.user;
-      return options.callback;
+      return Promise.resolve(ok(options.callback));
     },
-    endSession: async () => {
+    endSession: () => {
       endSessionCalls += 1;
       state.stored = undefined;
-      await guard("endSession");
+      return Promise.resolve(failure("endSession"));
     },
   };
 
@@ -74,7 +81,10 @@ export function fakeIdentity(
   };
 }
 
-/** A provider whose every method throws before it returns a promise. */
+/**
+ * A provider whose every method throws before it returns a promise: a bug,
+ * which the use-cases' safety net must still report.
+ */
 export const throwingIdentity: Identity = {
   storedUser: () => {
     throw new Error("broken");

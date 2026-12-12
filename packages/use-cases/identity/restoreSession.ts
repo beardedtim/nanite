@@ -1,13 +1,20 @@
 import type { IdentityEvent } from "./events";
 import type { IdentityPorts } from "./ports";
-import { reportingSessionFailures } from "./reportingSessionFailures";
+import {
+  reportingSessionFailures,
+  unexpectedSessionFailure,
+} from "./reportingSessionFailures";
 import type { SignedInUser } from "./user";
 
 async function* restoring(
   ports: IdentityPorts,
 ): AsyncGenerator<IdentityEvent, SignedInUser | undefined> {
-  // A session that cannot be read is reported by `reportingSessionFailures`.
-  const user = await ports.identity.storedUser();
+  const stored = await ports.identity.storedUser();
+  if (!stored.ok) {
+    yield { type: "sessionFailed", message: unexpectedSessionFailure };
+    return undefined;
+  }
+  const user = stored.value;
   if (user === undefined) {
     yield { type: "noSessionFound" };
     return undefined;
