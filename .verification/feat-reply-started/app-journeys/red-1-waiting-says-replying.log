@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/app-journeys/apps/web
+      API started at http://localhost:23316/
+
+ ❯ |chromium| test/talking-to-the-assistant.test.tsx (8 tests | 2 failed) 31361ms
+   ❯ talking to the Assistant (8)
+     × sees the Assistant being dialed until it starts, then the Reply stream in 15014ms
+     × Stops a Reply while it waits for the Assistant, leaving it with no text 14967ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > sees the Assistant being dialed until it starts, then the Reply stream in
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Dialing the Assistant…[39m
+Received:
+[31m  Assistant is replying…[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/talking-to-the-assistant.test.tsx/chromium-talking-to-the-Assistant---sees-the-Assistant-being-dialed-until-it-starts--then-the-Reply-stream-in.png
+
+ ❯ test/talking-to-the-assistant.test.tsx:78:34
+     76|     await sendButton.click();
+     77|
+     78|     await expect.element(status).toHaveTextContent("Dialing the Assist…
+       |                                  ^
+     79|     // The whole text is its author's name: it has said nothing yet.
+     80|     await expect.element(fromAssistant).toHaveTextContent("Assistant");
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                                         start  duration  location
+  react.render       page                                            +18ms         -  test/renderApp.tsx:79:18
+  fill               page.getByRole('textbox', { name: 'Message' })  +18ms      10ms  test/talking-to-the-assistant.test.tsx:75:19
+  click              page.getByRole('button', { name: 'Send' })      +28ms      67ms  test/talking-to-the-assistant.test.tsx:76:22
+  toHaveTextContent  page.getByRole('status')                        +95ms   14807ms  test/talking-to-the-assistant.test.tsx:78:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > Stops a Reply while it waits for the Assistant, leaving it with no text
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Dialing the Assistant…[39m
+Received:
+[31m  Assistant is replying…[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/talking-to-the-assistant.test.tsx/chromium-talking-to-the-Assistant---Stops-a-Reply-while-it-waits-for-the-Assistant--leaving-it-with-no-text.png
+
+ ❯ test/talking-to-the-assistant.test.tsx:114:34
+    112|     await message.fill("Are you there?");
+    113|     await sendButton.click();
+    114|     await expect.element(status).toHaveTextContent("Dialing the Assist…
+       |                                  ^
+    115|     await wait(pastStopGuardMs);
+    116|     await stopButton.click();
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                                         start  duration  location
+  react.render       page                                            +12ms         -  test/renderApp.tsx:79:18
+  fill               page.getByRole('textbox', { name: 'Message' })  +12ms       9ms  test/talking-to-the-assistant.test.tsx:112:19
+  click              page.getByRole('button', { name: 'Send' })      +21ms      47ms  test/talking-to-the-assistant.test.tsx:113:22
+  toHaveTextContent  page.getByRole('status')                        +68ms   14835ms  test/talking-to-the-assistant.test.tsx:114:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  10:48:31
+   Duration  32.54s (tests 97%, import 2%, worker 1%)
+
+1-waiting-says-replying: vitest exit=1
+1-waiting-says-replying: restored byte-identical
