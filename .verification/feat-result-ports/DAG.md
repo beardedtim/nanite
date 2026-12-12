@@ -47,3 +47,28 @@ Add-only shared files, merged by hand, not edges: `packages/use-cases/index.ts` 
 4. a4-drop-biome-imports, b6-assistant-result
 5. a5-docs-depcruise, b7-adapter-throw-lint
 6. b8-docs-sweep
+
+## As it ran
+
+Every node merged with `--no-ff` in this order, each followed by `pnpm install` and a clean
+`pnpm code-check` on the feature branch (`after-<node>.log`):
+
+a1 → a2 → b1 → b3 → a3 → b5 → b4 → b6 → a4 → b7 → a5 → b8.
+
+| Node | Review rounds | Orchestrator acceptance |
+| --- | --- | --- |
+| a1-depcruise-ts | 1 | all PASS |
+| a2-depcruise-config | 2 (step 4's revert used `git checkout` on an untracked file) | all PASS |
+| b1-lib | 2 (evidence nits; my run found steps 4–5 proved nothing under `pnpm exec`, G7) | all PASS on second run |
+| b3-prepare-message | 1 | all PASS |
+| a3-depcruise-rules | 2 (`@types/react` slipped past the UI rules) | all PASS |
+| b5-identity-result | 2 (nits); "says it was incomplete" replaced by the user's decision G8 | all PASS |
+| b4-notes-result | 2 (our own `JSON.stringify` inside the outage catch, twice) | step 4's Expect stale, fixed; all PASS |
+| b6-assistant-result | 1 | all PASS |
+| a4-drop-biome-imports | 1 | all PASS |
+| b7-adapter-throw-lint | 2 (nits: `*.test.tsx`, `testManager.ts`, hand-off) | all PASS |
+| a5-docs-depcruise | 2 (an allowlist claim nothing enforced; one of two type-only forms) | all PASS |
+| b8-docs-sweep | 3 ("one catch" false for sendMessage; wording) | all PASS |
+
+Edges added during the run: none. Merge conflicts: none (`packages/use-cases/index.ts` merged
+cleanly each time).

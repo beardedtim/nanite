@@ -1,0 +1,741 @@
+=== expect: lib-not-to-other-packages
+probe: packages/lib/probe.ts
+  | import "@nanite/use-cases";
+check:deps exit=2
+  error not-to-unresolvable: packages/lib/probe.ts → @nanite/use-cases
+  error lib-not-to-other-packages: packages/lib/probe.ts → @nanite/use-cases
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: lib-not-to-other-packages not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: lib-not-to-other-packages
+probe: packages/lib/probe.ts
+  | import "../use-cases/index";
+check:deps exit=1
+  error lib-not-to-other-packages: packages/lib/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: lib-not-to-other-packages 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: components-not-to-use-cases
+probe: packages/components/probe.ts
+  | import type { Note } from "@nanite/use-cases";
+check:deps exit=2
+  error not-to-unresolvable: packages/components/probe.ts → @nanite/use-cases
+  error components-not-to-use-cases: packages/components/probe.ts → @nanite/use-cases
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: components-not-to-use-cases not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: components-not-to-use-cases
+probe: packages/components/probe.ts
+  | import "../use-cases/index";
+check:deps exit=1
+  error components-not-to-use-cases: packages/components/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: components-not-to-use-cases 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: components-not-to-higher-layers
+probe: packages/components/probe.ts
+  | import "@nanite/widgets";
+check:deps exit=2
+  error not-to-unresolvable: packages/components/probe.ts → @nanite/widgets
+  error components-not-to-higher-layers: packages/components/probe.ts → @nanite/widgets
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: components-not-to-higher-layers not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: components-not-to-higher-layers
+probe: packages/components/probe.ts
+  | import "../features/index";
+check:deps exit=1
+  error components-not-to-higher-layers: packages/components/probe.ts → packages/features/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: components-not-to-higher-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-not-to-other-layers
+probe: packages/use-cases/probe.ts
+  | import "@nanite/components";
+check:deps exit=2
+  error use-cases-not-to-other-layers: packages/use-cases/probe.ts → @nanite/components
+  error not-to-unresolvable: packages/use-cases/probe.ts → @nanite/components
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable use-cases-not-to-other-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-not-to-other-layers
+probe: packages/use-cases/probe.ts
+  | import "../adapters/index";
+check:deps exit=1
+  error use-cases-not-to-other-layers: packages/use-cases/probe.ts → packages/adapters/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-not-to-other-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | import { notesReducer } from "@nanite/use-cases";
+  | export const r = notesReducer;
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | export { notesReducer } from "@nanite/use-cases";
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | export * from "@nanite/use-cases";
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | import "@nanite/use-cases";
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | export const load = () => import("@nanite/use-cases");
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/widgets/probe.ts
+  | export const load = () => import(`@nanite/use-cases`);
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/features/probe.ts
+  | import { notesReducer } from "@nanite/use-cases";
+  | export const r = notesReducer;
+check:deps exit=1
+  error use-cases-type-only: packages/features/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: use-cases-type-only
+probe: packages/adapters/probe.ts
+  | import { notesReducer } from "@nanite/use-cases";
+  | export const r = notesReducer;
+check:deps exit=1
+  error use-cases-type-only: packages/adapters/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: adapters-not-to-ui-layers
+probe: packages/adapters/probe.ts
+  | import "@nanite/components";
+check:deps exit=2
+  error not-to-unresolvable: packages/adapters/probe.ts → @nanite/components
+  error adapters-not-to-ui-layers: packages/adapters/probe.ts → @nanite/components
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: adapters-not-to-ui-layers not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: adapters-not-to-ui-layers
+probe: packages/adapters/probe.ts
+  | import "../widgets/index";
+check:deps exit=1
+  error adapters-not-to-ui-layers: packages/adapters/probe.ts → packages/widgets/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: adapters-not-to-ui-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: widgets-not-to-higher-layers
+probe: packages/widgets/probe.ts
+  | import "@nanite/features";
+check:deps exit=2
+  error widgets-not-to-higher-layers: packages/widgets/probe.ts → @nanite/features
+  error not-to-unresolvable: packages/widgets/probe.ts → @nanite/features
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable widgets-not-to-higher-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: widgets-not-to-higher-layers
+probe: packages/widgets/probe.ts
+  | import "../adapters/index";
+check:deps exit=1
+  error widgets-not-to-higher-layers: packages/widgets/probe.ts → packages/adapters/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: widgets-not-to-higher-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: widget-not-to-other-widget
+probe: packages/widgets/composer/probe.ts
+  | import "../note-list/NoteList";
+check:deps exit=1
+  error widget-not-to-other-widget: packages/widgets/composer/probe.ts → packages/widgets/note-list/NoteList.tsx
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: widget-not-to-other-widget 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: features-not-to-adapters
+probe: packages/features/probe.ts
+  | import "@nanite/adapters";
+check:deps exit=2
+  error not-to-unresolvable: packages/features/probe.ts → @nanite/adapters
+  error features-not-to-adapters: packages/features/probe.ts → @nanite/adapters
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: features-not-to-adapters not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: features-not-to-adapters
+probe: packages/features/probe.ts
+  | import "../adapters/index";
+check:deps exit=1
+  error features-not-to-adapters: packages/features/probe.ts → packages/adapters/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: features-not-to-adapters 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: feature-not-to-other-feature
+probe: packages/features/chat/probe.ts
+  | import "../notes/Notes";
+check:deps exit=1
+  error feature-not-to-other-feature: packages/features/chat/probe.ts → packages/features/notes/Notes.tsx
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: feature-not-to-other-feature 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-apps
+probe: packages/features/probe.ts
+  | import "@nanite/app-web";
+check:deps exit=2
+  error not-to-unresolvable: packages/features/probe.ts → @nanite/app-web
+  error not-to-apps: packages/features/probe.ts → @nanite/app-web
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-apps not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-apps
+probe: packages/features/probe.ts
+  | import "../../apps/web/src/App";
+check:deps exit=2
+  error not-to-apps: packages/features/probe.ts → apps/web/src/App.tsx
+  error no-deep-imports: packages/features/probe.ts → apps/web/src/App.tsx
+  x 2 dependency violations (2 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: no-deep-imports not-to-apps 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: app-not-to-other-app
+probe: apps/probe/src/probe.ts
+  | import "@nanite/app-web";
+check:deps exit=2
+  error not-to-unresolvable: apps/probe/src/probe.ts → @nanite/app-web
+  error app-not-to-other-app: apps/probe/src/probe.ts → @nanite/app-web
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: app-not-to-other-app not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: app-not-to-other-app
+probe: apps/probe/src/probe.ts
+  | import "../../web/src/App";
+check:deps exit=2
+  error no-deep-imports: apps/probe/src/probe.ts → apps/web/src/App.tsx
+  error app-not-to-other-app: apps/probe/src/probe.ts → apps/web/src/App.tsx
+  x 2 dependency violations (2 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: app-not-to-other-app no-deep-imports 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-services
+probe: packages/use-cases/probe.ts
+  | import "@nanite/service-api";
+check:deps exit=2
+  error not-to-unresolvable: packages/use-cases/probe.ts → @nanite/service-api
+  error not-to-services: packages/use-cases/probe.ts → @nanite/service-api
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-services not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-services
+probe: packages/adapters/probe.ts
+  | import "@nanite/service-api";
+check:deps exit=1
+  error not-to-services: packages/adapters/probe.ts → services/api/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: not-to-services 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-services
+probe: apps/web/src/probe.ts
+  | import "../../../services/api/index";
+check:deps exit=1
+  error not-to-services: apps/web/src/probe.ts → services/api/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: not-to-services 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-standalone
+probe: services/api/src/probe.ts
+  | import "@nanite/lib";
+check:deps exit=2
+  error service-standalone: services/api/src/probe.ts → @nanite/lib
+  error not-to-unresolvable: services/api/src/probe.ts → @nanite/lib
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable service-standalone 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-standalone
+probe: services/api/src/probe.ts
+  | import "../../../packages/use-cases/index";
+check:deps exit=1
+  error service-standalone: services/api/src/probe.ts → packages/use-cases/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: service-standalone 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-standalone
+probe: services/probe/src/probe.ts
+  | import "../../api/index";
+check:deps exit=1
+  error service-standalone: services/probe/src/probe.ts → services/api/index.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: service-standalone 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: no-deep-imports
+probe: packages/widgets/probe.ts
+  | import type { NotesEvent } from "@nanite/use-cases/notes/events";
+check:deps exit=3
+  error use-cases-type-only: packages/widgets/probe.ts → @nanite/use-cases/notes/events
+  error not-to-unresolvable: packages/widgets/probe.ts → @nanite/use-cases/notes/events
+  error no-deep-imports: packages/widgets/probe.ts → @nanite/use-cases/notes/events
+  x 3 dependency violations (3 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: no-deep-imports not-to-unresolvable use-cases-type-only 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: no-deep-imports
+probe: packages/widgets/probe.ts
+  | import type { NotesEvent } from "../use-cases/notes/events";
+check:deps exit=1
+  error no-deep-imports: packages/widgets/probe.ts → packages/use-cases/notes/events.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: no-deep-imports 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: no-deep-imports
+probe: apps/web/src/probe.ts
+  | import "../../../packages/components/markdown/Markdown";
+check:deps exit=1
+  error no-deep-imports: apps/web/src/probe.ts → packages/components/markdown/Markdown.tsx
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: no-deep-imports 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: ui-libraries-not-in-ui-free-layers
+probe: packages/lib/probe.ts
+  | import "react";
+check:deps exit=2
+  error ui-libraries-not-in-ui-free-layers: packages/lib/probe.ts → react
+  error not-to-unresolvable: packages/lib/probe.ts → react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: ui-libraries-not-in-ui-free-layers
+probe: packages/use-cases/probe.ts
+  | import "react-dom";
+check:deps exit=2
+  error ui-libraries-not-in-ui-free-layers: packages/use-cases/probe.ts → react-dom
+  error not-to-unresolvable: packages/use-cases/probe.ts → react-dom
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: ui-libraries-not-in-ui-free-layers
+probe: packages/adapters/probe.ts
+  | import "@chakra-ui/react";
+check:deps exit=2
+  error ui-libraries-not-in-ui-free-layers: packages/adapters/probe.ts → @chakra-ui/react
+  error not-to-unresolvable: packages/adapters/probe.ts → @chakra-ui/react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: ui-libraries-not-in-ui-free-layers
+probe: packages/adapters/probe.ts
+  | import "@emotion/react";
+check:deps exit=2
+  error ui-libraries-not-in-ui-free-layers: packages/adapters/probe.ts → @emotion/react
+  error not-to-unresolvable: packages/adapters/probe.ts → @emotion/react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable ui-libraries-not-in-ui-free-layers 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: ui-libraries-not-in-ui-free-layers
+link: packages/use-cases/node_modules/@types/react -> /home/mothew/Projects/nanite/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react
+probe: packages/use-cases/probe.ts
+  | import type { ReactNode } from "react";
+  | export type N = ReactNode;
+check:deps exit=1
+  error ui-libraries-not-in-ui-free-layers: packages/use-cases/probe.ts → node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts
+  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: ui-libraries-not-in-ui-free-layers 
+tree restored: git status unchanged, probe files and link gone
+PASS
+
+=== expect: service-no-ui
+link: services/api/node_modules/@types/react -> /home/mothew/Projects/nanite/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react
+probe: services/api/src/probe.ts
+  | import type { ReactNode } from "react";
+  | export type N = ReactNode;
+check:deps exit=1
+  error service-no-ui: services/api/src/probe.ts → node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts
+  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: service-no-ui 
+tree restored: git status unchanged, probe files and link gone
+PASS
+
+=== expect: service-no-ui
+probe: services/api/src/probe.ts
+  | import "react";
+check:deps exit=2
+  error service-no-ui: services/api/src/probe.ts → react
+  error not-to-unresolvable: services/api/src/probe.ts → react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable service-no-ui 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-no-ui
+probe: services/api/src/probe.ts
+  | import "wouter";
+check:deps exit=2
+  error service-no-ui: services/api/src/probe.ts → wouter
+  error not-to-unresolvable: services/api/src/probe.ts → wouter
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable service-no-ui 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-no-ui
+probe: services/api/src/probe.ts
+  | import "@tiptap/react";
+check:deps exit=2
+  error service-no-ui: services/api/src/probe.ts → @tiptap/react
+  error not-to-unresolvable: services/api/src/probe.ts → @tiptap/react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable service-no-ui 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: service-no-ui
+probe: services/api/src/probe.ts
+  | import "remark-gfm";
+check:deps exit=2
+  error service-no-ui: services/api/src/probe.ts → remark-gfm
+  error not-to-unresolvable: services/api/src/probe.ts → remark-gfm
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable service-no-ui 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: router-only-in-apps
+probe: packages/features/probe.ts
+  | import "wouter";
+check:deps exit=2
+  error router-only-in-apps: packages/features/probe.ts → wouter
+  error not-to-unresolvable: packages/features/probe.ts → wouter
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable router-only-in-apps 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: router-only-in-apps
+probe: packages/components/probe.ts
+  | import "wouter";
+check:deps exit=2
+  error router-only-in-apps: packages/components/probe.ts → wouter
+  error not-to-unresolvable: packages/components/probe.ts → wouter
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable router-only-in-apps 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: tiptap-only-in-components
+probe: apps/web/src/probe.ts
+  | import "@tiptap/react";
+check:deps exit=2
+  error tiptap-only-in-components: apps/web/src/probe.ts → @tiptap/react
+  error not-to-unresolvable: apps/web/src/probe.ts → @tiptap/react
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable tiptap-only-in-components 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: tiptap-only-in-components
+probe: packages/widgets/probe.ts
+  | import "@tiptap/core";
+check:deps exit=2
+  error tiptap-only-in-components: packages/widgets/probe.ts → @tiptap/core
+  error not-to-unresolvable: packages/widgets/probe.ts → @tiptap/core
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable tiptap-only-in-components 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: markdown-only-in-components
+probe: packages/widgets/probe.ts
+  | import "react-markdown";
+check:deps exit=2
+  error not-to-unresolvable: packages/widgets/probe.ts → react-markdown
+  error markdown-only-in-components: packages/widgets/probe.ts → react-markdown
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: markdown-only-in-components not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: markdown-only-in-components
+probe: apps/web/src/probe.ts
+  | import "remark-gfm";
+check:deps exit=2
+  error not-to-unresolvable: apps/web/src/probe.ts → remark-gfm
+  error markdown-only-in-components: apps/web/src/probe.ts → remark-gfm
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: markdown-only-in-components not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: oidc-only-in-adapters
+probe: apps/web/src/probe.ts
+  | import "oidc-client-ts";
+check:deps exit=2
+  error oidc-only-in-adapters: apps/web/src/probe.ts → oidc-client-ts
+  error not-to-unresolvable: apps/web/src/probe.ts → oidc-client-ts
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable oidc-only-in-adapters 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: hono-only-in-services
+probe: packages/adapters/http/test/probe.ts
+  | import "hono";
+check:deps exit=2
+  error not-to-unresolvable: packages/adapters/http/test/probe.ts → hono
+  error hono-only-in-services: packages/adapters/http/test/probe.ts → hono
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: hono-only-in-services not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: hono-only-in-services
+probe: apps/web/src/probe.ts
+  | import "@hono/node-server";
+check:deps exit=2
+  error not-to-unresolvable: apps/web/src/probe.ts → @hono/node-server
+  error hono-only-in-services: apps/web/src/probe.ts → @hono/node-server
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: hono-only-in-services not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: postgres-only-in-services
+probe: packages/adapters/probe.ts
+  | import "postgres";
+check:deps exit=1
+  error postgres-only-in-services: packages/adapters/probe.ts → node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/types/index.d.ts
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: postgres-only-in-services 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: postgres-only-in-services
+probe: apps/web/src/probe.ts
+  | import "postgres";
+check:deps exit=2
+  error postgres-only-in-services: apps/web/src/probe.ts → postgres
+  error not-to-unresolvable: apps/web/src/probe.ts → postgres
+  x 2 dependency violations (2 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable postgres-only-in-services 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: testcontainers-only-in-slow-tests
+probe: services/api/src/probe.ts
+  | import "testcontainers";
+check:deps exit=1
+  error testcontainers-only-in-slow-tests: services/api/src/probe.ts → node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/index.js
+  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: testcontainers-only-in-slow-tests 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: testcontainers-only-in-slow-tests
+probe: packages/adapters/probe.ts
+  | import "@testcontainers/postgresql";
+check:deps exit=1
+  error testcontainers-only-in-slow-tests: packages/adapters/probe.ts → node_modules/.pnpm/@testcontainers+postgresql@12.2.2_bare-buffer@3.7.4/node_modules/@testcontainers/postgresql/build/index.js
+  x 1 dependency violations (1 errors, 0 warnings). 231 modules, 739 dependencies cruised.
+rules seen: testcontainers-only-in-slow-tests 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: no-circular
+probe: packages/use-cases/probeA.ts
+  | import "./probeB";
+probe: packages/use-cases/probeB.ts
+  | import "./probeA";
+check:deps exit=1
+  error no-circular: packages/use-cases/probeA.ts → 
+  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 740 dependencies cruised.
+rules seen: no-circular 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: not-to-unresolvable
+probe: packages/use-cases/probe.ts
+  | import "./does-not-exist";
+check:deps exit=1
+  error not-to-unresolvable: packages/use-cases/probe.ts → ./does-not-exist
+  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 739 dependencies cruised.
+rules seen: not-to-unresolvable 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: packages/widgets/probe.ts
+  | import type { Note } from "@nanite/use-cases";
+  | export type { NotesEvent } from "@nanite/use-cases";
+check:deps exit=0
+  ✔ no dependency violations found (231 modules, 739 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: --inline-type
+probe: packages/widgets/probe.ts
+  | import { type Note } from "@nanite/use-cases";
+  | export type N = Note;
+check:deps exit=0
+  ✔ no dependency violations found (231 modules, 739 dependencies cruised)
+rules seen: (none)
+biome lint exit=0
+biome rules seen: lint/style/useImportType 
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: packages/widgets/composer/probe.ts
+  | import "./Composer";
+  | import "@nanite/components";
+check:deps exit=0
+  ✔ no dependency violations found (231 modules, 740 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: packages/adapters/http/probe.contract.test.ts
+  | import "postgres";
+  | import "testcontainers";
+  | import "@nanite/service-api";
+check:deps exit=0
+  ✔ no dependency violations found (232 modules, 741 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: packages/adapters/http/test/probe.ts
+  | import "postgres";
+  | import "@testcontainers/postgresql";
+  | import "@nanite/service-api";
+check:deps exit=0
+  ✔ no dependency violations found (231 modules, 741 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: services/api/test/probe.ts
+  | import "testcontainers";
+  | import "hono";
+  | import "postgres";
+check:deps exit=0
+  ✔ no dependency violations found (232 modules, 741 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+=== expect: (no rule)
+probe: apps/web/src/probe.ts
+  | import "wouter";
+  | import { notesReducer } from "@nanite/use-cases";
+  | import "@nanite/adapters";
+  | export const r = notesReducer;
+check:deps exit=0
+  ✔ no dependency violations found (231 modules, 741 dependencies cruised)
+rules seen: (none)
+tree restored: git status unchanged, probe files gone
+PASS
+
+probes passed=69 failed=0
+exit=0
