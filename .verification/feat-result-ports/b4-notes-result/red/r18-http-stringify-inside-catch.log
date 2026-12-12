@@ -1,0 +1,46 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (23 tests | 1 failed) 1793ms
+   ❯ httpNotesRepository (5)
+     × rejects instead of reporting an outage when a note cannot be written as JSON 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > rejects instead of reporting an outage when a note cannot be written as JSON
+AssertionError: promise resolved "{ ok: false, error: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "error": {
++     "detail": "PUT /notes/019b0a3e-6f1c-7a2b-8c3d-4e5f60718293 could not be sent: TypeError: Do not know how to serialize a BigInt",
++     "kind": "unavailable",
++   },
++   "ok": false,
+  }
+
+ ❯ http/httpNotesRepository.contract.test.ts:193:45
+    191|     const unserialisable = { ...aNote(), extra: 1n };
+    192|
+    193|     await expect(notes.save(unserialisable)).rejects.toThrow(TypeError…
+       |                                             ^
+    194|   });
+    195|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  13:02:22
+   Duration  4.77s (tests 95%, import 3%, transform 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.

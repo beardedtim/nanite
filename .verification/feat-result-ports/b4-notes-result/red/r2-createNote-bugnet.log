@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/createNote.test.ts (6 tests | 2 failed) 7ms
+   ❯ createNote (6)
+     × reports a failure and stores nothing when the clock fails 4ms
+     × reports a failure and stores nothing when no ID can be made 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/createNote.test.ts > createNote > reports a failure and stores nothing when the clock fails
+AssertionError: expected [ { type: 'notesSaving' }, …(1) ] to strictly equal [ { type: 'notesSaving' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "notesSaving",
+    },
+    {
+-     "message": "Something went wrong with your notes.",
++     "message": "Could not create the note.",
+      "type": "notesFailed",
+    },
+  ]
+
+ ❯ notes/createNote.test.ts:95:20
+     93|     );
+     94|
+     95|     expect(events).toStrictEqual([
+       |                    ^
+     96|       { type: "notesSaving" },
+     97|       { type: "notesFailed", message: unexpectedNotesFailure },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  notes/createNote.test.ts > createNote > reports a failure and stores nothing when no ID can be made
+AssertionError: expected [ { type: 'notesSaving' }, …(1) ] to strictly equal [ { type: 'notesSaving' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "notesSaving",
+    },
+    {
+-     "message": "Something went wrong with your notes.",
++     "message": "Could not create the note.",
+      "type": "notesFailed",
+    },
+  ]
+
+ ❯ notes/createNote.test.ts:113:20
+    111|     );
+    112|
+    113|     expect(events).toStrictEqual([
+       |                    ^
+    114|       { type: "notesSaving" },
+    115|       { type: "notesFailed", message: unexpectedNotesFailure },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  12:50:11
+   Duration  105ms (transform 47%, import 23%, tests 22%, worker 7%)
+

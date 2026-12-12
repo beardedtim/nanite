@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { brokenClock, drain, fixedClock, fixedNow } from "../system/testPorts";
+import { unexpectedNotesFailure } from "./reportingFailures";
 import { aNote, fakeNotesRepository } from "./testPorts";
 import { updateNote } from "./updateNote";
 
@@ -130,6 +131,7 @@ describe("updateNote", () => {
     expect(result).toBeUndefined();
   });
 
+  // A clock that throws is a bug: it reaches the safety net.
   it("reports a failure and stores nothing when the clock fails", async () => {
     const { repository, saved } = fakeNotesRepository([original]);
 
@@ -139,7 +141,7 @@ describe("updateNote", () => {
 
     expect(events).toStrictEqual([
       { type: "notesSaving" },
-      { type: "notesFailed", message: "Could not save the note." },
+      { type: "notesFailed", message: unexpectedNotesFailure },
     ]);
     expect(result).toBeUndefined();
     expect(saved).toStrictEqual([]);

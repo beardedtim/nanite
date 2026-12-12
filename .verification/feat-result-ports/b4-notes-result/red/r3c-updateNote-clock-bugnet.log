@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/updateNote.test.ts (9 tests | 1 failed) 10ms
+   ❯ updateNote (9)
+     × reports a failure and stores nothing when the clock fails 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/updateNote.test.ts > updateNote > reports a failure and stores nothing when the clock fails
+AssertionError: expected [ { type: 'notesSaving' }, …(1) ] to strictly equal [ { type: 'notesSaving' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "notesSaving",
+    },
+    {
+-     "message": "Something went wrong with your notes.",
+-     "type": "notesFailed",
++     "note": {
++       "body": "- milk
++ - eggs",
++       "createdAt": "2026-12-01T09:00:00.000Z",
++       "id": "note-1",
++       "title": "Shopping",
++       "updatedAt": "2026-12-01T09:00:00.000Z",
++     },
++     "type": "noteUpdated",
+    },
+  ]
+
+ ❯ notes/updateNote.test.ts:142:20
+    140|     );
+    141|
+    142|     expect(events).toStrictEqual([
+       |                    ^
+    143|       { type: "notesSaving" },
+    144|       { type: "notesFailed", message: unexpectedNotesFailure },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 17 passed (18)
+   Start at  12:50:26
+   Duration  156ms (import 59%, transform 26%, tests 12%, worker 4%)
+

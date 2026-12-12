@@ -270,7 +270,7 @@ A port reports every **expected failure** as a value, and throws only for a bug.
 - A port method returns `Result<T, E>`, or `Promise<Result<T, E>>`. That promise never rejects for
   an expected failure.
 - `E` is plain data, never an `Error`: a union told apart by `kind`, declared next to the port
-  (`{ kind: "unreachable" } | { kind: "refused"; reason: string }`). It may carry a free-text
+  (`{ kind: "unreachable" } | { kind: "rejected"; reason: string }`). It may carry a free-text
   `detail` for logs.
 - Absence is a value, not a failure. "No note has this ID" is `ok(undefined)`, and removing a
   missing note is `ok()`. `err` means the port could not do what it was asked.

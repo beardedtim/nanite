@@ -7,6 +7,7 @@ import {
   plans,
   recordingLists,
   settled,
+  okValue,
 } from "./notesFixtures";
 import { renderApp } from "./renderApp";
 
@@ -25,7 +26,9 @@ describe("moving on from notes", () => {
     await nav.getByRole("link", { name: "About" }).click();
     release();
 
-    await expect.poll(() => notes.get("note-1")).toBeDefined();
+    await expect
+      .poll(async () => okValue(await notes.get("note-1")))
+      .toBeDefined();
     await nav.getByRole("link", { name: "Notes" }).click();
 
     await expect
@@ -47,7 +50,9 @@ describe("moving on from notes", () => {
     await screen.getByRole("button", { name: "Groceries" }).click();
     release();
 
-    await expect.poll(() => notes.get("note-1")).toBeDefined();
+    await expect
+      .poll(async () => okValue(await notes.get("note-1")))
+      .toBeDefined();
     await expect
       .element(screen.getByRole("button", { name: "Untitled" }))
       .toBeVisible();
@@ -75,7 +80,9 @@ describe("moving on from notes", () => {
     await nav.getByRole("link", { name: "About" }).click();
     release();
 
-    await expect.poll(() => notes.get("n1")).toBeUndefined();
+    await expect
+      .poll(async () => okValue(await notes.get("n1")))
+      .toBeUndefined();
     await nav.getByRole("link", { name: "Notes" }).click();
 
     await expect.element(screen.getByText("No notes yet")).toBeVisible();

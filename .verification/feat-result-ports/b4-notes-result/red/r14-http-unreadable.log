@@ -1,0 +1,45 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (21 tests | 1 failed) 1787ms
+   ❯ httpNotesRepository when the API answers 200 with a body that is not JSON (1)
+     × reports it as unreadable, with its own message 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository when the API answers 200 with a body that is not JSON > reports it as unreadable, with its own message
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "error": {
+      "detail": "GET /notes sent what this app cannot read as notes: the body is not JSON.",
+-     "kind": "unreadable",
++     "kind": "unavailable",
+    },
+    "ok": false,
+  }
+
+ ❯ http/httpNotesRepository.contract.test.ts:253:31
+    251|     });
+    252|
+    253|     await expect(notes.list()).resolves.toStrictEqual(
+       |                               ^
+    254|       err({
+    255|         kind: "unreadable",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  12:51:14
+   Duration  5.60s (tests 95%, import 3%, transform 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |browser (chromium)| storage/localStorageNotesRepository.test.ts (34 tests | 1 failed | 33 skipped) 161ms
+   ❯ createLocalStorageNotesRepository (22)
+     × rejects instead of reporting an outage when a note cannot be written as JSON 160ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > rejects instead of reporting an outage when a note cannot be written as JSON
+AssertionError: promise resolved "{ ok: false, error: { …(2) } }" instead of rejecting
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---rejects-instead-of-reporting-an-outage-when-a-note-cannot-be-written-as-JSON.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "error": {[39m
+[31m+     "detail": "TypeError: Do not know how to serialize a BigInt",[39m
+[31m+     "kind": "unavailable",[39m
+[31m+   },[39m
+[31m+   "ok": false,[39m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:182:50
+    180|     const unserialisable = { ...aNote({ id: "a" }), extra: 1n };
+    181|
+    182|     await expect(repository.save(unserialisable)).rejects.toThrow(Type…
+       |                                                  ^
+    183|     expect(localStorage.getItem("nanite:notes:a")).toBeNull();
+    184|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 skipped (34)
+   Start at  13:01:47
+   Duration  601ms (worker 57%, tests 33%, import 10%)
+
