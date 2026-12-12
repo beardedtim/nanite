@@ -94,6 +94,9 @@ single entry point keeps each package's public surface deliberate.
 - The pnpm **catalog** in `pnpm-workspace.yaml` is the only source of approved third-party packages
   and their versions. Every third-party dependency in every package **must** use the `catalog:`
   protocol (or a named catalog, `catalog:<name>`).
+- One exception: a version a tool needs only for itself may be pinned in `packageExtensions` in
+  `pnpm-workspace.yaml`, the same file as the catalog, with a comment saying why. Today that's
+  dependency-cruiser's TypeScript 6.0.3.
 - Being in the catalog does not make a package usable everywhere. Each layer may use only the catalog
   entries its rules allow:
 
