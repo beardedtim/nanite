@@ -56,11 +56,14 @@ A port returns its expected failures as values (see
 - A fake port fails by returning an `err` of the port's error type. It does not throw or reject.
 - The shared port suites check each failure as the `err` an adapter returns, with its `kind`, not
   with `rejects.toThrow(...)`.
-- Each use-case area's `neverThrows` test keeps one fake that **throws**, standing in for a bug. It
-  proves the safety net: the use-case still reports a failure and returns, and nothing escapes it.
+- Each use-case that calls a port is tested against a fake of that port that **throws**, standing
+  in for a bug. It proves the safety net: the use-case still reports a failure and returns, and
+  nothing escapes it. The tests need not sit in a file called `neverThrows`: chat's are the
+  throwing clock and IDs in `prepareMessage.test.ts` and the throwing-Assistant cases in
+  `sendMessageFailure.test.ts`.
 
-Why: what reaches the caller is the `Result`, so that is what the test asserts on. Without the one
-throwing fake, nothing would show that a bug still ends as a failure event rather than an uncaught
+Why: what reaches the caller is the `Result`, so that is what the test asserts on. Without the
+throwing fakes, nothing would show that a bug still ends as a failure event rather than an uncaught
 error.
 
 ## Services and contract tests

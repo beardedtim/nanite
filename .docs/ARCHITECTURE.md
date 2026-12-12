@@ -280,7 +280,10 @@ A port reports every **expected failure** as a value, and throws only for a bug.
   invariants is broken. The use-case's safety net reports it as an unexpected failure, so the
   use-case still never throws.
 
-Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call.
+Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call to
+handle an expected failure. A use-case with no safety-net wrapper (`prepareMessage`, the stream in
+`sendMessage`) may `catch` only as its bug net: a throw or rejection there is a bug, never an
+expected failure.
 
 Why: a `catch` cannot tell an outage from a bug, and a port that throws says nothing in its type
 about how it fails. As values, failures are part of the port, so the type checker makes each
@@ -513,9 +516,13 @@ defines what each event means.
 - **Biome `noNodejsModules`, `noProcessGlobal` and `noProcessEnv`** keep Node out of the browser
   code. Services and tooling config may use Node modules, `process` and `process.env`. The client
   adapters' contract tests may use Node modules.
-- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` in `packages/adapters/**`,
-  outside tests, fails lint unless a `biome-ignore` comment says why it is a bug. Port types make
-  callers handle a `Result`, but only this plugin stops an adapter from throwing anyway.
+- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` statement in
+  `packages/adapters/**`, outside tests and their support files, fails lint unless a
+  `// biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>` comment says why it is a bug.
+  It sees only `throw` statements. A `Promise.reject`, a `new Promise` that calls `reject`,
+  `signal.throwIfAborted()`, and a library call that throws with no `try` around it all pass it. A
+  file-wide `biome-ignore-all` or a plugin-wide `biome-ignore lint/plugin` also silences it. Review
+  catches those.
 - **Browser code type-checks without Node's types.** Vitest's config pulls in `@types/node`, so
   each browser package (`packages/*`, `apps/web`) has a `tsconfig.source.json` that leaves out the
   tests, test support and `vitest.config.ts`, and its `check:types` runs it. Each one includes

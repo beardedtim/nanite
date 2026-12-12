@@ -250,7 +250,7 @@ export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
  * more, and clears its timer and listener. A `fail` leaves the Part open, as
  * a dropped connection would. An invalid script (a bad step, or a `start`
  * twice or after text) is a bug in the caller: the stream rejects before
- * anything is sent.
+ * anything is sent, unless `signal` has already aborted, when it just ends.
  */
 export function createScriptedAssistant(script: Script): AssistantApi {
   return {
