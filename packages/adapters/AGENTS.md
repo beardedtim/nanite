@@ -2,18 +2,44 @@
 
 ## Slow tests
 
-The contract test (`http/httpNotesRepository.contract.test.ts`) runs the client adapters against the
-real API (`services/api`) on a real database. Before committing a change to any of these, run
-`pnpm test:slow` with Docker running, in addition to `pnpm code-check`, and save its output with the
-rest of your evidence:
+The contract tests run the client adapters against the real API (`services/api`) on a real
+database:
 
-- anything under `http/`;
-- `shared/notesRepositorySuite.ts` and `shared/storedNote.ts`;
-- the `NotesRepository` port or `Note` in `packages/use-cases/notes/`, which have no `AGENTS.md` of
-  their own: the rule follows the contract, not the folder.
+- `http/httpNotesRepository.contract.test.ts`: the notes adapter, through the shared notes suite.
+- `http/httpManifestApi.contract.test.ts`: the Manifest adapter, with a verifier that accepts one
+  known token.
+- `http/routes.contract.test.ts`: every route the API offers has an owner in
+  `http/test/routeOwners.ts`, and every owned route is offered.
+
+Before committing a change to any of these, run `pnpm test:slow` with Docker running, in addition to
+`pnpm code-check`, and save its output with the rest of your evidence:
+
+- anything under `http/`, including `http/httpManifestApi.ts` and `http/test/routeOwners.ts`;
+- `shared/notesRepositorySuite.ts`, `shared/storedNote.ts`, `shared/accessToken.ts` and
+  `shared/sectionIds.ts`;
+- the `NotesRepository` port or `Note` in `packages/use-cases/notes/`, and the `ManifestApi` port or
+  `Manifest` in `packages/use-cases/manifest/`, which have no `AGENTS.md` of their own: the rule
+  follows the contract, not the folder.
 
 The tests start their own database container, so the API's dev database is not needed.
 
 When a client adapter needs a route the API does not have, add the route in `services/api` in the
-same change. The contract test fails until both sides agree: on a route the client uses and the API
-does not offer, and on a route the API offers and no client uses.
+same change, with an entry in `http/test/routeOwners.ts` naming the adapter that owns it. The
+contract tests fail until both sides agree: on a route the client uses and the API does not offer,
+on a route the API offers and no client owns, and on a route an adapter owns and never uses.
+
+## Adding a Section
+
+A **Section** is named in five places. Add it to each, in this order:
+
+1. `SectionId` in `packages/use-cases/manifest/manifest.ts`.
+2. The list in `shared/sectionIds.ts` (`everySectionId`). Until it is added there, the adapters fail
+   to compile.
+3. The API's `Section.id` union and `manifestFor` in `services/api/src/manifest/manifest.ts`.
+4. Its link in `apps/web/src/sections.ts`.
+5. Its route in `apps/web/src/routes.tsx`, inside `<AuthedShell section="…">`.
+
+Then run `pnpm test:slow` as well as `pnpm code-check`.
+
+Why: adapters may only import types from `@nanite/use-cases`, so the adapters keep their own list of
+known Section IDs, and the API is standalone, so it keeps its own too.

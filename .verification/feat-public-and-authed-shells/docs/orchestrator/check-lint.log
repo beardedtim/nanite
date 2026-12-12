@@ -1,0 +1,6 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/docs
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 289 files in 189ms. No fixes applied.
+lint exit=0
