@@ -6,33 +6,17 @@ import type {
 } from "@nanite/use-cases";
 import { z } from "zod";
 import { noteToStore, storedNoteSchema } from "../shared/storedNote";
+import { apiRoot, describeCause, errorText } from "./responses";
 
 const badRequest = 400;
 const notFound = 404;
-
-const trailingSlashes = /\/+$/u;
 
 // URL parsing drops these path segments, even percent-encoded (`%2E`), so no
 // request can name a note with such an ID. No note has one: the API takes
 // only UUIDs.
 const dotSegments: ReadonlySet<string> = new Set([".", ".."]);
 
-// Every error the API sends is `{ "error": string }`.
-const errorBodySchema = z.object({ error: z.string() });
 const notesSchema = z.array(storedNoteSchema);
-
-// The API's `error` text, or the status text when the body is not one.
-async function errorText(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => undefined);
-  const parsed = errorBodySchema.safeParse(body);
-  return parsed.success ? parsed.data.error : response.statusText;
-}
-
-function describe(cause: unknown): string {
-  return cause instanceof Error
-    ? `${cause.name}: ${cause.message}`
-    : String(cause);
-}
 
 type Outcome<T> = Result<T, NotesStorageError>;
 
@@ -60,7 +44,7 @@ async function read<Schema extends z.ZodType>(
   } catch (cause) {
     return err({
       kind: "unavailable",
-      detail: `GET ${path} could not be read: ${describe(cause)}`,
+      detail: `GET ${path} could not be read: ${describeCause(cause)}`,
     });
   }
   let body: unknown;
@@ -108,7 +92,7 @@ export function createHttpNotesRepository({
   baseUrl,
   fetch: send = fetch,
 }: HttpNotesOptions): NotesRepository {
-  const root = baseUrl.replace(trailingSlashes, "");
+  const root = apiRoot(baseUrl);
 
   function notePath(id: string): string {
     return `/notes/${encodeURIComponent(id)}`;
@@ -134,7 +118,7 @@ export function createHttpNotesRepository({
     } catch (cause) {
       return err({
         kind: "unavailable",
-        detail: `${method} ${path} could not be sent: ${describe(cause)}`,
+        detail: `${method} ${path} could not be sent: ${describeCause(cause)}`,
       });
     }
   }

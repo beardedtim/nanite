@@ -1,0 +1,15 @@
+88cf90bfa4cdab2250e801044db03cf3c54cbeaf
+
+> @nanite/adapters@0.0.0 test /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
+> vitest run --project browser
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
+
+
+ Test Files  12 passed (12)
+      Tests  144 passed (144)
+   Start at  18:17:52
+   Duration  1.15s (worker 87%, import 10%, tests 2%)
+
+exit=0
