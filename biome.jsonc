@@ -636,6 +636,7 @@
         "**/*.config.mts",
         "**/*.config.js",
         "**/*.config.mjs",
+        ".dependency-cruiser.mjs",
         ".biome/**/*.mjs",
       ],
       "linter": {
