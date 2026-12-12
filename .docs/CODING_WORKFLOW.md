@@ -12,3 +12,11 @@ if any file is not formatted.
 
 Changes that touch a service or its client adapters also need `pnpm test:slow`, with Docker running.
 The `AGENTS.md` nearest the change says which paths count.
+
+## CI
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and every push
+to `main`: each check in `code-check` as its own job, and `pnpm test:slow` on every change, not only
+service changes. The `gate` job passes only when all of them pass, and it is the one check that
+`main` requires before a merge. A new check goes in `code-check` and in a job of its own that `gate`
+needs.

@@ -1,0 +1,105 @@
+name: CI
+
+# The merge gate. Each job runs one of the checks that CODING_WORKFLOW.md asks
+# for before a change is done: the parts of `pnpm code-check`, and
+# `pnpm test:slow`. Branch protection requires the `gate` job alone, so adding
+# or renaming a check here never needs a settings change.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fmt:
+    name: Format (prettier)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm check:fmt
+
+  lint:
+    name: Lint (biome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm check:lint
+
+  deps:
+    name: Layer imports (dependency-cruiser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm check:deps
+
+  types:
+    name: Types (tsc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm check:types
+
+  test:
+    name: Tests (Vitest, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      # Every package pins the catalog's playwright, so one browser serves all.
+      - id: playwright
+        run: echo "version=$(pnpm --filter @nanite/app-web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm --filter @nanite/app-web exec playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm --filter @nanite/app-web exec playwright install-deps chromium
+
+      - run: pnpm test
+
+  test-slow:
+    name: Slow tests (services and contracts, Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      # Testcontainers starts Postgres on the runner's own Docker.
+      - run: pnpm test:slow
+
+  gate:
+    name: gate
+    if: always()
+    needs: [fmt, lint, deps, types, test, test-slow]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Passes only when every job above succeeded. A skipped or cancelled job
+      # fails the gate too, so a check can't pass by not running.
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | jq -e 'all(. == "success")' > /dev/null

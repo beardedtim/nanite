@@ -1,0 +1,17 @@
+name: Set up the workspace
+description: Install pnpm and Node, then the workspace's dependencies from the lockfile.
+
+runs:
+  using: composite
+  steps:
+    # The pnpm version comes from `packageManager` in package.json.
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+
+    # A lockfile that disagrees with a package.json fails here, not later.
+    - run: pnpm install --frozen-lockfile
+      shell: bash
