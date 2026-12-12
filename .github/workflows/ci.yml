@@ -3,7 +3,10 @@ name: CI
 # The merge gate. Each job runs one of the checks that CODING_WORKFLOW.md asks
 # for before a change is done: the parts of `pnpm code-check`, and
 # `pnpm test:slow`. Branch protection requires the `gate` job alone, so adding
-# or renaming a check here never needs a settings change.
+# or renaming a check here never needs a settings change. `zizmor` is the one
+# check that runs here but not locally (through `code-check` or `test:slow`):
+# it audits these workflows, which only matters on GitHub, and it is a Python
+# tool, not an npm package (see CODING_WORKFLOW.md).
 
 on:
   pull_request:
@@ -25,8 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm check:fmt
 
   lint:
@@ -34,8 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm check:lint
 
   deps:
@@ -43,8 +50,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm check:deps
 
   types:
@@ -52,8 +61,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm check:types
 
   test:
@@ -61,13 +72,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
 
       # Every package pins the catalog's playwright, so one browser serves all.
       - id: playwright
         run: echo "version=$(pnpm --filter @nanite/app-web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: browsers
         with:
           path: ~/.cache/ms-playwright
@@ -84,15 +97,44 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       # Testcontainers starts Postgres on the runner's own Docker.
       - run: pnpm test:slow
+
+  actions:
+    name: Action pins (check:actions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm check:actions
+
+  zizmor:
+    name: Workflow audit (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The action's SHA locks the zizmor version it installs. Findings fail
+      # the job instead of going to the Security tab, so it needs no
+      # `security-events: write`.
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
 
   gate:
     name: gate
     if: always()
-    needs: [fmt, lint, deps, types, test, test-slow]
+    needs: [fmt, lint, deps, types, test, test-slow, actions, zizmor]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

@@ -11,9 +11,14 @@ AGENTS.md                   @beardedtim
 /.agents/                   @beardedtim
 /.claude/                   @beardedtim
 /skills-lock.json           @beardedtim
+# Decides where vulnerability reports go
+/SECURITY.md                @beardedtim
 
 # The checks behind `pnpm code-check` and the CI gate
-/package.json               @beardedtim
+# Every package.json, at any depth: each one decides what gets installed
+package.json                @beardedtim
+# The lockfile decides what code is installed, even when no package.json changes
+/pnpm-lock.yaml             @beardedtim
 /pnpm-workspace.yaml        @beardedtim
 /biome.jsonc                @beardedtim
 /.biome/                    @beardedtim

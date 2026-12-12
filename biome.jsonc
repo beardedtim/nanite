@@ -220,7 +220,8 @@
     },
     {
       // Tooling config runs in Node and must default-export its config.
-      // The lint scripts in .biome/ run in Node too.
+      // The lint scripts in .biome/ and the check scripts in .github/scripts/
+      // run in Node too.
       "includes": [
         "**/*.config.ts",
         "**/*.config.mts",
@@ -228,6 +229,7 @@
         "**/*.config.mjs",
         ".dependency-cruiser.mjs",
         ".biome/**/*.mjs",
+        ".github/scripts/**/*.mjs",
       ],
       "linter": {
         "rules": {

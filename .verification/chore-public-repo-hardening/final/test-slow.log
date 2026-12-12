@@ -1,0 +1,20 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite
+> pnpm --recursive test:slow
+
+Scope: 8 of 9 workspace projects
+services/api test:slow$ vitest run
+services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/services/api
+services/api test:slow:  Test Files  5 passed (5)
+services/api test:slow:       Tests  47 passed (47)
+services/api test:slow:    Start at  16:25:25
+services/api test:slow:    Duration  3.07s (tests 62%, import 33%, transform 5%, worker 1%)
+services/api test:slow: Done
+packages/adapters test:slow$ vitest run --project contract
+packages/adapters test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+packages/adapters test:slow:  Test Files  1 passed (1)
+packages/adapters test:slow:       Tests  23 passed (23)
+packages/adapters test:slow:    Start at  16:25:29
+packages/adapters test:slow:    Duration  2.94s (tests 91%, import 7%, transform 1%)
+packages/adapters test:slow: Done
+exit=0
