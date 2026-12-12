@@ -86,8 +86,8 @@ services/
 - A package's `package.json` dependencies **are** its import allowlist. If a layer may not import
   something, it must not be listed as a dependency.
 
-Why: package boundaries make illegal imports fail when they resolve, not only when lint runs. A
-single entry point keeps each package's public surface deliberate.
+Why: package boundaries make an import of an unlisted workspace package fail to resolve, not only
+fail lint. A single entry point keeps each package's public surface deliberate.
 
 ## Third-party packages
 
@@ -461,37 +461,61 @@ defines what each event means.
 
 ## Enforcement
 
-- **Package dependencies.** A layer can only resolve what its `package.json` lists, and only via
-  `catalog:`.
-- **Biome `noRestrictedImports`**:
-  - Deep imports into another `@nanite/*` package are forbidden.
-  - Only apps may import the router (`wouter`). Every other layer takes navigation through its
-    contract or props.
+- **Package dependencies.** A package lists what it may import in its `package.json`, and only via
+  `catalog:`. An import by package name that its `package.json` doesn't list fails Biome's
+  `noUndeclaredDependencies` in `pnpm check:lint`. When pnpm hasn't installed that package for the
+  importer, it also fails dependency-cruiser's `not-to-unresolvable`. The root's devDependencies
+  (`vite`, `vitest`, `prettier` and the like) resolve from every package, so only Biome catches
+  those. A relative path into another package's `index.ts` passes both checks. Import a package by
+  name.
+- **dependency-cruiser** (`.dependency-cruiser.mjs`, run by `pnpm check:deps` inside
+  `pnpm code-check`) checks every import rule between packages. A broken rule fails with its name.
+  These rules don't run in the editor, so run `pnpm check:deps` before you call a change done. It
+  covers:
+  - The import matrix, including the rules within a layer: no widget imports another widget, no
+    feature another feature, no app another app, and no service another service. Nothing in
+    `packages` imports an app.
   - Components may not import `@nanite/use-cases` at all, not even types: they stay
     domain-agnostic.
+  - Adapters, widgets and features may import `@nanite/use-cases` only with `import type` or
+    `export type`. A value import, a value re-export, `export *`, a side-effect import and a dynamic
+    import all fail. `@nanite/use-cases` is a `devDependency` there.
+  - Deep imports into another package are forbidden, by package name (`@nanite/x/…`) or by
+    relative path. Import the package by name (`@nanite/x`).
+  - Apps and packages may not import a service. The client adapters' contract tests
+    (`packages/adapters/**/*.contract.test.ts`, `packages/adapters/http/test/**`) are the exception.
+  - Services may not import any `@nanite/*` package, not even `lib` (the message says "a service is
+    standalone").
+  - Only apps may import the router (`wouter`). Every other layer takes navigation through its
+    contract or props.
   - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
   - `react-markdown` and `remark-gfm` may be imported only in components, so Markdown rendering
     stays inside one wrapper.
-  - `oidc-client-ts` may be imported only in adapters, so the OIDC client stays behind the
-    `Identity` port. Apps build its manager with `createOidcManager` from `@nanite/adapters`.
-  - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
-    `@chakra-ui/*`, `@emotion/*`).
-  - Apps and packages may not import a service (`@nanite/service-api`) or the server and database
-    libraries (`hono`, `@hono/*`, `postgres`, `testcontainers`, `@testcontainers/*`). The client
-    adapters' contract tests (`packages/adapters/**/*.contract.test.ts`,
-    `packages/adapters/http/test/**`) are the exception: they may import the service, `postgres` and
-    Testcontainers, and use Node modules.
-  - Services may not import `@nanite/*` (the message says "a service is standalone"), React or UI
-    libraries. Only a service's own tests (`services/api/test/**`, `services/api/vitest.config.ts`)
-    may import Testcontainers. Node modules, `process` and `process.env` are allowed in services.
-  - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`
-    override in `biome.jsonc` repeats every restriction that applies to its files.
+  - Within apps and packages, `oidc-client-ts` may be imported only in adapters, so the OIDC client
+    stays behind the `Identity` port. Apps build its manager with `createOidcManager` from
+    `@nanite/adapters`. Services may use it: `oidc-only-in-adapters` checks apps and packages only.
+  - Lib, use-cases, adapters and services may not import React or UI libraries (`react`,
+    `react-dom`, `@chakra-ui/*`, `@emotion/*`). Services may not import the router, `@tiptap/*`,
+    `react-markdown` or `remark-gfm` either.
+  - `hono` and `@hono/*` may be imported only in services, not even in the contract tests. The
+    contract tests reach the API through `createApi` from `@nanite/service-api`.
+  - `postgres` may be imported only in services and the contract tests.
+  - Testcontainers (`testcontainers`, `@testcontainers/*`) may be imported only in a service's slow
+    tests (`services/*/test/**`, `services/*/vitest.config.ts`) and the contract tests.
+  - No import cycles (`no-circular`), and every import resolves (`not-to-unresolvable`). An import
+    of a package that isn't installed for the importer fails, usually because its `package.json`
+    doesn't list it. "Package dependencies" above says what this doesn't catch.
+- **Biome `useImportType` and `useExportType`** catch the two type-only forms dependency-cruiser
+  lets through: an inline `import { type X }` and `export { type X } from`. dependency-cruiser
+  counts both as type-only, so `@nanite/use-cases` imported or re-exported that way passes it. The
+  Biome rules ask for `import type` and `export type` instead, and `pnpm check:lint` fails on their
+  warnings.
+- **Biome `noNodejsModules`, `noProcessGlobal` and `noProcessEnv`** keep Node out of the browser
+  code. Services and tooling config may use Node modules, `process` and `process.env`. The client
+  adapters' contract tests may use Node modules.
 - **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` in `packages/adapters/**`,
   outside tests, fails lint unless a `biome-ignore` comment says why it is a bug. Port types make
   callers handle a `Result`, but only this plugin stops an adapter from throwing anyway.
-- **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
-  imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
-  there. (`noRestrictedImports` cannot tell type imports from value imports.)
 - **Browser code type-checks without Node's types.** Vitest's config pulls in `@types/node`, so
   each browser package (`packages/*`, `apps/web`) has a `tsconfig.source.json` that leaves out the
   tests, test support and `vitest.config.ts`, and its `check:types` runs it. Each one includes

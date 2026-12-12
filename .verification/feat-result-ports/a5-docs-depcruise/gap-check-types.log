@@ -1,0 +1,23 @@
+probe: packages/widgets/probe.ts imports "../lib/index.ts"
+
+> @nanite/widgets@0.0.0 check:types /home/mothew/Projects/nanite/.worktrees/a5-docs-depcruise/packages/widgets
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+
+probe.ts(1,20): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
+ ELIFECYCLE  Command failed with exit code 1.
+check:types exit=1
+
+probe: packages/widgets/probe.ts imports "../lib/index"
+
+> @nanite/widgets@0.0.0 check:types /home/mothew/Projects/nanite/.worktrees/a5-docs-depcruise/packages/widgets
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+
+check:types exit=0
+
+probe: packages/widgets/probe.ts imports "../lib"
+
+> @nanite/widgets@0.0.0 check:types /home/mothew/Projects/nanite/.worktrees/a5-docs-depcruise/packages/widgets
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+
+check:types exit=0
+
