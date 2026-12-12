@@ -5,11 +5,12 @@ import type { ReplyChunk } from "./ports";
 import {
   conversationId,
   folded,
-  opening,
   reply,
+  requested,
   saying,
   send,
   sentMessage,
+  started,
 } from "./testChat";
 
 describe("sendMessage", () => {
@@ -25,7 +26,8 @@ describe("sendMessage", () => {
     const { events, result } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "partStarted", ...reply, index: 0, kind: "text" },
       { type: "textDelta", ...reply, index: 0, text: "Hi " },
       { type: "textDelta", ...reply, index: 0, text: "there" },
@@ -116,7 +118,8 @@ describe("sendMessage", () => {
     const { events, result } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "replyFinished", ...reply },
     ]);
     expect(result).toStrictEqual({ state: "finished" });
@@ -133,7 +136,8 @@ describe("sendMessage", () => {
     const { events } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "partStarted", ...reply, index: 0, kind: "text" },
       { type: "textDelta", ...reply, index: 0, text: "Loose" },
       { type: "partFinished", ...reply, index: 0 },
@@ -152,7 +156,8 @@ describe("sendMessage", () => {
     const { events } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "replyFinished", ...reply },
     ]);
   });
@@ -171,7 +176,8 @@ describe("sendMessage", () => {
     const { events } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "partStarted", ...reply, index: 0, kind: "text" },
       { type: "textDelta", ...reply, index: 0, text: "kept" },
       { type: "partFinished", ...reply, index: 0 },
@@ -191,7 +197,8 @@ describe("sendMessage", () => {
     const { events } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
+      ...started,
       { type: "replyFinished", ...reply },
     ]);
     expect(record.closed).toBe(1);

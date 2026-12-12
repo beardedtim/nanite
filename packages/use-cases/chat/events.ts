@@ -4,7 +4,9 @@ import type { PartKind, UserMessage } from "./conversation";
  * Everything the Chat use-cases report. Each event names its Conversation,
  * so one reducer can fold events for every Conversation the app holds.
  * Reply events name the Assistant's Message by `messageId`, and Part events
- * name the Part by its `index` in that Message.
+ * name the Part by its `index` in that Message. `replyRequested` means the
+ * app asked the Assistant for a Reply; `replyStarted` means the Assistant
+ * accepted and is now streaming it.
  */
 export type ChatEvent =
   | {
@@ -13,10 +15,15 @@ export type ChatEvent =
       readonly message: UserMessage;
     }
   | {
-      readonly type: "replyStarted";
+      readonly type: "replyRequested";
       readonly conversationId: string;
       readonly messageId: string;
       readonly createdAt: string;
+    }
+  | {
+      readonly type: "replyStarted";
+      readonly conversationId: string;
+      readonly messageId: string;
     }
   | {
       readonly type: "partStarted";

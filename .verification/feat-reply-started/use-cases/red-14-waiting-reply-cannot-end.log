@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/chatReducerPhases.test.ts (13 tests | 3 failed) 11ms
+   ❯ chatReducer: a Reply's phase (13)
+     × replyFinished ends a Waiting Reply 5ms
+     × replyStopped ends a Waiting Reply 1ms
+     × replyFailed ends a Waiting Reply with its error 1ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  3 failed | 163 passed (166)
+   Start at  10:06:24
+   Duration  331ms (import 66%, transform 20%, tests 9%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/chatReducerPhases.test.ts > chatReducer: a Reply's phase > replyFinished ends a Waiting Reply
+AssertionError: expected { id: 'c-1', …(3) } to match object { messages: [ { …(5) } ], …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,13 +2,13 @@
+    "messages": [
+      {
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "id": "reply-1",
+        "outcome": {
+-         "state": "finished",
++         "state": "replying",
+        },
+        "parts": [],
+        "role": "assistant",
+      },
+    ],
+-   "status": "idle",
++   "status": "replying",
+  }
+
+ ❯ chat/chatReducerPhases.test.ts:89:51
+     87|     const state = chatReducer(waitingFor(), { type, ...ids });
+     88|
+     89|     expect(conversationIn(state, conversationId)).toMatchObject({
+       |                                                   ^
+     90|       messages: [aReply({ parts: [], outcome })],
+     91|       status: "idle",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  chat/chatReducerPhases.test.ts > chatReducer: a Reply's phase > replyStopped ends a Waiting Reply
+AssertionError: expected { id: 'c-1', …(3) } to match object { messages: [ { …(5) } ], …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,13 +2,13 @@
+    "messages": [
+      {
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "id": "reply-1",
+        "outcome": {
+-         "state": "stopped",
++         "state": "replying",
+        },
+        "parts": [],
+        "role": "assistant",
+      },
+    ],
+-   "status": "idle",
++   "status": "replying",
+  }
+
+ ❯ chat/chatReducerPhases.test.ts:89:51
+     87|     const state = chatReducer(waitingFor(), { type, ...ids });
+     88|
+     89|     expect(conversationIn(state, conversationId)).toMatchObject({
+       |                                                   ^
+     90|       messages: [aReply({ parts: [], outcome })],
+     91|       status: "idle",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  chat/chatReducerPhases.test.ts > chatReducer: a Reply's phase > replyFailed ends a Waiting Reply with its error
+AssertionError: expected { id: 'reply-1', …(4) } to strictly equal { id: 'reply-1', …(4) }
+
+- Expected
++ Received
+
+  {
+    "createdAt": "2026-12-09T10:00:00.000Z",
+    "id": "reply-1",
+    "outcome": {
+-     "error": "Could not reply.",
+-     "state": "failed",
++     "phase": "waiting",
++     "state": "replying",
+    },
+    "parts": [],
+    "role": "assistant",
+  }
+
+ ❯ chat/chatReducerPhases.test.ts:102:28
+    100|     });
+    101|
+    102|     expect(replyIn(state)).toStrictEqual(
+       |                            ^
+    103|       aReply({
+    104|         parts: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+exit=1

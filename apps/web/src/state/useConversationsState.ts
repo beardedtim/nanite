@@ -48,7 +48,7 @@ export interface ConversationsStore {
  *   was last rendered.
  * - One `AbortController` per Conversation with a Reply going. It is how the
  *   app Stops that Reply, and its presence refuses a second send
- *   synchronously, because `replyStarted` arrives later.
+ *   synchronously, because `replyRequested` arrives later.
  * - Unmounting Stops every Reply in progress.
  *
  * `adapters` are fixed for the lifetime of the component: the first ones are
@@ -69,7 +69,7 @@ export function useConversationsState(
 
   const send = useCallback(
     (id: string, text: string): boolean => {
-      // A Reply this app is still streaming, whose `replyStarted` may not have
+      // A Reply this app is still streaming, whose `replyRequested` may not have
       // been folded yet. The rule itself ("one Reply at a time") is the domain's.
       if (controllers.has(id)) {
         return false;

@@ -47,6 +47,36 @@ describe("conversationSchema", () => {
     expect(conversationSchema.safeParse(invalid).success).toBe(false);
   });
 
+  it.each(["waiting", "streaming"])(
+    "accepts a Reply in progress that is %s",
+    (phase) => {
+      const inProgress = {
+        ...conversation,
+        messages: [
+          {
+            ...conversation.messages[1],
+            outcome: { state: "replying", phase },
+          },
+        ],
+        status: "replying",
+      };
+
+      expect(conversationSchema.parse(inProgress)).toStrictEqual(inProgress);
+    },
+  );
+
+  it.each([
+    ["without a phase", { state: "replying" }],
+    ["in a phase it does not know", { state: "replying", phase: "dialing" }],
+  ])("rejects a Reply in progress %s", (_, outcome) => {
+    const invalid = {
+      ...conversation,
+      messages: [{ ...conversation.messages[1], outcome }],
+    };
+
+    expect(conversationSchema.safeParse(invalid).success).toBe(false);
+  });
+
   it("rejects an Assistant Message without an outcome", () => {
     const { outcome: _, ...noOutcome } = conversation.messages[1] as {
       outcome: unknown;

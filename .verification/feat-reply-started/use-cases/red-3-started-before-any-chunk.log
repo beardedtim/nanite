@@ -1,0 +1,136 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/sendMessageStart.test.ts (11 tests | 4 failed) 35ms
+   ❯ sendMessage start (11)
+     × fails, not throws, when something goes wrong as the Reply starts streaming 7ms
+     × Stops a Waiting Reply without starting it 15ms
+     × fails a Waiting Reply without starting it when the Assistant throws 2ms
+     × fails a Waiting Reply without starting it when the stream ends empty 1ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  4 failed | 162 passed (166)
+   Start at  10:16:31
+   Duration  329ms (import 67%, transform 17%, tests 11%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > fails, not throws, when something goes wrong as the Reply starts streaming
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ chat/sendMessageStart.test.ts:70:27
+     68|       value: { type: "replyFailed", ...reply, error: replyFailedMessag…
+     69|     });
+     70|     expect(record.closed).toBe(1);
+       |                           ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > Stops a Waiting Reply without starting it
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(3) ] to strictly equal [ { type: 'messageSent', …(2) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -21,8 +21,13 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
++     "messageId": "m-2",
+      "type": "replyStopped",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:161:20
+    159|     const { events, result } = await rest;
+    160|
+    161|     expect(events).toStrictEqual([
+       |                    ^
+    162|       ...requested,
+    163|       { type: "replyStopped", ...reply },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > fails a Waiting Reply without starting it when the Assistant throws
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(3) ] to strictly equal [ { type: 'messageSent', …(2) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -20,10 +20,15 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
++     "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
+      "error": "The Assistant ran into a problem and could not finish its reply.",
+      "messageId": "m-2",
+      "type": "replyFailed",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:175:20
+    173|     const { events } = await drain(send(assistant));
+    174|
+    175|     expect(events).toStrictEqual([
+       |                    ^
+    176|       ...requested,
+    177|       { type: "replyFailed", ...reply, error: replyFailedMessage },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > fails a Waiting Reply without starting it when the stream ends empty
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(3) ] to strictly equal [ { type: 'messageSent', …(2) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -20,10 +20,15 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
++     "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
+      "error": "The Assistant's reply was cut off before it finished.",
+      "messageId": "m-2",
+      "type": "replyFailed",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:186:20
+    184|     const { events } = await drain(send(assistant));
+    185|
+    186|     expect(events).toStrictEqual([
+       |                    ^
+    187|       ...requested,
+    188|       { type: "replyFailed", ...reply, error: replyCutOffMessage },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+exit=1

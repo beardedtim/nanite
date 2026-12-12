@@ -48,8 +48,10 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
     });
 
     it.each<ChatEvent>([
+      { type: "replyStarted", ...ids },
       { type: "partStarted", ...ids, index: 1, kind: "text" },
       { type: "textDelta", ...ids, index: 0, text: " too late" },
+      { type: "partFinished", ...ids, index: 0 },
       { type: "replyFinished", ...ids },
       { type: "replyStopped", ...ids },
       { type: "replyFailed", ...ids, error: "late" },
@@ -63,6 +65,7 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
       const before = stateWith();
 
       const state = fold(before, [
+        { type: "replyStarted", conversationId, messageId: "m-1" },
         {
           type: "textDelta",
           conversationId,
@@ -78,6 +81,7 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
   });
   describe("unknown IDs", () => {
     it.each<ChatEvent>([
+      { type: "replyStarted", ...ids, conversationId: "nope" },
       {
         type: "partStarted",
         ...ids,
@@ -102,7 +106,9 @@ describe("chatReducer: Reply endings, unknown IDs and archiving", () => {
     });
 
     it.each<ChatEvent>([
+      { type: "replyStarted", ...ids, messageId: "nope" },
       { type: "textDelta", ...ids, messageId: "nope", index: 0, text: "x" },
+      { type: "partFinished", ...ids, messageId: "nope", index: 0 },
       { type: "replyFinished", ...ids, messageId: "nope" },
       { type: "replyFailed", ...ids, messageId: "nope", error: "x" },
     ])("ignores $type for a Message it does not hold", (event) => {

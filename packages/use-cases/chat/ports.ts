@@ -1,11 +1,15 @@
 import type { Message, PartKind } from "./conversation";
 
 /**
- * What the Assistant streams back while it replies. A Part opens with
- * `partStarted`, fills with deltas and closes with `partFinished`; the Reply
- * ends with `finished`. A stream that ends without `finished` was cut off.
+ * What the Assistant streams back while it replies. `started` says the
+ * Assistant has accepted the request; send it once, before any other chunk.
+ * It is optional: the Reply starts on whichever chunk comes first. A Part
+ * opens with `partStarted`, fills with deltas and closes with `partFinished`;
+ * the Reply ends with `finished`. A stream that ends without `finished` was
+ * cut off.
  */
 export type ReplyChunk =
+  | { readonly type: "started" }
   | { readonly type: "partStarted"; readonly kind: PartKind }
   | { readonly type: "textDelta"; readonly text: string }
   | { readonly type: "partFinished" }
