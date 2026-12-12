@@ -61,6 +61,24 @@ export type { SignInInput } from "./identity/signIn";
 export { signIn } from "./identity/signIn";
 export { signOut } from "./identity/signOut";
 export type { SignedInUser } from "./identity/user";
+export type { ManifestEvent } from "./manifest/events";
+export type { LoadManifestInput } from "./manifest/loadManifest";
+export {
+  loadManifest,
+  manifestSessionEndedMessage,
+} from "./manifest/loadManifest";
+export type { Manifest, SectionId } from "./manifest/manifest";
+export type { ManifestState, ManifestStatus } from "./manifest/manifestReducer";
+export {
+  initialManifestState,
+  manifestReducer,
+} from "./manifest/manifestReducer";
+export type {
+  ManifestApi,
+  ManifestError,
+  ManifestPorts,
+} from "./manifest/ports";
+export { manifestFailedMessage } from "./manifest/reportingManifestFailures";
 export type { CreateNoteInput } from "./notes/createNote";
 export { createNote } from "./notes/createNote";
 export type { DeleteNoteInput } from "./notes/deleteNote";

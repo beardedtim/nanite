@@ -1,0 +1,101 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite/.worktrees/domain
+> pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/domain
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/domain
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 275 files in 164ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:deps /home/mothew/Projects/nanite/.worktrees/domain
+> depcruise apps packages services
+
+
+✔ no dependency violations found (239 modules, 769 dependencies cruised)
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite/.worktrees/domain
+> pnpm --recursive --parallel check:types
+
+Scope: 8 of 9 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/lib check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+services/api check:types$ tsc --noEmit -p tsconfig.json
+packages/lib check:types: Done
+services/api check:types: Done
+packages/use-cases check:types: Done
+packages/widgets check:types: Done
+packages/components check:types: Done
+packages/features check:types: Done
+packages/adapters check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:actions /home/mothew/Projects/nanite/.worktrees/domain
+> node .github/scripts/check-action-pins.mjs
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite/.worktrees/domain
+> pnpm --recursive test
+
+Scope: 8 of 9 workspace projects
+packages/components test$ vitest run
+packages/lib test$ vitest run
+packages/lib test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/lib
+packages/lib test:  Test Files  1 passed (1)
+packages/lib test:       Tests  6 passed (6)
+packages/lib test:    Start at  18:01:49
+packages/lib test:    Duration  102ms (transform 63%, import 21%, tests 8%, worker 7%)
+packages/lib test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  Test Files  3 passed (3)
+packages/components test:       Tests  34 passed (34)
+packages/components test:    Start at  18:01:49
+packages/components test:    Duration  2.94s (import 41%, tests 33%, worker 26%)
+packages/components test: Done
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/use-cases
+packages/use-cases test:  Test Files  27 passed (27)
+packages/use-cases test:       Tests  268 passed (268)
+packages/use-cases test:    Start at  18:01:52
+packages/use-cases test:    Duration  502ms (import 55%, transform 29%, tests 11%, worker 6%)
+packages/use-cases test: Done
+packages/adapters test$ vitest run --project browser
+packages/widgets test$ vitest run
+packages/widgets test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/widgets
+packages/widgets test:       API started at http://localhost:23315/
+packages/adapters test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/domain/packages/adapters
+packages/adapters test:  Test Files  12 passed (12)
+packages/adapters test:       Tests  144 passed (144)
+packages/adapters test:    Start at  18:01:53
+packages/adapters test:    Duration  1.22s (worker 82%, import 16%, tests 2%)
+packages/adapters test: Done
+packages/widgets test:  ❯ |chromium| transcript/transcript.test.tsx (0 test)
+packages/widgets test: ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+packages/widgets test:  FAIL  |chromium| transcript/transcript.test.tsx [ transcript/transcript.test.tsx ]
+packages/widgets test: Error: Failed to import test file /home/mothew/Projects/nanite/.worktrees/domain/packages/widgets/transcript/transcript.test.tsx
+packages/widgets test: Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:23315/home/mothew/Projects/nanite/.worktrees/domain/packages/widgets/transcript/transcript.test.tsx?import&browserv=1797116515313
+packages/widgets test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+packages/widgets test:  Test Files  1 failed | 3 passed (4)
+packages/widgets test:       Tests  29 passed (29)
+packages/widgets test:    Start at  18:01:53
+packages/widgets test:    Duration  3.67s (tests 40%, import 33%, worker 27%)
+packages/widgets test: Failed
+/home/mothew/Projects/nanite/.worktrees/domain/packages/widgets:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/widgets@0.0.0 test: `vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
