@@ -1,0 +1,11 @@
+$ timeout 300 pnpm --filter @nanite/adapters check:types
+
+> @nanite/adapters@0.0.0 check:types /home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json
+
+memory/scriptedAssistant.ts(164,10): error TS1360: Type '{ hang: true; }' does not satisfy the expected type 'never'.
+/home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/adapters@0.0.0 check:types: `tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json`
+Exit status 1
+
+exit=1

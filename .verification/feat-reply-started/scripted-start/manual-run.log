@@ -1,0 +1,63 @@
+
+== 1. Explicit start, then a pause, then text
+   script: [{"start":true},{"wait":200},{"say":"Hi"}]
+      2 ms  started
+    202 ms  partStarted
+    202 ms  textDelta "Hi"
+    202 ms  partFinished
+    202 ms  finished
+   OK
+
+== 2. Implied start: no start step; started comes just before the first text
+   script: [{"say":""},{"wait":200},{"say":"Hi"}]
+    200 ms  started
+    201 ms  partStarted
+    201 ms  textDelta "Hi"
+    201 ms  partFinished
+    201 ms  finished
+   OK
+
+== 3. A leading wait: nothing at all for 200 ms, then started and the text
+   script: [{"wait":200},{"say":"Hi"}]
+    200 ms  started
+    201 ms  partStarted
+    201 ms  textDelta "Hi"
+    201 ms  partFinished
+    201 ms  finished
+   OK
+
+== 4. A leading hang, Stopped after 200 ms: it never starts
+   script: [{"hang":true},{"say":"Hi"}]
+    201 ms (Stop: the signal aborts)
+    201 ms  threw: stopped
+   OK
+
+== 5. A script that says nothing: started just before finished
+   script: [{"wait":100}]
+    100 ms  started
+    100 ms  finished
+   OK
+
+== 6. Invalid: two starts. Fails before sending anything
+   script: [{"start":true},{"start":true},{"say":"Hi"}]
+      1 ms  threw: The Assistant's script is invalid: | ✖ The Reply can start only once |   → at [1]
+   OK
+
+== 7. Invalid: a start after text. Fails before sending anything
+   script: [{"say":"Hi"},{"start":true}]
+      0 ms  threw: The Assistant's script is invalid: | ✖ The Reply starts by itself when it first says something |   → at [1]
+   OK
+
+== 8. echoScript (what the web app uses): about 300 ms before started, then the words
+   script: [{"wait":300},{"start":true},{"say":"Hello "},{"wait":40},{"say":"big "},{"wait":40},{"say":"world"}]
+    301 ms  started
+    301 ms  partStarted
+    301 ms  textDelta "Hello "
+    341 ms  textDelta "big "
+    381 ms  textDelta "world"
+    381 ms  partFinished
+    381 ms  finished
+   OK
+
+ALL OK
+exit=0

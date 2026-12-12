@@ -71,6 +71,7 @@ describe("createScriptedAssistant timing", () => {
     const reply = start([{ say: "A" }, { wait: pause }, { say: "B" }], signal);
     await reply.next();
     await reply.next();
+    await reply.next();
 
     const next = reply.next();
     const waiting = watch(next);
@@ -83,6 +84,35 @@ describe("createScriptedAssistant timing", () => {
       value: { type: "textDelta", text: "B" },
     });
     expect(attached.size).toBe(0);
+  });
+
+  it("has not started during a wait before its first text", async () => {
+    const { signal } = recordingSignal();
+    const reply = start([{ wait: pause }, { say: "Hi" }], signal);
+
+    const next = reply.next();
+    const waiting = watch(next);
+    await vi.advanceTimersByTimeAsync(pause - 1);
+    expect(waiting.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+
+    await expect(next).resolves.toStrictEqual({
+      done: false,
+      value: { type: "started" },
+    });
+  });
+
+  it("never starts during a hang before its first text", async () => {
+    const { controller, signal } = recordingSignal();
+    const reply = start([{ hang: true }, { say: "Hi" }], signal);
+
+    const next = reply.next();
+    const hanging = watch(next);
+    await vi.advanceTimersByTimeAsync(anHour);
+    expect(hanging.settled).toBe(false);
+    controller.abort();
+
+    await expect(next).rejects.toBe(controller.signal.reason);
   });
 
   it("ends a wait at once when the signal aborts, leaving nothing behind", async () => {
@@ -101,6 +131,7 @@ describe("createScriptedAssistant timing", () => {
   it("never finishes a hang until the signal aborts", async () => {
     const { controller, signal, attached } = recordingSignal();
     const reply = start([{ say: "Thinking" }, { hang: true }], signal);
+    await reply.next();
     await reply.next();
     await reply.next();
 

@@ -28,6 +28,8 @@ async function play(script: Script, signal = new AbortController().signal) {
   return { chunks, error };
 }
 
+const started: ReplyChunk = { type: "started" };
+
 function deltas(text: readonly string[]): ReplyChunk[] {
   return text.map((t) => ({ type: "textDelta", text: t }));
 }
@@ -38,6 +40,7 @@ describe("createScriptedAssistant", () => {
 
     expect(error).toBeUndefined();
     expect(chunks).toStrictEqual([
+      started,
       { type: "partStarted", kind: "text" },
       ...deltas(["Hi **there**"]),
       { type: "partFinished" },
@@ -49,6 +52,7 @@ describe("createScriptedAssistant", () => {
     const { chunks } = await play(() => [{ say: "Hello world", chunkSize: 3 }]);
 
     expect(chunks).toStrictEqual([
+      started,
       { type: "partStarted", kind: "text" },
       ...deltas(["Hel", "lo ", "wor", "ld"]),
       { type: "partFinished" },
@@ -64,6 +68,7 @@ describe("createScriptedAssistant", () => {
     ]);
 
     expect(chunks).toStrictEqual([
+      started,
       { type: "partStarted", kind: "text" },
       ...deltas(["One ", "tw", "o"]),
       { type: "partFinished" },
@@ -71,13 +76,13 @@ describe("createScriptedAssistant", () => {
     ]);
   });
 
-  it("finishes with no Part when it says nothing", async () => {
+  it("starts just before finishing, with no Part, when it says nothing", async () => {
     await expect(play(() => [])).resolves.toStrictEqual({
-      chunks: [{ type: "finished" }],
+      chunks: [started, { type: "finished" }],
       error: undefined,
     });
     await expect(play(() => [{ say: "" }])).resolves.toStrictEqual({
-      chunks: [{ type: "finished" }],
+      chunks: [started, { type: "finished" }],
       error: undefined,
     });
   });
@@ -101,6 +106,7 @@ describe("createScriptedAssistant", () => {
     ]);
 
     expect(chunks).toStrictEqual([
+      started,
       { type: "partStarted", kind: "text" },
       ...deltas(["Partial"]),
     ]);
@@ -147,6 +153,7 @@ describe("createScriptedAssistant", () => {
     const iterator = stream[Symbol.asyncIterator]();
 
     await iterator.next();
+    await iterator.next();
     await expect(iterator.next()).resolves.toStrictEqual({
       done: false,
       value: { type: "textDelta", text: "a" },
@@ -158,5 +165,99 @@ describe("createScriptedAssistant", () => {
       done: true,
       value: undefined,
     });
+  });
+});
+
+describe("createScriptedAssistant start", () => {
+  it("starts where the script says, before anything else", async () => {
+    const { chunks, error } = await play(() => [
+      { start: true },
+      { fail: "service down" },
+    ]);
+
+    expect(chunks).toStrictEqual([started]);
+    expect((error as Error).message).toBe("service down");
+  });
+
+  it("starts once, then says its text", async () => {
+    const { chunks } = await play(() => [
+      { wait: 0 },
+      { start: true },
+      { wait: 0 },
+      { say: "Hi" },
+    ]);
+
+    expect(chunks).toStrictEqual([
+      started,
+      { type: "partStarted", kind: "text" },
+      ...deltas(["Hi"]),
+      { type: "partFinished" },
+      { type: "finished" },
+    ]);
+  });
+
+  it("starts just before finishing when it starts and says nothing", async () => {
+    await expect(play(() => [{ start: true }])).resolves.toStrictEqual({
+      chunks: [started, { type: "finished" }],
+      error: undefined,
+    });
+  });
+
+  it("does not start on a say with no text", async () => {
+    const { chunks, error } = await play(() => [
+      { say: "" },
+      { fail: "service down" },
+    ]);
+
+    expect(chunks).toStrictEqual([]);
+    expect((error as Error).message).toBe("service down");
+  });
+
+  it("never starts when it fails before saying anything", async () => {
+    const { chunks, error } = await play(() => [
+      { wait: 0 },
+      { fail: "service down" },
+    ]);
+
+    expect(chunks).toStrictEqual([]);
+    expect((error as Error).message).toBe("service down");
+  });
+
+  it("accepts a start after a say with no text", async () => {
+    const { chunks, error } = await play(() => [
+      { say: "" },
+      { start: true },
+      { say: "Hi" },
+    ]);
+
+    expect(error).toBeUndefined();
+    expect(chunks).toStrictEqual([
+      started,
+      { type: "partStarted", kind: "text" },
+      ...deltas(["Hi"]),
+      { type: "partFinished" },
+      { type: "finished" },
+    ]);
+  });
+
+  it("fails before sending anything when it starts twice", async () => {
+    const { chunks, error } = await play(() => [
+      { start: true },
+      { start: true },
+      { say: "Hi" },
+    ]);
+
+    expect(chunks).toStrictEqual([]);
+    expect((error as Error).message).toMatch(scriptIsInvalid);
+  });
+
+  it("fails before sending anything when it starts after saying text", async () => {
+    const { chunks, error } = await play(() => [
+      { say: "Hi" },
+      { start: true },
+    ]);
+
+    expect(chunks).toStrictEqual([]);
+    expect((error as Error).message).toMatch(scriptIsInvalid);
   });
 });

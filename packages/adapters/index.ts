@@ -6,6 +6,7 @@ export {
   createScriptedAssistant,
   echoScript,
   echoScriptWith,
+  echoStartWaitMs,
   echoWaitMs,
 } from "./memory/scriptedAssistant";
 export type { LocalStorageNotesOptions } from "./storage/localStorageNotesRepository";
