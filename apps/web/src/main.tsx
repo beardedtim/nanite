@@ -1,5 +1,7 @@
 import {
   createLocalStorageNotesRepository,
+  createOidcIdentity,
+  createOidcManager,
   createScriptedAssistant,
   echoScript,
   randomIds,
@@ -15,12 +17,29 @@ if (container === null) {
   throw new Error("Missing #root element in index.html");
 }
 
+// Must match the `nanite-web` client in services/api/compose.yaml's Keycloak.
+// Overrides per environment come with production hosting.
+const signInAuthority = "http://localhost:8180/realms/nanite";
+const signInClientId = "nanite-web";
+
+// Built once, outside React: the identity keeps the sign-in callback's
+// result for StrictMode's second effect run, and the manager starts its
+// token-renewal timer when it is created.
+const identity = createOidcIdentity(
+  createOidcManager({
+    authority: signInAuthority,
+    clientId: signInClientId,
+    origin: globalThis.location.origin,
+  }),
+);
+
 const adapters: AppAdapters = {
   notes: createLocalStorageNotesRepository(),
   // No real Assistant service yet: this one echoes the User's Message.
   assistant: createScriptedAssistant(echoScript),
   clock: systemClock,
   ids: randomIds,
+  identity,
 };
 
 createRoot(container).render(

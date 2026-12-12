@@ -1,5 +1,11 @@
 export type { HttpNotesOptions } from "./http/httpNotesRepository";
 export { createHttpNotesRepository } from "./http/httpNotesRepository";
+export type {
+  IdentityMethod,
+  InMemoryIdentity,
+  InMemoryIdentityOptions,
+} from "./memory/inMemoryIdentity";
+export { createInMemoryIdentity } from "./memory/inMemoryIdentity";
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
 export type { Script, ScriptStep } from "./memory/scriptedAssistant";
 export {
@@ -9,6 +15,14 @@ export {
   echoStartWaitMs,
   echoWaitMs,
 } from "./memory/scriptedAssistant";
+export type {
+  OidcIdentityOptions,
+  OidcManager,
+  OidcUser,
+} from "./oidc/oidcIdentity";
+export { createOidcIdentity } from "./oidc/oidcIdentity";
+export type { OidcManagerOptions } from "./oidc/oidcManager";
+export { createOidcManager } from "./oidc/oidcManager";
 export type { LocalStorageNotesOptions } from "./storage/localStorageNotesRepository";
 export { createLocalStorageNotesRepository } from "./storage/localStorageNotesRepository";
 export { systemClock } from "./system/clock";

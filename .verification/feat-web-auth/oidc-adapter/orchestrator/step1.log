@@ -1,0 +1,14 @@
+
+> @nanite/adapters@0.0.0 test /home/mothew/Projects/nanite/.worktrees/oidc-adapter/packages/adapters
+> vitest run --project browser
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/oidc-adapter/packages/adapters
+
+
+ Test Files  11 passed (11)
+      Tests  114 passed (114)
+   Start at  21:31:17
+   Duration  898ms (worker 85%, import 13%, tests 2%)
+
+exit=0

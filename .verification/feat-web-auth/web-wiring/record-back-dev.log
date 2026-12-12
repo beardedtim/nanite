@@ -1,0 +1,4 @@
+[dev] A. Back from Keycloak's login page: url http://localhost:5173/notes; navigation back_forward; pageshow persisted [false]; notRestoredReasons n/a; header "Sign in"; alerts 0
+[dev] B. signed in: http://localhost:5173/notes
+[dev] B. Back after signing in passed through: http://localhost:5173/auth/callback?state=…&session_state=zIPapwTiqZKaD5rG7NCTBE2M&iss=http%3A%2F%2Flocalhost%3A8180%2Frealms%2Fnanite&code=… -> http://localhost:5173/
+[dev] B. ended: url http://localhost:5173/; navigation back_forward; pageshow persisted [false]; notRestoredReasons n/a; header "aliceSign out"; alerts 0; heading "Home"; failure text seen during it: no

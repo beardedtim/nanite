@@ -50,6 +50,18 @@ export {
   replyFailedMessage,
   sendMessage,
 } from "./chat/sendMessage";
+export { completeSignIn } from "./identity/completeSignIn";
+export type { IdentityEvent } from "./identity/events";
+export type { Identity, IdentityPorts } from "./identity/ports";
+export { unexpectedSessionFailure } from "./identity/reportingSessionFailures";
+export { restoreSession } from "./identity/restoreSession";
+export { homePath, safeReturnTo } from "./identity/safeReturnTo";
+export type { SessionState, SessionStatus } from "./identity/sessionReducer";
+export { initialSessionState, sessionReducer } from "./identity/sessionReducer";
+export type { SignInInput } from "./identity/signIn";
+export { signIn } from "./identity/signIn";
+export { signOut } from "./identity/signOut";
+export type { SignedInUser } from "./identity/user";
 export type { CreateNoteInput } from "./notes/createNote";
 export { createNote } from "./notes/createNote";
 export type { DeleteNoteInput } from "./notes/deleteNote";

@@ -48,6 +48,9 @@ catalog:
   # Validation
   zod: 4.6.7
 
+  # OIDC client (adapters only)
+  oidc-client-ts: 3.5.0
+
   # Node runtime (services only)
   "@types/node": 24.19.4
   tsx: 4.23.15

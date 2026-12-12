@@ -1,0 +1,2 @@
+url http://localhost:5173/auth/callback?error=access_denied&error_description=nope&state=unknown; alert "Signing in didn't work. Try again."; link "/"
+after link: http://localhost:5173/; header "Signing in didn't work. Try again.Sign in"

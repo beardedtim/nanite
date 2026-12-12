@@ -1,6 +1,8 @@
 import {
+  createInMemoryIdentity,
   createInMemoryNotesRepository,
   createScriptedAssistant,
+  type InMemoryIdentity,
 } from "@nanite/adapters";
 import type {
   AssistantApi,
@@ -57,6 +59,11 @@ interface RenderAppOptions {
   assistant?: AssistantApi;
   /** Where IDs come from. Defaults to `note-1`, `note-2`, … per repository. */
   ids?: IdGenerator;
+  /**
+   * The sign-in provider. Pass one to set who is signed in, what the sign-in
+   * callback holds, and to check what reached it. Defaults to signed out.
+   */
+  identity?: InMemoryIdentity;
 }
 
 /** What the default Assistant says, at once, to every Message. */
@@ -66,16 +73,18 @@ export const defaultReplyText = "Hello from the Assistant.";
  * Renders the whole app, as a user would open it, at `path`.
  * Only the edge is faked: the URL lives in memory instead of the address
  * bar, notes live in memory instead of localStorage, the Assistant is
- * scripted, and the clock and IDs are predictable.
+ * scripted, the sign-in provider lives in memory, and the clock and IDs are
+ * predictable.
  */
 export async function renderApp({
   path = "/",
   notes = createInMemoryNotesRepository(),
   assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
   ids = sequentialIds(notes),
+  identity = createInMemoryIdentity(),
 }: RenderAppOptions = {}) {
   const location = memoryLocation({ path, record: true });
-  const adapters = { notes, assistant, clock: fixedClock, ids };
+  const adapters = { notes, assistant, clock: fixedClock, ids, identity };
   const screen = await render(
     <StrictMode>
       <App adapters={adapters} location={location.hook} />
@@ -86,8 +95,14 @@ export async function renderApp({
     screen,
     /** The repository the app stores notes in, to check what reached it. */
     notes,
+    /** The sign-in provider, to check what reached it and bring the page back. */
+    identity,
     /** The URL the user would see in the address bar right now. */
     url: (): string | undefined => location.history.at(-1),
+    /** Moves to `to` inside the app, as a link would. */
+    goTo: (to: string): void => {
+      location.navigate(to);
+    },
     /** Every URL in this tab's history, oldest first. */
     history: (): readonly string[] => [...location.history],
   };

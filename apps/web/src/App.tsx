@@ -3,6 +3,7 @@ import type {
   AssistantApi,
   Clock,
   IdGenerator,
+  Identity,
   NotesRepository,
 } from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
@@ -10,6 +11,7 @@ import { AppRoutes } from "./routes";
 import { Shell } from "./shell/Shell";
 import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
+import { SessionStateProvider } from "./state/SessionStateProvider";
 
 interface AppProps {
   /** Where the URL lives: the browser in production, memory in tests. */
@@ -24,6 +26,8 @@ export interface AppAdapters {
   readonly assistant: AssistantApi;
   readonly clock: Clock;
   readonly ids: IdGenerator;
+  /** Who the User is signed in as, and how they sign in and out. */
+  readonly identity: Identity;
 }
 
 /**
@@ -38,15 +42,17 @@ export interface AppAdapters {
 export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
-      <NotesStateProvider adapters={adapters}>
-        <ConversationsStateProvider adapters={adapters}>
-          <Router hook={location}>
-            <Shell>
-              <AppRoutes />
-            </Shell>
-          </Router>
-        </ConversationsStateProvider>
-      </NotesStateProvider>
+      <SessionStateProvider identity={adapters.identity}>
+        <NotesStateProvider adapters={adapters}>
+          <ConversationsStateProvider adapters={adapters}>
+            <Router hook={location}>
+              <Shell>
+                <AppRoutes />
+              </Shell>
+            </Router>
+          </ConversationsStateProvider>
+        </NotesStateProvider>
+      </SessionStateProvider>
     </UiProvider>
   );
 }
