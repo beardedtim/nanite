@@ -10,7 +10,10 @@ export interface Identity {
   readonly storedUser: () => Promise<SignedInUser | undefined>;
   /**
    * Leaves the app for the sign-in page; `returnTo` comes back from the
-   * callback. The page navigates away, so the promise may never settle.
+   * callback. The page navigates away, so the promise usually never settles.
+   * It resolves only if the page comes back without signing in (Back from
+   * the sign-in page, restored from the back/forward cache), and rejects only
+   * if the redirect could not start.
    */
   readonly redirectToSignIn: (returnTo: string) => Promise<void>;
   /**

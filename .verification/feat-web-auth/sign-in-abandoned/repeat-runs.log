@@ -1,0 +1,25 @@
+## run 1
+      Tests  19 passed (19)
+adapters inMemoryIdentity exit=0
+      Tests  69 passed (69)
+use-cases identity exit=0
+## run 2
+      Tests  19 passed (19)
+adapters inMemoryIdentity exit=0
+      Tests  69 passed (69)
+use-cases identity exit=0
+## run 3
+      Tests  19 passed (19)
+adapters inMemoryIdentity exit=0
+      Tests  69 passed (69)
+use-cases identity exit=0
+## run 4
+      Tests  19 passed (19)
+adapters inMemoryIdentity exit=0
+      Tests  69 passed (69)
+use-cases identity exit=0
+## run 5
+      Tests  19 passed (19)
+adapters inMemoryIdentity exit=0
+      Tests  69 passed (69)
+use-cases identity exit=0

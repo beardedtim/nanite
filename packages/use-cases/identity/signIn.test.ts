@@ -6,15 +6,54 @@ import { signIn } from "./signIn";
 import { fakeIdentity } from "./testPorts";
 
 describe("signIn", () => {
-  it("reports the start, then redirects with the return path", async () => {
+  it("reports the start, redirects with the return path, then reports the sign-in abandoned when the page comes back", async () => {
+    // `fakeIdentity`'s redirect resolves at once: the page comes back.
     const { identity, redirects } = fakeIdentity();
 
-    const { events } = await drain(
+    const { events, result } = await drain(
       signIn({ returnTo: "/notes?x=1" }, { identity }),
     );
 
-    expect(events).toStrictEqual([{ type: "signInStarted" }]);
+    expect(events).toStrictEqual([
+      { type: "signInStarted" },
+      { type: "signInAbandoned" },
+    ]);
+    expect(result).toBeUndefined();
     expect(redirects).toStrictEqual(["/notes?x=1"]);
+  });
+
+  it("reports the sign-in abandoned only once the page comes back", async () => {
+    let comeBack = (): void => undefined;
+    const leftPage: Identity = {
+      ...fakeIdentity().identity,
+      redirectToSignIn: () =>
+        new Promise<void>((resolve) => {
+          comeBack = resolve;
+        }),
+    };
+    const generator = signIn({ returnTo: "/notes" }, { identity: leftPage });
+    await generator.next();
+    let abandoned = false;
+    const second = generator.next().then((step) => {
+      abandoned = true;
+      return step;
+    });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+
+    expect(abandoned).toBe(false);
+
+    comeBack();
+
+    expect(await second).toStrictEqual({
+      done: false,
+      value: { type: "signInAbandoned" },
+    });
+    expect(await generator.next()).toStrictEqual({
+      done: true,
+      value: undefined,
+    });
   });
 
   it("redirects with / when the return path leaves the app", async () => {

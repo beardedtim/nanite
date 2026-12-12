@@ -84,6 +84,26 @@ describe("sessionReducer", () => {
     });
   });
 
+  it("is signed out when the page comes back before signing in", () => {
+    expect(
+      reduce([
+        { type: "noSessionFound" },
+        { type: "signInStarted" },
+        { type: "signInAbandoned" },
+      ]),
+    ).toStrictEqual(signedOut);
+  });
+
+  it.each([
+    ["checking", initialSessionState],
+    ["signed out", signedOut],
+    ["completing a sign-in", completing],
+    ["signed in", signedInAsAlice],
+    ["failed", failed],
+  ] as const)("ignores an abandoned sign-in while %s", (_what, state) => {
+    expect(sessionReducer(state, { type: "signInAbandoned" })).toBe(state);
+  });
+
   it("is completing while the callback is read, clearing any error", () => {
     expect(sessionReducer(failed, { type: "signInCompleting" })).toStrictEqual(
       completing,
