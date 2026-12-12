@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
 import type { AssistantApi, ReplyChunk } from "./ports";
 import {
-  abortion,
+  endOnAbort,
   fakeAssistant,
   folded,
   never,
   pullUntil,
+  rejectOnAbort,
   reply,
   requested,
   saying,
@@ -32,11 +33,11 @@ describe("sendMessage Stop", () => {
     expect(record.calls).toHaveLength(0);
   });
 
-  it("Stops mid-Reply, keeping the text so far", async () => {
+  it("Stops mid-Reply, keeping the text so far, when the Assistant ends quietly", async () => {
     const { assistant, record } = fakeAssistant(async function* (signal) {
       yield { type: "partStarted", kind: "text" };
       yield { type: "textDelta", text: "Half a" };
-      await abortion(signal);
+      await endOnAbort(signal);
     });
     const controller = new AbortController();
     const generator = send(assistant, { signal: controller.signal });
@@ -55,6 +56,23 @@ describe("sendMessage Stop", () => {
       outcome: { state: "stopped" },
     });
     expect(record.closed).toBe(1);
+  });
+
+  it("Stops, not fails, when the Assistant's stream rejects on the abort", async () => {
+    // A bug: the port asks the Assistant to end quietly, not reject.
+    const { assistant } = fakeAssistant(async function* (signal) {
+      yield { type: "textDelta", text: "Half a" };
+      await rejectOnAbort(signal);
+    });
+    const controller = new AbortController();
+    const generator = send(assistant, { signal: controller.signal });
+
+    const before = await pullUntil(generator, (e) => e.type === "textDelta");
+    controller.abort();
+    const { events, result } = await drain(generator, before);
+
+    expect(events.at(-1)).toStrictEqual({ type: "replyStopped", ...reply });
+    expect(result).toStrictEqual({ state: "stopped" });
   });
 
   it("Stops promptly even when the Assistant ignores the signal", async () => {
@@ -141,6 +159,25 @@ describe("sendMessage Stop", () => {
       parts: [{ kind: "text", text: "Kept" }],
       outcome: { state: "stopped" },
     });
+  });
+
+  it("Stops, not fails, when the Assistant reports a failure after the abort", async () => {
+    const controller = new AbortController();
+    const { assistant } = fakeAssistant(function* () {
+      yield { type: "textDelta", text: "Kept" };
+      controller.abort();
+      yield {
+        type: "failed",
+        error: { kind: "unavailable", detail: "socket closed" },
+      };
+    });
+
+    const { events, result } = await drain(
+      send(assistant, { signal: controller.signal }),
+    );
+
+    expect(events.at(-1)).toStrictEqual({ type: "replyStopped", ...reply });
+    expect(result).toStrictEqual({ state: "stopped" });
   });
 
   it("Stops, not fails, when something goes wrong after the abort", async () => {

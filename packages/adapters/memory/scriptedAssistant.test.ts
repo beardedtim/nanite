@@ -30,6 +30,11 @@ async function play(script: Script, signal = new AbortController().signal) {
 
 const started: ReplyChunk = { type: "started" };
 
+const serviceDown: ReplyChunk = {
+  type: "failed",
+  error: { kind: "unavailable", detail: "service down" },
+};
+
 function deltas(text: readonly string[]): ReplyChunk[] {
   return text.map((t) => ({ type: "textDelta", text: t }));
 }
@@ -98,20 +103,20 @@ describe("createScriptedAssistant", () => {
     expect(seen).toStrictEqual([[hello]]);
   });
 
-  it("fails with the scripted message after what it said before", async () => {
+  it("fails with the scripted detail after what it said before, then ends", async () => {
     const { chunks, error } = await play(() => [
       { say: "Partial" },
       { fail: "service down" },
       { say: "never said" },
     ]);
 
+    expect(error).toBeUndefined();
     expect(chunks).toStrictEqual([
       started,
       { type: "partStarted", kind: "text" },
       ...deltas(["Partial"]),
+      serviceDown,
     ]);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toBe("service down");
   });
 
   it("fails before saying anything when a step is invalid", async () => {
@@ -131,10 +136,9 @@ describe("createScriptedAssistant", () => {
     expect((error as Error).message).toMatch(scriptIsInvalid);
   });
 
-  it("says nothing when the signal has already aborted", async () => {
+  it("ends at once, saying nothing, when the signal has already aborted", async () => {
     const controller = new AbortController();
-    const reason = new Error("stopped before it began");
-    controller.abort(reason);
+    controller.abort(new Error("stopped before it began"));
 
     const { chunks, error } = await play(
       () => [{ say: "Hello" }],
@@ -142,10 +146,10 @@ describe("createScriptedAssistant", () => {
     );
 
     expect(chunks).toStrictEqual([]);
-    expect(error).toBe(reason);
+    expect(error).toBeUndefined();
   });
 
-  it("stops between deltas once the signal aborts", async () => {
+  it("ends between deltas once the signal aborts, without rejecting", async () => {
     const controller = new AbortController();
     const stream = createScriptedAssistant(() => [
       { say: "abc", chunkSize: 1 },
@@ -160,11 +164,36 @@ describe("createScriptedAssistant", () => {
     });
     controller.abort();
 
-    await expect(iterator.next()).rejects.toBe(controller.signal.reason);
     await expect(iterator.next()).resolves.toStrictEqual({
       done: true,
       value: undefined,
     });
+    await expect(iterator.next()).resolves.toStrictEqual({
+      done: true,
+      value: undefined,
+    });
+  });
+
+  it("neither finishes the Part nor the Reply once the signal aborts", async () => {
+    const controller = new AbortController();
+    const stream = createScriptedAssistant(() => [{ say: "Hi" }]).reply(
+      [hello],
+      controller.signal,
+    );
+    const chunks: ReplyChunk[] = [];
+
+    for await (const chunk of stream) {
+      chunks.push(chunk);
+      if (chunk.type === "textDelta") {
+        controller.abort();
+      }
+    }
+
+    expect(chunks).toStrictEqual([
+      started,
+      { type: "partStarted", kind: "text" },
+      ...deltas(["Hi"]),
+    ]);
   });
 });
 
@@ -175,8 +204,8 @@ describe("createScriptedAssistant start", () => {
       { fail: "service down" },
     ]);
 
-    expect(chunks).toStrictEqual([started]);
-    expect((error as Error).message).toBe("service down");
+    expect(error).toBeUndefined();
+    expect(chunks).toStrictEqual([started, serviceDown]);
   });
 
   it("starts once, then says its text", async () => {
@@ -209,8 +238,8 @@ describe("createScriptedAssistant start", () => {
       { fail: "service down" },
     ]);
 
-    expect(chunks).toStrictEqual([]);
-    expect((error as Error).message).toBe("service down");
+    expect(error).toBeUndefined();
+    expect(chunks).toStrictEqual([serviceDown]);
   });
 
   it("never starts when it fails before saying anything", async () => {
@@ -219,8 +248,8 @@ describe("createScriptedAssistant start", () => {
       { fail: "service down" },
     ]);
 
-    expect(chunks).toStrictEqual([]);
-    expect((error as Error).message).toBe("service down");
+    expect(error).toBeUndefined();
+    expect(chunks).toStrictEqual([serviceDown]);
   });
 
   it("accepts a start after a say with no text", async () => {

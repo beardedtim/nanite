@@ -51,8 +51,22 @@ export function never(): Promise<never> {
   return new Promise<never>(() => undefined);
 }
 
-/** Rejects with an `AbortError` once `signal` aborts, as `fetch` does. */
-export function abortion(signal: AbortSignal): Promise<never> {
+/**
+ * Resolves once `signal` aborts. An Assistant that awaits it, then returns,
+ * ends its stream quietly on a Stop, as the port asks.
+ */
+export function endOnAbort(signal: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve) => {
+    signal.addEventListener("abort", () => resolve());
+  });
+}
+
+/**
+ * Rejects with an `AbortError` once `signal` aborts, as `fetch` does. An
+ * Assistant whose stream rejects is a bug: the port asks it to end quietly
+ * (`endOnAbort`). Tests use this to show the bug path still ends as Stopped.
+ */
+export function rejectOnAbort(signal: AbortSignal): Promise<never> {
   return new Promise<never>((_, reject) => {
     signal.addEventListener("abort", () =>
       reject(new DOMException("The operation was aborted.", "AbortError")),
