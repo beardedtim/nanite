@@ -9,10 +9,10 @@ export const unexpectedNotesFailure = "Something went wrong with your notes.";
  * A throw after a write has stored its note is still reported as a failure.
  * `return()` is not covered: it abandons the use-case without an ending event.
  */
-export async function* reportingFailures<Result>(
-  events: AsyncGenerator<NotesEvent, Result>,
-  fallback: Result,
-): AsyncGenerator<NotesEvent, Result> {
+export async function* reportingFailures<Returned>(
+  events: AsyncGenerator<NotesEvent, Returned>,
+  fallback: Returned,
+): AsyncGenerator<NotesEvent, Returned> {
   try {
     return yield* events;
   } catch {
