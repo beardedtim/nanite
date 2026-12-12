@@ -43,9 +43,18 @@ services:
   #   docker compose -f services/api/compose.yaml start keycloak
   # The export lists every default too; review the diff before committing it.
   #
-  # Get an access token for the test user alice (password alice) through the dev-only client:
+  # The realm has two public clients. Both add `nanite-api` to the access token's `aud`.
+  #
+  # `nanite-dev` is for curl only: it allows just the password grant. Get an access token for the
+  # test user alice (password alice):
   #   curl -s -d grant_type=password -d client_id=nanite-dev -d username=alice -d password=alice \
   #     http://localhost:8180/realms/nanite/protocol/openid-connect/token | jq -r .access_token
+  #
+  # `nanite-web` is the web app's client. It allows only the Authorization Code flow, and only with a
+  # PKCE S256 code_challenge: no password grant, no implicit flow. It sends the User back only to
+  # http://localhost:5173/auth/callback after sign-in and to http://localhost:5173/ after sign-out,
+  # and allows CORS from http://localhost:5173. These URIs are exact, with no wildcards, so the web
+  # app must run on port 5173 to sign in.
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     command: start-dev --import-realm
