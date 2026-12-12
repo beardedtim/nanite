@@ -17,6 +17,10 @@
 # `sbx rm --force <name>`. The sandbox is kept until you remove it.
 set -euo pipefail
 
+# All in main(), so bash parses the whole script before running any of it: a run
+# lasts hours, and editing or pulling this file meanwhile must not change it.
+main() {
+
 usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 attach=0 base=""
 while [[ "${1:-}" == --* ]]; do
@@ -103,3 +107,6 @@ echo "Branches from $name:"
 git branch -r --list "sandbox-$name/*" | grep -v '/HEAD' || true
 echo "Shell in:  sbx exec -it $name bash"
 echo "Remove:    sbx rm --force $name"
+}
+
+main "$@"
