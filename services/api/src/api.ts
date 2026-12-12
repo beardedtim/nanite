@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import type { Sql } from "postgres";
+import type { VerifyToken } from "./auth/verifyToken";
 import { notesRoutes } from "./notes/routes";
+import { v0Routes } from "./v0/routes";
 
 const notFound = 404;
 const failed = 500;
@@ -12,6 +14,8 @@ export interface ApiDependencies {
   /** The database every request reads and writes. */
   readonly sql: Sql;
   readonly log: Log;
+  /** Checks the access token of every request under `/v0`. */
+  readonly verifyToken: VerifyToken;
 }
 
 /**
@@ -28,5 +32,6 @@ export function createApi(dependencies: ApiDependencies): Hono {
     return context.json({ error: "Something went wrong." }, failed);
   });
   app.route("/notes", notesRoutes(dependencies.sql));
+  app.route("/v0", v0Routes(dependencies.verifyToken));
   return app;
 }

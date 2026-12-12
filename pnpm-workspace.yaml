@@ -56,6 +56,9 @@ catalog:
   hono: 5.0.0
   "@hono/node-server": 2.1.11
 
+  # JWT and JWKS (services only)
+  jose: 6.3.1
+
   # Postgres (services, and the client adapters' contract tests)
   postgres: 4.3.0
 
