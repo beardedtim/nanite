@@ -1,0 +1,428 @@
+
+=== the name falls back to sub
+--- bug in packages/adapters/oidc/toSignedInUser.ts: replace
+      - name: profile.preferred_username ?? profile.sub,
+      + name: profile.preferred_username ?? "",
+    |      × falls back to sub for the name when the username is missing 117ms
+    |      × falls back to sub for the name when the username is empty 70ms
+    |      × falls back to sub for the name when the username is not a string 42ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is missing
+    |  FAIL  |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is empty
+    |  FAIL  |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is not a string
+    | AssertionError: expected { id: 'user-1', name: '' } to strictly equal { id: 'user-1', name: 'user-1' }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  3 failed | 8 passed (11)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/toSignedInUser.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/toSignedInUser.ts is byte-identical to the backup
+
+=== an empty sub is refused
+--- bug in packages/adapters/oidc/toSignedInUser.ts: replace
+      - sub: z.string().min(1),
+      + sub: z.string(),
+    |      × refuses a profile whose sub is empty 133ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > refuses a profile whose sub is empty
+    | AssertionError: expected [Function] to throw an error
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  Test Files  1 failed (1)
+    |       Tests  1 failed | 10 passed (11)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/toSignedInUser.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/toSignedInUser.ts is byte-identical to the backup
+
+=== storedUser is undefined when no User is stored
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - if (user === null || user.expired === true) {
+      -         return;
+      + if (user === null || user.expired === true) {
+      +         return { id: "", name: "" };
+    |        × is undefined when no User is stored 127ms
+    |        × counts a User whose access token has expired as none 55ms
+    |        × signs out at the provider and leaves no User stored 44ms
+    |        × removes the User, then rejects, when the provider sign-out fails 44ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > is undefined when no User is stored
+    | AssertionError: expected { id: '', name: '' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > counts a User whose access token has expired as none
+    | AssertionError: expected { id: '', name: '' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > signs out at the provider and leaves no User stored
+    | AssertionError: expected { id: '', name: '' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > removes the User, then rejects, when the provider sign-out fails
+    | AssertionError: expected { id: '', name: '' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  Test Files  1 failed (1)
+    |       Tests  4 failed | 13 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== an expired stored User counts as none
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - if (user === null || user.expired === true) {
+      + if (user === null) {
+    |        × counts a User whose access token has expired as none 142ms
+    |      × counts a stored session whose access token has expired as none 165ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > counts a User whose access token has expired as none
+    | AssertionError: expected { id: 'user-1', name: 'alice' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  FAIL  |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > counts a stored session whose access token has expired as none
+    | AssertionError: expected { id: 'user-1', name: 'alice' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  Test Files  2 failed (2)
+    |       Tests  2 failed | 18 passed (20)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts oidc/oidcManager.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== returnTo goes out in state
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - manager.signinRedirect({ state: returnTo })
+      + manager.signinRedirect({ state: "/" })
+    |        × sends returnTo in the sign-in request's state 125ms
+    |        × gets returnTo back from the callback, with the User 61ms
+    |        × asks the manager once and answers both calls alike 43ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > sends returnTo in the sign-in request's state
+    | AssertionError: expected [ '/' ] to strictly equal [ '/notes?x=1' ]
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > gets returnTo back from the callback, with the User
+    | AssertionError: expected { user: { id: 'user-1', …(1) }, …(1) } to strictly equal { user: { id: 'user-1', …(1) }, …(1) }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > asks the manager once and answers both calls alike
+    | AssertionError: expected { user: { id: 'user-1', …(1) }, …(1) } to strictly equal { user: { id: 'user-1', …(1) }, …(1) }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  3 failed | 14 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== returnTo comes back from the callback's state
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - returnTo: typeof user.state === "string" ? user.state : home,
+      + returnTo: home,
+    |        × gets returnTo back from the callback, with the User 139ms
+    |        × asks the manager once and answers both calls alike 61ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > gets returnTo back from the callback, with the User
+    | AssertionError: expected { user: { id: 'user-1', …(1) }, …(1) } to strictly equal { user: { id: 'user-1', …(1) }, …(1) }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > asks the manager once and answers both calls alike
+    | AssertionError: expected { user: { id: 'user-1', …(1) }, …(1) } to strictly equal { user: { id: 'user-1', …(1) }, …(1) }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  2 failed | 15 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== returnTo is / when the callback carries no state
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - returnTo: typeof user.state === "string" ? user.state : home,
+      + returnTo: typeof user.state === "string" ? user.state : "",
+    |        × returns to / when the callback's User carries no state 151ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > returns to / when the callback's User carries no state
+    | AssertionError: expected { user: { id: 'user-1', …(1) }, …(1) } to strictly equal { user: { id: 'user-1', …(1) }, …(1) }
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  1 failed | 16 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== the callback is handled once per URL (StrictMode)
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - if (handled?.url !== url) {
+      + if (true) {
+    |        × asks the manager once and answers both calls alike 145ms
+    |        × answers a later call for the same URL from the first result 58ms
+    |        × rejects both calls, asking once, when the callback fails 50ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > asks the manager once and answers both calls alike
+    | AssertionError: expected [ 'signinRedirectCallback', …(1) ] to have a length of 1 but got 2
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > answers a later call for the same URL from the first result
+    | AssertionError: expected [ …(2) ] to strictly equal [ Array(1) ]
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > rejects both calls, asking once, when the callback fails
+    | AssertionError: expected [ …(2) ] to strictly equal [ Array(1) ]
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  3 failed | 14 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== a callback at a new URL is handled afresh
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - if (handled?.url !== url) {
+      + if (handled === undefined) {
+    |        × handles a callback at a new URL afresh 130ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > handles a callback at a new URL afresh
+    | AssertionError: expected [ Array(1) ] to strictly equal [ …(2) ]
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  1 failed | 16 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== the callback's profile goes through toSignedInUser
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - user: toSignedInUser(user.profile),
+      + user: { id: "user-1", name: "alice" },
+    |        × rejects when the callback's User has no subject 125ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > rejects when the callback's User has no subject
+    | AssertionError: promise resolved "{ user: { id: 'user-1', …(1) }, …(1) }" instead of rejecting
+    | [32m- Expected[39m
+    | [31m+ Received[39m
+    |  Test Files  1 failed (1)
+    |       Tests  1 failed | 16 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== endSession removes the User when signoutRedirect rejects
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      -       } finally {
+      -         // The library removes the User before it fetches the provider's
+      -         // metadata; this also covers a failure before that point.
+      -         await manager.removeUser();
+      -       }
+      +       } finally {
+      +         // The library removes the User before it fetches the provider's
+      +         // metadata; this also covers a failure before that point.
+      +       }
+    |        × removes the User, then rejects, when the provider sign-out fails 141ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > removes the User, then rejects, when the provider sign-out fails
+    | AssertionError: expected [ 'signoutRedirect' ] to include 'removeUser'
+    |  Test Files  1 failed (1)
+    |       Tests  1 failed | 16 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== endSession signs out at the provider
+--- bug in packages/adapters/oidc/oidcIdentity.ts: replace
+      - await manager.signoutRedirect();
+      + await Promise.resolve();
+    |        × signs out at the provider and leaves no User stored 138ms
+    |        × removes the User, then rejects, when the provider sign-out fails 73ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > signs out at the provider and leaves no User stored
+    | AssertionError: expected [ 'removeUser' ] to include 'signoutRedirect'
+    |  FAIL  |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > removes the User, then rejects, when the provider sign-out fails
+    | AssertionError: promise resolved "undefined" instead of rejecting
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  Test Files  1 failed (1)
+    |       Tests  2 failed | 15 passed (17)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcIdentity.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcIdentity.ts is byte-identical to the backup
+
+=== the real manager keeps the session in sessionStorage
+--- bug in packages/adapters/oidc/oidcManager.ts: replace
+      - store: globalThis.sessionStorage
+      + store: globalThis.localStorage
+    |      × reads the session from sessionStorage, under the authority and client 125ms
+    |      × does not read a session from localStorage 63ms
+    | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    |  FAIL  |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > reads the session from sessionStorage, under the authority and client
+    | AssertionError: expected undefined to strictly equal { id: 'user-1', name: 'alice' }
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  FAIL  |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > does not read a session from localStorage
+    | AssertionError: expected { id: 'user-1', name: 'alice' } to be undefined
+    | [32m- Expected:[39m
+    | [31m+ Received:[39m
+    |  Test Files  1 failed (1)
+    |       Tests  2 failed | 1 passed (3)
+    |  ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser oidc/oidcManager.test.ts
+--- RED (exit 1)
+--- restored: cmp says packages/adapters/oidc/oidcManager.ts is byte-identical to the backup
+
+=== lint: use-cases may not import oidc-client-ts
+--- bug in biome.jsonc: replace
+      - RE:("includes": \["packages/use-cases/\*\*"\],.*?)\s*\{\s*"group": \["oidc-client-ts", "oidc-client-ts/\*\*"\],\s*"message": "[^"]*",\s*\},
+      + \1
+    | FAIL  expected refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in packages/use-cases/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | FAIL  expected refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts/dist/esm/oidc-client-ts.js" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in packages/use-cases/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | OK    refused  apps/web/src/oidc-plant.ts                              import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/components/oidc-plant.ts                       import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/widgets/oidc-plant.ts                          import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/features/oidc-plant.ts                         import "oidc-client-ts" (biome exit 1)
+    | OK    accepted packages/adapters/oidc/oidc-plant.ts                    import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/oidc/oidc-plant.test.ts               import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/http/oidc-plant.contract.test.ts      import "oidc-client-ts" (biome exit 0)
+    | OK    refused  packages/adapters/oidc/react-plant.ts                   import "react" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/react-plant.ts              import "react" (biome exit 1)
+    | OK    refused  packages/adapters/oidc/hono-plant.ts                    import "hono" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/hono-plant.ts               import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/hono-plant.contract.test.ts      import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/react-plant.contract.test.ts     import "react" (biome exit 1)
+    | OK    no planted file is left behind
+    | 2 case(s) FAILED
+--- RED (exit 1)
+--- restored: cmp says biome.jsonc is byte-identical to the backup
+
+=== lint: components may not import oidc-client-ts
+--- bug in biome.jsonc: replace
+      - RE:("includes": \["packages/components/\*\*"\],.*?)\s*\{\s*"group": \["oidc-client-ts", "oidc-client-ts/\*\*"\],\s*"message": "[^"]*",\s*\},
+      + \1
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts/dist/esm/oidc-client-ts.js" (biome exit 1)
+    | OK    refused  apps/web/src/oidc-plant.ts                              import "oidc-client-ts" (biome exit 1)
+    | FAIL  expected refused  packages/components/oidc-plant.ts                       import "oidc-client-ts" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in packages/components/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | OK    refused  packages/widgets/oidc-plant.ts                          import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/features/oidc-plant.ts                         import "oidc-client-ts" (biome exit 1)
+    | OK    accepted packages/adapters/oidc/oidc-plant.ts                    import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/oidc/oidc-plant.test.ts               import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/http/oidc-plant.contract.test.ts      import "oidc-client-ts" (biome exit 0)
+    | OK    refused  packages/adapters/oidc/react-plant.ts                   import "react" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/react-plant.ts              import "react" (biome exit 1)
+    | OK    refused  packages/adapters/oidc/hono-plant.ts                    import "hono" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/hono-plant.ts               import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/hono-plant.contract.test.ts      import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/react-plant.contract.test.ts     import "react" (biome exit 1)
+    | OK    no planted file is left behind
+    | 1 case(s) FAILED
+--- RED (exit 1)
+--- restored: cmp says biome.jsonc is byte-identical to the backup
+
+=== lint: widgets and features may not import oidc-client-ts
+--- bug in biome.jsonc: replace
+      - RE:("includes": \["packages/widgets/\*\*", "packages/features/\*\*"\],.*?)\s*\{\s*"group": \["oidc-client-ts", "oidc-client-ts/\*\*"\],\s*"message": "[^"]*",\s*\},
+      + \1
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts/dist/esm/oidc-client-ts.js" (biome exit 1)
+    | OK    refused  apps/web/src/oidc-plant.ts                              import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/components/oidc-plant.ts                       import "oidc-client-ts" (biome exit 1)
+    | FAIL  expected refused  packages/widgets/oidc-plant.ts                          import "oidc-client-ts" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in packages/widgets/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | FAIL  expected refused  packages/features/oidc-plant.ts                         import "oidc-client-ts" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in packages/features/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | OK    accepted packages/adapters/oidc/oidc-plant.ts                    import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/oidc/oidc-plant.test.ts               import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/http/oidc-plant.contract.test.ts      import "oidc-client-ts" (biome exit 0)
+    | OK    refused  packages/adapters/oidc/react-plant.ts                   import "react" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/react-plant.ts              import "react" (biome exit 1)
+    | OK    refused  packages/adapters/oidc/hono-plant.ts                    import "hono" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/hono-plant.ts               import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/hono-plant.contract.test.ts      import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/react-plant.contract.test.ts     import "react" (biome exit 1)
+    | OK    no planted file is left behind
+    | 2 case(s) FAILED
+--- RED (exit 1)
+--- restored: cmp says biome.jsonc is byte-identical to the backup
+
+=== lint: apps may not import oidc-client-ts
+--- bug in biome.jsonc: replace
+      - RE:("includes": \["apps/\*\*", "packages/\*\*"\],.*?)\s*\{\s*"group": \["oidc-client-ts", "oidc-client-ts/\*\*"\],\s*"message": "[^"]*",\s*\},
+      + \1
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts/dist/esm/oidc-client-ts.js" (biome exit 1)
+    | FAIL  expected refused  apps/web/src/oidc-plant.ts                              import "oidc-client-ts" (biome exit 1)
+    |       |   × Dependency oidc-client-ts isn't specified in apps/web/package.json.
+    |       |   × Some errors were emitted while running checks.
+    | OK    refused  packages/components/oidc-plant.ts                       import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/widgets/oidc-plant.ts                          import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/features/oidc-plant.ts                         import "oidc-client-ts" (biome exit 1)
+    | OK    accepted packages/adapters/oidc/oidc-plant.ts                    import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/oidc/oidc-plant.test.ts               import "oidc-client-ts" (biome exit 0)
+    | OK    accepted packages/adapters/http/oidc-plant.contract.test.ts      import "oidc-client-ts" (biome exit 0)
+    | OK    refused  packages/adapters/oidc/react-plant.ts                   import "react" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/react-plant.ts              import "react" (biome exit 1)
+    | OK    refused  packages/adapters/oidc/hono-plant.ts                    import "hono" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/hono-plant.ts               import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/hono-plant.contract.test.ts      import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/react-plant.contract.test.ts     import "react" (biome exit 1)
+    | OK    no planted file is left behind
+    | 1 case(s) FAILED
+--- RED (exit 1)
+--- restored: cmp says biome.jsonc is byte-identical to the backup
+
+=== lint: adapters may import oidc-client-ts
+--- bug in biome.jsonc: replace
+      -       // the apps/** + packages/** one for their files, leaves its ban out.
+      -       "includes": ["packages/adapters/**"],
+      -       "linter": {
+      -         "rules": {
+      -           "style": {
+      -             "noRestrictedImports": {
+      -               "level": "error",
+      -               "options": {
+      -                 "paths": {
+      +       // the apps/** + packages/** one for their files, leaves its ban out.
+      +       "includes": ["packages/adapters/**"],
+      +       "linter": {
+      +         "rules": {
+      +           "style": {
+      +             "noRestrictedImports": {
+      +               "level": "error",
+      +               "options": {
+      +                 "paths": {
+      +                   "oidc-client-ts": "red run: banned in adapters too",
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/oidc-plant.ts               import "oidc-client-ts/dist/esm/oidc-client-ts.js" (biome exit 1)
+    | OK    refused  apps/web/src/oidc-plant.ts                              import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/components/oidc-plant.ts                       import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/widgets/oidc-plant.ts                          import "oidc-client-ts" (biome exit 1)
+    | OK    refused  packages/features/oidc-plant.ts                         import "oidc-client-ts" (biome exit 1)
+    | FAIL  expected accepted packages/adapters/oidc/oidc-plant.ts                    import "oidc-client-ts" (biome exit 1)
+    |       |   × red run: banned in adapters too
+    |       |   × Some errors were emitted while running checks.
+    | FAIL  expected accepted packages/adapters/oidc/oidc-plant.test.ts               import "oidc-client-ts" (biome exit 1)
+    |       |   × red run: banned in adapters too
+    |       |   × Some errors were emitted while running checks.
+    | OK    accepted packages/adapters/http/oidc-plant.contract.test.ts      import "oidc-client-ts" (biome exit 0)
+    | OK    refused  packages/adapters/oidc/react-plant.ts                   import "react" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/react-plant.ts              import "react" (biome exit 1)
+    | OK    refused  packages/adapters/oidc/hono-plant.ts                    import "hono" (biome exit 1)
+    | OK    refused  packages/use-cases/identity/hono-plant.ts               import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/hono-plant.contract.test.ts      import "hono" (biome exit 1)
+    | OK    refused  packages/adapters/http/react-plant.contract.test.ts     import "react" (biome exit 1)
+    | OK    no planted file is left behind
+    | 2 case(s) FAILED
+--- RED (exit 1)
+--- restored: cmp says biome.jsonc is byte-identical to the backup
+
+every bug went red and every file was restored
+exit=0
