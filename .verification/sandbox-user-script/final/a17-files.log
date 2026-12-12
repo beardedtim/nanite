@@ -1,0 +1,9 @@
+.agents/skills/sandbox-plan/SKILL.md
+.claude/skills/sandbox-plan
+.github/CODEOWNERS
+.prettierignore
+AGENTS.md
+scripts/sandbox/nanite-dev/nanite-dev.dockerfile
+scripts/sandbox/nanite-dev/nanite-dev.yaml
+scripts/sandbox/run.sh
+scripts/sandbox/sbxenv.yaml

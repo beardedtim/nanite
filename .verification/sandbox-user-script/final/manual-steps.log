@@ -1,0 +1,19 @@
+--- step 2
+run.sh is interactive: run it from your own terminal
+exit=2
+--- step 3 (pty via script)
+run.sh is interactive: run it from your own terminal
+--- step 4 (sbx ls compared, not printed)
+Run implement-plan in a fresh Docker sandbox (sbx) on the latest origin default branch.
+
+  scripts/sandbox/run.sh [--base <ref>] <plan-path>
+  scripts/sandbox/run.sh --finish <sandbox>
+
+  <plan-path>  the plan to implement; copied in if it is not on the base as it is here.
+               Opens an interactive session running `/implement-plan <plan-path>`:
+               detach with Ctrl-\, re-attach with `sbx run --name <sandbox>`.
+  --base       start from <ref> instead of origin's default branch (fetched first).
+  --finish     check a finished sandbox's work and fetch it (run.sh does this itself
+               unless you detach while the agent works).
+exit=2
+sandbox list unchanged
