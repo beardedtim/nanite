@@ -1,0 +1,12 @@
+blocked: alert reads "Could not load your notes."
+blocked: localStorage throws SecurityError
+blocked: Primary navigation and New note button still shown
+blocked, after New note: url /notes
+blocked, after New note: alert reads "Could not load your notes."
+unblocked: alerts shown 0
+unblocked: editor status "Saved"
+unblocked: titles in localStorage ["Saved after unblocking"]
+unblocked: after reload the list shows 'Saved after unblocking'
+page errors: []
+ALL OK
+exit=0

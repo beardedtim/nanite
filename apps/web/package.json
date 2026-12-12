@@ -16,6 +16,7 @@
     "@nanite/adapters": "workspace:*",
     "@nanite/components": "workspace:*",
     "@nanite/features": "workspace:*",
+    "@nanite/lib": "workspace:*",
     "@nanite/use-cases": "workspace:*",
     "@nanite/widgets": "workspace:*",
     "react": "catalog:",

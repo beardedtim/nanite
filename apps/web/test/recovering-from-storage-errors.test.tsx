@@ -6,6 +6,7 @@ import {
   groceries,
   refusingSaves,
   settled,
+  okValue,
 } from "./notesFixtures";
 import { renderApp } from "./renderApp";
 
@@ -65,7 +66,7 @@ describe("when notes storage fails", () => {
     await expect
       .element(screen.getByRole("textbox", { name: "Title" }))
       .toHaveValue("Shopping");
-    expect(await notes.get("n1")).toStrictEqual(groceries);
+    expect(okValue(await notes.get("n1"))).toStrictEqual(groceries);
   });
 
   it("still tells the user about a failed save after they leave the notes", async () => {
@@ -87,6 +88,6 @@ describe("when notes storage fails", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Could not save the note.");
-    expect(await notes.get("n1")).toStrictEqual(groceries);
+    expect(okValue(await notes.get("n1"))).toStrictEqual(groceries);
   });
 });

@@ -2,7 +2,13 @@ import { createInMemoryNotesRepository } from "@nanite/adapters";
 import type { Note } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { deleteDialog, groceries, plans, settled } from "./notesFixtures";
+import {
+  deleteDialog,
+  groceries,
+  plans,
+  settled,
+  okValue,
+} from "./notesFixtures";
 import { renderApp } from "./renderApp";
 
 describe("managing notes", () => {
@@ -18,7 +24,10 @@ describe("managing notes", () => {
     await expect
       .element(screen.getByRole("button", { name: "Untitled" }))
       .toHaveAttribute("aria-current", "true");
-    expect(await notes.get("note-1")).toMatchObject({ title: "", body: "" });
+    expect(okValue(await notes.get("note-1"))).toMatchObject({
+      title: "",
+      body: "",
+    });
   });
 
   it("gives a new note a fresh ID when the app opens again", async () => {
@@ -35,7 +44,7 @@ describe("managing notes", () => {
 
     await expect.poll(url).not.toBe("/notes");
     expect(url()).not.toBe("/notes/note-1");
-    expect(await notes.list()).toHaveLength(2);
+    expect(okValue(await notes.list())).toHaveLength(2);
   });
 
   it("saves edits to the title and body, and shows them when the app opens again", async () => {
@@ -47,7 +56,7 @@ describe("managing notes", () => {
     await userEvent.keyboard("Pack bags");
 
     await expect
-      .poll(() => notes.get("n2"), settled)
+      .poll(async () => okValue(await notes.get("n2")), settled)
       .toMatchObject({ title: "Trip", body: "Pack bags" });
     await first.screen.unmount();
 
@@ -80,8 +89,8 @@ describe("managing notes", () => {
     await expect
       .element(screen.getByRole("button", { name: "Plans" }))
       .toBeVisible();
-    expect(await notes.get("n1")).toBeUndefined();
-    expect(await notes.get("n2")).toStrictEqual(plans);
+    expect(okValue(await notes.get("n1"))).toBeUndefined();
+    expect(okValue(await notes.get("n2"))).toStrictEqual(plans);
     // The deleted note's entry is replaced, so Back does not return to it.
     expect(history()).toStrictEqual(["/notes"]);
   });

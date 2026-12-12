@@ -78,12 +78,12 @@ export function useConversationsState(
         { conversation: conversationIn(current.current, id), text },
         ports,
       );
-      if (!result.accepted) {
+      if (!result.ok) {
         return false;
       }
       const controller = new AbortController();
       controllers.set(id, controller);
-      const events = sendMessage(result.prepared, {
+      const events = sendMessage(result.value, {
         assistant: ports.assistant,
         signal: controller.signal,
       });

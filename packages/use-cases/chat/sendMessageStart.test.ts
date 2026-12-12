@@ -3,7 +3,7 @@ import { drain } from "../system/testPorts";
 import type { ReplyChunk } from "./ports";
 import { replyCutOffMessage, replyFailedMessage } from "./sendMessage";
 import {
-  abortion,
+  endOnAbort,
   fakeAssistant,
   folded,
   never,
@@ -148,8 +148,9 @@ describe("sendMessage start", () => {
     });
     const { assistant } = fakeAssistant(async function* (signal) {
       asked();
-      await abortion(signal);
-      yield { type: "started" };
+      await endOnAbort(signal);
+      // Ends quietly on the Stop, never having started.
+      yield* [];
     });
     const controller = new AbortController();
     const rest = drain(send(assistant, { signal: controller.signal }));

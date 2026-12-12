@@ -86,14 +86,17 @@ services/
 - A package's `package.json` dependencies **are** its import allowlist. If a layer may not import
   something, it must not be listed as a dependency.
 
-Why: package boundaries make illegal imports fail when they resolve, not only when lint runs. A
-single entry point keeps each package's public surface deliberate.
+Why: package boundaries make an import of an unlisted workspace package fail to resolve, not only
+fail lint. A single entry point keeps each package's public surface deliberate.
 
 ## Third-party packages
 
 - The pnpm **catalog** in `pnpm-workspace.yaml` is the only source of approved third-party packages
   and their versions. Every third-party dependency in every package **must** use the `catalog:`
   protocol (or a named catalog, `catalog:<name>`).
+- One exception: a version a tool needs only for itself may be pinned in `packageExtensions` in
+  `pnpm-workspace.yaml`, the same file as the catalog, with a comment saying why. Today that's
+  dependency-cruiser's TypeScript 6.0.3.
 - Being in the catalog does not make a package usable everywhere. Each layer may use only the catalog
   entries its rules allow:
 
@@ -167,11 +170,15 @@ children, a widget's contract change ripples into the features that use it and n
 
 ### lib — `@nanite/lib`
 
-Small, generic helpers such as `cn()`.
+Small, generic helpers, such as `Result`.
 
 **MUST**
 
 - Be usable by any layer.
+- Export `Result<T, E>` (`{ readonly ok: true; readonly value: T } | { readonly ok: false; readonly
+error: E }`) and its constructors `ok(value)` and `err(error)`. `ok()` with no argument makes a
+  `Result<void, E>`. These are the only Result helpers. There is no `unwrap`: it would throw (see
+  [Ports and failures](#ports-and-failures)).
 
 **MUST NOT**
 
@@ -209,7 +216,8 @@ The domain: how the business delivers value. It defines the shapes every other l
 
 - Contain no React and import nothing from any UI layer.
 - Declare the **ports** (interfaces such as `OrderRepository`, `AssistantApi`, `Clock`) that its
-  use-cases need, next to the use-cases that use them.
+  use-cases need, next to the use-cases that use them. A port that can fail declares its failures
+  and returns a `Result` (see [Ports and failures](#ports-and-failures)).
 - Receive every dependency as an argument. A use-case never imports an adapter or IO library.
 - Define its **events** as discriminated unions, next to the use-cases that produce them.
 - Define the **reducers** `(state, event) => state` that give events their meaning, as pure
@@ -240,9 +248,8 @@ The domain: how the business delivers value. It defines the shapes every other l
 
   When the caller must know at once whether an action was accepted (for example, to clear an input
   only when a Message was sent), split the use-case in two. A synchronous `prepareXxx` checks the
-  input, draws IDs and times, and returns a typed result: `{ accepted: true, prepared }` or
-  `{ accepted: false, refusal }`. It never throws; a port failure is one of its refusals. The async
-  generator then takes the prepared value.
+  input, draws IDs and times, and returns `Result<Prepared, Refusal>`. It never throws; a port
+  failure is one of its refusals. The async generator then takes the prepared value.
 
 **MAY**
 
@@ -251,6 +258,36 @@ The domain: how the business delivers value. It defines the shapes every other l
 Why: the domain drives everything. Ports keep it testable with fakes and independent of
 technology. Every effectful use-case uses one streaming shape, so apps consume all of them the same
 way. Events streamed from an external API or LLM agent are how agents drive the app.
+
+#### Ports and failures
+
+A port reports every **expected failure** as a value, and throws only for a bug. Recorded in
+[ADR 0004](adr/0004-ports-return-a-result-and-only-bugs-throw.md).
+
+- An expected failure is anything the world outside our code can cause: the network is down, a
+  status is not 2xx, a body fails its schema, storage is full, a provider is unreachable, input is
+  refused.
+- A port method returns `Result<T, E>`, or `Promise<Result<T, E>>`. That promise never rejects for
+  an expected failure.
+- `E` is plain data, never an `Error`: a union told apart by `kind`, declared next to the port
+  (`{ kind: "unreachable" } | { kind: "rejected"; reason: string }`). It may carry a free-text
+  `detail` for logs.
+- Absence is a value, not a failure. "No note has this ID" is `ok(undefined)`, and removing a
+  missing note is `ok()`. `err` means the port could not do what it was asked.
+- A port that returns a stream reports an expected failure as a final `{ type: "failed", error: E }`
+  item, with nothing after it.
+- A throw, a rejected promise, or a stream that rejects mid-iteration means a bug: one of our own
+  invariants is broken. The use-case's safety net reports it as an unexpected failure, so the
+  use-case still never throws.
+
+Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call to
+handle an expected failure. A use-case with no safety-net wrapper (`prepareMessage`, the stream in
+`sendMessage`) may `catch` only as its bug net: a throw or rejection there is a bug, never an
+expected failure.
+
+Why: a `catch` cannot tell an outage from a bug, and a port that throws says nothing in its type
+about how it fails. As values, failures are part of the port, so the type checker makes each
+use-case handle them, and a use-case can tell the User what actually went wrong.
 
 ### adapters — `@nanite/adapters`
 
@@ -261,10 +298,18 @@ Implementations of the ports declared in use-cases, organized in folders by tech
 
 - Import **types** from `use-cases` (to implement ports), plus `lib` and IO catalog packages.
 
+**MUST**
+
+- Return every expected failure as an `err` of the port's error type (see
+  [Ports and failures](#ports-and-failures)). This includes failures from the libraries they wrap:
+  a `fetch` that rejects, an SDK that throws, a body that fails its schema.
+
 **MUST NOT**
 
 - Contain React or business rules.
 - Be imported by anything other than apps.
+- Throw, except where one of our own invariants is broken. Such a site carries a
+  `// biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>` comment.
 
 Why: adapters are the outer ring of the hexagon. Only apps choose which adapter fills which port.
 If one technology's dependencies grow heavy, its folder can become its own package.
@@ -419,34 +464,65 @@ defines what each event means.
 
 ## Enforcement
 
-- **Package dependencies.** A layer can only resolve what its `package.json` lists, and only via
-  `catalog:`.
-- **Biome `noRestrictedImports`**:
-  - Deep imports into another `@nanite/*` package are forbidden.
-  - Only apps may import the router (`wouter`). Every other layer takes navigation through its
-    contract or props.
+- **Package dependencies.** A package lists what it may import in its `package.json`, and only via
+  `catalog:`. An import by package name that its `package.json` doesn't list fails Biome's
+  `noUndeclaredDependencies` in `pnpm check:lint`. When pnpm hasn't installed that package for the
+  importer, it also fails dependency-cruiser's `not-to-unresolvable`. The root's devDependencies
+  (`vite`, `vitest`, `prettier` and the like) resolve from every package, so only Biome catches
+  those. A relative path into another package's `index.ts` passes both checks. Import a package by
+  name.
+- **dependency-cruiser** (`.dependency-cruiser.mjs`, run by `pnpm check:deps` inside
+  `pnpm code-check`) checks every import rule between packages. A broken rule fails with its name.
+  These rules don't run in the editor, so run `pnpm check:deps` before you call a change done. It
+  covers:
+  - The import matrix, including the rules within a layer: no widget imports another widget, no
+    feature another feature, no app another app, and no service another service. Nothing in
+    `packages` imports an app.
   - Components may not import `@nanite/use-cases` at all, not even types: they stay
     domain-agnostic.
+  - Adapters, widgets and features may import `@nanite/use-cases` only with `import type` or
+    `export type`. A value import, a value re-export, `export *`, a side-effect import and a dynamic
+    import all fail. `@nanite/use-cases` is a `devDependency` there.
+  - Deep imports into another package are forbidden, by package name (`@nanite/x/…`) or by
+    relative path. Import the package by name (`@nanite/x`).
+  - Apps and packages may not import a service. The client adapters' contract tests
+    (`packages/adapters/**/*.contract.test.ts`, `packages/adapters/http/test/**`) are the exception.
+  - Services may not import any `@nanite/*` package, not even `lib` (the message says "a service is
+    standalone").
+  - Only apps may import the router (`wouter`). Every other layer takes navigation through its
+    contract or props.
   - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
   - `react-markdown` and `remark-gfm` may be imported only in components, so Markdown rendering
     stays inside one wrapper.
-  - `oidc-client-ts` may be imported only in adapters, so the OIDC client stays behind the
-    `Identity` port. Apps build its manager with `createOidcManager` from `@nanite/adapters`.
-  - Use-cases and adapters may not import React or UI libraries (`react`, `react-dom`,
-    `@chakra-ui/*`, `@emotion/*`).
-  - Apps and packages may not import a service (`@nanite/service-api`) or the server and database
-    libraries (`hono`, `@hono/*`, `postgres`, `testcontainers`, `@testcontainers/*`). The client
-    adapters' contract tests (`packages/adapters/**/*.contract.test.ts`,
-    `packages/adapters/http/test/**`) are the exception: they may import the service, `postgres` and
-    Testcontainers, and use Node modules.
-  - Services may not import `@nanite/*` (the message says "a service is standalone"), React or UI
-    libraries. Only a service's own tests (`services/api/test/**`, `services/api/vitest.config.ts`)
-    may import Testcontainers. Node modules, `process` and `process.env` are allowed in services.
-  - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`
-    override in `biome.jsonc` repeats every restriction that applies to its files.
-- **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
-  imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
-  there. (`noRestrictedImports` cannot tell type imports from value imports.)
+  - Within apps and packages, `oidc-client-ts` may be imported only in adapters, so the OIDC client
+    stays behind the `Identity` port. Apps build its manager with `createOidcManager` from
+    `@nanite/adapters`. Services may use it: `oidc-only-in-adapters` checks apps and packages only.
+  - Lib, use-cases, adapters and services may not import React or UI libraries (`react`,
+    `react-dom`, `@chakra-ui/*`, `@emotion/*`). Services may not import the router, `@tiptap/*`,
+    `react-markdown` or `remark-gfm` either.
+  - `hono` and `@hono/*` may be imported only in services, not even in the contract tests. The
+    contract tests reach the API through `createApi` from `@nanite/service-api`.
+  - `postgres` may be imported only in services and the contract tests.
+  - Testcontainers (`testcontainers`, `@testcontainers/*`) may be imported only in a service's slow
+    tests (`services/*/test/**`, `services/*/vitest.config.ts`) and the contract tests.
+  - No import cycles (`no-circular`), and every import resolves (`not-to-unresolvable`). An import
+    of a package that isn't installed for the importer fails, usually because its `package.json`
+    doesn't list it. "Package dependencies" above says what this doesn't catch.
+- **Biome `useImportType` and `useExportType`** catch the two type-only forms dependency-cruiser
+  lets through: an inline `import { type X }` and `export { type X } from`. dependency-cruiser
+  counts both as type-only, so `@nanite/use-cases` imported or re-exported that way passes it. The
+  Biome rules ask for `import type` and `export type` instead, and `pnpm check:lint` fails on their
+  warnings.
+- **Biome `noNodejsModules`, `noProcessGlobal` and `noProcessEnv`** keep Node out of the browser
+  code. Services and tooling config may use Node modules, `process` and `process.env`. The client
+  adapters' contract tests may use Node modules.
+- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` statement in
+  `packages/adapters/**`, outside tests and their support files, fails lint unless a
+  `// biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>` comment says why it is a bug.
+  It sees only `throw` statements. A `Promise.reject`, a `new Promise` that calls `reject`,
+  `signal.throwIfAborted()`, and a library call that throws with no `try` around it all pass it. A
+  file-wide `biome-ignore-all` or a plugin-wide `biome-ignore lint/plugin` also silences it. Review
+  catches those.
 - **Browser code type-checks without Node's types.** Vitest's config pulls in `@types/node`, so
   each browser package (`packages/*`, `apps/web`) has a `tsconfig.source.json` that leaves out the
   tests, test support and `vitest.config.ts`, and its `check:types` runs it. Each one includes

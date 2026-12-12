@@ -21,9 +21,8 @@ async function* deleting(
   const { id } = parsed.data;
 
   yield { type: "notesSaving" };
-  try {
-    await ports.notes.delete(id);
-  } catch {
+  const deleted = await ports.notes.delete(id);
+  if (!deleted.ok) {
     yield { type: "notesFailed", message: "Could not delete the note." };
     return false;
   }

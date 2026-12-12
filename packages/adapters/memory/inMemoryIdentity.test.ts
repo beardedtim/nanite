@@ -1,3 +1,4 @@
+import { ok } from "@nanite/lib";
 import type { SignedInUser } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { createInMemoryIdentity } from "./inMemoryIdentity";
@@ -29,13 +30,13 @@ describe("createInMemoryIdentity", () => {
   it("has no stored User when it starts without one", async () => {
     const identity = createInMemoryIdentity();
 
-    await expect(identity.storedUser()).resolves.toBeUndefined();
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(undefined));
   });
 
   it("starts with the User it is given", async () => {
     const identity = createInMemoryIdentity({ user: alice });
 
-    await expect(identity.storedUser()).resolves.toStrictEqual(alice);
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(alice));
   });
 
   it("records each redirect's return path as soon as it is called", () => {
@@ -58,7 +59,7 @@ describe("createInMemoryIdentity", () => {
 
     identity.comeBack();
 
-    await expect(redirect).resolves.toBeUndefined();
+    await expect(redirect).resolves.toStrictEqual(ok());
   });
 
   it("leaves the page again on a redirect after the page came back", async () => {
@@ -76,7 +77,7 @@ describe("createInMemoryIdentity", () => {
 
     identity.comeBack();
 
-    await expect(second).resolves.toBeUndefined();
+    await expect(second).resolves.toStrictEqual(ok());
   });
 
   it("does not bring back a held redirect, which has not left the page yet", async () => {
@@ -94,7 +95,7 @@ describe("createInMemoryIdentity", () => {
 
     identity.comeBack();
 
-    await expect(redirect).resolves.toBeUndefined();
+    await expect(redirect).resolves.toStrictEqual(ok());
   });
 
   it("answers the queued callback and stores its User", async () => {
@@ -102,11 +103,10 @@ describe("createInMemoryIdentity", () => {
       callback: { user: alice, returnTo: "/notes" },
     });
 
-    await expect(identity.handleSignInCallback()).resolves.toStrictEqual({
-      user: alice,
-      returnTo: "/notes",
-    });
-    await expect(identity.storedUser()).resolves.toStrictEqual(alice);
+    await expect(identity.handleSignInCallback()).resolves.toStrictEqual(
+      ok({ user: alice, returnTo: "/notes" }),
+    );
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(alice));
   });
 
   it("answers the same callback when it is handled twice", async () => {
@@ -116,37 +116,43 @@ describe("createInMemoryIdentity", () => {
 
     await identity.handleSignInCallback();
 
-    await expect(identity.handleSignInCallback()).resolves.toStrictEqual({
-      user: alice,
-      returnTo: "/notes",
-    });
+    await expect(identity.handleSignInCallback()).resolves.toStrictEqual(
+      ok({ user: alice, returnTo: "/notes" }),
+    );
   });
 
-  it("rejects the callback when none is queued, storing nothing", async () => {
+  it("answers rejected for the callback when none is queued, storing nothing", async () => {
     const identity = createInMemoryIdentity();
 
-    await expect(identity.handleSignInCallback()).rejects.toThrow(
-      "No sign-in callback",
-    );
-    await expect(identity.storedUser()).resolves.toBeUndefined();
+    await expect(identity.handleSignInCallback()).resolves.toStrictEqual({
+      ok: false,
+      error: { kind: "rejected", detail: "No sign-in callback in this URL." },
+    });
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(undefined));
   });
 
   it("clears the stored session when the session ends", async () => {
     const identity = createInMemoryIdentity({ user: alice });
 
-    await identity.endSession();
+    await expect(identity.endSession()).resolves.toStrictEqual(ok());
 
-    await expect(identity.storedUser()).resolves.toBeUndefined();
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(undefined));
   });
 
-  it("clears the stored session, then rejects, when ending it fails", async () => {
+  it("clears the stored session, then answers unavailable, when ending it fails", async () => {
     const identity = createInMemoryIdentity({
       user: alice,
       failing: ["endSession"],
     });
 
-    await expect(identity.endSession()).rejects.toThrow("endSession failed");
-    await expect(identity.storedUser()).resolves.toBeUndefined();
+    await expect(identity.endSession()).resolves.toStrictEqual({
+      ok: false,
+      error: {
+        kind: "unavailable",
+        detail: "endSession failed (in-memory identity told to fail)",
+      },
+    });
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(undefined));
   });
 
   it.each([
@@ -163,15 +169,24 @@ describe("createInMemoryIdentity", () => {
       (i: ReturnType<typeof createInMemoryIdentity>) =>
         i.handleSignInCallback(),
     ],
-  ] as const)("rejects %s when told to fail", async (method, call) => {
-    const identity = createInMemoryIdentity({
-      user: alice,
-      callback: { user: alice, returnTo: "/" },
-      failing: [method],
-    });
+  ] as const)(
+    "answers unavailable for %s when told to fail",
+    async (method, call) => {
+      const identity = createInMemoryIdentity({
+        user: alice,
+        callback: { user: alice, returnTo: "/" },
+        failing: [method],
+      });
 
-    await expect(call(identity)).rejects.toThrow(`${method} failed`);
-  });
+      await expect(call(identity)).resolves.toStrictEqual({
+        ok: false,
+        error: {
+          kind: "unavailable",
+          detail: `${method} failed (in-memory identity told to fail)`,
+        },
+      });
+    },
+  );
 
   it("records every call in order", async () => {
     const identity = createInMemoryIdentity({
@@ -204,15 +219,14 @@ describe("createInMemoryIdentity", () => {
 
     expect(progress.settled()).toBe(false);
     expect(identity.calls).toStrictEqual(["handleSignInCallback"]);
-    await expect(identity.storedUser()).resolves.toBeUndefined();
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(undefined));
 
     identity.release("handleSignInCallback");
 
-    await expect(callback).resolves.toStrictEqual({
-      user: alice,
-      returnTo: "/notes",
-    });
-    await expect(identity.storedUser()).resolves.toStrictEqual(alice);
+    await expect(callback).resolves.toStrictEqual(
+      ok({ user: alice, returnTo: "/notes" }),
+    );
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(alice));
   });
 
   it("lets later calls through once a method is released", async () => {
@@ -223,7 +237,7 @@ describe("createInMemoryIdentity", () => {
 
     identity.release("storedUser");
 
-    await expect(identity.storedUser()).resolves.toStrictEqual(alice);
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(alice));
   });
 
   it("lets a held call settle after one that started later", async () => {
@@ -251,10 +265,10 @@ describe("createInMemoryIdentity", () => {
 
     seed.name = "mallory";
     const first = await identity.storedUser();
-    if (first !== undefined) {
-      (first as { name: string }).name = "eve";
+    if (first.ok && first.value !== undefined) {
+      (first.value as { name: string }).name = "eve";
     }
 
-    await expect(identity.storedUser()).resolves.toStrictEqual(alice);
+    await expect(identity.storedUser()).resolves.toStrictEqual(ok(alice));
   });
 });

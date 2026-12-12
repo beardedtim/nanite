@@ -1,0 +1,75 @@
+=== ok holds its value
+--- diff:
+12c12
+<   return { ok: true, value };
+---
+>   return { ok: true, value: undefined };
+--- run: pnpm vitest run
+exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  result/result.test.ts > ok > holds the value it is given
+AssertionError: expected { ok: true, value: undefined } to deeply equal { ok: true, value: 1 }
+ FAIL  result/result.test.ts > Result > narrows to the value or the error on `ok`
+AssertionError: expected 'value undefined' to be 'value 2' // Object.is equality
+ FAIL  result/result.test.ts > Result > accepts ok and err as a declared return, sync or async
+AssertionError: expected { ok: true, value: undefined } to deeply equal { ok: true, value: 2 }
+ FAIL  result/result.test.ts > Result > cannot be read without narrowing first
+--- restored: cmp identical
+=== ok() is Result<void, never>
+--- diff:
+9c9
+< export function ok(): Result<void, never>;
+---
+> export function ok(): Result<undefined, never>;
+--- run: pnpm check:types
+exit=1
+result/result.test.ts(18,38): error TS2344: Type 'Result<void, never>' does not satisfy the constraint '{ error: never; ok: boolean; value: never; }'.
+--- restored: cmp identical
+=== err holds its error
+--- diff:
+16c16
+<   return { ok: false, error };
+---
+>   return { ok: false, error: undefined as E };
+--- run: pnpm vitest run
+exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  result/result.test.ts > err > holds the error it is given
+AssertionError: expected { ok: false, error: undefined } to deeply equal { ok: false, error: { …(2) } }
+ FAIL  result/result.test.ts > Result > narrows to the value or the error on `ok`
+ FAIL  result/result.test.ts > Result > accepts ok and err as a declared return, sync or async
+AssertionError: expected { ok: false, error: undefined } to deeply equal { ok: false, error: { …(2) } }
+      Tests  3 failed | 3 passed (6)
+--- restored: cmp identical
+=== ok narrows to value or error
+--- diff:
+6c6
+<   | { readonly ok: true; readonly value: T }
+---
+>   | { readonly ok: boolean; readonly value: T }
+--- run: pnpm check:types
+exit=1
+result/result.test.ts(56,35): error TS2339: Property 'error' does not exist on type 'Result<number, Failure>'.
+result/result.test.ts(65,23): error TS2344: Type 'number' does not satisfy the constraint '"Expected: number, Actual: never"'.
+--- restored: cmp identical
+=== ok and err assignable to a declared Result, sync and async
+--- diff:
+10c10
+< export function ok<T>(value: T): Result<T, never>;
+---
+> export function ok<T>(value: T): Result<T, unknown>;
+--- run: pnpm check:types
+exit=1
+result/result.test.ts(34,5): error TS2322: Type 'Result<number, unknown>' is not assignable to type 'Result<number, Failure>'.
+result/result.test.ts(42,5): error TS2322: Type 'Result<number, unknown>' is not assignable to type 'Result<number, Failure>'.
+--- restored: cmp identical
+=== value and error unreadable before narrowing
+--- diff:
+7c7
+<   | { readonly ok: false; readonly error: E };
+---
+>   | { readonly ok: false; readonly error: E; readonly value?: undefined };
+--- run: pnpm check:types
+exit=1
+result/result.test.ts(81,5): error TS2578: Unused '@ts-expect-error' directive.
+--- restored: cmp identical

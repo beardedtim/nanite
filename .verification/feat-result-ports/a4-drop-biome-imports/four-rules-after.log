@@ -1,0 +1,49 @@
+=== matrix (components-not-to-use-cases): packages/components/probe.ts
+  | import type { Note } from "@nanite/use-cases";
+  | export type N = Note;
+check:deps exit=2
+  error not-to-unresolvable: packages/components/probe.ts → @nanite/use-cases
+  error components-not-to-use-cases: packages/components/probe.ts → @nanite/use-cases
+dependency-cruiser rules seen: components-not-to-use-cases not-to-unresolvable 
+biome lint exit=1
+biome categories seen: lint/correctness/noUndeclaredDependencies 
+biome names noRestrictedImports: no
+biome reports use-cases-type-only plugin: no
+
+=== third-party (tiptap-only-in-components): packages/widgets/probe.ts
+  | import "@tiptap/core";
+check:deps exit=2
+  error tiptap-only-in-components: packages/widgets/probe.ts → @tiptap/core
+  error not-to-unresolvable: packages/widgets/probe.ts → @tiptap/core
+dependency-cruiser rules seen: not-to-unresolvable tiptap-only-in-components 
+biome lint exit=1
+biome categories seen: lint/correctness/noUndeclaredDependencies 
+biome names noRestrictedImports: no
+biome reports use-cases-type-only plugin: no
+
+=== type-only (use-cases-type-only): packages/widgets/probe.ts
+  | import { notesReducer } from "@nanite/use-cases";
+  | export const r = notesReducer;
+check:deps exit=1
+  error use-cases-type-only: packages/widgets/probe.ts → packages/use-cases/index.ts
+dependency-cruiser rules seen: use-cases-type-only 
+biome lint exit=0
+biome categories seen: 
+biome names noRestrictedImports: no
+biome reports use-cases-type-only plugin: no
+
+=== lib (lib-not-to-other-packages), real package: packages/lib/index.ts
+  | export { err, ok, type Result } from "./result/result";
+  | import "@nanite/use-cases";
+check:deps exit=2
+  error not-to-unresolvable: packages/lib/index.ts → @nanite/use-cases
+  error lib-not-to-other-packages: packages/lib/index.ts → @nanite/use-cases
+dependency-cruiser rules seen: lib-not-to-other-packages not-to-unresolvable 
+biome lint exit=1
+biome categories seen: lint/correctness/noUndeclaredDependencies lint/style/useExportsLast lint/style/useImportsFirst 
+biome names noRestrictedImports: no
+biome reports use-cases-type-only plugin: no
+
+packages/lib/index.ts restored: cmp byte-identical
+tree restored: git status unchanged
+exit=0

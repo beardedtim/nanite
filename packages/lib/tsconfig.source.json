@@ -1,0 +1,15 @@
+{
+  // Browser code only. The tests import Vitest, whose types pull in Node's, so
+  // they stay in tsconfig.json; keeping them out here keeps Node's globals out.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../../typecheck/no-node-globals.ts"],
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "vitest.config.ts"
+  ]
+}

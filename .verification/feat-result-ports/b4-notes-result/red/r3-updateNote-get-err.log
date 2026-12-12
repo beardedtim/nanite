@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/updateNote.test.ts (9 tests | 1 failed) 8ms
+   ❯ updateNote (9)
+     × reports a failure instead of throwing when the note cannot be read 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/updateNote.test.ts > updateNote > reports a failure instead of throwing when the note cannot be read
+AssertionError: expected [ { type: 'notesFailed', …(1) } ] to strictly equal [ { type: 'notesFailed', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "message": "Could not save the note.",
++     "message": "Could not save the note because it no longer exists.",
+      "type": "notesFailed",
+    },
+  ]
+
+ ❯ notes/updateNote.test.ts:112:20
+    110|     );
+    111|
+    112|     expect(events).toStrictEqual([
+       |                    ^
+    113|       { type: "notesFailed", message: "Could not save the note." },
+    114|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  12:50:11
+   Duration  130ms (import 54%, transform 29%, tests 13%, worker 3%)
+

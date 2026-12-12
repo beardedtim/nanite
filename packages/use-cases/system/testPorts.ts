@@ -36,10 +36,10 @@ export const brokenIds: IdGenerator = {
 };
 
 /** Runs a use-case to the end, collecting what it yields and returns. */
-export async function drain<Event, Result>(
-  generator: AsyncGenerator<Event, Result>,
+export async function drain<Event, Returned>(
+  generator: AsyncGenerator<Event, Returned>,
   events: Event[] = [],
-): Promise<{ events: Event[]; result: Result }> {
+): Promise<{ events: Event[]; result: Returned }> {
   const step = await generator.next();
   if (step.done === true) {
     return { events, result: step.value };

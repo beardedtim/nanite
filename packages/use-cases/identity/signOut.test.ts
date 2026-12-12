@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
 import { signOut } from "./signOut";
+import type { Identity } from "./ports";
 import { aSignedInUser, fakeIdentity } from "./testPorts";
 
 describe("signOut", () => {
@@ -33,5 +34,25 @@ describe("signOut", () => {
     ]);
     expect(result).toBe(false);
     expect(fake.storedUser()).toBeUndefined();
+  });
+
+  it("reports signed out before the provider answers, which may never happen", async () => {
+    // The provider's sign-out page replaces the app, so `endSession` may never settle.
+    const fake = fakeIdentity({ stored: aSignedInUser() });
+    let endSessionCalls = 0;
+    const leavingPage: Identity = {
+      ...fake.identity,
+      endSession: () => {
+        endSessionCalls += 1;
+        return new Promise<never>(() => {
+          // The page navigates away, so this never settles.
+        });
+      },
+    };
+
+    const first = await signOut({ identity: leavingPage }).next();
+
+    expect(first).toStrictEqual({ done: false, value: { type: "signedOut" } });
+    expect(endSessionCalls).toBe(0);
   });
 });

@@ -26,6 +26,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@nanite/lib": "workspace:*",
     "oidc-client-ts": "catalog:",
     "zod": "catalog:"
   }

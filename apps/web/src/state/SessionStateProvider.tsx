@@ -48,9 +48,9 @@ export function SessionStateProvider({
   const [enqueue] = useState(createSerialQueue);
 
   const run = useCallback(
-    <Result,>(
-      start: () => AsyncGenerator<IdentityEvent, Result>,
-    ): Promise<Result> => enqueue(() => drain(start(), dispatch)),
+    <Returned,>(
+      start: () => AsyncGenerator<IdentityEvent, Returned>,
+    ): Promise<Returned> => enqueue(() => drain(start(), dispatch)),
     [enqueue],
   );
 

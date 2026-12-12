@@ -1,0 +1,18 @@
+$ pnpm check:deps  (with temporary probe rule forbidding imports of packages/use-cases/)
+exit=218
+  error probe: apps/web/src/state/sessionStoreContext.ts → packages/use-cases/index.ts
+  error probe: apps/web/src/state/SessionStateProvider.tsx → packages/use-cases/index.ts
+  error probe: apps/web/src/screens/notes/NotesScreen.tsx → packages/use-cases/index.ts
+  error probe: apps/web/src/App.tsx → packages/use-cases/index.ts
+
+x 218 dependency violations (218 errors, 0 warnings). 198 modules, 475 dependencies cruised.
+
+ ELIFECYCLE  Command failed with exit code 218.
+
+$ npx depcruise apps packages services --config .verification/feat-result-ports/a2-depcruise-config/probe.dependency-cruiser.mjs  (MANUAL_TEST_STEPS step 4, after review 1)
+exit=218
+  error probe: apps/web/src/App.tsx → packages/use-cases/index.ts
+
+x 218 dependency violations (218 errors, 0 warnings). 198 modules, 475 dependencies cruised.
+
+.dependency-cruiser.mjs: OK

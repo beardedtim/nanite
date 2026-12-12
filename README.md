@@ -14,8 +14,8 @@ evidence instead of reading the diff.
   (`flow.webm`), and a folder per plan step holding the agent's summary, the reviews, and
   `red-tests.md`, which shows each new test failing against a deliberately broken version.
 - **The architecture** is in [`ARCHITECTURE.md`](.docs/ARCHITECTURE.md): the layers and what each
-  may import. Biome lint enforces the imports between layers, so a change that crosses a layer
-  boundary fails `pnpm check:lint`.
+  may import. dependency-cruiser enforces the imports between layers, so a change that crosses a
+  layer boundary fails `pnpm check:deps`.
 - **[`verify-work`](.agents/skills/verify-work/SKILL.md)** is what an agent runs before it calls a
   change done: run the checks, watch each new test go red, record what changed on screen, and back
   every claim with output.

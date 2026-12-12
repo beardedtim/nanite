@@ -1,0 +1,5 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/b7-adapter-throw-lint
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 256 files in 165ms. No fixes applied.

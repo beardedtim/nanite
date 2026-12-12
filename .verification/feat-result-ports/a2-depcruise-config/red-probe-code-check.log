@@ -1,0 +1,13 @@
+$ pnpm code-check  (with the same temporary probe rule)
+exit=218
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite/.worktrees/a2-depcruise-config
+> pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm test
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/a2-depcruise-config
+> prettier --check .
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/a2-depcruise-config
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:deps /home/mothew/Projects/nanite/.worktrees/a2-depcruise-config
+> depcruise apps packages services
+x 218 dependency violations (218 errors, 0 warnings). 198 modules, 475 dependencies cruised.
+ ELIFECYCLE  Command failed with exit code 218.
+ ELIFECYCLE  Command failed with exit code 218.

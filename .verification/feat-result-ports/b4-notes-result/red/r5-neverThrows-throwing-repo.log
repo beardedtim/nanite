@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/neverThrows.test.ts (9 tests | 1 failed) 9ms
+   ❯ loadNotes on a repository that throws (1)
+     × reports the unexpected failure last and returns its fallback 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/neverThrows.test.ts > loadNotes on a repository that throws > reports the unexpected failure last and returns its fallback
+AssertionError: expected { type: 'notesFailed', …(1) } to strictly equal { type: 'notesFailed', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Something went wrong with your notes.",
++   "message": "Could not load your notes.",
+    "type": "notesFailed",
+  }
+
+ ❯ notes/neverThrows.test.ts:85:27
+     83|     const { events, result } = await drain<NotesEvent, unknown>(start(…
+     84|
+     85|     expect(events.at(-1)).toStrictEqual({
+       |                           ^
+     86|       type: "notesFailed",
+     87|       message: unexpectedNotesFailure,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  12:50:13
+   Duration  132ms (import 55%, transform 28%, tests 13%, worker 3%)
+

@@ -71,9 +71,9 @@ export function useNotesState(adapters: NotesAdapters): NotesStore {
 
   /** Runs one use-case to its end. Call only from inside the queue. */
   const runNow = useCallback(
-    <Result>(
-      start: () => AsyncGenerator<NotesEvent, Result>,
-    ): Promise<Result> => drain(start(), dispatch),
+    <Returned>(
+      start: () => AsyncGenerator<NotesEvent, Returned>,
+    ): Promise<Returned> => drain(start(), dispatch),
     [],
   );
 
@@ -89,10 +89,10 @@ export function useNotesState(adapters: NotesAdapters): NotesStore {
   }, [ports, runNow]);
 
   const write = useCallback(
-    <Result>(
-      start: () => AsyncGenerator<NotesEvent, Result>,
-      fallback: Result,
-    ): Promise<Result> =>
+    <Returned>(
+      start: () => AsyncGenerator<NotesEvent, Returned>,
+      fallback: Returned,
+    ): Promise<Returned> =>
       enqueue(async () => {
         if (!(loaded.current || (await loadNow()))) {
           return fallback;

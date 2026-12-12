@@ -5,21 +5,37 @@ import type { Message, PartKind } from "./conversation";
  * Assistant has accepted the request; send it once, before any other chunk.
  * It is optional: the Reply starts on whichever chunk comes first. A Part
  * opens with `partStarted`, fills with deltas and closes with `partFinished`;
- * the Reply ends with `finished`. A stream that ends without `finished` was
- * cut off.
+ * the Reply ends with `finished`. An expected failure is a final `failed`
+ * item, with nothing after it. A stream that ends without `finished` or
+ * `failed` was cut off.
  */
 export type ReplyChunk =
   | { readonly type: "started" }
   | { readonly type: "partStarted"; readonly kind: PartKind }
   | { readonly type: "textDelta"; readonly text: string }
   | { readonly type: "partFinished" }
-  | { readonly type: "finished" };
+  | { readonly type: "finished" }
+  | { readonly type: "failed"; readonly error: AssistantError };
+
+/**
+ * Why the Assistant could not reply. `unavailable`: the Assistant could not
+ * be reached, or broke off. `detail` is for logs, never for the User.
+ */
+export interface AssistantError {
+  readonly kind: "unavailable";
+  readonly detail: string;
+}
 
 /**
  * The Assistant service. Provider-neutral: it knows nothing of Conversations,
  * IDs or events. `messages` is the whole Conversation, ending with the User's
- * new Message. It should end the stream promptly when `signal` aborts; a
- * failure is a thrown error or a rejected iteration.
+ * new Message.
+ *
+ * An expected failure (the Assistant is down, the connection drops) is a
+ * final `failed` chunk; the stream never rejects for one. When `signal`
+ * aborts, the stream should end promptly by returning, with no `failed`
+ * chunk and no rejection: a Stop is not a failure. A stream that throws or
+ * rejects is a bug.
  */
 export interface AssistantApi {
   readonly reply: (

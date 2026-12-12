@@ -16,7 +16,6 @@ function recordingSignal() {
     get reason() {
       return controller.signal.reason as unknown;
     },
-    throwIfAborted: () => controller.signal.throwIfAborted(),
     addEventListener: (
       type: string,
       listener: () => void,
@@ -55,6 +54,9 @@ function watch(next: Promise<IteratorResult<ReplyChunk>>) {
 }
 
 const anHour = 3_600_000;
+
+/** What `next()` gives once the stream has ended. */
+const ended = { done: true, value: undefined };
 const pause = 100;
 
 describe("createScriptedAssistant timing", () => {
@@ -112,10 +114,10 @@ describe("createScriptedAssistant timing", () => {
     expect(hanging.settled).toBe(false);
     controller.abort();
 
-    await expect(next).rejects.toBe(controller.signal.reason);
+    await expect(next).resolves.toStrictEqual(ended);
   });
 
-  it("ends a wait at once when the signal aborts, leaving nothing behind", async () => {
+  it("ends the stream during a wait at once when the signal aborts, leaving nothing behind", async () => {
     const { controller, signal, attached } = recordingSignal();
     const reply = start([{ wait: anHour }, { say: "Late" }], signal);
 
@@ -123,12 +125,12 @@ describe("createScriptedAssistant timing", () => {
     await vi.advanceTimersByTimeAsync(10);
     controller.abort();
 
-    await expect(next).rejects.toBe(controller.signal.reason);
+    await expect(next).resolves.toStrictEqual(ended);
     expect(vi.getTimerCount()).toBe(0);
     expect(attached.size).toBe(0);
   });
 
-  it("never finishes a hang until the signal aborts", async () => {
+  it("never finishes a hang until the signal aborts, then ends the stream", async () => {
     const { controller, signal, attached } = recordingSignal();
     const reply = start([{ say: "Thinking" }, { hang: true }], signal);
     await reply.next();
@@ -141,7 +143,7 @@ describe("createScriptedAssistant timing", () => {
     expect(hanging.settled).toBe(false);
     controller.abort();
 
-    await expect(next).rejects.toBe(controller.signal.reason);
+    await expect(next).resolves.toStrictEqual(ended);
     expect(vi.getTimerCount()).toBe(0);
     expect(attached.size).toBe(0);
   });
@@ -157,7 +159,7 @@ describe("createScriptedAssistant timing", () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(pending.settled).toBe(true);
-    await expect(next).rejects.toBe(controller.signal.reason);
+    await expect(next).resolves.toStrictEqual(ended);
     expect(attached.size).toBe(0);
   });
 
@@ -175,7 +177,7 @@ describe("createScriptedAssistant timing", () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(pending.settled).toBe(true);
-    await expect(next).rejects.toBe(controller.signal.reason);
+    await expect(next).resolves.toStrictEqual(ended);
     expect(vi.getTimerCount()).toBe(0);
     expect(attached.size).toBe(0);
   });

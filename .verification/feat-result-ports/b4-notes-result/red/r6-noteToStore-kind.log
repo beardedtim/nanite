@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |browser (chromium)| storage/localStorageNotesRepository.test.ts (33 tests | 2 failed) 222ms
+   ❯ localStorage (NotesRepository) (12)
+     × refuses to save a note without an ID and keeps what was stored 150ms
+     × refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 55ms
+ ❯ |browser (chromium)| memory/inMemoryNotesRepository.test.ts (14 tests | 2 failed) 221ms
+   ❯ in-memory (NotesRepository) (12)
+     × refuses to save a note without an ID and keeps what was stored 158ms
+     × refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 53ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note without an ID and keeps what was stored
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note without an ID and keeps what was stored
+AssertionError: expected { ok: false, error: { …(2) } } to match object { ok: false, error: { …(2) } }
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/inMemoryNotesRepository.test.ts/browser--chromium--in-memory--NotesRepository----refuses-to-save-a-note-without-an-ID-and-keeps-what-was-stored.png
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--localStorage--NotesRepository----refuses-to-save-a-note-without-an-ID-and-keeps-what-was-stored.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "error": {[22m
+[32m-     "kind": "rejected",[39m
+[31m+     "kind": "unreadable",[39m
+[2m      "reason": "✖ Too small: expected string to have >=1 characters[22m
+[2m    → at id",[22m
+[2m    },[22m
+[2m    "ok": false,[22m
+[2m  }[22m
+
+ ❯ shared/notesRepositorySuite.ts:121:50
+    119|         await okValue(repository.save(kept));
+    120|
+    121|         await expect(repository.save(aNote(bad))).resolves.toMatchObje…
+       |                                                  ^
+    122|           ok: false,
+    123|           error: { kind: "rejected", reason: expect.any(String) },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored
+AssertionError: expected { ok: false, error: { …(2) } } to match object { ok: false, error: { …(2) } }
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/inMemoryNotesRepository.test.ts/browser--chromium--in-memory--NotesRepository----refuses-to-save-a-note-with-a-timestamp-that-is-not-ISO-8601-and-keeps-what-was-stored.png
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--localStorage--NotesRepository----refuses-to-save-a-note-with-a-timestamp-that-is-not-ISO-8601-and-keeps-what-was-stored.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "error": {[22m
+[32m-     "kind": "rejected",[39m
+[31m+     "kind": "unreadable",[39m
+[2m      "reason": "✖ Invalid ISO datetime[22m
+[2m    → at updatedAt",[22m
+[2m    },[22m
+[2m    "ok": false,[22m
+[2m  }[22m
+
+ ❯ shared/notesRepositorySuite.ts:121:50
+    119|         await okValue(repository.save(kept));
+    120|
+    121|         await expect(repository.save(aNote(bad))).resolves.toMatchObje…
+       |                                                  ^
+    122|           ok: false,
+    123|           error: { kind: "rejected", reason: expect.any(String) },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 43 passed (47)
+   Start at  12:50:26
+   Duration  705ms (worker 49%, tests 40%, import 10%)
+

@@ -1,0 +1,8 @@
+reply: Assistant article = "AssistantHello from b6"
+stop: Reply text when Stop is clicked = "Assistantword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16▍"
+stop: Reply text after Stop = "Assistantword1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16 word17Stopped"
+stop: shows Stopped = true
+stop: has the last word = false
+stop: any alert in the Conversation = 0
+done
+exit=0

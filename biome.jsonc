@@ -174,301 +174,9 @@
         },
       },
     },
-    // noRestrictedImports: a later override replaces an earlier one's options
-    // instead of merging them, so each override below repeats the restrictions
-    // that apply to its files.
-    {
-      // Every package exposes one entry point; deep imports into it are banned.
-      // The editor and Markdown libraries stay inside wrapper components in
-      // components. The OIDC client stays inside adapters, whose own override
-      // below leaves that ban out.
-      "includes": ["apps/**", "packages/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "hono",
-                      "hono/**",
-                      "@hono/**",
-                      "postgres",
-                      "postgres/**",
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
-                    "message": "The OIDC client belongs to @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
-                  },
-                  {
-                    "group": [
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      // Components wrap TipTap and react-markdown, so those bans do not apply
-      // here. They are domain-agnostic, so not even types come from use-cases.
-      "includes": ["packages/components/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "wouter": "Routing belongs to apps. Take navigation callbacks as props.",
-                  "@nanite/use-cases": "Components are domain-agnostic. Take plain props instead of domain types.",
-                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "hono",
-                      "hono/**",
-                      "@hono/**",
-                      "postgres",
-                      "postgres/**",
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
-                    "message": "The OIDC client belongs to @nanite/adapters.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      // Navigation reaches widgets and features only through their contracts.
-      "includes": ["packages/widgets/**", "packages/features/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "wouter": "Routing belongs to apps. Take navigate(to) through your contract.",
-                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "hono",
-                      "hono/**",
-                      "@hono/**",
-                      "postgres",
-                      "postgres/**",
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
-                    "message": "The OIDC client belongs to @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
-                  },
-                  {
-                    "group": [
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      // The domain knows nothing about React, the UI libraries or the OIDC
-      // client.
-      "includes": ["packages/use-cases/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "wouter": "Routing belongs to apps.",
-                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "hono",
-                      "hono/**",
-                      "@hono/**",
-                      "postgres",
-                      "postgres/**",
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["oidc-client-ts", "oidc-client-ts/**"],
-                    "message": "The OIDC client belongs to @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
-                  },
-                  {
-                    "group": [
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
-                  },
-                  {
-                    "group": [
-                      "react",
-                      "react/**",
-                      "react-dom",
-                      "react-dom/**",
-                      "@chakra-ui/**",
-                      "@emotion/**",
-                    ],
-                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      // Adapters know nothing about React or the UI libraries. They are the one
-      // layer that may use the OIDC client, so this override, which replaces
-      // the apps/** + packages/** one for their files, leaves its ban out.
-      "includes": ["packages/adapters/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "wouter": "Routing belongs to apps.",
-                  "@nanite/service-api": "Nothing imports a service at runtime. Reach it over HTTP through an adapter in @nanite/adapters.",
-                },
-                "patterns": [
-                  {
-                    "group": [
-                      "hono",
-                      "hono/**",
-                      "@hono/**",
-                      "postgres",
-                      "postgres/**",
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Serving HTTP and talking to Postgres belong to services. Reach a service through an adapter in @nanite/adapters.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
-                  },
-                  {
-                    "group": [
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
-                  },
-                  {
-                    "group": [
-                      "react",
-                      "react/**",
-                      "react-dom",
-                      "react-dom/**",
-                      "@chakra-ui/**",
-                      "@emotion/**",
-                    ],
-                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
     {
       // The client adapters' contract tests run the API in-process against a
-      // real database, so they may import the service, postgres and
-      // Testcontainers, and use Node modules. The other adapter restrictions
-      // still apply.
+      // real database, so they use Node modules.
       "includes": [
         "packages/adapters/**/*.contract.test.ts",
         "packages/adapters/http/test/**",
@@ -478,57 +186,25 @@
           "correctness": {
             "noNodejsModules": "off",
           },
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "wouter": "Routing belongs to apps.",
-                },
-                "patterns": [
-                  {
-                    "group": ["hono", "hono/**", "@hono/**"],
-                    "message": "Serving HTTP belongs to services. A contract test reaches the API through createApi from @nanite/service-api.",
-                  },
-                  {
-                    "group": ["@nanite/*/**"],
-                    "message": "Import from the package entry (@nanite/<layer>), not a path inside it.",
-                  },
-                  {
-                    "group": ["@tiptap/**"],
-                    "message": "TipTap stays inside @nanite/components. Use its editor component instead.",
-                  },
-                  {
-                    "group": [
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "The Markdown renderer stays inside @nanite/components. Use its Markdown component instead.",
-                  },
-                  {
-                    "group": [
-                      "react",
-                      "react/**",
-                      "react-dom",
-                      "react-dom/**",
-                      "@chakra-ui/**",
-                      "@emotion/**",
-                    ],
-                    "message": "use-cases and adapters are UI-free. React and UI libraries belong to components and above.",
-                  },
-                ],
-              },
-            },
-          },
         },
       },
     },
     {
-      // ARCHITECTURE.md: a service is standalone. It imports no @nanite/*
-      // package and no UI library; hono, @hono/* and postgres are its own. It is
-      // Node server code, so Node modules and process are allowed.
+      // ARCHITECTURE.md: an adapter returns an err for an expected failure and
+      // throws only for a bug. Tests and their support code may throw.
+      "includes": [
+        "packages/adapters/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!packages/adapters/http/test/**",
+        "!packages/adapters/oidc/testManager.ts",
+        "!packages/adapters/shared/notesRepositorySuite.ts",
+      ],
+      "plugins": ["./.biome/no-adapter-throw.grit"],
+    },
+    {
+      // A service is Node server code, so Node modules, process and its
+      // environment are allowed.
       "includes": ["services/**"],
       "linter": {
         "rules": {
@@ -538,95 +214,9 @@
           },
           "style": {
             "noProcessEnv": "off",
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@nanite/*", "@nanite/*/**"],
-                    "message": "a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.",
-                  },
-                  {
-                    "group": [
-                      "react",
-                      "react/**",
-                      "react-dom",
-                      "react-dom/**",
-                      "@chakra-ui/**",
-                      "@emotion/**",
-                      "wouter",
-                      "wouter/**",
-                      "@tiptap/**",
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "a service is standalone and has no UI. React and UI libraries belong to components and above.",
-                  },
-                  {
-                    "group": [
-                      "testcontainers",
-                      "testcontainers/**",
-                      "@testcontainers/**",
-                    ],
-                    "message": "Testcontainers is for a service's slow tests, under test/.",
-                  },
-                ],
-              },
-            },
           },
         },
       },
-    },
-    {
-      // The service's slow tests start their database with Testcontainers. The
-      // other service restrictions still apply.
-      "includes": ["services/api/test/**", "services/api/vitest.config.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@nanite/*", "@nanite/*/**"],
-                    "message": "a service is standalone: it imports no @nanite/* package, not even lib. Copy what it needs.",
-                  },
-                  {
-                    "group": [
-                      "react",
-                      "react/**",
-                      "react-dom",
-                      "react-dom/**",
-                      "@chakra-ui/**",
-                      "@emotion/**",
-                      "wouter",
-                      "wouter/**",
-                      "@tiptap/**",
-                      "react-markdown",
-                      "react-markdown/**",
-                      "remark-gfm",
-                      "remark-gfm/**",
-                    ],
-                    "message": "a service is standalone and has no UI. React and UI libraries belong to components and above.",
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    },
-    {
-      // ARCHITECTURE.md: these layers may only import types from use-cases.
-      "includes": [
-        "packages/widgets/**",
-        "packages/features/**",
-        "packages/adapters/**",
-      ],
-      "plugins": ["./.biome/use-cases-type-only.grit"],
     },
     {
       // Tooling config runs in Node and must default-export its config.
@@ -636,6 +226,7 @@
         "**/*.config.mts",
         "**/*.config.js",
         "**/*.config.mjs",
+        ".dependency-cruiser.mjs",
         ".biome/**/*.mjs",
       ],
       "linter": {

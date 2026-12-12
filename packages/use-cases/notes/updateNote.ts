@@ -10,6 +10,8 @@ const updateNoteInputSchema = noteSchema
   .pick({ id: true, title: true, body: true })
   .readonly();
 
+const couldNotSave = "Could not save the note.";
+
 async function* updating(
   input: UpdateNoteInput,
   ports: { readonly notes: NotesRepository; readonly clock: Clock },
@@ -24,25 +26,33 @@ async function* updating(
   }
   const { id, title, body } = parsed.data;
 
-  let note: Note;
-  try {
-    const existing = await ports.notes.get(id);
-    if (existing === undefined) {
-      yield {
-        type: "notesFailed",
-        message: "Could not save the note because it no longer exists.",
-      };
-      return undefined;
-    }
-    if (existing.title === title && existing.body === body) {
-      yield { type: "noteUpdated", note: existing };
-      return existing;
-    }
-    yield { type: "notesSaving" };
-    note = { ...existing, title, body, updatedAt: ports.clock.now() };
-    await ports.notes.save(note);
-  } catch {
-    yield { type: "notesFailed", message: "Could not save the note." };
+  const found = await ports.notes.get(id);
+  if (!found.ok) {
+    yield { type: "notesFailed", message: couldNotSave };
+    return undefined;
+  }
+  const existing = found.value;
+  if (existing === undefined) {
+    yield {
+      type: "notesFailed",
+      message: "Could not save the note because it no longer exists.",
+    };
+    return undefined;
+  }
+  if (existing.title === title && existing.body === body) {
+    yield { type: "noteUpdated", note: existing };
+    return existing;
+  }
+  yield { type: "notesSaving" };
+  const note: Note = {
+    ...existing,
+    title,
+    body,
+    updatedAt: ports.clock.now(),
+  };
+  const saved = await ports.notes.save(note);
+  if (!saved.ok) {
+    yield { type: "notesFailed", message: couldNotSave };
     return undefined;
   }
   yield { type: "noteUpdated", note };
@@ -57,8 +67,9 @@ export type UpdateNoteInput = z.infer<typeof updateNoteInputSchema>;
  * leaving a note does not move it up the list; it still yields `noteUpdated`
  * so `status` settles. Returns `undefined` if the input is invalid, the note
  * does not exist, or a port fails. Never throws: every failure is reported as
- * `notesFailed`. Run one notes use-case at a time and do not cancel it
- * mid-flight (see `NotesEvent`).
+ * `notesFailed`, and a clock that throws is a bug, reported as
+ * `unexpectedNotesFailure`. Run one notes use-case at a time and do not
+ * cancel it mid-flight (see `NotesEvent`).
  */
 export async function* updateNote(
   input: UpdateNoteInput,

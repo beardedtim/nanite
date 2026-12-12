@@ -48,6 +48,24 @@ Each layer is tested at its own boundary, and faked only at the seam it is built
 Why: the contract and port seams are part of the architecture, so they change only when behaviour
 changes. Faking anything between them couples the test to how the layers are composed today.
 
+## Failures at a port
+
+A port returns its expected failures as values (see
+[Ports and failures](ARCHITECTURE.md#ports-and-failures)), so tests treat them as values too.
+
+- A fake port fails by returning an `err` of the port's error type. It does not throw or reject.
+- The shared port suites check each failure as the `err` an adapter returns, with its `kind`, not
+  with `rejects.toThrow(...)`.
+- Each use-case that calls a port is tested against a fake of that port that **throws**, standing
+  in for a bug. It proves the safety net: the use-case still reports a failure and returns, and
+  nothing escapes it. The tests need not sit in a file called `neverThrows`: chat's are the
+  throwing clock and IDs in `prepareMessage.test.ts` and the throwing-Assistant cases in
+  `sendMessageFailure.test.ts`.
+
+Why: what reaches the caller is the `Result`, so that is what the test asserts on. Without the
+throwing fakes, nothing would show that a bug still ends as a failure event rather than an uncaught
+error.
+
 ## Services and contract tests
 
 A service is tested at its HTTP seam, against a real database. Tests send requests to the app that

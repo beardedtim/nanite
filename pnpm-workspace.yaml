@@ -5,6 +5,15 @@ packages:
   - packages/*
   - services/*
 
+packageExtensions:
+  # dependency-cruiser needs the TypeScript compiler API, which 7.0.x lacks
+  # (>=7.1 has it again). This gives it its own copy; the repo stays on the
+  # catalog's typescript. pnpm takes no catalog: here, so the version is
+  # pinned here. Drop this when the catalog moves to 7.1+.
+  dependency-cruiser:
+    dependencies:
+      typescript: 6.0.3
+
 catalog:
   # Tooling
   "@biomejs/biome": 2.6.10
@@ -12,6 +21,8 @@ catalog:
   vite: 8.4.2
   vitest: 5.1.2
   "@vitejs/plugin-react": 6.3.1
+  # Checks imports between packages: .dependency-cruiser.mjs
+  dependency-cruiser: 18.9.1
 
   # Formatting
   prettier: 3.10.2

@@ -1,0 +1,38 @@
+
+> @nanite/adapters@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+> vitest run --project contract
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |contract| http/httpNotesRepository.contract.test.ts (21 tests | 1 failed) 1847ms
+   ❯ httpNotesRepository (3)
+     × reports a request that cannot be sent as unavailable 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository > reports a request that cannot be sent as unavailable
+AssertionError: promise rejected "TypeError: fetch failed" instead of resolving
+ ❯ http/httpNotesRepository.contract.test.ts:189:31
+    187|     });
+    188|
+    189|     await expect(notes.list()).resolves.toStrictEqual(
+       |                               ^
+    190|       err({
+    191|         kind: "unavailable",
+
+Caused by: TypeError: fetch failed
+ ❯ fetch http/httpNotesRepository.contract.test.ts:186:35
+ ❯ request http/httpNotesRepository.ts:115:15
+ ❯ Object.list http/httpNotesRepository.ts:134:26
+ ❯ http/httpNotesRepository.contract.test.ts:189:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  12:50:59
+   Duration  5.57s (tests 95%, import 3%, transform 2%)
+
+ ELIFECYCLE  Command failed with exit code 1.

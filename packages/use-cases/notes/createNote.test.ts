@@ -8,6 +8,7 @@ import {
   sequentialIds,
 } from "../system/testPorts";
 import { createNote } from "./createNote";
+import { unexpectedNotesFailure } from "./reportingFailures";
 import { fakeNotesRepository } from "./testPorts";
 
 const emptyNote = {
@@ -80,6 +81,7 @@ describe("createNote", () => {
     expect(result).toBeUndefined();
   });
 
+  // A clock or ID source that throws is a bug: it reaches the safety net.
   it("reports a failure and stores nothing when the clock fails", async () => {
     const { repository, saved } = fakeNotesRepository();
 
@@ -92,7 +94,7 @@ describe("createNote", () => {
 
     expect(events).toStrictEqual([
       { type: "notesSaving" },
-      { type: "notesFailed", message: "Could not create the note." },
+      { type: "notesFailed", message: unexpectedNotesFailure },
     ]);
     expect(result).toBeUndefined();
     expect(saved).toStrictEqual([]);
@@ -110,7 +112,7 @@ describe("createNote", () => {
 
     expect(events).toStrictEqual([
       { type: "notesSaving" },
-      { type: "notesFailed", message: "Could not create the note." },
+      { type: "notesFailed", message: unexpectedNotesFailure },
     ]);
     expect(result).toBeUndefined();
     expect(saved).toStrictEqual([]);

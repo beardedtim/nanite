@@ -1,0 +1,55 @@
+
+## 1. a fail step after some text
+  chunk: {"type":"started"}
+  chunk: {"type":"partStarted","kind":"text"}
+  chunk: {"type":"textDelta","text":"Let "}
+  chunk: {"type":"textDelta","text":"me"}
+  chunk: {"type":"failed","error":{"kind":"unavailable","detail":"socket closed"}}
+  ENDED: stream returned without rejecting (after 1 ms)
+
+## 2. abort mid-stream, after the second delta
+  chunk: {"type":"started"}
+  chunk: {"type":"partStarted","kind":"text"}
+  chunk: {"type":"textDelta","text":"one "}
+  chunk: {"type":"textDelta","text":"two "}
+  -- abort
+  ENDED: stream returned without rejecting (after 0 ms)
+
+## 3. abort during a hang, after it said something
+  chunk: {"type":"started"}
+  chunk: {"type":"partStarted","kind":"text"}
+  chunk: {"type":"textDelta","text":"Thinking"}
+  -- abort after 200 ms
+  ENDED: stream returned without rejecting (after 201 ms)
+
+## 4. abort during a long wait, before the Reply started
+  -- abort after 200 ms
+  ENDED: stream returned without rejecting (after 201 ms)
+
+## 5. an invalid script (a bug in the caller) still rejects
+  REJECTED: Error: The Assistant's script is invalid:
+✖ Too small: expected number to be >0
+  → at [1].chunkSize
+    at parseSteps (file:///home/mothew/Projects/nanite/packages/adapters/memory/scriptedAssistant.ts:102:11)
+    at playScript (file:///home/mothew/Projects/nanite/packages/adapters/memory/scriptedAssistant.ts:170:22)
+    at playScript.next (<anonymous>)
+    at play (file:///home/mothew/Projects/nanite/packages/adapters/memory/scriptedAssistant.ts:196:20)
+    at play.next (<anonymous>)
+    at run (file:///home/mothew/Projects/nanite/.verification/feat-result-ports/b6-assistant-result/drive-scripted-assistant.mts:40:22)
+    at file:///home/mothew/Projects/nanite/.verification/feat-result-ports/b6-assistant-result/drive-scripted-assistant.mts:84:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  [cause]: [ZodError: [
+    {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 0,
+      "inclusive": false,
+      "path": [
+        1,
+        "chunkSize"
+      ],
+      "message": "Too small: expected number to be >0"
+    }
+  ]]
+}
+exit=0

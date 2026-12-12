@@ -35,12 +35,11 @@ export {
   userMessageSchema,
 } from "./chat/conversation";
 export type { ChatEvent } from "./chat/events";
-export type { AssistantApi, ReplyChunk } from "./chat/ports";
+export type { AssistantApi, AssistantError, ReplyChunk } from "./chat/ports";
 export type {
   PreparedMessage,
   PrepareMessageInput,
   PrepareMessagePorts,
-  PrepareMessageResult,
   SendRefusal,
 } from "./chat/prepareMessage";
 export { prepareMessage } from "./chat/prepareMessage";
@@ -52,7 +51,7 @@ export {
 } from "./chat/sendMessage";
 export { completeSignIn } from "./identity/completeSignIn";
 export type { IdentityEvent } from "./identity/events";
-export type { Identity, IdentityPorts } from "./identity/ports";
+export type { Identity, IdentityError, IdentityPorts } from "./identity/ports";
 export { unexpectedSessionFailure } from "./identity/reportingSessionFailures";
 export { restoreSession } from "./identity/restoreSession";
 export { homePath, safeReturnTo } from "./identity/safeReturnTo";
@@ -77,7 +76,7 @@ export {
 } from "./notes/note";
 export type { NotesState, NotesStatus } from "./notes/notesReducer";
 export { initialNotesState, notesReducer } from "./notes/notesReducer";
-export type { NotesRepository } from "./notes/ports";
+export type { NotesRepository, NotesStorageError } from "./notes/ports";
 export type { UpdateNoteInput } from "./notes/updateNote";
 export { updateNote } from "./notes/updateNote";
 export type { Clock, IdGenerator } from "./system/ports";

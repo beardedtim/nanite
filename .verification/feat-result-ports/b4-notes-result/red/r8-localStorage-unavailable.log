@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/adapters
+
+ ❯ |browser (chromium)| storage/localStorageNotesRepository.test.ts (33 tests | 1 failed) 147ms
+   ❯ createLocalStorageNotesRepository (21)
+     × reports every call as unavailable when storage is blocked 131ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > reports every call as unavailable when storage is blocked
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/localStorageNotesRepository.test.ts/browser--chromium--createLocalStorageNotesRepository---reports-every-call-as-unavailable-when-storage-is-blocked.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "error": {[22m
+[2m      "detail": "SecurityError: The operation is insecure.",[22m
+[32m-     "kind": "unavailable",[39m
+[31m+     "kind": "unreadable",[39m
+[2m    },[22m
+[2m    "ok": false,[22m
+[2m  }[22m
+
+ ❯ storage/localStorageNotesRepository.test.ts:154:36
+    152|     };
+    153|
+    154|     await expect(repository.list()).resolves.toStrictEqual(unavailable…
+       |                                    ^
+    155|     await expect(repository.get("a")).resolves.toStrictEqual(unavailab…
+    156|     await expect(repository.save(aNote())).resolves.toStrictEqual(unav…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  12:50:29
+   Duration  790ms (worker 69%, tests 24%, import 7%)
+

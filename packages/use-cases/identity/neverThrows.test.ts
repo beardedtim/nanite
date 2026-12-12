@@ -29,42 +29,52 @@ const everyMethod = [
   "endSession",
 ] as const;
 
-type Case = readonly [
-  name: string,
-  start: (identity: Identity) => AsyncGenerator<IdentityEvent, unknown>,
-  fallback: unknown,
-  lastWhenPortsFail: IdentityEvent,
-];
+interface Case {
+  readonly name: string;
+  readonly start: (
+    identity: Identity,
+  ) => AsyncGenerator<IdentityEvent, unknown>;
+  readonly fallback: unknown;
+  readonly whenFail: readonly IdentityEvent[];
+  readonly whenThrow: readonly IdentityEvent[];
+}
+
+const signedOut: IdentityEvent = { type: "signedOut" };
 
 const cases: readonly Case[] = [
-  [
-    "restoreSession",
-    (identity: Identity) => restoreSession({ identity }),
-    undefined,
-    failed,
-  ],
-  [
-    "signIn",
-    (identity: Identity) => signIn({ returnTo: "/notes" }, { identity }),
-    undefined,
-    failed,
-  ],
-  [
-    "completeSignIn",
-    (identity: Identity) => completeSignIn({ identity }),
-    "/",
-    failed,
-  ],
-  [
-    "signOut",
-    (identity: Identity) => signOut({ identity }),
-    false,
+  {
+    name: "restoreSession",
+    start: (identity) => restoreSession({ identity }),
+    fallback: undefined,
+    whenFail: [failed],
+    whenThrow: [failed],
+  },
+  {
+    name: "signIn",
+    start: (identity) => signIn({ returnTo: "/notes" }, { identity }),
+    fallback: undefined,
+    whenFail: [{ type: "signInStarted" }, failed],
+    whenThrow: [{ type: "signInStarted" }, failed],
+  },
+  {
+    name: "completeSignIn",
+    start: (identity) => completeSignIn({ identity }),
+    fallback: "/",
+    whenFail: [{ type: "signInCompleting" }, failed],
+    whenThrow: [{ type: "signInCompleting" }, failed],
+  },
+  {
+    name: "signOut",
+    start: (identity) => signOut({ identity }),
+    fallback: false,
     // `endSession` failing is expected: the User is still signed out.
-    { type: "signOutIncomplete" } satisfies IdentityEvent,
-  ],
+    whenFail: [signedOut, { type: "signOutIncomplete" }],
+    // A bug in `endSession` still leaves the User signed out in the app.
+    whenThrow: [signedOut, failed],
+  },
 ];
 
-describe.each(cases)("%s", (_name, start, fallback, lastWhenPortsFail) => {
+describe.each(cases)("$name", ({ start, fallback, whenFail, whenThrow }) => {
   it("reports a failure instead of throwing when the caller throws after its first event", async () => {
     const generator = start(workingIdentity());
     await generator.next();
@@ -89,19 +99,21 @@ describe.each(cases)("%s", (_name, start, fallback, lastWhenPortsFail) => {
     });
   });
 
-  it("ends with a failure event, not a throw, when every port rejects", async () => {
+  // Under D4 an `err` and a throw end in the same events, so this cannot tell
+  // a use-case that handles the `err` from one that throws on it.
+  it("ends with its failure events when every port returns an error", async () => {
     const { identity } = fakeIdentity({ failing: everyMethod });
 
     const { events, result } = await drain(start(identity));
 
-    expect(events.at(-1)).toStrictEqual(lastWhenPortsFail);
+    expect(events).toStrictEqual(whenFail);
     expect(result).toStrictEqual(fallback);
   });
 
   it("ends with a failure event, not a throw, when every port throws", async () => {
     const { events, result } = await drain(start(throwingIdentity));
 
-    expect(events.at(-1)).toStrictEqual(lastWhenPortsFail);
+    expect(events).toStrictEqual(whenThrow);
     expect(result).toStrictEqual(fallback);
   });
 });

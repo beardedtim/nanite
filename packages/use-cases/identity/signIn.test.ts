@@ -1,3 +1,4 @@
+import { ok } from "@nanite/lib";
 import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
 import type { Identity } from "./ports";
@@ -27,8 +28,10 @@ describe("signIn", () => {
     const leftPage: Identity = {
       ...fakeIdentity().identity,
       redirectToSignIn: () =>
-        new Promise<void>((resolve) => {
-          comeBack = resolve;
+        new Promise((resolve) => {
+          comeBack = () => {
+            resolve(ok());
+          };
         }),
     };
     const generator = signIn({ returnTo: "/notes" }, { identity: leftPage });

@@ -1,4 +1,5 @@
-import type { Note } from "@nanite/use-cases";
+import { err, ok, type Result } from "@nanite/lib";
+import type { Note, NotesStorageError } from "@nanite/use-cases";
 import { z } from "zod";
 
 /**
@@ -18,17 +19,18 @@ export const storedNoteSchema = z.looseObject({
   updatedAt: z.iso.datetime(),
 }) satisfies z.ZodType<Note>;
 
+/** Why a note cannot be stored. */
+export type NoteRejected = Extract<NotesStorageError, { kind: "rejected" }>;
+
 /**
  * Checks a note before it is stored, so a bad note is refused at `save`
- * instead of breaking every later read. Returns a copy.
+ * instead of breaking every later read. Returns a copy, or `rejected` with
+ * zod's account of what is wrong as the `reason`.
  */
-export function noteToStore(note: Note): Note {
+export function noteToStore(note: Note): Result<Note, NoteRejected> {
   const parsed = storedNoteSchema.safeParse(note);
   if (!parsed.success) {
-    throw new Error(
-      `Note "${note.id}" cannot be saved:\n${z.prettifyError(parsed.error)}`,
-      { cause: parsed.error },
-    );
+    return err({ kind: "rejected", reason: z.prettifyError(parsed.error) });
   }
-  return parsed.data;
+  return ok(parsed.data);
 }

@@ -1,6 +1,9 @@
 import type { IdentityEvent } from "./events";
 import type { IdentityPorts } from "./ports";
-import { reportingSessionFailures } from "./reportingSessionFailures";
+import {
+  reportingSessionFailures,
+  unexpectedSessionFailure,
+} from "./reportingSessionFailures";
 import { safeReturnTo } from "./safeReturnTo";
 
 async function* signingIn(
@@ -9,8 +12,13 @@ async function* signingIn(
 ): AsyncGenerator<IdentityEvent, undefined> {
   // Reported before the redirect: the page may leave before it settles.
   yield { type: "signInStarted" };
-  // A redirect that fails is reported by `reportingSessionFailures`.
-  await ports.identity.redirectToSignIn(safeReturnTo(input.returnTo));
+  const redirect = await ports.identity.redirectToSignIn(
+    safeReturnTo(input.returnTo),
+  );
+  if (!redirect.ok) {
+    yield { type: "sessionFailed", message: unexpectedSessionFailure };
+    return undefined;
+  }
   // It settled, so the page came back without signing in.
   yield { type: "signInAbandoned" };
   return undefined;

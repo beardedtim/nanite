@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/loadNotes.test.ts (3 tests | 1 failed) 10ms
+   ❯ loadNotes (3)
+     × reports a failure instead of throwing when storage fails 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/loadNotes.test.ts > loadNotes > reports a failure instead of throwing when storage fails
+AssertionError: expected [ { type: 'notesLoading' }, …(1) ] to strictly equal [ { type: 'notesLoading' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "notesLoading",
+    },
+    {
+-     "message": "Could not load your notes.",
+-     "type": "notesFailed",
++     "notes": undefined,
++     "type": "notesLoaded",
+    },
+  ]
+
+ ❯ notes/loadNotes.test.ts:42:20
+     40|     );
+     41|
+     42|     expect(events).toStrictEqual([
+       |                    ^
+     43|       { type: "notesLoading" },
+     44|       { type: "notesFailed", message: "Could not load your notes." },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 52 passed (53)
+   Start at  12:50:08
+   Duration  151ms (import 64%, transform 19%, tests 12%, worker 6%)
+

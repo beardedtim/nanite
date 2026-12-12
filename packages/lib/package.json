@@ -1,0 +1,19 @@
+{
+  "name": "@nanite/lib",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "check:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

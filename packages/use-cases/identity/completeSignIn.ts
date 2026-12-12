@@ -1,17 +1,22 @@
 import type { IdentityEvent } from "./events";
 import type { IdentityPorts } from "./ports";
-import { reportingSessionFailures } from "./reportingSessionFailures";
+import {
+  reportingSessionFailures,
+  unexpectedSessionFailure,
+} from "./reportingSessionFailures";
 import { homePath, safeReturnTo } from "./safeReturnTo";
 
 async function* completing(
   ports: IdentityPorts,
 ): AsyncGenerator<IdentityEvent, string> {
   yield { type: "signInCompleting" };
-  // A callback that fails is reported by `reportingSessionFailures`, which
-  // then returns `homePath`.
   const callback = await ports.identity.handleSignInCallback();
-  const returnTo = safeReturnTo(callback.returnTo);
-  yield { type: "signedIn", user: callback.user, returnTo };
+  if (!callback.ok) {
+    yield { type: "sessionFailed", message: unexpectedSessionFailure };
+    return homePath;
+  }
+  const returnTo = safeReturnTo(callback.value.returnTo);
+  yield { type: "signedIn", user: callback.value.user, returnTo };
   return returnTo;
 }
 

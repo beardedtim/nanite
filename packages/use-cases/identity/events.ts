@@ -12,7 +12,8 @@ import type { SignedInUser } from "./user";
  *   the app from its back/forward cache).
  * - `signInCompleting` / `signedIn`: the sign-in callback is being read, then
  *   it succeeded. `returnTo` has already passed `safeReturnTo`.
- * - `signedOut`: the stored session is cleared.
+ * - `signedOut`: the User is signed out of the app. It comes before the
+ *   provider is asked to end its session, which always clears the stored one.
  * - `signOutIncomplete`: follows `signedOut` when the provider could not end
  *   its own session. The User is still signed out of the app.
  */

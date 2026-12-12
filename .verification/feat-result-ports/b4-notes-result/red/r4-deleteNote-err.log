@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/b4-notes-result/packages/use-cases
+
+ ❯ notes/deleteNote.test.ts (4 tests | 1 failed) 8ms
+   ❯ deleteNote (4)
+     × reports a failure instead of throwing when storage fails 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  notes/deleteNote.test.ts > deleteNote > reports a failure instead of throwing when storage fails
+AssertionError: expected [ { type: 'notesSaving' }, …(1) ] to strictly equal [ { type: 'notesSaving' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "type": "notesSaving",
+    },
+    {
+-     "message": "Could not delete the note.",
+-     "type": "notesFailed",
++     "id": "note-1",
++     "type": "noteDeleted",
+    },
+  ]
+
+ ❯ notes/deleteNote.test.ts:41:20
+     39|     );
+     40|
+     41|     expect(events).toStrictEqual([
+       |                    ^
+     42|       { type: "notesSaving" },
+     43|       { type: "notesFailed", message: "Could not delete the note." },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:50:12
+   Duration  131ms (import 57%, transform 27%, tests 12%, worker 4%)
+

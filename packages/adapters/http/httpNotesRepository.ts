@@ -1,4 +1,9 @@
-import type { Note, NotesRepository } from "@nanite/use-cases";
+import { err, ok, type Result } from "@nanite/lib";
+import type {
+  Note,
+  NotesRepository,
+  NotesStorageError,
+} from "@nanite/use-cases";
 import { z } from "zod";
 import { noteToStore, storedNoteSchema } from "../shared/storedNote";
 
@@ -23,14 +28,23 @@ async function errorText(response: Response): Promise<string> {
   return parsed.success ? parsed.data.error : response.statusText;
 }
 
+function describe(cause: unknown): string {
+  return cause instanceof Error
+    ? `${cause.name}: ${cause.message}`
+    : String(cause);
+}
+
+type Outcome<T> = Result<T, NotesStorageError>;
+
 async function unexpected(
   method: string,
   path: string,
   response: Response,
-): Promise<Error> {
-  return new Error(
-    `${method} ${path} failed with ${response.status}: ${await errorText(response)}`,
-  );
+): Promise<Outcome<never>> {
+  return err({
+    kind: "unavailable",
+    detail: `${method} ${path} failed with ${response.status}: ${await errorText(response)}`,
+  });
 }
 
 // What the API sent, checked: adapters own the schemas for what they read.
@@ -38,21 +52,34 @@ async function read<Schema extends z.ZodType>(
   schema: Schema,
   path: string,
   response: Response,
-): Promise<z.output<Schema>> {
+): Promise<Outcome<z.output<Schema>>> {
   const cannotRead = `GET ${path} sent what this app cannot read as notes`;
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (cause) {
+    return err({
+      kind: "unavailable",
+      detail: `GET ${path} could not be read: ${describe(cause)}`,
+    });
+  }
   let body: unknown;
   try {
-    body = await response.json();
-  } catch (cause) {
-    throw new Error(`${cannotRead}: the body is not JSON.`, { cause });
+    body = JSON.parse(text);
+  } catch {
+    return err({
+      kind: "unreadable",
+      detail: `${cannotRead}: the body is not JSON.`,
+    });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    throw new Error(`${cannotRead}:\n${z.prettifyError(parsed.error)}`, {
-      cause: parsed.error,
+    return err({
+      kind: "unreadable",
+      detail: `${cannotRead}:\n${z.prettifyError(parsed.error)}`,
     });
   }
-  return parsed.data;
+  return ok(parsed.data);
 }
 
 export interface HttpNotesOptions {
@@ -65,16 +92,17 @@ export interface HttpNotesOptions {
 /**
  * Notes kept by the API service (`services/api`):
  *
- * - `list` is `GET /notes`, and `get` is `GET /notes/:id`; a 404 resolves
- *   `undefined`. What comes back is checked against the stored-note schema.
+ * - `list` is `GET /notes`, and `get` is `GET /notes/:id`; a 404 is
+ *   `ok(undefined)`. What comes back is checked against the stored-note
+ *   schema, and a body that fails it is an `unreadable` err.
  * - `save` checks the note as every adapter does, then sends
- *   `PUT /notes/:id`. A 400 rejects with `Note "<id>" cannot be saved:` and
- *   the API's reason.
+ *   `PUT /notes/:id`. A note that fails the check, or a 400, is a `rejected`
+ *   err with the reason (the API's, for a 400).
  * - `delete` is `DELETE /notes/:id`.
  * - The IDs `.` and `..` cannot go into a path: `get` finds nothing and
- *   `delete` is done without a request, and `save` refuses them.
- * - Any other status rejects with the status and the API's `error` text, and
- *   a failed request rejects as `fetch` does.
+ *   `delete` is `ok()` without a request, and `save` is `rejected`.
+ * - Any other status is an `unavailable` err with the status and the API's
+ *   `error` text, and so is a request `fetch` cannot send.
  */
 export function createHttpNotesRepository({
   baseUrl,
@@ -90,70 +118,99 @@ export function createHttpNotesRepository({
     method: string,
     path: string,
     body?: Note,
-  ): Promise<Response> {
-    return await send(
-      `${root}${path}`,
+  ): Promise<Outcome<Response>> {
+    // Built before the `try`: only `send` failing is an outage, and a note
+    // JSON cannot hold is a bug.
+    const init: RequestInit =
       body === undefined
         ? { method }
         : {
             method,
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),
-          },
-    );
+          };
+    try {
+      return ok(await send(`${root}${path}`, init));
+    } catch (cause) {
+      return err({
+        kind: "unavailable",
+        detail: `${method} ${path} could not be sent: ${describe(cause)}`,
+      });
+    }
   }
 
   return {
     list: async () => {
       const path = "/notes";
-      const response = await request("GET", path);
-      if (!response.ok) {
-        throw await unexpected("GET", path, response);
+      const sent = await request("GET", path);
+      if (!sent.ok) {
+        return sent;
       }
-      return await read(notesSchema, path, response);
+      if (!sent.value.ok) {
+        return await unexpected("GET", path, sent.value);
+      }
+      return await read(notesSchema, path, sent.value);
     },
     get: async (id) => {
       if (dotSegments.has(id)) {
-        return;
+        return ok(undefined);
       }
       const path = notePath(id);
-      const response = await request("GET", path);
-      if (response.status === notFound) {
-        return;
+      const sent = await request("GET", path);
+      if (!sent.ok) {
+        return sent;
       }
-      if (!response.ok) {
-        throw await unexpected("GET", path, response);
+      if (sent.value.status === notFound) {
+        return ok(undefined);
       }
-      return await read(storedNoteSchema, path, response);
+      if (!sent.value.ok) {
+        return await unexpected("GET", path, sent.value);
+      }
+      return await read(storedNoteSchema, path, sent.value);
     },
     save: async (note) => {
       // Refused here, before any request: an empty ID would become `PUT /notes/`.
       const valid = noteToStore(note);
-      if (dotSegments.has(valid.id)) {
-        throw new Error(
-          `Note "${valid.id}" cannot be saved:\n✖ An ID cannot be "." or "..": it cannot go into a URL path.`,
-        );
+      if (!valid.ok) {
+        return valid;
       }
-      const path = notePath(valid.id);
-      const response = await request("PUT", path, valid);
-      if (response.status === badRequest) {
-        throw new Error(
-          `Note "${valid.id}" cannot be saved:\n${await errorText(response)}`,
-        );
+      const { id } = valid.value;
+      if (dotSegments.has(id)) {
+        return err({
+          kind: "rejected",
+          reason:
+            '✖ An ID cannot be "." or "..": it cannot go into a URL path.',
+        });
       }
-      if (!response.ok) {
-        throw await unexpected("PUT", path, response);
+      const path = notePath(id);
+      const sent = await request("PUT", path, valid.value);
+      if (!sent.ok) {
+        return sent;
       }
+      if (sent.value.status === badRequest) {
+        return err({
+          kind: "rejected",
+          reason: await errorText(sent.value),
+        });
+      }
+      if (!sent.value.ok) {
+        return await unexpected("PUT", path, sent.value);
+      }
+      return ok();
     },
     delete: async (id) => {
       if (dotSegments.has(id)) {
-        return;
+        return ok();
       }
       const path = notePath(id);
-      const response = await request("DELETE", path);
-      if (!response.ok) {
-        throw await unexpected("DELETE", path, response);
+      const sent = await request("DELETE", path);
+      if (!sent.ok) {
+        return sent;
       }
+      if (!sent.value.ok) {
+        return await unexpected("DELETE", path, sent.value);
+      }
+      return ok();
     },
   };
 }

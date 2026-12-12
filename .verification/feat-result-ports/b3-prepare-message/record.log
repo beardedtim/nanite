@@ -1,0 +1,9 @@
+blank: articles in the Conversation = 0
+blank: empty-state text still shown = true
+blank: Send aria-disabled = true disabled = true
+blank: draft kept = "   \n  "
+sent: User article = "UserHello from b3"
+sent: Assistant article = "AssistantHello from b3"
+sent: draft cleared = true
+done
+exit=0

@@ -17,6 +17,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@nanite/lib": "workspace:*",
     "zod": "catalog:"
   }
 }

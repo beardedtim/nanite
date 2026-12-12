@@ -48,18 +48,18 @@ const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
 /** The start of every word but the first: each word keeps its trailing space. */
 const wordStart = /(?<=\s)(?=\S)/u;
 
-/** Resolves after `ms`, or rejects with the abort reason. Leaves nothing behind. */
+/** Resolves after `ms`, or at once when `signal` aborts. Leaves nothing behind. */
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     // A listener added after the abort would never fire.
     if (signal.aborted) {
-      reject(signal.reason);
+      resolve();
       return;
     }
     const onAbort = () => {
       clearTimeout(timer);
       signal.removeEventListener("abort", onAbort);
-      reject(signal.reason);
+      resolve();
     };
     const timer = setTimeout(() => {
       signal.removeEventListener("abort", onAbort);
@@ -69,16 +69,16 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/** Never resolves; rejects with the abort reason once `signal` aborts. */
-function hangUntilAborted(signal: AbortSignal): Promise<never> {
-  return new Promise<never>((_, reject) => {
+/** Resolves only once `signal` aborts. Leaves nothing behind. */
+function hangUntilAborted(signal: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve) => {
     if (signal.aborted) {
-      reject(signal.reason);
+      resolve();
       return;
     }
     const onAbort = () => {
       signal.removeEventListener("abort", onAbort);
-      reject(signal.reason);
+      resolve();
     };
     signal.addEventListener("abort", onAbort);
   });
@@ -98,6 +98,7 @@ function chunksOf(text: string, size: number | undefined): string[] {
 function parseSteps(steps: readonly ScriptStep[]): ScriptStep[] {
   const parsed = scriptSchema.safeParse(steps);
   if (!parsed.success) {
+    // biome-ignore lint/plugin/no-adapter-throw: the script is the caller's own code, so an invalid one is a bug in it, not an Assistant outage.
     throw new Error(
       `The Assistant's script is invalid:\n${z.prettifyError(parsed.error)}`,
       { cause: parsed.error },
@@ -112,75 +113,95 @@ interface Reply {
   partOpen: boolean;
 }
 
-/** Yields a chunk, then ends at once if the consumer aborted meanwhile. */
-function* emit(
-  chunk: ReplyChunk,
-  signal: AbortSignal,
-): Generator<ReplyChunk, void> {
-  yield chunk;
-  signal.throwIfAborted();
-}
-
 /** Sends `started`, unless the Reply has already started. */
-function* startReply(
-  reply: Reply,
-  signal: AbortSignal,
-): Generator<ReplyChunk, void> {
+function* startReply(reply: Reply): Generator<ReplyChunk, void> {
   if (!reply.started) {
     reply.started = true;
-    yield* emit({ type: "started" }, signal);
+    yield { type: "started" };
   }
 }
 
-async function* say(
+function* say(
   step: { readonly say: string; readonly chunkSize?: number | undefined },
   reply: Reply,
-  signal: AbortSignal,
-): AsyncGenerator<ReplyChunk, void> {
+): Generator<ReplyChunk, void> {
   for (const text of chunksOf(step.say, step.chunkSize)) {
-    yield* startReply(reply, signal);
+    yield* startReply(reply);
     if (!reply.partOpen) {
       reply.partOpen = true;
-      yield* emit({ type: "partStarted", kind: "text" }, signal);
+      yield { type: "partStarted", kind: "text" };
     }
-    yield* emit({ type: "textDelta", text }, signal);
+    yield { type: "textDelta", text };
   }
 }
 
+/** Plays one step. Returns whether it ended the Reply. */
 async function* playStep(
   step: ScriptStep,
   reply: Reply,
   signal: AbortSignal,
-): AsyncGenerator<ReplyChunk, void> {
+): AsyncGenerator<ReplyChunk, boolean> {
   if ("say" in step) {
-    yield* say(step, reply, signal);
+    yield* say(step, reply);
   } else if ("start" in step) {
-    yield* startReply(reply, signal);
+    yield* startReply(reply);
   } else if ("wait" in step) {
     await sleep(step.wait, signal);
   } else if ("fail" in step) {
-    throw new Error(step.fail);
+    yield {
+      type: "failed",
+      error: { kind: "unavailable", detail: step.fail },
+    };
+    return true;
   } else if ("hang" in step) {
     await hangUntilAborted(signal);
   } else {
     step satisfies never;
   }
+  return false;
 }
 
+/** Plays the script, from its first step to `finished` or `failed`. */
+async function* playScript(
+  steps: readonly ScriptStep[],
+  signal: AbortSignal,
+): AsyncGenerator<ReplyChunk, void> {
+  const reply: Reply = { started: false, partOpen: false };
+  for (const step of parseSteps(steps)) {
+    if (yield* playStep(step, reply, signal)) {
+      return;
+    }
+    if (signal.aborted) {
+      return;
+    }
+  }
+  if (reply.partOpen) {
+    yield { type: "partFinished" };
+  }
+  yield* startReply(reply);
+  yield { type: "finished" };
+}
+
+/**
+ * The script's chunks, ending the stream as soon as `signal` aborts: nothing
+ * is sent after the abort, not even `partFinished` or `finished`.
+ */
 async function* play(
   steps: readonly ScriptStep[],
   signal: AbortSignal,
 ): AsyncGenerator<ReplyChunk, void> {
-  signal.throwIfAborted();
-  const reply: Reply = { started: false, partOpen: false };
-  for (const step of parseSteps(steps)) {
-    yield* playStep(step, reply, signal);
+  if (signal.aborted) {
+    return;
   }
-  if (reply.partOpen) {
-    yield* emit({ type: "partFinished" }, signal);
+  for await (const chunk of playScript(steps, signal)) {
+    if (signal.aborted) {
+      return;
+    }
+    yield chunk;
+    if (signal.aborted) {
+      return;
+    }
   }
-  yield* startReply(reply, signal);
-  yield { type: "finished" };
 }
 
 function lastUserText(messages: readonly Message[]): string {
@@ -201,7 +222,8 @@ function lastUserText(messages: readonly Message[]): string {
  *   it says nothing; so a `wait` or `hang` before then is the Assistant not
  *   having started yet.
  * - `wait`: pause for this many milliseconds (at most 2^31 - 1).
- * - `fail`: throw an `Error` with this message, ending the Reply as failed.
+ * - `fail`: end the stream with a `failed` chunk, its error `unavailable`
+ *   with this text as its detail. Nothing after it is played.
  * - `hang`: never go on, until the signal aborts. For testing Stop.
  */
 export type ScriptStep = z.infer<typeof scriptStepSchema>;
@@ -224,10 +246,11 @@ export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
  * Reply that says nothing has no Part.
  *
  * Aborting `signal` ends the stream promptly, even during a `wait` or a
- * `hang`: it rejects with `signal.reason`, as `fetch` does, and clears its
- * timer and listener. A `fail` leaves the Part open, as a dropped connection
- * would. An invalid script (a bad step, or a `start` twice or after text)
- * fails the Reply before anything is sent.
+ * `hang`: it returns, with no `failed` chunk and no rejection, sends nothing
+ * more, and clears its timer and listener. A `fail` leaves the Part open, as
+ * a dropped connection would. An invalid script (a bad step, or a `start`
+ * twice or after text) is a bug in the caller: the stream rejects before
+ * anything is sent, unless `signal` has already aborted, when it just ends.
  */
 export function createScriptedAssistant(script: Script): AssistantApi {
   return {

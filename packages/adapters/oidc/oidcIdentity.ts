@@ -1,8 +1,61 @@
-import type { Identity } from "@nanite/use-cases";
+import { err, ok, type Result } from "@nanite/lib";
+import type { Identity, IdentityError } from "@nanite/use-cases";
+import { ErrorResponse } from "oidc-client-ts";
 import { toSignedInUser } from "./toSignedInUser";
 
 /** Where `returnTo` goes when the callback's User carries none. */
 const home = "/";
+
+/**
+ * The messages of the plain `Error`s `oidc-client-ts` (3.x) throws when the
+ * callback URL holds no callback, or one this browser never started. The
+ * library has no class for them, so they are told apart by message.
+ */
+const callbackStateFailures: ReadonlySet<string> = new Set([
+  "No state in response",
+  "No matching state found in storage",
+  "State does not match",
+  "Expected code in response",
+]);
+
+function detailOf(error: unknown): string {
+  return error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : String(error);
+}
+
+function unavailable(error: unknown): IdentityError {
+  return { kind: "unavailable", detail: detailOf(error) };
+}
+
+/**
+ * A failed callback is `rejected` when the provider turned it down (an
+ * `ErrorResponse`) or its state is missing or unknown; anything else, such as
+ * the network, is `unavailable`.
+ */
+function callbackFailure(error: unknown): IdentityError {
+  const rejected =
+    error instanceof ErrorResponse ||
+    (error instanceof Error && callbackStateFailures.has(error.message));
+  return rejected
+    ? { kind: "rejected", detail: detailOf(error) }
+    : unavailable(error);
+}
+
+/**
+ * Runs one call to the OIDC client, turning whatever it throws or rejects
+ * with, synchronously or not, into an `err`.
+ */
+async function attempt<Value>(
+  call: () => Promise<Value>,
+  failure: (error: unknown) => IdentityError = unavailable,
+): Promise<Result<Value, IdentityError>> {
+  try {
+    return ok(await call());
+  } catch (error) {
+    return err(failure(error));
+  }
+}
 
 /** A User as the OIDC client gives it: only what this adapter reads. */
 export interface OidcUser {
@@ -46,8 +99,11 @@ export interface OidcIdentityOptions {
  * - `handleSignInCallback` handles each URL once and answers every later call
  *   for that URL with the same result, so StrictMode's second run does not
  *   reuse the provider's one-time code.
+ * - Every failure of the OIDC client is an `err`: `unavailable`, except a
+ *   callback the provider turned down or this browser never started
+ *   (`rejected`) and a profile with no usable subject (`unreadable`).
  * - `endSession` removes the stored User even when the provider cannot be
- *   reached, and only then rejects.
+ *   reached, and only then answers `err`.
  */
 export function createOidcIdentity(
   manager: OidcManager,
@@ -63,22 +119,37 @@ export function createOidcIdentity(
   async function finishSignIn(
     url: string,
   ): ReturnType<Identity["handleSignInCallback"]> {
-    const user = await manager.signinRedirectCallback(url);
-    return {
-      user: toSignedInUser(user.profile),
-      returnTo: typeof user.state === "string" ? user.state : home,
-    };
+    const callback = await attempt(
+      () => manager.signinRedirectCallback(url),
+      callbackFailure,
+    );
+    if (!callback.ok) {
+      return callback;
+    }
+    const user = toSignedInUser(callback.value.profile);
+    if (!user.ok) {
+      return user;
+    }
+    const { state } = callback.value;
+    return ok({
+      user: user.value,
+      returnTo: typeof state === "string" ? state : home,
+    });
   }
 
   return {
     storedUser: async () => {
-      const user = await manager.getUser();
-      if (user === null || user.expired === true) {
-        return;
+      const user = await attempt(() => manager.getUser());
+      if (!user.ok) {
+        return user;
       }
-      return toSignedInUser(user.profile);
+      if (user.value === null || user.value.expired === true) {
+        return ok(undefined);
+      }
+      return toSignedInUser(user.value.profile);
     },
-    redirectToSignIn: (returnTo) => manager.signinRedirect({ state: returnTo }),
+    redirectToSignIn: (returnTo) =>
+      attempt(() => manager.signinRedirect({ state: returnTo })),
     handleSignInCallback: () => {
       const url = currentUrl();
       if (handled?.url !== url) {
@@ -87,13 +158,12 @@ export function createOidcIdentity(
       return handled.result;
     },
     endSession: async () => {
-      try {
-        await manager.signoutRedirect();
-      } finally {
-        // The library removes the User before it fetches the provider's
-        // metadata; this also covers a failure before that point.
-        await manager.removeUser();
-      }
+      const signedOut = await attempt(() => manager.signoutRedirect());
+      // The library removes the User before it fetches the provider's
+      // metadata; this also covers a failure before that point.
+      const removed = await attempt(() => manager.removeUser());
+      // A failed removal matters most: the session is still stored.
+      return removed.ok ? signedOut : removed;
     },
   };
 }
