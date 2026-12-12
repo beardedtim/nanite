@@ -1,0 +1,35 @@
+# Weekly, grouped updates for the GitHub Actions and npm dependencies.
+#
+# The 7-day cooldown waits a week after a release before proposing it, because
+# most malicious releases are found and pulled within days. It matches pnpm's
+# `minimumReleaseAge` in pnpm-workspace.yaml, which applies the same rule to
+# anyone running `pnpm add` or `pnpm update` by hand.
+version: 2
+
+updates:
+  # Dependabot only scans .github/workflows from "/", so the composite setup
+  # action needs its own directory. The group puts both in one PR.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+        group-by: dependency-name
+
+  # Covers pnpm through pnpm-lock.yaml. Minor and patch updates share one PR;
+  # each major update gets its own, so breaking changes stand out.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]

@@ -20,3 +20,7 @@
 - 2026-12-12T21:12:30Z zizmor 1.33.1 --offline on main: 21 findings, exit 14: unpinned-uses ×9, artipacked ×6, self-repository ×6 (zizmor-baseline-main.log). self-repository is not predicted by the plan and its fix (`uses: $/...`) contradicts Design ("Local ./.github/actions/setup is unchanged"), the pin check's local rule and Done when 1 and 4. STOP and asked the owner.
 - 2026-12-12T21:12:30Z Owner answered: switch to `$/`. The 6 local uses become `$/.github/actions/setup`; the pin check accepts `./` and `$/` as local; Done when 1 and 4 widen to accept `$/`, and check 4 gains a passing `$/local` case.
 - 2026-12-12T21:12:30Z Path: light. ~10 files, a few hundred lines; the zizmor piece needs the other three, so little runs in parallel.
+- 2026-12-12T21:15:43Z Built all pieces on the feature branch. First lint run: noShadow (param `dir`) and noUselessUndefined in the pin check; renamed to `root`, return `null`. Lint clean after.
+- 2026-12-12T21:15:43Z zizmor 1.33.1 --offline after the change: no findings (unpinned-uses fixed by pins, artipacked by persist-credentials: false, self-repository by `$/`). No suppressions; no `.github/zizmor.yml`.
+- 2026-12-12T21:15:43Z criteria.sh: A1–A12 as expected. red-tests.sh: three deliberate bugs each noticed, file restored byte-identical.
+- 2026-12-12T21:15:43Z `pnpm code-check` exit 0 (587 tests, = baseline), `pnpm test:slow` exit 0 (70, = baseline).

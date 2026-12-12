@@ -20,3 +20,8 @@ to `main`: each check in `code-check` as its own job, and `pnpm test:slow` on ev
 service changes. The `gate` job passes only when all of them pass, and it is the one check that
 `main` requires before a merge. A new check goes in `code-check` and in a job of its own that `gate`
 needs.
+
+The one exception is the `zizmor` job, the one check that runs in CI but not locally (through
+`code-check` or `test:slow`). It audits the workflows themselves, only matters for what runs on
+GitHub, and is a Python tool rather than an npm package, so it runs in CI only. `check:actions` covers
+the most common workflow mistake, an unpinned action, locally.

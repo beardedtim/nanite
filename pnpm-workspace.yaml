@@ -1,5 +1,11 @@
 saveExact: true
 
+# pnpm won't resolve a version published less than 7 days ago (10080 minutes),
+# matching Dependabot's cooldown in .github/dependabot.yml. Most malicious
+# releases are found and pulled within days. For an urgent fix, add the package
+# to `minimumReleaseAgeExclude` in the same PR.
+minimumReleaseAge: 10080
+
 packages:
   - apps/*
   - packages/*

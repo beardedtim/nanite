@@ -1,0 +1,98 @@
+
+===== A1 every non-local uses: is SHA-pinned with a version comment =====
+--- unpinned or uncommented (expect nothing):
+--- workspace-relative ./ uses (expect nothing):
+--- self-repository uses (expect 7):
+7
+8 occurrences of: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+1 occurrences of: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+1 occurrences of: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+1 occurrences of: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+1 occurrences of: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+--- distinct refs for those actions (expect exactly the five above):
+actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1
+
+===== A2 pnpm check:actions on the repo =====
+exit=0
+
+===== A3 a tag pin is caught =====
+31:      - uses: actions/checkout@v7 # v7.0.1
+<tmp>/gh/workflows/ci.yml:31: "actions/checkout@v7" is not pinned to a full commit SHA
+1 action reference(s) not pinned to a commit SHA.
+exit=1
+
+===== A4 short SHA, branch and reusable-workflow refs fail; locals, quoted SHA and comments pass =====
+<tmp>/cases/cases.yml:2: "actions/checkout@3d3c42e" is not pinned to a full commit SHA
+<tmp>/cases/cases.yml:3: "actions/checkout@main" is not pinned to a full commit SHA
+<tmp>/cases/cases.yml:4: "org/repo/.github/workflows/x.yml@v1" is not pinned to a full commit SHA
+3 action reference(s) not pinned to a commit SHA.
+exit=1
+
+===== A5 a missing directory, and a directory with no YAML, are refused =====
+No workflow files found under /nonexistent.
+exit=1
+No workflow files found under <tmp>/empty.
+exit=1
+
+===== A6 pnpm code-check fails on a tag pin in the real ci.yml =====
+code-check exit=1
+.github/workflows/ci.yml:31: "actions/checkout@v7" is not pinned to a full commit SHA
+1 action reference(s) not pinned to a commit SHA.
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+ci.yml restored, byte-identical
+M  .github/workflows/ci.yml
+
+===== A7 gate needs both new jobs; every checkout drops credentials =====
+137:    needs: [fmt, lint, deps, types, test, test-slow, actions, zizmor]
+persist-credentials: false = 8, checkout steps = 8
+
+===== A8 zizmor 1.33.1, offline =====
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/actions/setup/action.yml
+ INFO audit: zizmor: 🌈 completed ./.github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/ci.yml
+No findings to report. Good job!
+exit=0
+--- collected (-v):
+ INFO audit: zizmor: 🌈 completed ./.github/actions/setup/action.yml
+ INFO audit: zizmor: 🌈 completed ./.github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/ci.yml
+
+===== A9 Dependabot config =====
+12:  - package-ecosystem: github-actions
+15:      - "/.github/actions/*"
+19:      default-days: 7
+21:      actions:
+27:  - package-ecosystem: npm
+32:      default-days: 7
+34:      npm-minor-and-patch:
+github-actions=1 npm=1 default-days-7=2
+
+===== A10 minimumReleaseAge; frozen install; lockfile unchanged =====
+6:# to `minimumReleaseAgeExclude` in the same PR.
+7:minimumReleaseAge: 10080
+install exit=0
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 339ms using pnpm v10.28.0
+--- git diff --stat pnpm-lock.yaml (expect nothing):
+
+===== A11 CODEOWNERS =====
+1 matches: ^package\.json +@beardedtim$
+1 matches: ^/pnpm-lock\.yaml +@beardedtim$
+1 matches: ^/SECURITY\.md +@beardedtim$
+0 matches: ^/package\.json
+last rule line: /.github/CODEOWNERS         @beardedtim
+
+===== A12 SECURITY.md =====
+advisory links: 1
+--- email-like strings (expect nothing):
+3:## Supported versions
+7:## How to report a vulnerability
+15:## What to expect
+20:## Scope
