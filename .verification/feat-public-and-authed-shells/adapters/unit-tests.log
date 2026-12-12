@@ -1,0 +1,174 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
+
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the stored User's access token 2ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the token of a User whose token never expires 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > reads the stored User afresh each time, so a renewed token is sent 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when no User is stored 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User's token has expired 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User cannot be read 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > says its text in one text Part, then finishes 3ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > splits text into deltas of chunkSize characters 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > streams consecutive says into the same Part 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > starts just before finishing, with no Part, when it says nothing 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > gives the script the Conversation it is replying to 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > fails with the scripted detail after what it said before, then ends 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > fails before saying anything when a step is invalid 2ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > refuses a wait longer than a timer can last 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > ends at once, saying nothing, when the signal has already aborted 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > ends between deltas once the signal aborts, without rejecting 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant > neither finishes the Part nor the Reply once the signal aborts 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > starts where the script says, before anything else 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > starts once, then says its text 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > starts just before finishing when it starts and says nothing 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > does not start on a say with no text 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > never starts when it fails before saying anything 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > accepts a start after a say with no text 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > fails before sending anything when it starts twice 0ms
+ ✓ |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > fails before sending anything when it starts after saying text 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > storedUser > answers unreadable when the stored User has no subject 4ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > storedUser > answers unavailable when the stored session can't be read 1ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers unavailable when the redirect can't start 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers unreadable when the callback's User has no subject 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers rejected when the provider refused the code 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers rejected when the URL holds no callback 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers rejected when no sign-in started here 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers rejected when the state does not match 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers rejected when the callback has no code 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > answers unavailable when the provider can't be reached 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > signing in > fails both calls alike, asking once, when the callback fails 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > endSession > removes the User, then answers unavailable, when the provider sign-out fails 1ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > endSession > removes the User even when the sign-out throws before it starts 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > endSession > answers unavailable when the User can't be removed 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentityErrors.test.ts > createOidcIdentity's errors > endSession > answers the removal's failure when both the sign-out and the removal fail 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers a test User with every Section by default 3ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers the current User with every Section 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers unauthorized while no User is signed in, and reads the User at each load 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers a fixed manifest instead of one for the current User 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unauthorized on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unavailable on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unreadable on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers the Manifest after succeed() 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers no load until release(), then every waiting one 1ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers later loads at once after release() 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers what holds when it is released, not when it was called 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > counts every load, held and failed ones included 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > keeps its Manifest when a caller changes one it was given or answered 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > has no stored User when it starts without one 2ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > starts with the User it is given 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > records each redirect's return path as soon as it is called 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page on a redirect, settling only when the page comes back 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page again on a redirect after the page came back 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > does not bring back a held redirect, which has not left the page yet 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers the queued callback and stores its User 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers the same callback when it is handled twice 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers rejected for the callback when none is queued, storing nothing 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > clears the stored session when the session ends 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > clears the stored session, then answers unavailable, when ending it fails 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers unavailable for storedUser when told to fail 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers unavailable for redirectToSignIn when told to fail 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > answers unavailable for handleSignInCallback when told to fail 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > records every call in order 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > holds a call until it is released, recording it on arrival 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > lets later calls through once a method is released 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > lets a held call settle after one that started later 0ms
+ ✓ |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > never shares a User with its caller 0ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > reads the session from sessionStorage, under the authority and client 5ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > gives the stored session's access token to send to the API 1ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > does not read a session from localStorage 0ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > counts a stored session whose access token has expired as none 0ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > answers rejected when the URL holds no callback 2ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > answers rejected when the URL answers a sign-in that never started here 0ms
+ ✓ |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > clears the session, then answers unavailable, when the provider can't be reached to sign out 2ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > is undefined when no User is stored 2ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > reads the stored User 2ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > counts a User whose access token has expired as none 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > storedUser > reads a User whose token never expires 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > sends returnTo in the sign-in request's state 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > gets returnTo back from the callback, with the User 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > returns to / when the callback's User carries no state 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > signing in > leaves the User stored after the callback 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > asks the manager once and answers both calls alike 1ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > answers a later call for the same URL from the first result 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > handling the same callback twice (StrictMode) > handles a callback at a new URL afresh 0ms
+ ✓ |browser (chromium)| oidc/oidcIdentity.test.ts > createOidcIdentity > endSession > signs out at the provider and leaves no User stored 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > reads the ID from sub and the name from preferred_username 3ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > keeps only the ID and name, whatever else the profile holds 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is missing 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is empty 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > falls back to sub for the name when the username is not a string 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile whose sub is missing 1ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile whose sub is empty 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile whose sub is not a string 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile that is undefined 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile that is null 0ms
+ ✓ |browser (chromium)| oidc/toSignedInUser.test.ts > reading the signed-in User from a profile > answers unreadable for a profile that is a string 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > lists nothing before any note is saved 2ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > gives back a saved note by its ID 2ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > lists every saved note 3ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > finds nothing for an unknown ID 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > replaces the note with the same ID instead of adding another 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > deletes only the note with the given ID 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > treats deleting an unknown ID as done 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note without an ID and keeps what was stored 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > keeps a note as it was saved when the caller later changes it 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > keeps its notes as stored when a caller changes one it read 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > localStorage (NotesRepository) > shares no part of a stored note with callers, nested fields included 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > keeps notes for a later visit 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > stores each note under nanite:notes:<id> as version 1 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > uses the storage and prefix it is given 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > ignores keys that do not start with the prefix 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > leaves other notes' stored entries exactly as they were when saving 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > keeps fields it does not know when a note is read and saved back 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > refuses an empty prefix 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > reports every call as unavailable when storage is blocked 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > rejects instead of reporting an outage when its own code fails 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > rejects instead of reporting an outage when a note cannot be written as JSON 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > reports getting it as unreadable, naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry is not JSON > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > lists the notes it can read and leaves it in storage 1ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > reports getting it as unreadable, naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry has another version > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > reports getting it as unreadable, naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a malformed note > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > lists the notes it can read and leaves it in storage 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > reports getting it as unreadable, naming its key 0ms
+ ✓ |browser (chromium)| storage/localStorageNotesRepository.test.ts > createLocalStorageNotesRepository > when a stored entry holds a different note > refuses to save over it and leaves it as it was 0ms
+ ✓ |browser (chromium)| system/clock.test.ts > systemClock > tells the current time as a UTC ISO 8601 string 1ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > gives a different lowercase UUIDv7 every time 1ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > starts with the millisecond it was drawn in 1ms
+ ✓ |browser (chromium)| system/ids.test.ts > randomIds > sorts IDs drawn in later milliseconds after earlier ones 1ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > lists nothing before any note is saved 2ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > gives back a saved note by its ID 1ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > lists every saved note 4ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > finds nothing for an unknown ID 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > replaces the note with the same ID instead of adding another 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > deletes only the note with the given ID 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > treats deleting an unknown ID as done 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note without an ID and keeps what was stored 1ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > refuses to save a note with a timestamp that is not ISO 8601 and keeps what was stored 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > keeps a note as it was saved when the caller later changes it 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > keeps its notes as stored when a caller changes one it read 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > in-memory (NotesRepository) > shares no part of a stored note with callers, nested fields included 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > createInMemoryNotesRepository > starts with the notes it is seeded with 0ms
+ ✓ |browser (chromium)| memory/inMemoryNotesRepository.test.ts > createInMemoryNotesRepository > refuses an invalid seed note 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > waits the scripted time before saying more 7ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > has not started during a wait before its first text 1ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > never starts during a hang before its first text 5ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends the stream during a wait at once when the signal aborts, leaving nothing behind 5ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > never finishes a hang until the signal aborts, then ends the stream 5ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a hang that starts after an abort landing as a wait ends 5ms
+ ✓ |browser (chromium)| memory/scriptedAssistantTiming.test.ts > createScriptedAssistant timing > ends a wait that starts after an abort landing as a wait ends 5ms
+ ✓ |browser (chromium)| memory/echoScript.test.ts > echoScript > streams the User's last Message back word by word 25ms
+ ✓ |browser (chromium)| memory/echoScript.test.ts > echoScript > waits before it starts 13ms
+ ✓ |browser (chromium)| memory/echoScript.test.ts > echoScript > waits between words 21ms
+
+ Test Files  14 passed (14)
+      Tests  164 passed (164)
+   Start at  18:36:22
+   Duration  1.03s (worker 85%, import 13%, tests 3%)
+
+exit=0

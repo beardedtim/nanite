@@ -1,0 +1,79 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check /home/mothew/Projects/nanite/.worktrees/adapters
+> pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/adapters
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint /home/mothew/Projects/nanite/.worktrees/adapters
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 288 files in 162ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:deps /home/mothew/Projects/nanite/.worktrees/adapters
+> depcruise apps packages services
+
+
+✔ no dependency violations found (252 modules, 814 dependencies cruised)
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types /home/mothew/Projects/nanite/.worktrees/adapters
+> pnpm --recursive --parallel check:types
+
+Scope: 8 of 9 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/lib check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+services/api check:types$ tsc --noEmit -p tsconfig.json
+packages/lib check:types: Done
+services/api check:types: Done
+packages/use-cases check:types: Done
+packages/components check:types: Done
+packages/widgets check:types: Done
+packages/features check:types: Done
+packages/adapters check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:actions /home/mothew/Projects/nanite/.worktrees/adapters
+> node .github/scripts/check-action-pins.mjs
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test /home/mothew/Projects/nanite/.worktrees/adapters
+> pnpm --recursive test
+
+Scope: 8 of 9 workspace projects
+packages/components test$ vitest run
+packages/lib test$ vitest run
+packages/lib test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/lib
+packages/lib test:  Test Files  1 passed (1)
+packages/lib test:       Tests  6 passed (6)
+packages/lib test:    Start at  18:36:50
+packages/lib test:    Duration  85ms (import 40%, transform 23%, worker 19%, tests 18%, environment 1%)
+packages/lib test: Done
+packages/components test:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  ❯ |chromium| rich-text-editor/rich-text-editor.test.tsx (0 test)
+packages/components test: ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+packages/components test:  FAIL  |chromium| rich-text-editor/rich-text-editor.test.tsx [ rich-text-editor/rich-text-editor.test.tsx ]
+packages/components test: Error: Failed to import test file /home/mothew/Projects/nanite/.worktrees/adapters/packages/components/rich-text-editor/rich-text-editor.test.tsx
+packages/components test: Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:23315/home/mothew/Projects/nanite/.worktrees/adapters/packages/components/rich-text-editor/rich-text-editor.test.tsx?import&browserv=1797118611174
+packages/components test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+packages/components test:  Test Files  1 failed | 2 passed (3)
+packages/components test:       Tests  28 passed (28)
+packages/components test:    Start at  18:36:50
+packages/components test:    Duration  2.50s (tests 37%, worker 33%, import 30%)
+packages/components test: Failed
+/home/mothew/Projects/nanite/.worktrees/adapters/packages/components:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/components@0.0.0 test: `vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

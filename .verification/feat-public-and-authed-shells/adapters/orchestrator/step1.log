@@ -1,0 +1,19 @@
+http alice's token: {"ok":true,"value":{"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"alice"},"sections":["notes","assistant"]}}
+  requests sent: GET /v0/manifest authorization=Bearer eyJhb…
+http alice's token, baseUrl with trailing slashes: {"ok":true,"value":{"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"alice"},"sections":["notes","assistant"]}}
+  requests sent: GET /v0/manifest authorization=Bearer eyJhb…
+http no token: {"ok":false,"error":{"kind":"unauthorized","detail":"GET /v0/manifest was not sent: there is no access token."}}
+  requests sent: none
+http a token the API refuses: {"ok":false,"error":{"kind":"unauthorized","detail":"GET /v0/manifest failed with 401: Sign in to use the API."}}
+  requests sent: GET /v0/manifest authorization=Bearer not-a…
+oidc token, stored User: "the-access-token"
+oidc token, stored User, token never expires: "the-access-token"
+oidc token, no stored User: undefined
+oidc token, expired token: undefined
+oidc token, getUser rejects: undefined
+memory default: {"ok":true,"value":{"user":{"id":"user-test","name":"test"},"sections":["notes","assistant"]}}
+memory currentUser signed out: {"ok":false,"error":{"kind":"unauthorized","detail":"No User is signed in."}}
+memory currentUser alice: {"ok":true,"value":{"user":{"id":"user-1","name":"alice"},"sections":["notes","assistant"]}}
+memory holding: answered before release? false; calls=1
+memory after release: {"ok":false,"error":{"kind":"unavailable","detail":"load failed (in-memory Manifest told to fail)"}}
+memory after succeed: {"ok":true,"value":{"user":{"id":"user-test","name":"test"},"sections":["notes","assistant"]}}; calls=2

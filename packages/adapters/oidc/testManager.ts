@@ -11,9 +11,16 @@ export const aliceProfile = { sub: "user-1", [username]: "alice" };
 export const alice = { id: "user-1", name: "alice" };
 export const callbackUrl =
   "http://localhost:5173/auth/callback?code=one&state=one";
+export const aliceAccessToken = "alice-access-token";
 
 export function oidcUser(overrides: Partial<OidcUser> = {}): OidcUser {
-  return { profile: aliceProfile, expired: false, ...overrides };
+  return {
+    profile: aliceProfile,
+    expired: false,
+    // biome-ignore lint/style/useNamingConvention: oidc-client-ts's field.
+    access_token: aliceAccessToken,
+    ...overrides,
+  };
 }
 
 export interface FakeManagerOptions {

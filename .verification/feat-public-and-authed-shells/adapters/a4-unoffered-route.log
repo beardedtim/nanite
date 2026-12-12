@@ -1,0 +1,273 @@
+# probe: in packages/adapters/http/httpManifestApi.ts, replace: const path = "/v0/manifest";
+#                  with:    const path = "/v0/manifests";
+# then: pnpm test:slow
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite/.worktrees/adapters
+> pnpm --recursive test:slow
+
+Scope: 8 of 9 workspace projects
+services/api test:slow$ vitest run
+services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/services/api
+services/api test:slow:  Test Files  5 passed (5)
+services/api test:slow:       Tests  50 passed (50)
+services/api test:slow:    Start at  18:39:42
+services/api test:slow:    Duration  5.11s (tests 80%, import 18%, transform 1%)
+services/api test:slow: Done
+packages/adapters test:slow$ vitest run --project contract
+packages/adapters test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
+packages/adapters test:slow:  ❯ |contract| http/httpManifestApi.contract.test.ts (12 tests | 10 failed) 595ms
+packages/adapters test:slow:    ❯ httpManifestApi on the API (5)
+packages/adapters test:slow:      × loads the signed-in User's Manifest, sending the access token as a Bearer token 133ms
+packages/adapters test:slow:      × reaches /v0/manifest from a baseUrl with trailing slashes 164ms
+packages/adapters test:slow:      × answers unauthorized, and sends no request, when there is no access token 70ms
+packages/adapters test:slow:      × answers unauthorized when the API refuses the token 132ms
+packages/adapters test:slow:      × reports the status and the API's error as unavailable when the API fails 90ms
+packages/adapters test:slow:    ❯ httpManifestApi (6)
+packages/adapters test:slow:      × reports a request that cannot be sent as unavailable 0ms
+packages/adapters test:slow:      × reports a body that fails while it is read as unavailable 1ms
+packages/adapters test:slow:      × reports a body that is not JSON as unreadable 0ms
+packages/adapters test:slow:      × reports a body that fails the schema as unreadable 2ms
+packages/adapters test:slow:    ❯ httpManifestApi and the API (1)
+packages/adapters test:slow:      × uses every route it owns 0ms
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > loads the signed-in User's Manifest, sending the access token as a Bearer token
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow: -   "ok": true,
+packages/adapters test:slow: -   "value": {
+packages/adapters test:slow: -     "sections": [
+packages/adapters test:slow: -       "notes",
+packages/adapters test:slow: -       "assistant",
+packages/adapters test:slow: -     ],
+packages/adapters test:slow: -     "user": {
+packages/adapters test:slow: -       "id": "user-1",
+packages/adapters test:slow: -       "name": "alice",
+packages/adapters test:slow: +   "error": {
+packages/adapters test:slow: +     "detail": "GET /v0/manifests failed with 404: The API does not offer this route.",
+packages/adapters test:slow: +     "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow: -   },
+packages/adapters test:slow: +   "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:67:34
+packages/adapters test:slow:      65|     const manifest = await manifestOnTheApi();
+packages/adapters test:slow:      66|
+packages/adapters test:slow:      67|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:      68|       ok({ user: alice, sections: ["notes", "assistant"] }),
+packages/adapters test:slow:      69|     );
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > loads the signed-in User's Manifest, sending the access token as a Bearer token
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reaches /v0/manifest from a baseUrl with trailing slashes
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > answers unauthorized when the API refuses the token
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reports the status and the API's error as unavailable when the API fails
+packages/adapters test:slow: Error: the client uses a route the API does not offer: GET /v0/manifests
+packages/adapters test:slow:  ❯ http/test/contract.ts:72:13
+packages/adapters test:slow:      70|   onTestFinished(() => {
+packages/adapters test:slow:      71|     if (missing.length > 0) {
+packages/adapters test:slow:      72|       throw new Error(
+packages/adapters test:slow:        |             ^
+packages/adapters test:slow:      73|         `the client uses a route the API does not offer: ${missing.joi…
+packages/adapters test:slow:      74|       );
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reaches /v0/manifest from a baseUrl with trailing slashes
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow: -   "ok": true,
+packages/adapters test:slow: -   "value": {
+packages/adapters test:slow: -     "sections": [
+packages/adapters test:slow: -       "notes",
+packages/adapters test:slow: -       "assistant",
+packages/adapters test:slow: -     ],
+packages/adapters test:slow: -     "user": {
+packages/adapters test:slow: -       "id": "user-1",
+packages/adapters test:slow: -       "name": "alice",
+packages/adapters test:slow: +   "error": {
+packages/adapters test:slow: +     "detail": "GET /v0/manifests failed with 404: The API does not offer this route.",
+packages/adapters test:slow: +     "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow: -   },
+packages/adapters test:slow: +   "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:79:34
+packages/adapters test:slow:      77|     });
+packages/adapters test:slow:      78|
+packages/adapters test:slow:      79|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:      80|       ok({ user: alice, sections: ["notes", "assistant"] }),
+packages/adapters test:slow:      81|     );
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > answers unauthorized, and sends no request, when there is no access token
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest was not sent: there is no access token.",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests was not sent: there is no access token.",
+packages/adapters test:slow:       "kind": "unauthorized",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:89:34
+packages/adapters test:slow:      87|     const manifest = await manifestOnTheApi({ token: undefined, sent }…
+packages/adapters test:slow:      88|
+packages/adapters test:slow:      89|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:      90|       err({
+packages/adapters test:slow:      91|         kind: "unauthorized",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > answers unauthorized when the API refuses the token
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest failed with 401: Sign in to use the API.",
+packages/adapters test:slow: -     "kind": "unauthorized",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests failed with 404: The API does not offer this route.",
+packages/adapters test:slow: +     "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:101:34
+packages/adapters test:slow:      99|     const manifest = await manifestOnTheApi({ token: "someone-elses-to…
+packages/adapters test:slow:     100|
+packages/adapters test:slow:     101|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:     102|       err({
+packages/adapters test:slow:     103|         kind: "unauthorized",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reports the status and the API's error as unavailable when the API fails
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest failed with 500: Something went wrong.",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests failed with 404: The API does not offer this route.",
+packages/adapters test:slow:       "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:117:34
+packages/adapters test:slow:     115|     });
+packages/adapters test:slow:     116|
+packages/adapters test:slow:     117|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:     118|       err({
+packages/adapters test:slow:     119|         kind: "unavailable",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a request that cannot be sent as unavailable
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest could not be sent: TypeError: fetch failed",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests could not be sent: TypeError: fetch failed",
+packages/adapters test:slow:       "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:136:34
+packages/adapters test:slow:     134|     });
+packages/adapters test:slow:     135|
+packages/adapters test:slow:     136|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:     137|       err({
+packages/adapters test:slow:     138|         kind: "unavailable",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that fails while it is read as unavailable
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest could not be read: TypeError: network error",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests could not be read: TypeError: network error",
+packages/adapters test:slow:       "kind": "unavailable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:156:34
+packages/adapters test:slow:     154|     });
+packages/adapters test:slow:     155|
+packages/adapters test:slow:     156|     await expect(manifest.load()).resolves.toStrictEqual(
+packages/adapters test:slow:        |                                  ^
+packages/adapters test:slow:     157|       err({
+packages/adapters test:slow:     158|         kind: "unavailable",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that is not JSON as unreadable
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest sent what this app cannot read as a Manifest: the body is not JSON.",
+packages/adapters test:slow: +     "detail": "GET /v0/manifests sent what this app cannot read as a Manifest: the body is not JSON.",
+packages/adapters test:slow:       "kind": "unreadable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:   }
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:165:53
+packages/adapters test:slow:     163|
+packages/adapters test:slow:     164|   it("reports a body that is not JSON as unreadable", async () => {
+packages/adapters test:slow:     165|     await expect(manifestAnswering("<html>").load()).resolves.toStrict…
+packages/adapters test:slow:        |                                                     ^
+packages/adapters test:slow:     166|       err({
+packages/adapters test:slow:     167|         kind: "unreadable",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that fails the schema as unreadable
+packages/adapters test:slow: AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow: @@ -1,8 +1,8 @@
+packages/adapters test:slow:   {
+packages/adapters test:slow:     "error": {
+packages/adapters test:slow: -     "detail": "GET /v0/manifest sent what this app cannot read as a Manifest:
+packages/adapters test:slow: +     "detail": "GET /v0/manifests sent what this app cannot read as a Manifest:
+packages/adapters test:slow:   ✖ Too small: expected string to have >=1 characters
+packages/adapters test:slow:     → at user.name",
+packages/adapters test:slow:       "kind": "unreadable",
+packages/adapters test:slow:     },
+packages/adapters test:slow:     "ok": false,
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:180:49
+packages/adapters test:slow:     178|     });
+packages/adapters test:slow:     179|
+packages/adapters test:slow:     180|     await expect(manifestAnswering(body).load()).resolves.toStrictEqua…
+packages/adapters test:slow:        |                                                 ^
+packages/adapters test:slow:     181|       err({
+packages/adapters test:slow:     182|         kind: "unreadable",
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+packages/adapters test:slow:  FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi and the API > uses every route it owns
+packages/adapters test:slow: AssertionError: expected [ 'GET /v0/manifest' ] to strictly equal []
+packages/adapters test:slow: - Expected
+packages/adapters test:slow: + Received
+packages/adapters test:slow: - []
+packages/adapters test:slow: + [
+packages/adapters test:slow: +   "GET /v0/manifest",
+packages/adapters test:slow: + ]
+packages/adapters test:slow:  ❯ http/httpManifestApi.contract.test.ts:225:7
+packages/adapters test:slow:     223|     expect(
+packages/adapters test:slow:     224|       routesOwnedBy("manifest").filter((route) => !used.has(route)),
+packages/adapters test:slow:     225|     ).toStrictEqual([]);
+packages/adapters test:slow:        |       ^
+packages/adapters test:slow:     226|   });
+packages/adapters test:slow:     227| });
+packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+packages/adapters test:slow:  Test Files  1 failed | 2 passed (3)
+packages/adapters test:slow:       Tests  10 failed | 27 passed (37)
+packages/adapters test:slow:    Start at  18:39:48
+packages/adapters test:slow:    Duration  5.03s (tests 91%, import 7%, transform 2%)
+packages/adapters test:slow: Failed
+/home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/adapters@0.0.0 test:slow: `vitest run --project contract`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+restore: cmp identical (packages/adapters/http/httpManifestApi.ts)

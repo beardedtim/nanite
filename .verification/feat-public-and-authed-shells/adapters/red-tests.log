@@ -1,0 +1,414 @@
+==================================================================
+## token: sends something other than the stored User's token
+bug: in packages/adapters/oidc/oidcAccessToken.ts, replace: return user.access_token;
+             with:    return "not-the-token";
+test: vitest --project browser oidc/oidcAccessToken.test.ts
+     × resolves the stored User's access token 165ms
+     × resolves the token of a User whose token never expires 62ms
+     × reads the stored User afresh each time, so a renewed token is sent 65ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the stored User's access token
+AssertionError: expected 'not-the-token' to be 'alice-access-token' // Object.is equality
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---resolves-the-stored-User-s-access-token.png
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the token of a User whose token never expires
+AssertionError: expected 'not-the-token' to be 'alice-access-token' // Object.is equality
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---resolves-the-token-of-a-User-whose-token-never-expires.png
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > reads the stored User afresh each time, so a renewed token is sent
+AssertionError: expected 'not-the-token' to be 'alice-access-token' // Object.is equality
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---reads-the-stored-User-afresh-each-time--so-a-renewed-token-is-sent.png
+      Tests  3 failed | 3 passed (6)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## token: a missing User is not treated as no token
+bug: in packages/adapters/oidc/oidcAccessToken.ts, replace: user === null || 
+             with:    
+test: vitest --project browser oidc/oidcAccessToken.test.ts
+     × reads the stored User afresh each time, so a renewed token is sent 166ms
+     × resolves undefined when no User is stored 55ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > reads the stored User afresh each time, so a renewed token is sent
+AssertionError: promise rejected "TypeError: Cannot read properties of null…" instead of resolving
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---reads-the-stored-User-afresh-each-time--so-a-renewed-token-is-sent.png
+Caused by: TypeError: Cannot read properties of null (reading 'expired')
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when no User is stored
+AssertionError: promise rejected "TypeError: Cannot read properties of null…" instead of resolving
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---resolves-undefined-when-no-User-is-stored.png
+Caused by: TypeError: Cannot read properties of null (reading 'expired')
+      Tests  2 failed | 4 passed (6)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## token: an expired token is still sent
+bug: in packages/adapters/oidc/oidcAccessToken.ts, replace: user.expired === true
+             with:    user.expired === 'never'
+test: vitest --project browser oidc/oidcAccessToken.test.ts
+     × resolves undefined when the stored User's token has expired 132ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User's token has expired
+AssertionError: expected 'alice-access-token' to be undefined
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---resolves-undefined-when-the-stored-User-s-token-has-expired.png
+      Tests  1 failed | 5 passed (6)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## token: a getUser that rejects escapes
+bug: in packages/adapters/oidc/oidcAccessToken.ts, replace: } catch {
+             with:    } catch (cause) { throw cause;
+test: vitest --project browser oidc/oidcAccessToken.test.ts
+     × resolves undefined when the stored User cannot be read 153ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User cannot be read
+AssertionError: promise rejected "DOMException{}" instead of resolving
+  - .vitest/attachments/failure-screenshots/oidcAccessToken.test.ts/browser--chromium--createOidcAccessToken---resolves-undefined-when-the-stored-User-cannot-be-read.png
+Caused by: SecurityError: blocked
+Serialized Error: { code: 18, INDEX_SIZE_ERR: 1, DOMSTRING_SIZE_ERR: 2, HIERARCHY_REQUEST_ERR: 3, WRONG_DOCUMENT_ERR: 4, INVALID_CHARACTER_ERR: 5, NO_DATA_ALLOWED_ERR: 6, NO_MODIFICATION_ALLOWED_ERR: 7, NOT_FOUND_ERR: 8, NOT_SUPPORTED_ERR: 9, INUSE_ATTRIBUTE_ERR: 10, INVALID_STATE_ERR: 11, SYNTAX_ERR: 12, INVALID_MODIFICATION_ERR: 13, NAMESPACE_ERR: 14, INVALID_ACCESS_ERR: 15, VALIDATION_ERR: 16, TYPE_MISMATCH_ERR: 17, SECURITY_ERR: 18, NETWORK_ERR: 19, ABORT_ERR: 20, URL_MISMATCH_ERR: 21, QUOTA_EXCEEDED_ERR: 22, TIMEOUT_ERR: 23, INVALID_NODE_TYPE_ERR: 24, DATA_CLONE_ERR: 25 }
+      Tests  1 failed | 5 passed (6)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## token (real manager): reads another field than access_token
+bug: in packages/adapters/oidc/oidcAccessToken.ts, replace: return user.access_token;
+             with:    return user.profile as string;
+test: vitest --project browser oidc/oidcManager.test.ts
+     × gives the stored session's access token to send to the API 146ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| oidc/oidcManager.test.ts > createOidcManager > gives the stored session's access token to send to the API
+AssertionError: expected { sub: 'user-1', …(1) } to be 'access-token' // Object.is equality
+  - .vitest/attachments/failure-screenshots/oidcManager.test.ts/browser--chromium--createOidcManager---gives-the-stored-session-s-access-token-to-send-to-the-API.png
+      Tests  1 failed | 6 passed (7)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: default Manifest is not the test User's
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: return ok(manifestFor(testUser));
+             with:    return ok(manifestFor({ id: "x", name: "x" }));
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × answers a test User with every Section by default 155ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers a test User with every Section by default
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---answers-a-test-User-with-every-Section-by-default.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: no signed-in User still answers a Manifest
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: err({ kind: "unauthorized", detail: "No User is signed in." })
+             with:    ok(manifestFor(testUser))
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+       × answers unauthorized while no User is signed in, and reads the User at each load 132ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers unauthorized while no User is signed in, and reads the User at each load
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---with-currentUser---answers-unauthorized-while-no-User-is-signed-in--and-reads-the-User-at-each-load.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: currentUser wins over a fixed manifest
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: if (fixed !== undefined) {
+             with:    if (fixed !== undefined && options.currentUser === undefined) {
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+       × answers a fixed manifest instead of one for the current User 153ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers a fixed manifest instead of one for the current User
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---with-currentUser---answers-a-fixed-manifest-instead-of-one-for-the-current-User.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: failing is ignored
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: if (failing !== undefined) {
+             with:    if (failing !== undefined && calls < 0) {
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × answers unauthorized on every load while failing 137ms
+     × answers unavailable on every load while failing 61ms
+     × answers unreadable on every load while failing 40ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unauthorized on every load while failing
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---answers-unauthorized-on-every-load-while-failing.png
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unavailable on every load while failing
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---answers-unavailable-on-every-load-while-failing.png
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unreadable on every load while failing
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---answers-unreadable-on-every-load-while-failing.png
+      Tests  3 failed | 10 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: succeed() does not stop failing
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: failing = undefined;
+             with:    
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × answers the Manifest after succeed() 112ms
+       × answers what holds when it is released, not when it was called 80ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers the Manifest after succeed()
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---answers-the-Manifest-after-succeed--.png
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers what holds when it is released, not when it was called
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---holding---answers-what-holds-when-it-is-released--not-when-it-was-called.png
+      Tests  2 failed | 11 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: holding does not hold
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: if (holding) {
+             with:    if (holding && calls < 0) {
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+       × answers no load until release(), then every waiting one 138ms
+       × answers what holds when it is released, not when it was called 79ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers no load until release(), then every waiting one
+AssertionError: expected true to be false // Object.is equality
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---holding---answers-no-load-until-release----then-every-waiting-one.png
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers what holds when it is released, not when it was called
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---holding---answers-what-holds-when-it-is-released--not-when-it-was-called.png
+      Tests  2 failed | 11 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: release() does not stop holding later loads
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: holding = false;
+             with:    
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+       × answers later loads at once after release() 135ms
+     × counts every load, held and failed ones included 15052ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers later loads at once after release()
+AssertionError: expected false to be true // Object.is equality
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---holding---answers-later-loads-at-once-after-release--.png
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > counts every load, held and failed ones included
+TestTimeoutError: Test timed out in 15000ms.
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---counts-every-load--held-and-failed-ones-included.png
+      Tests  2 failed | 11 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: calls is not counted
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: calls += 1;
+             with:    
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × counts every load, held and failed ones included 144ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > counts every load, held and failed ones included
+AssertionError: expected +0 to be 1 // Object.is equality
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---counts-every-load--held-and-failed-ones-included.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: answers the stored Manifest itself, not a copy
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: return ok(structuredClone(fixed));
+             with:    return ok(fixed);
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × keeps its Manifest when a caller changes one it was given or answered 120ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > keeps its Manifest when a caller changes one it was given or answered
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---keeps-its-Manifest-when-a-caller-changes-one-it-was-given-or-answered.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## memory: keeps the caller's Manifest itself, not a copy
+bug: in packages/adapters/memory/inMemoryManifestApi.ts, replace: : structuredClone(options.manifest);
+             with:    : options.manifest;
+test: vitest --project browser memory/inMemoryManifestApi.test.ts
+     × keeps its Manifest when a caller changes one it was given or answered 110ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > keeps its Manifest when a caller changes one it was given or answered
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+  - .vitest/attachments/failure-screenshots/inMemoryManifestApi.test.ts/browser--chromium--createInMemoryManifestApi---keeps-its-Manifest-when-a-caller-changes-one-it-was-given-or-answered.png
+      Tests  1 failed | 12 passed (13)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: token sent under another scheme than Bearer
+bug: in packages/adapters/http/httpManifestApi.ts, replace: authorization: `Bearer ${token}`
+             with:    authorization: `Token ${token}`
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × loads the signed-in User's Manifest, sending the access token as a Bearer token 106ms
+     × reaches /v0/manifest from a baseUrl with trailing slashes 67ms
+     × reports the status and the API's error as unavailable when the API fails 64ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > loads the signed-in User's Manifest, sending the access token as a Bearer token
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reaches /v0/manifest from a baseUrl with trailing slashes
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reports the status and the API's error as unavailable when the API fails
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      Tests  3 failed | 9 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: a request is sent with no token
+bug: in packages/adapters/http/httpManifestApi.ts, replace: if (token === undefined) {
+             with:    if (token === "never") {
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × answers unauthorized, and sends no request, when there is no access token 73ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > answers unauthorized, and sends no request, when there is no access token
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: 401 and other statuses swapped
+bug: in packages/adapters/http/httpManifestApi.ts, replace: response.status === unauthorized
+             with:    response.status !== unauthorized
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × answers unauthorized when the API refuses the token 118ms
+     × reports the status and the API's error as unavailable when the API fails 64ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > answers unauthorized when the API refuses the token
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reports the status and the API's error as unavailable when the API fails
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      Tests  2 failed | 10 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: a fetch that rejects escapes
+bug: in packages/adapters/http/httpManifestApi.ts, replace: } catch (cause) {
+        return err({
+          kind: "unavailable",
+          detail: `GET ${path} could not be sent
+             with:    } catch (cause) { throw cause;
+        return err({
+          kind: "unavailable",
+          detail: `GET ${path} could not be sent
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × reports a request that cannot be sent as unavailable 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a request that cannot be sent as unavailable
+AssertionError: promise rejected "TypeError: fetch failed" instead of resolving
+Caused by: TypeError: fetch failed
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: a body that fails while read is not unavailable
+bug: in packages/adapters/http/httpManifestApi.ts, replace: kind: "unavailable",
+      detail: `GET ${path} could not be read
+             with:    kind: "unreadable",
+      detail: `GET ${path} could not be read
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × reports a body that fails while it is read as unavailable 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that fails while it is read as unavailable
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      "detail": "GET /v0/manifest could not be read: TypeError: network error",
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: a body that is not JSON is not unreadable
+bug: in packages/adapters/http/httpManifestApi.ts, replace: kind: "unreadable",
+      detail: `${cannotRead}: the body is not JSON.`
+             with:    kind: "unavailable",
+      detail: `${cannotRead}: the body is not JSON.`
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × reports a body that is not JSON as unreadable 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that is not JSON as unreadable
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: the schema takes an empty name
+bug: in packages/adapters/http/httpManifestApi.ts, replace: name: z.string().min(1)
+             with:    name: z.string()
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × reports a body that fails the schema as unreadable 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > reports a body that fails the schema as unreadable
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: false, error: { …(2) } }
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: unknown Section IDs are kept
+bug: in packages/adapters/http/httpManifestApi.ts, replace: return known.success ? [known.data] : [];
+             with:    return [id as never];
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × drops Section IDs this app does not know, and fields it does not read 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > drops Section IDs this app does not know, and fields it does not read
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: repeated Sections are kept
+bug: in packages/adapters/http/httpManifestApi.ts, replace: ...new Set(
+             with:    ...Array.from(
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × keeps a Section listed twice once, in its first place 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi > keeps a Section listed twice once, in its first place
+AssertionError: expected { ok: true, value: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## http: trailing slashes on baseUrl are kept
+bug: in packages/adapters/http/httpManifestApi.ts, replace: const root = apiRoot(baseUrl);
+             with:    const root = baseUrl;
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × reaches /v0/manifest from a baseUrl with trailing slashes 79ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reaches /v0/manifest from a baseUrl with trailing slashes
+AssertionError: expected { ok: false, error: { …(2) } } to strictly equal { ok: true, value: { …(2) } }
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi on the API > reaches /v0/manifest from a baseUrl with trailing slashes
+Error: the client uses a route the API does not offer: GET ///v0/manifest
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## owners: the map claims a route the API does not offer
+bug: in packages/adapters/http/test/routeOwners.ts, replace: "GET /v0/manifest": "manifest",
+             with:    "GET /v0/manifest": "manifest",
+  "GET /v0/gone": "manifest",
+test: vitest --project contract http/routes.contract.test.ts
+     × offers every route a client adapter owns 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/routes.contract.test.ts > the API and its clients > offers every route a client adapter owns
+AssertionError: expected [ 'GET /v0/gone' ] to strictly equal []
+      Tests  1 failed | 1 passed (2)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## owners: notes owns a route its adapter never uses
+bug: in packages/adapters/http/test/routeOwners.ts, replace: "GET /v0/manifest": "manifest",
+             with:    "GET /v0/manifest": "notes",
+test: vitest --project contract http/httpNotesRepository.contract.test.ts
+     × uses every route it owns 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpNotesRepository.contract.test.ts > httpNotesRepository and the API > uses every route it owns
+AssertionError: expected [ 'GET /v0/manifest' ] to strictly equal []
+      Tests  1 failed | 22 passed (23)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+## owners: manifest owns a route its adapter never uses
+bug: in packages/adapters/http/test/routeOwners.ts, replace: "GET /notes": "notes",
+             with:    "GET /notes": "manifest",
+test: vitest --project contract http/httpManifestApi.contract.test.ts
+     × uses every route it owns 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |contract| http/httpManifestApi.contract.test.ts > httpManifestApi and the API > uses every route it owns
+AssertionError: expected [ 'GET /notes' ] to strictly equal []
+      Tests  1 failed | 11 passed (12)
+RESULT: RED (exit=1)
+restore: cmp identical
+==================================================================
+not red or not restored: 0
+red: 28

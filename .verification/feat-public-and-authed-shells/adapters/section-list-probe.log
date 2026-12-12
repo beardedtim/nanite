@@ -1,0 +1,20 @@
+# probe: in packages/use-cases/manifest/manifest.ts, SectionId gains "calendar"
+# then: pnpm --filter @nanite/adapters check:types
+2:export type SectionId = "notes" | "assistant" | "calendar";
+
+> @nanite/adapters@0.0.0 check:types /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json
+
+http/httpManifestApi.ts(11,37): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'string' is not assignable to parameter of type 'Readonly<Record<string, EnumValue>>'.
+http/httpManifestApi.ts(26,5): error TS2322: Type 'string[]' is not assignable to type 'readonly SectionId[]'.
+  Type 'string' is not assignable to type 'SectionId'.
+memory/inMemoryManifestApi.ts(16,5): error TS2322: Type 'string[]' is not assignable to type 'readonly SectionId[]'.
+  Type 'string' is not assignable to type 'SectionId'.
+shared/sectionIds.ts(15,14): error TS2322: Type 'readonly ["notes", "assistant"]' is not assignable to type '"calendar"'.
+/home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/adapters@0.0.0 check:types: `tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json`
+Exit status 1
+check:types exit=1
+restore: cmp identical (packages/use-cases/manifest/manifest.ts)

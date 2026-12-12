@@ -65,6 +65,9 @@ export interface OidcUser {
   readonly state?: unknown;
   /** Whether the access token has expired; undefined when it never expires. */
   readonly expired: boolean | undefined;
+  /** The access token the API takes as a Bearer token. */
+  // biome-ignore lint/style/useNamingConvention: oidc-client-ts's field.
+  readonly access_token: string;
 }
 
 /**
