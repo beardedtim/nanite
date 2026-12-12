@@ -1,6 +1,6 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
 import { Markdown } from "@nanite/components";
-import type { Message, Part, Role } from "@nanite/use-cases";
+import type { Message, Part, ReplyPhase, Role } from "@nanite/use-cases";
 import { useId } from "react";
 import { useTranscript } from "./TranscriptContext";
 
@@ -39,7 +39,11 @@ function MessageView({ message }: { readonly message: Message }) {
   const labelId = useId();
   const outcome = message.role === "assistant" ? message.outcome : undefined;
   const inProgress = outcome?.state === "replying";
-  const cursorAt = inProgress ? lastTextIndex(message.parts) : -1;
+  // Only a Streaming Reply gets the cursor: a Waiting one has nothing coming
+  // yet, and the status line says so instead.
+  const streaming =
+    outcome?.state === "replying" && outcome.phase === "streaming";
+  const cursorAt = streaming ? lastTextIndex(message.parts) : -1;
   const fromUser = message.role === "user";
 
   return (
@@ -72,8 +76,8 @@ function MessageView({ message }: { readonly message: Message }) {
           streaming={index === cursorAt}
         />
       ))}
-      {/* A Reply with no text yet still shows that something is coming. */}
-      {inProgress && cursorAt === -1 ? <Markdown source="" streaming /> : null}
+      {/* A Streaming Reply with no text yet still shows that text is coming. */}
+      {streaming && cursorAt === -1 ? <Markdown source="" streaming /> : null}
       {outcome?.state === "stopped" ? (
         <Text color="fg.muted" fontSize="sm">
           Stopped
@@ -94,12 +98,33 @@ function settled(message: Message): boolean {
 }
 
 /**
+ * The phase of the Reply in progress, or `null` when there is none. The Reply
+ * in progress is the last Message, when it is the Assistant's and still
+ * replying.
+ */
+function replyInProgress(messages: readonly Message[]): ReplyPhase | null {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant" || last.outcome.state !== "replying") {
+    return null;
+  }
+  return last.outcome.phase;
+}
+
+/** What the status line says in each phase of a Reply in progress. */
+const statusText: Record<ReplyPhase, string> = {
+  waiting: "Dialing the Assistant…",
+  streaming: "Assistant is replying…",
+};
+
+/**
  * The Messages of a Conversation, oldest first, as a `log`: assistive tech
  * announces each Message as it is added, and each Reply once it settles.
- * "Assistant is replying…" is announced separately, outside the log.
+ * The status line, outside the log, announces a Reply in progress: first
+ * "Dialing the Assistant…" while it waits, then "Assistant is replying…".
  */
 export function Transcript() {
-  const { messages, replying } = useTranscript();
+  const { messages } = useTranscript();
+  const phase = replyInProgress(messages);
 
   return (
     <Stack gap="3">
@@ -115,7 +140,7 @@ export function Transcript() {
       </Stack>
       {/* Always rendered, so screen readers announce each change. */}
       <Box color="fg.muted" fontSize="sm" role="status">
-        {replying ? "Assistant is replying…" : ""}
+        {phase === null ? "" : statusText[phase]}
       </Box>
     </Stack>
   );

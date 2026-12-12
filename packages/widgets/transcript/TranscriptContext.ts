@@ -5,8 +5,6 @@ import { createContext, use } from "react";
 export interface TranscriptContract {
   /** Every Message in the Conversation, oldest first. */
   readonly messages: readonly Message[];
-  /** Whether the Assistant is producing a Reply right now. */
-  readonly replying: boolean;
 }
 
 export const TranscriptContext = createContext<TranscriptContract | null>(null);
