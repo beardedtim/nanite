@@ -6,9 +6,13 @@ import {
   gatedAssistant,
   pastStopGuardMs,
   recordingAssistant,
+  startGatedAssistant,
   wait,
 } from "./assistantFakes";
 import { defaultReplyText, renderApp } from "./renderApp";
+
+/** The streaming cursor at the end of a Reply's text. */
+const cursor = "▍";
 
 // Parts of a Reply's text content, which also holds its author and outcome.
 const thinkingItOver = /Thinking it over/u;
@@ -45,6 +49,7 @@ describe("talking to the Assistant", () => {
 
     await expect.element(chat.fromUser).toMatchTextContent("What is 2 + 2?");
     await expect.element(chat.fromAssistant).toMatchTextContent("It is");
+    // Its first text started the Reply, so it is Streaming, not Waiting.
     await expect.element(status).toHaveTextContent("Assistant is replying…");
     await expect.element(stopButton).toBeVisible();
     await expect.element(message).toHaveValue("");
@@ -57,6 +62,64 @@ describe("talking to the Assistant", () => {
     await expect
       .element(screen.getByText("Ask the Assistant anything."))
       .not.toBeInTheDocument();
+  });
+
+  it("sees the Assistant being dialed until it starts, then the Reply stream in", async () => {
+    const { assistant, start, say, finish } = startGatedAssistant(
+      "Chevron seven",
+      " locked.",
+    );
+    const { message, sendButton, stopButton, status, fromAssistant } =
+      await openAssistant({ assistant });
+
+    await message.fill("Dial Abydos");
+    await sendButton.click();
+
+    await expect.element(status).toHaveTextContent("Dialing the Assistant…");
+    // The whole text is its author's name: it has said nothing yet.
+    await expect.element(fromAssistant).toHaveTextContent("Assistant");
+    await expect
+      .element(fromAssistant.getByText(cursor))
+      .not.toBeInTheDocument();
+    await expect.element(stopButton).toBeVisible();
+
+    start();
+
+    // Started but silent: Streaming, with only the cursor after its name.
+    await expect.element(status).toHaveTextContent("Assistant is replying…");
+    await expect.element(fromAssistant).toHaveTextContent(`Assistant${cursor}`);
+
+    say();
+
+    await expect.element(fromAssistant).toMatchTextContent("Chevron seven");
+    await expect.element(status).toHaveTextContent("Assistant is replying…");
+    await expect.element(fromAssistant.getByText(cursor)).toBeVisible();
+
+    finish();
+
+    await expect
+      .element(fromAssistant)
+      .toMatchTextContent("Chevron seven locked.");
+    await expect.element(status).toHaveTextContent("");
+    await expect.element(sendButton).toBeVisible();
+  });
+
+  it("Stops a Reply while it waits for the Assistant, leaving it with no text", async () => {
+    const assistant = createScriptedAssistant(() => [{ hang: true }]);
+    const { message, sendButton, stopButton, status, fromAssistant } =
+      await openAssistant({ assistant });
+
+    await message.fill("Are you there?");
+    await sendButton.click();
+    await expect.element(status).toHaveTextContent("Dialing the Assistant…");
+    await wait(pastStopGuardMs);
+    await stopButton.click();
+
+    await expect.element(fromAssistant.getByText("Stopped")).toBeVisible();
+    // The whole text is its author's name and outcome: it said nothing.
+    await expect.element(fromAssistant).toHaveTextContent("AssistantStopped");
+    await expect.element(status).toHaveTextContent("");
+    await expect.element(sendButton).toBeVisible();
   });
 
   it("Stops a Reply part way, keeping what it said", async () => {

@@ -53,7 +53,10 @@ describe("Chat", () => {
 
   it("shows that the Assistant is replying, and offers Stop instead of Send", async () => {
     const { screen, sendButton, stopButton } = await renderChat({
-      messages: [question, fromAssistant("m2", "It is", { state: "replying" })],
+      messages: [
+        question,
+        fromAssistant("m2", "It is", { state: "replying", phase: "streaming" }),
+      ],
       status: "replying",
     });
 
@@ -121,7 +124,10 @@ describe("Chat", () => {
 
   it("offers no Stop once archived, even if a Reply is still ending", async () => {
     const { message, sendButton, stopButton } = await renderChat({
-      messages: [question, fromAssistant("m2", "It is", { state: "replying" })],
+      messages: [
+        question,
+        fromAssistant("m2", "It is", { state: "replying", phase: "streaming" }),
+      ],
       status: "replying",
       lifecycle: "archived",
     });
@@ -164,7 +170,10 @@ describe("Chat", () => {
 
   it("asks its parent to stop the Reply", async () => {
     const { calls, stopButton } = await renderChat({
-      messages: [question, fromAssistant("m2", "It is", { state: "replying" })],
+      messages: [
+        question,
+        fromAssistant("m2", "It is", { state: "replying", phase: "streaming" }),
+      ],
       status: "replying",
     });
 

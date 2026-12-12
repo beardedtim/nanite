@@ -35,10 +35,15 @@ export const sentMessage: UserMessage = {
   createdAt: fixedNow,
 };
 
-/** What `send()` yields before the Assistant says anything. */
-export const opening: readonly ChatEvent[] = [
+/** What `send()` yields before the Assistant is asked: the Reply is Waiting. */
+export const requested: readonly ChatEvent[] = [
   { type: "messageSent", conversationId, message: sentMessage },
-  { type: "replyStarted", ...reply, createdAt: fixedNow },
+  { type: "replyRequested", ...reply, createdAt: fixedNow },
+];
+
+/** What `send()` yields once the Assistant starts: the Reply is Streaming. */
+export const started: readonly ChatEvent[] = [
+  { type: "replyStarted", ...reply },
 ];
 
 /** A promise that never settles: an Assistant that has gone quiet. */
@@ -148,7 +153,7 @@ export const question: UserMessage = {
   createdAt: fixedNow,
 };
 
-/** The Reply held by `stateWith()`: one text Part, still replying. */
+/** The Reply held by `stateWith()`: one text Part, still Streaming. */
 export function aReply(
   overrides: Partial<AssistantMessage> = {},
 ): AssistantMessage {
@@ -157,7 +162,7 @@ export function aReply(
     role: "assistant",
     parts: [{ kind: "text", text: "A framework" }],
     createdAt: fixedNow,
-    outcome: { state: "replying" },
+    outcome: { state: "replying", phase: "streaming" },
     ...overrides,
   };
 }

@@ -23,9 +23,19 @@ export type TextPart = z.infer<typeof textPartSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type PartKind = Part["kind"];
 
-/** How a Reply stands: still going, or how it ended. */
+/**
+ * The two phases of a Reply in progress: Waiting for the Assistant to start,
+ * then Streaming once it has.
+ */
+export const replyPhaseSchema = z.enum(["waiting", "streaming"]);
+
+export type ReplyPhase = z.infer<typeof replyPhaseSchema>;
+
+/** How a Reply stands: still going (and in which phase), or how it ended. */
 export const replyOutcomeSchema = z.discriminatedUnion("state", [
-  z.object({ state: z.literal("replying") }).readonly(),
+  z
+    .object({ state: z.literal("replying"), phase: replyPhaseSchema })
+    .readonly(),
   z.object({ state: z.literal("finished") }).readonly(),
   z.object({ state: z.literal("stopped") }).readonly(),
   z.object({ state: z.literal("failed"), error: z.string() }).readonly(),
@@ -42,7 +52,11 @@ export const userMessageSchema = z
   })
   .readonly();
 
-/** The Assistant's Message. It is a Reply while `outcome` is `replying`. */
+/**
+ * The Assistant's Message. It is a Reply in progress while `outcome` is
+ * `replying`: Waiting from `replyRequested`, Streaming from `replyStarted`
+ * (or its first Part event).
+ */
 export const assistantMessageSchema = userMessageSchema
   .unwrap()
   .extend({ role: z.literal("assistant"), outcome: replyOutcomeSchema })

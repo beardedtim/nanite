@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/transcript-phases/packages/widgets
+      API started at http://localhost:23315/
+
+ ❯ |chromium| transcript/transcript.test.tsx (12 tests | 2 failed) 30086ms
+   ❯ Transcript (12)
+     × says the Assistant is replying, outside the log, while it is 15030ms
+     × says it is dialing the Assistant while a Reply waits, then that it is replying 14953ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| transcript/transcript.test.tsx > Transcript > says the Assistant is replying, outside the log, while it is
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Assistant is replying…[39m
+Received:
+[31m[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/transcript.test.tsx/chromium-Transcript---says-the-Assistant-is-replying--outside-the-log--while-it-is.png
+
+ ❯ transcript/transcript.test.tsx:214:34
+    212|
+    213|     const status = screen.getByRole("status");
+    214|     await expect.element(status).toHaveTextContent("Assistant is reply…
+       |                                  ^
+    215|     await expect.element(log.getByRole("status")).not.toBeInTheDocumen…
+    216|
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                   start  duration  location
+  react.render       page                       +5ms         -  transcript/transcript.test.tsx:47:18
+  toHaveTextContent  page.getByRole('status')   +5ms   14896ms  transcript/transcript.test.tsx:214:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| transcript/transcript.test.tsx > Transcript > says it is dialing the Assistant while a Reply waits, then that it is replying
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Dialing the Assistant…[39m
+Received:
+[31m[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/transcript.test.tsx/chromium-Transcript---says-it-is-dialing-the-Assistant-while-a-Reply-waits--then-that-it-is-replying.png
+
+ ❯ transcript/transcript.test.tsx:235:34
+    233|
+    234|     const status = screen.getByRole("status");
+    235|     await expect.element(status).toHaveTextContent("Dialing the Assist…
+       |                                  ^
+    236|     await expect.element(log.getByRole("status")).not.toBeInTheDocumen…
+    237|
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step               locator                   start  duration  location
+  react.render       page                       +6ms         -  transcript/transcript.test.tsx:47:18
+  toHaveTextContent  page.getByRole('status')   +7ms   14895ms  transcript/transcript.test.tsx:235:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  10:20:41
+   Duration  31.12s (tests 97%, worker 2%, import 1%)
+
+vitest exit=1
+restore: byte-identical

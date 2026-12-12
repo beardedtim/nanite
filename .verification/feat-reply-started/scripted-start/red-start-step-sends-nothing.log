@@ -1,0 +1,47 @@
+$ timeout 300 pnpm --filter @nanite/adapters exec vitest run --project browser
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters
+
+ ❯ |browser (chromium)| memory/scriptedAssistant.test.ts (18 tests | 1 failed) 108ms
+   ❯ createScriptedAssistant start (8)
+     × starts where the script says, before anything else 99ms
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 77 passed (78)
+   Start at  10:21:33
+   Duration  756ms (worker 80%, import 12%, tests 7%)
+
+undefined
+/home/mothew/Projects/nanite/.worktrees/scripted-start/packages/adapters:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project browser
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser (chromium)| memory/scriptedAssistant.test.ts > createScriptedAssistant start > starts where the script says, before anything else
+AssertionError: expected [] to strictly equal [ { type: 'started' } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/scriptedAssistant.test.ts/browser--chromium--createScriptedAssistant-start---starts-where-the-script-says--before-anything-else.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "type": "started",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ memory/scriptedAssistant.test.ts:178:20
+    176|     ]);
+    177|
+    178|     expect(chunks).toStrictEqual([started]);
+       |                    ^
+    179|     expect((error as Error).message).toBe("service down");
+    180|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1

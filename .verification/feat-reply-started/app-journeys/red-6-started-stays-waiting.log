@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/app-journeys/apps/web
+      API started at http://localhost:23315/
+
+ ❯ |chromium| test/talking-to-the-assistant.test.tsx (8 tests | 1 failed) 16954ms
+   ❯ talking to the Assistant (8)
+     × sees the Assistant being dialed until it starts, then the Reply stream in 15009ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > sees the Assistant being dialed until it starts, then the Reply stream in
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Assistant is replying…[39m
+Received:
+[31m  Dialing the Assistant…[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/talking-to-the-assistant.test.tsx/chromium-talking-to-the-Assistant---sees-the-Assistant-being-dialed-until-it-starts--then-the-Reply-stream-in.png
+
+ ❯ test/talking-to-the-assistant.test.tsx:89:34
+     87|
+     88|     // Started but silent: Streaming, with only the cursor after its n…
+     89|     await expect.element(status).toHaveTextContent("Assistant is reply…
+       |                                  ^
+     90|     await expect.element(fromAssistant).toHaveTextContent(`Assistant${…
+     91|
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step                   locator                                                                                                     start  duration  location
+  react.render           page                                                                                                        +12ms         -  test/renderApp.tsx:79:18
+  fill                   page.getByRole('textbox', { name: 'Message' })                                                              +13ms       9ms  test/talking-to-the-assistant.test.tsx:75:19
+  click                  page.getByRole('button', { name: 'Send' })                                                                  +22ms      64ms  test/talking-to-the-assistant.test.tsx:76:22
+  toHaveTextContent      page.getByRole('status')                                                                                    +86ms       0ms  test/talking-to-the-assistant.test.tsx:78:18
+  toHaveTextContent      page.getByRole('log', { name: 'Conversation' }).getByRole('article', { name: 'Assistant' })                 +86ms       0ms  test/talking-to-the-assistant.test.tsx:80:18
+  not.toBeInTheDocument  page.getByRole('log', { name: 'Conversation' }).getByRole('article', { name: 'Assistant' }).getByText('▍')  +87ms       0ms  test/talking-to-the-assistant.test.tsx:82:8
+  toBeVisible            page.getByRole('button', { name: 'Stop' })                                                                  +87ms       0ms  test/talking-to-the-assistant.test.tsx:84:18
+  toHaveTextContent      page.getByRole('status')                                                                                    +87ms   14815ms  test/talking-to-the-assistant.test.tsx:89:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  10:50:47
+   Duration  17.97s (tests 95%, import 3%, worker 2%)
+
+6-started-stays-waiting: vitest exit=1
+6-started-stays-waiting: restored byte-identical

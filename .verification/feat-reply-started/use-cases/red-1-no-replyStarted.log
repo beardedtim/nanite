@@ -1,0 +1,429 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/sendMessage.test.ts (9 tests | 6 failed) 21ms
+   ❯ sendMessage (9)
+     × sends the User's Message and streams the Reply until it finishes 10ms
+     × finishes an empty Reply with no Parts 1ms
+     × keeps text that arrives with no Part open, and closes Parts left open 2ms
+     × skips a chunk it does not know 1ms
+     × skips a Part of a kind it does not know, keeping later Parts in step 1ms
+     × reads nothing after the Reply finishes, and lets the Assistant clean up 1ms
+ ❯ chat/sendMessageStop.test.ts (9 tests | 1 failed) 19ms
+   ❯ sendMessage Stop (9)
+     ❯ with an Assistant whose reads resolve at once and ignore Stop (3)
+       × Stops after the next read instead of streaming on 8ms
+ ❯ chat/sendMessageStart.test.ts (11 tests | 8 failed) 15025ms
+   ❯ sendMessage start (11)
+     × starts the Reply when the Assistant sends `started`, before any Part 11ms
+     × reports the start as soon as it arrives, while the Assistant says nothing yet 5002ms
+     × fails, not throws, when something goes wrong as the Reply starts streaming 1ms
+     × ignores a second `started` 1ms
+     × starts the Reply on its first Part chunk when the Assistant sends no `started`, and ignores a later one 1ms
+     × starts the Reply on `finished` when nothing came before it 1ms
+     × starts the Reply on a chunk it does not know, though it yields no Part event 5001ms
+     × starts the Reply on a Part of a kind it does not know, though it yields no Part event 5005ms
+
+ Test Files  3 failed | 15 passed (18)
+      Tests  15 failed | 151 passed (166)
+   Start at  10:08:15
+   Duration  15.27s (tests 92%, import 6%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > sends the User's Message and streams the Reply until it finishes
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(6) ] to strictly equal [ { type: 'messageSent', …(2) }, …(7) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessage.test.ts:28:20
+     26|     const { events, result } = await drain(send(assistant));
+     27|
+     28|     expect(events).toStrictEqual([
+       |                    ^
+     29|       ...requested,
+     30|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > finishes an empty Reply with no Parts
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(2) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -21,13 +21,8 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+-     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessage.test.ts:120:20
+    118|     const { events, result } = await drain(send(assistant));
+    119|
+    120|     expect(events).toStrictEqual([
+       |                    ^
+    121|       ...requested,
+    122|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > keeps text that arrives with no Part open, and closes Parts left open
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(8) ] to strictly equal [ { type: 'messageSent', …(2) }, …(9) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessage.test.ts:138:20
+    136|     const { events } = await drain(send(assistant));
+    137|
+    138|     expect(events).toStrictEqual([
+       |                    ^
+    139|       ...requested,
+    140|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > skips a chunk it does not know
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(2) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -21,13 +21,8 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+-     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessage.test.ts:158:20
+    156|     const { events } = await drain(send(assistant));
+    157|
+    158|     expect(events).toStrictEqual([
+       |                    ^
+    159|       ...requested,
+    160|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > skips a Part of a kind it does not know, keeping later Parts in step
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(5) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessage.test.ts:178:20
+    176|     const { events } = await drain(send(assistant));
+    177|
+    178|     expect(events).toStrictEqual([
+       |                    ^
+    179|       ...requested,
+    180|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  chat/sendMessage.test.ts > sendMessage > reads nothing after the Reply finishes, and lets the Assistant clean up
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(2) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -21,13 +21,8 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+-     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessage.test.ts:199:20
+    197|     const { events } = await drain(send(assistant));
+    198|
+    199|     expect(events).toStrictEqual([
+       |                    ^
+    200|       ...requested,
+    201|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply when the Assistant sends `started`, before any Part
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(5) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessageStart.test.ts:30:20
+     28|     const { events, result } = await drain(send(assistant));
+     29|
+     30|     expect(events).toStrictEqual([
+       |                    ^
+     31|       ...requested,
+     32|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > reports the start as soon as it arrives, while the Assistant says nothing yet
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ chat/sendMessageStart.test.ts:41:3
+     39|   });
+     40|
+     41|   it("reports the start as soon as it arrives, while the Assistant say…
+       |   ^
+     42|     const { assistant } = fakeAssistant(async function* () {
+     43|       yield { type: "started" };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > fails, not throws, when something goes wrong as the Reply starts streaming
+Error: The use-case ended before the expected event
+ ❯ pullUntil chat/testChat.ts:131:11
+    129|   const step = await generator.next();
+    130|   if (step.done === true) {
+    131|     throw new Error("The use-case ended before the expected event");
+       |           ^
+    132|   }
+    133|   events.push(step.value);
+ ❯ chat/sendMessageStart.test.ts:63:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > ignores a second `started`
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(2) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -21,13 +21,8 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+-     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:82:20
+     80|     const { events } = await drain(send(assistant));
+     81|
+     82|     expect(events).toStrictEqual([
+       |                    ^
+     83|       ...requested,
+     84|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply on its first Part chunk when the Assistant sends no `started`, and ignores a later one
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(5) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessageStart.test.ts:98:20
+     96|     const { events } = await drain(send(assistant));
+     97|
+     98|     expect(events).toStrictEqual([
+       |                    ^
+     99|       ...requested,
+    100|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply on `finished` when nothing came before it
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(2) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -21,13 +21,8 @@
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+-     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:113:20
+    111|     const { events } = await drain(send(assistant));
+    112|
+    113|     expect(events).toStrictEqual([
+       |                    ^
+    114|       ...requested,
+    115|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply on a chunk it does not know, though it yields no Part event
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply on a Part of a kind it does not know, though it yields no Part event
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ chat/sendMessageStart.test.ts:126:5
+    124|       { type: "partStarted", kind: "hologram" } as unknown as ReplyChu…
+    125|     ],
+    126|   ])(
+       |     ^
+    127|     "starts the Reply on %s, though it yields no Part event",
+    128|     async (_, chunk) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  chat/sendMessageStop.test.ts > sendMessage Stop > with an Assistant whose reads resolve at once and ignore Stop > Stops after the next read instead of streaming on
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(5) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -20,15 +20,10 @@
+      "messageId": "m-2",
+      "type": "replyRequested",
+    },
+    {
+      "conversationId": "c-1",
+-     "messageId": "m-2",
+-     "type": "replyStarted",
+-   },
+-   {
+-     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessageStop.test.ts:205:22
+    203|       const { events, result } = await drain(generator, before);
+    204|
+    205|       expect(events).toStrictEqual([
+       |                      ^
+    206|         ...requested,
+    207|         ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+exit=1

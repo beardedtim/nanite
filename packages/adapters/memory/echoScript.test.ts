@@ -4,6 +4,7 @@ import {
   createScriptedAssistant,
   echoScript,
   echoScriptWith,
+  echoStartWaitMs,
   echoWaitMs,
 } from "./scriptedAssistant";
 
@@ -24,6 +25,22 @@ const conversation: Message[] = [
   },
   userSays("m-3", "Hello  **big**\nworld"),
 ];
+
+/** Whether `next` settles after fake time runs `ms - 1`, and after `ms`. */
+async function settlesAfter(
+  next: Promise<IteratorResult<ReplyChunk>>,
+  ms: number,
+) {
+  let settled = false;
+  const settle = () => {
+    settled = true;
+  };
+  next.then(settle, settle);
+  await vi.advanceTimersByTimeAsync(ms - 1);
+  const early = settled;
+  await vi.advanceTimersByTimeAsync(1);
+  return { early, onTime: settled };
+}
 
 /** Pulls every chunk, letting fake time run `ms` before each. */
 async function pullAll(
@@ -51,13 +68,14 @@ describe("echoScript", () => {
   });
 
   it("streams the User's last Message back word by word", async () => {
-    const reply = createScriptedAssistant(echoScriptWith(10))
+    const reply = createScriptedAssistant(echoScriptWith(10, 10))
       .reply(conversation, new AbortController().signal)
       [Symbol.asyncIterator]();
 
     const chunks = await pullAll(reply, 10);
 
     expect(chunks).toStrictEqual([
+      { type: "started" },
       { type: "partStarted", kind: "text" },
       { type: "textDelta", text: "Hello  " },
       { type: "textDelta", text: "**big**\n" },
@@ -67,23 +85,39 @@ describe("echoScript", () => {
     ]);
   });
 
+  it("waits before it starts", async () => {
+    const reply = createScriptedAssistant(echoScript)
+      .reply(conversation, new AbortController().signal)
+      [Symbol.asyncIterator]();
+
+    const next = reply.next();
+
+    await expect(settlesAfter(next, echoStartWaitMs)).resolves.toStrictEqual({
+      early: false,
+      onTime: true,
+    });
+    await expect(next).resolves.toStrictEqual({
+      done: false,
+      value: { type: "started" },
+    });
+  });
+
   it("waits between words", async () => {
     const reply = createScriptedAssistant(echoScript)
       .reply(conversation, new AbortController().signal)
       [Symbol.asyncIterator]();
+    const first = reply.next();
+    await vi.advanceTimersByTimeAsync(echoStartWaitMs);
+    await first;
     await reply.next();
     await reply.next();
 
     const next = reply.next();
-    let settled = false;
-    const settle = () => {
-      settled = true;
-    };
-    next.then(settle, settle);
-    await vi.advanceTimersByTimeAsync(echoWaitMs - 1);
-    expect(settled).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
 
+    await expect(settlesAfter(next, echoWaitMs)).resolves.toStrictEqual({
+      early: false,
+      onTime: true,
+    });
     await expect(next).resolves.toStrictEqual({
       done: false,
       value: { type: "textDelta", text: "**big**\n" },
