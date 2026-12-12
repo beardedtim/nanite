@@ -5,7 +5,7 @@
 ## What this repo shows
 
 `nanite` is an app built with coding agents. People design the architecture and the agents work
-inside it. A change made with `verify-work` carries its own evidence, and a person checks that
+inside it. A change made with `prove-work` carries its own evidence, and a person checks that
 evidence instead of reading the diff.
 
 - **The evidence** lives in [`.verification/`](.verification/), one folder per branch. Start with
@@ -16,7 +16,11 @@ evidence instead of reading the diff.
 - **The architecture** is in [`ARCHITECTURE.md`](.docs/ARCHITECTURE.md): the layers and what each
   may import. dependency-cruiser enforces the imports between layers, so a change that crosses a
   layer boundary fails `pnpm check:deps`.
-- **[`verify-work`](.agents/skills/verify-work/SKILL.md)** is what an agent runs before it calls a
+- **[`make-plan`](.agents/skills/make-plan/SKILL.md)** turns an idea into a written plan, and
+  **[`implement-plan`](.agents/skills/implement-plan/SKILL.md)** builds it: acceptance criteria
+  first, then the work, reviewed and verified by hand piece by piece, ending in a plain-English
+  report.
+- **[`prove-work`](.agents/skills/prove-work/SKILL.md)** is what an agent runs before it calls a
   change done: run the checks, watch each new test go red, record what changed on screen, and back
   every claim with output.
 - **[`retro`](.agents/skills/retro/SKILL.md)** looks at where an agent went wrong in a session and
