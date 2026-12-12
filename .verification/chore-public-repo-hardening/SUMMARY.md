@@ -20,7 +20,7 @@
 | Claim | Evidence |
 | ----- | -------- |
 | A1–A12 pass | `criteria.log` (from `criteria.sh`), `criteria.md` |
-| The pin check notices three deliberate bugs | `red-tests.log` (from `red-tests.sh`), `red-tests.md` |
+| The pin check notices four deliberate bugs | `red-tests.log` (from `red-tests.sh`), `red-tests.md` |
 | zizmor went from 21 findings to none, with no suppressions | `zizmor-baseline-main.log`, `criteria.log` A8 |
 | `code-check` exit 0, 587 tests (baseline 587); `test:slow` exit 0, 70 (baseline 70) | `check.log`, `test-slow.log`, `00-baseline.log`, `00-baseline-slow.log` |
 

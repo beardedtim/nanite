@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
    - A4: three error lines (lines 2, 3, 4 of `cases.yml`), `3 action reference(s) not pinned to a
      commit SHA.`, `exit=1`.
      Then the CRLF case: one `crlf.yml:2` error, `exit=1`; and the `weird.yml` directory case:
-     no output, `exit=0`.
+     no output, `exit=0`; and the symlink case: one `link.yml:2` error, `exit=1`.
    - A5: `No workflow files found under /nonexistent.` `exit=1`, and the same for an empty dir.
    - A6: `code-check exit=1`, the `ci.yml:31` pin error, then `ci.yml restored, byte-identical`, and
      no `git status` line for `ci.yml` (on a clean tree).

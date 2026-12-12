@@ -65,6 +65,13 @@ printf 'steps:\n  - uses: ./local\n' > "$tmp/dirs/weird.yml/ok.yml"
 node "$script" "$tmp/dirs" 2>&1 | sed "s|$tmp|<tmp>|"
 echo "exit=${PIPESTATUS[0]}"
 
+echo "--- review round 2: a symlinked YAML file is checked (expect 1 error, exit 1)"
+mkdir "$tmp/links"
+printf 'steps:\n  - uses: actions/checkout@v1\n' > "$tmp/target.txt"
+ln -s "$tmp/target.txt" "$tmp/links/link.yml"
+node "$script" "$tmp/links" 2>&1 | sed "s|$tmp|<tmp>|"
+echo "exit=${PIPESTATUS[0]}"
+
 section "A5 a missing directory, and a directory with no YAML, are refused"
 node "$script" /nonexistent
 echo "exit=$?"

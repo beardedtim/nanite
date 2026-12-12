@@ -28,10 +28,17 @@ const localPrefixes = ["./", "$/"];
 /** Every YAML file under `root`, sorted, or none when `root` is missing. */
 const yamlFilesUnder = (root) => {
   try {
-    return readdirSync(root, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile() && yamlFile.test(entry.name))
-      .map((entry) => join(entry.parentPath, entry.name))
-      .sort();
+    return (
+      readdirSync(root, { recursive: true, withFileTypes: true })
+        // A symlink is read through, so a linked workflow is still checked.
+        .filter(
+          (entry) =>
+            (entry.isFile() || entry.isSymbolicLink()) &&
+            yamlFile.test(entry.name),
+        )
+        .map((entry) => join(entry.parentPath, entry.name))
+        .sort()
+    );
   } catch {
     return [];
   }
