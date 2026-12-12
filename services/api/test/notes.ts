@@ -3,6 +3,7 @@ import type { Hono } from "hono";
 import type { Sql } from "postgres";
 import { createApi } from "../src/api";
 import { freshDatabase } from "./database";
+import { refuseEveryToken } from "./tokens";
 
 /** A lowercase UUIDv7, as `PUT` requires. */
 export const noteId = "019b0a3e-6f1c-7a2b-8c3d-4e5f60718293";
@@ -35,6 +36,8 @@ export async function runningApi(): Promise<Running> {
     log: (message, cause) => {
       logged.push({ message, cause });
     },
+    // The notes routes are public; a test that reached /v0 would get a 401.
+    verifyToken: refuseEveryToken,
   });
   return { api, sql, logged };
 }

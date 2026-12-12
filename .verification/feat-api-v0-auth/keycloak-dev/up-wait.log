@@ -1,0 +1,11 @@
+ Container nanite-api-keycloak-1 Creating 
+ Container nanite-api-keycloak-1 Created 
+ Container nanite-api-keycloak-1 Starting 
+ Container nanite-api-keycloak-1 Started 
+ Container nanite-api-keycloak-1 Waiting 
+ Container nanite-api-keycloak-1 Healthy 
+
+real	0m20.902s
+user	0m0.059s
+sys	0m0.034s
+exit=0
