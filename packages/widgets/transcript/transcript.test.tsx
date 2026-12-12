@@ -123,6 +123,7 @@ describe("Transcript", () => {
         fromUser("m2", "And now?"),
         fromAssistant("m3", [text("First part."), text("Still typ")], {
           state: "replying",
+          phase: "streaming",
         }),
       ],
       replying: true,
@@ -142,7 +143,7 @@ describe("Transcript", () => {
     const { log } = await renderTranscript({
       messages: [
         fromUser("m1", "Hello"),
-        fromAssistant("m2", [], { state: "replying" }),
+        fromAssistant("m2", [], { state: "replying", phase: "streaming" }),
       ],
       replying: true,
     });
@@ -154,7 +155,10 @@ describe("Transcript", () => {
   it("keeps a Reply in progress out of the announcements until it settles", async () => {
     const messages = [
       fromUser("m1", "Hello"),
-      fromAssistant("m2", [text("Hi th")], { state: "replying" }),
+      fromAssistant("m2", [text("Hi th")], {
+        state: "replying",
+        phase: "streaming",
+      }),
     ];
     const { screen, log } = await renderTranscript({
       messages,
@@ -191,7 +195,7 @@ describe("Transcript", () => {
     const { screen, log } = await renderTranscript({
       messages: [
         fromUser("m1", "Hello"),
-        fromAssistant("m2", [], { state: "replying" }),
+        fromAssistant("m2", [], { state: "replying", phase: "streaming" }),
       ],
       replying: true,
     });

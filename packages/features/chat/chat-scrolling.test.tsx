@@ -25,7 +25,10 @@ function replySoFar(paragraphs: number): Message {
     { length: paragraphs },
     (_, index) => `Paragraph ${index + 1}`,
   ).join("\n\n");
-  return fromAssistant("reply", text, { state: "replying" });
+  return fromAssistant("reply", text, {
+    state: "replying",
+    phase: "streaming",
+  });
 }
 
 /** Waits until the browser has handled the scroll events it has queued. */

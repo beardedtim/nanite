@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/chatReducerPhases.test.ts (13 tests | 2 failed) 17ms
+   ❯ chatReducer: a Reply's phase (13)
+     × textDelta moves a Waiting Reply to Streaming and applies its content 8ms
+     × textDelta moves a Waiting Reply to Streaming even when its content is dropped 1ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  2 failed | 164 passed (166)
+   Start at  10:05:54
+   Duration  354ms (import 63%, transform 23%, tests 9%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/chatReducerPhases.test.ts > chatReducer: a Reply's phase > textDelta moves a Waiting Reply to Streaming and applies its content
+AssertionError: expected { id: 'reply-1', …(4) } to strictly equal { id: 'reply-1', …(4) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "createdAt": "2026-12-09T10:00:00.000Z",
+    "id": "reply-1",
+    "outcome": {
+-     "phase": "streaming",
++     "phase": "waiting",
+      "state": "replying",
+    },
+    "parts": [
+      {
+        "kind": "text",
+
+ ❯ chat/chatReducerPhases.test.ts:58:51
+     56|       );
+     57|
+     58|       expect(replyIn(chatReducer(before, event))).toStrictEqual(
+       |                                                   ^
+     59|         aReply({ parts, outcome: streaming }),
+     60|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  chat/chatReducerPhases.test.ts > chatReducer: a Reply's phase > textDelta moves a Waiting Reply to Streaming even when its content is dropped
+AssertionError: expected { id: 'reply-1', …(4) } to strictly equal { id: 'reply-1', …(4) }
+
+- Expected
++ Received
+
+  {
+    "createdAt": "2026-12-09T10:00:00.000Z",
+    "id": "reply-1",
+    "outcome": {
+-     "phase": "streaming",
++     "phase": "waiting",
+      "state": "replying",
+    },
+    "parts": [],
+    "role": "assistant",
+  }
+
+ ❯ chat/chatReducerPhases.test.ts:77:57
+     75|     "$type moves a Waiting Reply to Streaming even when its content is…
+     76|     (event) => {
+     77|       expect(replyIn(chatReducer(waitingFor(), event))).toStrictEqual(
+       |                                                         ^
+     78|         aReply({ parts: [], outcome: streaming }),
+     79|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+exit=1

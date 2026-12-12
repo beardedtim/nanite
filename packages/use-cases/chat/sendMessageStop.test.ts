@@ -6,11 +6,12 @@ import {
   fakeAssistant,
   folded,
   never,
-  opening,
   pullUntil,
   reply,
+  requested,
   saying,
   send,
+  started,
 } from "./testChat";
 
 describe("sendMessage Stop", () => {
@@ -24,7 +25,7 @@ describe("sendMessage Stop", () => {
     );
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
       { type: "replyStopped", ...reply },
     ]);
     expect(result).toStrictEqual({ state: "stopped" });
@@ -202,7 +203,8 @@ describe("sendMessage Stop", () => {
       const { events, result } = await drain(generator, before);
 
       expect(events).toStrictEqual([
-        ...opening,
+        ...requested,
+        ...started,
         { type: "partStarted", ...reply, index: 0, kind: "text" },
         { type: "textDelta", ...reply, index: 0, text: "tick" },
         { type: "partFinished", ...reply, index: 0 },

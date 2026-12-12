@@ -61,6 +61,30 @@ function changingReply(
   });
 }
 
+/**
+ * Wraps a change to a Reply so a Waiting Reply also becomes Streaming, even
+ * when `change` has nothing to apply. A Streaming Reply is left to `change`.
+ */
+function streaming(
+  change: (reply: AssistantMessage) => AssistantMessage | undefined,
+) {
+  return (reply: AssistantMessage): AssistantMessage | undefined => {
+    const changed = change(reply);
+    return reply.outcome.state === "replying" &&
+      reply.outcome.phase === "waiting"
+      ? {
+          ...(changed ?? reply),
+          outcome: { state: "replying", phase: "streaming" },
+        }
+      : changed;
+  };
+}
+
+/** Nothing to apply: only the phase can change. */
+function unchanged(): undefined {
+  // Returns `undefined`, so `changingReply` keeps the Reply as it is.
+}
+
 function ending(outcome: ReplyOutcome) {
   return (reply: AssistantMessage): AssistantMessage => ({
     ...reply,
@@ -100,10 +124,11 @@ export function conversationIn(state: ChatState, id: string): Conversation {
 
 /**
  * Gives each Chat event its meaning. Pure. A Conversation it has not seen
- * starts empty, active and idle. Events for a Reply that has ended, or for a
- * Message or Part it does not hold, leave state alone. An Archived
- * Conversation takes no new Messages, and Archiving it Stops any Reply in
- * progress.
+ * starts empty, active and idle. `replyRequested` adds a Waiting Reply;
+ * `replyStarted`, or any Part event for it, makes it Streaming. Events for a
+ * Reply that has ended, or for a Message or Part it does not hold, leave state
+ * alone. An Archived Conversation takes no new Messages, and Archiving it
+ * Stops any Reply in progress.
  */
 export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
@@ -123,33 +148,44 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
             role: "assistant",
             parts: [],
             createdAt: event.createdAt,
-            outcome: { state: "replying" },
+            outcome: { state: "replying", phase: "waiting" },
           },
         ],
       }));
+    case "replyStarted":
+      return changingReply(state, event, streaming(unchanged));
     case "partStarted":
-      return changingReply(state, event, (reply) => {
-        const part = emptyPart(event.kind);
-        return part !== undefined && event.index === reply.parts.length
-          ? { ...reply, parts: [...reply.parts, part] }
-          : undefined;
-      });
+      return changingReply(
+        state,
+        event,
+        streaming((reply) => {
+          const part = emptyPart(event.kind);
+          return part !== undefined && event.index === reply.parts.length
+            ? { ...reply, parts: [...reply.parts, part] }
+            : undefined;
+        }),
+      );
     case "textDelta":
-      return changingReply(state, event, (reply) => {
-        const part = reply.parts[event.index];
-        return part?.kind === "text"
-          ? {
-              ...reply,
-              parts: reply.parts.with(event.index, {
-                ...part,
-                text: part.text + event.text,
-              }),
-            }
-          : undefined;
-      });
+      return changingReply(
+        state,
+        event,
+        streaming((reply) => {
+          const part = reply.parts[event.index];
+          return part?.kind === "text"
+            ? {
+                ...reply,
+                parts: reply.parts.with(event.index, {
+                  ...part,
+                  text: part.text + event.text,
+                }),
+              }
+            : undefined;
+        }),
+      );
     case "partFinished":
-      // Text Parts carry no state of their own to close.
-      return state;
+      // Text Parts carry no state of their own to close; only the phase can
+      // change.
+      return changingReply(state, event, streaming(unchanged));
     case "replyFinished":
       return changingReply(state, event, ending({ state: "finished" }), true);
     case "replyStopped":

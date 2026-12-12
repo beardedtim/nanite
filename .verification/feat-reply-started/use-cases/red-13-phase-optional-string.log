@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/conversation.test.ts (9 tests | 2 failed) 18ms
+   ❯ conversationSchema (9)
+     × rejects a Reply in progress without a phase 4ms
+     × rejects a Reply in progress in a phase it does not know 2ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  2 failed | 164 passed (166)
+   Start at  10:05:57
+   Duration  320ms (import 66%, transform 19%, tests 10%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/conversation.test.ts > conversationSchema > rejects a Reply in progress without a phase
+ FAIL  chat/conversation.test.ts > conversationSchema > rejects a Reply in progress in a phase it does not know
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ chat/conversation.test.ts:77:59
+     75|     };
+     76|
+     77|     expect(conversationSchema.safeParse(invalid).success).toBe(false);
+       |                                                           ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1

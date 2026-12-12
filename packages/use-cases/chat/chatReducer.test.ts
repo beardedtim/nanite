@@ -87,7 +87,7 @@ describe("chatReducer", () => {
   });
 
   describe("replyRequested", () => {
-    it("adds an empty Reply and marks the Conversation replying", () => {
+    it("adds an empty, Waiting Reply and marks the Conversation replying", () => {
       const before = chatReducer(initialChatState, {
         type: "messageSent",
         conversationId,
@@ -102,7 +102,13 @@ describe("chatReducer", () => {
 
       expect(conversationIn(state, conversationId)).toStrictEqual({
         id: conversationId,
-        messages: [question, aReply({ parts: [] })],
+        messages: [
+          question,
+          aReply({
+            parts: [],
+            outcome: { state: "replying", phase: "waiting" },
+          }),
+        ],
         status: "replying",
         lifecycle: "active",
       });
@@ -159,7 +165,7 @@ describe("chatReducer", () => {
       ]);
     });
 
-    it("changes nothing when a Part finishes", () => {
+    it("changes nothing when a Part of a Streaming Reply finishes", () => {
       const before = stateWith();
 
       const state = chatReducer(before, {

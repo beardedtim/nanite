@@ -5,9 +5,9 @@ import { replyCutOffMessage, replyFailedMessage } from "./sendMessage";
 import {
   fakeAssistant,
   folded,
-  opening,
   pullUntil,
   reply,
+  requested,
   saying,
   send,
 } from "./testChat";
@@ -48,7 +48,7 @@ describe("sendMessage failure", () => {
     const { events } = await drain(send(assistant));
 
     expect(events).toStrictEqual([
-      ...opening,
+      ...requested,
       { type: "replyFailed", ...reply, error: replyFailedMessage },
     ]);
   });

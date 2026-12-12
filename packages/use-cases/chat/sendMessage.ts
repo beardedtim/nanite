@@ -117,6 +117,9 @@ function partEvents(reply: ReplyRef) {
 
   function from(chunk: Exclude<ReplyChunk, { type: "finished" }>): ChatEvent[] {
     switch (chunk.type) {
+      case "started":
+        // The start is no Part's business: `starting` reports it.
+        return [];
       case "partStarted":
         // A kind this version does not know is skipped without a number,
         // so the indices stay in step with the Parts the reducer holds.
@@ -144,6 +147,21 @@ function partEvents(reply: ReplyRef) {
   }
 
   return { from, finish };
+}
+
+/**
+ * Reports the start of the Reply once, on the Assistant's first chunk of any
+ * kind; every later call yields nothing.
+ */
+function starting(reply: ReplyRef) {
+  let started = false;
+  return (): ChatEvent[] => {
+    if (started) {
+      return [];
+    }
+    started = true;
+    return [{ type: "replyStarted", ...reply }];
+  };
 }
 
 function endEvent(reply: ReplyRef, outcome: ReplyOutcome): ChatEvent[] {
@@ -198,11 +216,19 @@ export interface SendMessagePorts {
 
 /**
  * Sends a prepared Message and streams the Assistant's Reply as events:
- * `messageSent`, `replyRequested`, then Part events, ending with exactly one of
- * `replyFinished`, `replyStopped` or `replyFailed`. Returns how the Reply
- * ended. The Assistant is given the whole Conversation, ending with the new
- * Message. `prepareMessage` decides whether a Message may be sent; this does
- * not check it again.
+ * `messageSent`, `replyRequested`, `replyStarted`, then Part events, ending
+ * with exactly one of `replyFinished`, `replyStopped` or `replyFailed`.
+ * Returns how the Reply ended.
+ *
+ * `replyRequested` comes before the Assistant is asked. `replyStarted` comes
+ * once, on the Assistant's first chunk of any kind: its `started` chunk, or,
+ * if it sends none, whatever comes first. Every later `started` is ignored. A
+ * Reply that ends before any chunk (Stopped while Waiting, the Assistant
+ * throws, or the stream ends empty) has no `replyStarted`.
+ *
+ * The Assistant is given the whole Conversation, ending with the new Message.
+ * `prepareMessage` decides whether a Message may be sent; this does not check
+ * it again.
  *
  * Aborting `signal` Stops the Reply, keeping what it said so far; if it is
  * already aborted, the Reply is Stopped before the Assistant is asked.
@@ -244,7 +270,9 @@ export async function* sendMessage(
         [...conversation.messages, message],
         ports.signal,
       );
+      const start = starting(reply);
       for await (const chunk of untilAborted(stream, ports.signal)) {
+        yield* start();
         if (chunk.type === "finished") {
           ending = finishedChunk;
           break;

@@ -37,8 +37,16 @@ One piece of a **Message**, of a single kind such as text; a **Message** can hol
 _Avoid_: Block, chunk, segment, content
 
 **Reply**:
-The **Assistant**'s **Message** while it is being produced, from the moment it starts until it finishes, is **Stopped** or fails.
+The **Assistant**'s **Message** while it is being produced, from the moment it is requested until it finishes, is **Stopped** or fails. A **Reply** in progress is first **Waiting**, then **Streaming**.
 _Avoid_: Response, completion, generation, answer
+
+**Waiting**:
+The first phase of a **Reply** in progress: the app has asked the **Assistant** for it, and the **Assistant** has not started yet. A **Reply** can be **Stopped** or fail while Waiting, without ever Streaming.
+_Avoid_: Pending, queued, connecting
+
+**Streaming**:
+The second phase of a **Reply** in progress: the **Assistant** has started, and the **Reply** fills in as its **Parts** arrive.
+_Avoid_: Generating
 
 **Tool**:
 A capability the **Assistant** has and runs on its own side, such as searching the web; the app only sees that it was used.

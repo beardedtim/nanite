@@ -18,6 +18,7 @@ export type {
   Part,
   PartKind,
   ReplyOutcome,
+  ReplyPhase,
   Role,
   TextPart,
   UserMessage,
@@ -29,6 +30,7 @@ export {
   messageSchema,
   partSchema,
   replyOutcomeSchema,
+  replyPhaseSchema,
   textPartSchema,
   userMessageSchema,
 } from "./chat/conversation";

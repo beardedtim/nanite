@@ -1,0 +1,121 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/use-cases/packages/use-cases
+
+ ❯ chat/sendMessageStart.test.ts (11 tests | 3 failed) 21ms
+   ❯ sendMessage start (11)
+     × starts the Reply when the Assistant sends `started`, before any Part 11ms
+     × ignores a second `started` 1ms
+     × starts the Reply on its first Part chunk when the Assistant sends no `started`, and ignores a later one 2ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  3 failed | 163 passed (166)
+   Start at  10:08:30
+   Duration  346ms (import 64%, transform 22%, tests 10%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply when the Assistant sends `started`, before any Part
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(7) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -25,10 +25,15 @@
+      "messageId": "m-2",
+      "type": "replyStarted",
+    },
+    {
+      "conversationId": "c-1",
++     "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
+      "index": 0,
+      "kind": "text",
+      "messageId": "m-2",
+      "type": "partStarted",
+    },
+
+ ❯ chat/sendMessageStart.test.ts:30:20
+     28|     const { events, result } = await drain(send(assistant));
+     29|
+     30|     expect(events).toStrictEqual([
+       |                    ^
+     31|       ...requested,
+     32|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > ignores a second `started`
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(5) ] to strictly equal [ { type: 'messageSent', …(2) }, …(3) ]
+
+- Expected
++ Received
+
+@@ -26,8 +26,18 @@
+      "type": "replyStarted",
+    },
+    {
+      "conversationId": "c-1",
+      "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
++     "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
++     "messageId": "m-2",
+      "type": "replyFinished",
+    },
+  ]
+
+ ❯ chat/sendMessageStart.test.ts:82:20
+     80|     const { events } = await drain(send(assistant));
+     81|
+     82|     expect(events).toStrictEqual([
+       |                    ^
+     83|       ...requested,
+     84|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  chat/sendMessageStart.test.ts > sendMessage start > starts the Reply on its first Part chunk when the Assistant sends no `started`, and ignores a later one
+AssertionError: expected [ { type: 'messageSent', …(2) }, …(7) ] to strictly equal [ { type: 'messageSent', …(2) }, …(6) ]
+
+- Expected
++ Received
+
+@@ -39,10 +39,15 @@
+      "text": "Hi",
+      "type": "textDelta",
+    },
+    {
+      "conversationId": "c-1",
++     "messageId": "m-2",
++     "type": "replyStarted",
++   },
++   {
++     "conversationId": "c-1",
+      "index": 0,
+      "messageId": "m-2",
+      "type": "partFinished",
+    },
+    {
+
+ ❯ chat/sendMessageStart.test.ts:98:20
+     96|     const { events } = await drain(send(assistant));
+     97|
+     98|     expect(events).toStrictEqual([
+       |                    ^
+     99|       ...requested,
+    100|       ...started,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+exit=1
