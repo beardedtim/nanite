@@ -1,0 +1,79 @@
+# Architecture diagrams
+
+Pictures of the rules in [`ARCHITECTURE.md`](ARCHITECTURE.md). When the two disagree, that document
+wins: update these diagrams to match it.
+
+## Layer dependencies
+
+An arrow points from the layer that depends to the layer it depends on. A dashed arrow is
+`import type` only: the layer may name domain types but never call domain code. Every client layer
+may also import `lib`, and apps may import widgets and components directly; those edges are left
+out to keep the picture readable.
+
+```mermaid
+flowchart TD
+    apps["<b>apps</b><br/>apps/&lt;name&gt;<br/>auth, routing, state, wiring"]
+    features["<b>features</b><br/>units of user value"]
+    widgets["<b>widgets</b><br/>stateful, declare their own context"]
+    components["<b>components</b><br/>domain-agnostic React"]
+    usecases["<b>use-cases</b><br/>ports, events, reducers<br/>no React, no IO"]
+    adapters["<b>adapters</b><br/>http, storage, memory, system"]
+    lib["<b>lib</b><br/>shared helpers for every client layer"]
+
+    subgraph network["Over the network, never imported"]
+        services["<b>services</b><br/>services/api, Postgres"]
+    end
+
+    apps -->|"renders, provides contract"| features
+    features -->|"renders, provides contract"| widgets
+    widgets -->|composes| components
+    apps -->|"runs use-cases, folds events"| usecases
+    apps -->|"binds to ports"| adapters
+
+    features -.->|import type| usecases
+    widgets -.->|import type| usecases
+    adapters -.->|"implements ports (import type)"| usecases
+
+    adapters ==>|HTTP| services
+
+    components --> lib
+    usecases --> lib
+    adapters --> lib
+
+    classDef domain fill:#fde6ea,stroke:#e4002b,stroke-width:3px,color:#111
+    class usecases domain
+```
+
+`lib` is part of the design, but no `packages/lib` package exists yet.
+
+## One use-case call, end to end
+
+A feature never sees a use-case or its events. It calls a function on its contract, and re-renders
+when the app provides new state.
+
+```mermaid
+sequenceDiagram
+    participant F as feature
+    participant A as app
+    participant U as use-case (askAssistant)
+    participant P as adapter
+    participant S as service (services/api)
+    participant R as reducer (chatReducer)
+
+    F->>A: ask(prompt) via ChatContract
+    A->>U: input, ports (after prepare… if it has one)
+    U->>P: port call
+    P->>S: HTTP request
+    S-->>P: HTTP response
+    P-->>U: domain value
+    loop each event the generator yields
+        U-->>A: event
+        A->>R: (state, event)
+        R-->>A: next state
+    end
+    A-->>F: state via ChatContext
+    Note over F: re-renders from useChat()
+```
+
+The use-case never throws: failures arrive as events, so the app reads the stream with `next()` and
+no `catch`. The reducer, not the app, decides what each event means.

@@ -9,6 +9,8 @@ React UI is built in layers that know nothing about how they are wired, and **ap
 **Services** are server processes that run beside the apps. They stand alone, and the client reaches
 them through a port and an adapter.
 
+[`ARCH_DIAGRAMS.md`](ARCH_DIAGRAMS.md) draws these rules as diagrams.
+
 ## Layers at a glance
 
 | Layer      | Package              | One-line purpose                                                                          |
