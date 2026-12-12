@@ -1,0 +1,140 @@
+### signIn yields signInAbandoned when the redirect resolves
+bug: packages/use-cases/identity/signIn.ts: replace '  yield { type: "signInAbandoned" };\n' with ''
+     × reports the start, redirects with the return path, then reports the sign-in abandoned when the page comes back 5ms
+     × reports the sign-in abandoned only once the page comes back 1ms
+      Tests  2 failed | 3 passed (5)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run identity/signIn.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  identity/signIn.test.ts > signIn > reports the start, redirects with the return path, then reports the sign-in abandoned when the page comes back
+AssertionError: expected [ { type: 'signInStarted' } ] to strictly equal [ { type: 'signInStarted' }, …(1) ]
+ FAIL  identity/signIn.test.ts > signIn > reports the sign-in abandoned only once the page comes back
+AssertionError: expected { value: undefined, done: true } to strictly equal { done: false, …(1) }
+test exit=1
+restored: cmp identical
+
+### signInAbandoned waits for the redirect to resolve
+bug: packages/use-cases/identity/signIn.ts: replace '  await ports.identity.redirectToSignIn(safeReturnTo(input.returnTo));\n  // It settled, so the page came back without signing in.\n  yield { type: "signInAbandoned" };\n' with '  yield { type: "signInAbandoned" };\n  await ports.identity.redirectToSignIn(safeReturnTo(input.returnTo));\n'
+     × reports the sign-in abandoned only once the page comes back 4ms
+     × reports a failure instead of throwing when the redirect fails 2ms
+      Tests  2 failed | 3 passed (5)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run identity/signIn.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  identity/signIn.test.ts > signIn > reports the sign-in abandoned only once the page comes back
+AssertionError: expected true to be false // Object.is equality
+ FAIL  identity/signIn.test.ts > signIn > reports a failure instead of throwing when the redirect fails
+AssertionError: expected [ { type: 'signInStarted' }, …(2) ] to strictly equal [ { type: 'signInStarted' }, …(1) ]
+test exit=1
+restored: cmp identical
+
+### reducer: signInAbandoned from redirecting is signedOut
+bug: packages/use-cases/identity/sessionReducer.ts: replace 'return state.status === "redirecting" ? signedOutState : state;' with 'return state;'
+     × is signed out when the page comes back before signing in 4ms
+      Tests  1 failed | 25 passed (26)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run identity/sessionReducer.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > is signed out when the page comes back before signing in
+AssertionError: expected { status: 'redirecting', …(2) } to strictly equal { status: 'signedOut', …(2) }
+test exit=1
+restored: cmp identical
+
+### reducer: signInAbandoned ignored from any other status
+bug: packages/use-cases/identity/sessionReducer.ts: replace 'return state.status === "redirecting" ? signedOutState : state;' with 'return signedOutState;'
+     × ignores an abandoned sign-in while checking 4ms
+     × ignores an abandoned sign-in while signed out 1ms
+     × ignores an abandoned sign-in while completing a sign-in 0ms
+     × ignores an abandoned sign-in while signed in 1ms
+     × ignores an abandoned sign-in while failed 0ms
+      Tests  5 failed | 21 passed (26)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run identity/sessionReducer.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > ignores an abandoned sign-in while checking
+AssertionError: expected { status: 'signedOut', …(2) } to be { status: 'checking', …(2) } // Object.is equality
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > ignores an abandoned sign-in while signed out
+AssertionError: expected { status: 'signedOut', …(2) } to be { status: 'signedOut', …(2) } // Object.is equality
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > ignores an abandoned sign-in while completing a sign-in
+AssertionError: expected { status: 'signedOut', …(2) } to be { status: 'completing', …(2) } // Object.is equality
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > ignores an abandoned sign-in while signed in
+AssertionError: expected { status: 'signedOut', …(2) } to be { status: 'signedIn', …(2) } // Object.is equality
+ FAIL  identity/sessionReducer.test.ts > sessionReducer > ignores an abandoned sign-in while failed
+AssertionError: expected { status: 'signedOut', …(2) } to be { status: 'failed', …(2) } // Object.is equality
+test exit=1
+restored: cmp identical
+
+### in-memory redirect stays pending until the page comes back
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      await new Promise<void>((resolve) => {\n        away.push(resolve);\n      });\n' with ''
+     × leaves the page on a redirect, settling only when the page comes back 113ms
+     × leaves the page again on a redirect after the page came back 66ms
+     × does not bring back a held redirect, which has not left the page yet 52ms
+      Tests  3 failed | 16 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page on a redirect, settling only when the page comes back
+AssertionError: expected true to be false // Object.is equality
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page again on a redirect after the page came back
+AssertionError: expected true to be false // Object.is equality
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > does not bring back a held redirect, which has not left the page yet
+AssertionError: expected true to be false // Object.is equality
+test exit=1
+restored: cmp identical
+
+### comeBack resolves the redirects that left
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      for (const resolve of returning) {\n        resolve();\n      }\n' with '      void returning;\n'
+     × leaves the page on a redirect, settling only when the page comes back 15151ms
+     × leaves the page again on a redirect after the page came back 15054ms
+     × does not bring back a held redirect, which has not left the page yet 15157ms
+      Tests  3 failed | 16 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page on a redirect, settling only when the page comes back
+TestTimeoutError: Test timed out in 15000ms.
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page again on a redirect after the page came back
+TestTimeoutError: Test timed out in 15000ms.
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > does not bring back a held redirect, which has not left the page yet
+TestTimeoutError: Test timed out in 15000ms.
+test exit=1
+restored: cmp identical
+
+### a redirect after comeBack leaves the page again
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      // The page has left; it settles only if it comes back.\n      await' with '      // The page has left; it settles only if it comes back.\n      if (redirects.length > 1) return;\n      await'
+     × leaves the page again on a redirect after the page came back 114ms
+      Tests  1 failed | 18 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > leaves the page again on a redirect after the page came back
+AssertionError: expected true to be false // Object.is equality
+test exit=1
+restored: cmp identical
+
+### a held redirect is not brought back before it is released
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      redirects.push(returnTo);\n      await arrive("redirectToSignIn");\n      failIfTold("redirectToSignIn");\n      // The page has left; it settles only if it comes back.\n      await new Promise<void>((resolve) => {\n        away.push(resolve);\n      });\n' with '      redirects.push(returnTo);\n      const back = new Promise<void>((resolve) => {\n        away.push(resolve);\n      });\n      await arrive("redirectToSignIn");\n      failIfTold("redirectToSignIn");\n      await back;\n'
+     × does not bring back a held redirect, which has not left the page yet 117ms
+      Tests  1 failed | 18 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > does not bring back a held redirect, which has not left the page yet
+AssertionError: expected true to be false // Object.is equality
+test exit=1
+restored: cmp identical
+
+### redirects are recorded as soon as the call arrives
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      redirects.push(returnTo);\n      await arrive("redirectToSignIn");\n' with '      await arrive("redirectToSignIn");\n      redirects.push(returnTo);\n'
+     × records each redirect's return path as soon as it is called 162ms
+      Tests  1 failed | 18 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > records each redirect's return path as soon as it is called
+AssertionError: expected [] to strictly equal [ '/notes?x=1' ]
+test exit=1
+restored: cmp identical
+
+### failing redirectToSignIn still rejects at once
+bug: packages/adapters/memory/inMemoryIdentity.ts: replace '      failIfTold("redirectToSignIn");\n      // The page has left; it settles only if it comes back.\n      await new Promise<void>((resolve) => {\n        away.push(resolve);\n      });\n' with '      // The page has left; it settles only if it comes back.\n      await new Promise<void>((resolve) => {\n        away.push(resolve);\n      });\n      failIfTold("redirectToSignIn");\n'
+     × rejects redirectToSignIn when told to fail 15126ms
+      Tests  1 failed | 18 passed (19)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run memory/inMemoryIdentity.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser (chromium)| memory/inMemoryIdentity.test.ts > createInMemoryIdentity > rejects redirectToSignIn when told to fail
+TestTimeoutError: Test timed out in 15000ms.
+test exit=1
+restored: cmp identical
+

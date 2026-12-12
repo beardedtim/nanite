@@ -38,12 +38,63 @@ describe("createInMemoryIdentity", () => {
     await expect(identity.storedUser()).resolves.toStrictEqual(alice);
   });
 
-  it("records each redirect's return path", async () => {
+  it("records each redirect's return path as soon as it is called", () => {
     const identity = createInMemoryIdentity();
 
-    await identity.redirectToSignIn("/notes?x=1");
+    void identity.redirectToSignIn("/notes?x=1");
 
     expect(identity.redirects).toStrictEqual(["/notes?x=1"]);
+    expect(identity.calls).toStrictEqual(["redirectToSignIn"]);
+  });
+
+  it("leaves the page on a redirect, settling only when the page comes back", async () => {
+    const identity = createInMemoryIdentity();
+
+    const redirect = identity.redirectToSignIn("/notes");
+    const progress = tracked(redirect);
+    await settle();
+
+    expect(progress.settled()).toBe(false);
+
+    identity.comeBack();
+
+    await expect(redirect).resolves.toBeUndefined();
+  });
+
+  it("leaves the page again on a redirect after the page came back", async () => {
+    const identity = createInMemoryIdentity();
+    const first = identity.redirectToSignIn("/");
+    await settle();
+    identity.comeBack();
+    await first;
+
+    const second = identity.redirectToSignIn("/notes");
+    const progress = tracked(second);
+    await settle();
+
+    expect(progress.settled()).toBe(false);
+
+    identity.comeBack();
+
+    await expect(second).resolves.toBeUndefined();
+  });
+
+  it("does not bring back a held redirect, which has not left the page yet", async () => {
+    const identity = createInMemoryIdentity({ holding: ["redirectToSignIn"] });
+
+    const redirect = identity.redirectToSignIn("/notes");
+    const progress = tracked(redirect);
+    await settle();
+    identity.comeBack();
+    identity.release("redirectToSignIn");
+    await settle();
+
+    expect(progress.settled()).toBe(false);
+    expect(identity.redirects).toStrictEqual(["/notes"]);
+
+    identity.comeBack();
+
+    await expect(redirect).resolves.toBeUndefined();
   });
 
   it("answers the queued callback and stores its User", async () => {
@@ -129,7 +180,8 @@ describe("createInMemoryIdentity", () => {
 
     await identity.handleSignInCallback();
     await identity.storedUser();
-    await identity.redirectToSignIn("/");
+    // The redirect leaves the page, so it is not awaited.
+    void identity.redirectToSignIn("/");
     await identity.endSession();
 
     expect(identity.calls).toStrictEqual([

@@ -7,6 +7,9 @@ import type { SignedInUser } from "./user";
  *
  * - `sessionRestored` / `noSessionFound`: what `restoreSession` found stored.
  * - `signInStarted`: the app is about to leave for the sign-in page.
+ * - `signInAbandoned`: the page came back before the User signed in (for
+ *   example, they pressed Back on the sign-in page and the browser restored
+ *   the app from its back/forward cache).
  * - `signInCompleting` / `signedIn`: the sign-in callback is being read, then
  *   it succeeded. `returnTo` has already passed `safeReturnTo`.
  * - `signedOut`: the stored session is cleared.
@@ -17,6 +20,7 @@ export type IdentityEvent =
   | { readonly type: "sessionRestored"; readonly user: SignedInUser }
   | { readonly type: "noSessionFound" }
   | { readonly type: "signInStarted" }
+  | { readonly type: "signInAbandoned" }
   | { readonly type: "signInCompleting" }
   | {
       readonly type: "signedIn";

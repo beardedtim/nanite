@@ -41,6 +41,9 @@ export const initialSessionState: SessionState = {
  *   ignored. A restore that settles during or after the sign-in callback
  *   must not undo it: not `completing`, and not the error of a failed
  *   callback.
+ * - `signInAbandoned` returns to `signedOut` only from `redirecting`; from
+ *   any other status it is ignored, so a page that comes back late cannot
+ *   undo a sign-in or a failure reported since.
  * - `signOutIncomplete` leaves the User signed out with no error: the stored
  *   session is gone, so the app shows "Sign in", and only the provider's own
  *   session may live on.
@@ -56,6 +59,8 @@ export function sessionReducer(
       return state.status === "checking" ? signedOutState : state;
     case "signInStarted":
       return { status: "redirecting", user: undefined, error: undefined };
+    case "signInAbandoned":
+      return state.status === "redirecting" ? signedOutState : state;
     case "signInCompleting":
       return { status: "completing", user: undefined, error: undefined };
     case "signedIn":

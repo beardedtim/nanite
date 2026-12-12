@@ -33,20 +33,33 @@ export interface InMemoryIdentityOptions {
 export interface InMemoryIdentity extends Identity {
   /** The name of every method called so far, in call order. */
   readonly calls: readonly IdentityMethod[];
-  /** The `returnTo` of every `redirectToSignIn` call, in order. */
+  /**
+   * The `returnTo` of every `redirectToSignIn` call, in order, recorded when
+   * the call arrives (also when it is held or fails).
+   */
   readonly redirects: readonly string[];
   /** The User in the stored session now. */
   readonly currentUser: () => SignedInUser | undefined;
   /** Lets the held calls of `method`, waiting now or made later, go on. */
   readonly release: (method: IdentityMethod) => void;
+  /**
+   * Brings the page back to the app before the User signs in, as Back from
+   * the sign-in page does: every `redirectToSignIn` that has left the page
+   * resolves. Later redirects leave the page again and wait for the next
+   * `comeBack`. A redirect still held by `holding` has not left yet, so it is
+   * not brought back.
+   */
+  readonly comeBack: () => void;
 }
 
 /**
  * A sign-in provider kept in memory, for tests and `renderApp`. It behaves
  * like the real one through the port: a handled callback stores its User, so
  * `storedUser` returns it afterwards, and every call answers the same callback
- * (as the OIDC adapter does for StrictMode's second run). Users are copied in
- * and out, so callers never share one.
+ * (as the OIDC adapter does for StrictMode's second run). `redirectToSignIn`
+ * leaves the page, so it stays pending until the test calls `comeBack` (or
+ * rejects at once when told to fail). Users are copied in and out, so callers
+ * never share one.
  */
 export function createInMemoryIdentity(
   options: InMemoryIdentityOptions = {},
@@ -59,6 +72,8 @@ export function createInMemoryIdentity(
   const waiting = new Map<IdentityMethod, (() => void)[]>();
   const calls: IdentityMethod[] = [];
   const redirects: string[] = [];
+  /** Resolves each redirect that has left the page. */
+  let away: (() => void)[] = [];
 
   /** Records the call, then waits while `method` is held. */
   function arrive(method: IdentityMethod): Promise<void> {
@@ -81,6 +96,13 @@ export function createInMemoryIdentity(
     calls,
     redirects,
     currentUser: () => (stored === undefined ? undefined : copied(stored)),
+    comeBack: () => {
+      const returning = away;
+      away = [];
+      for (const resolve of returning) {
+        resolve();
+      }
+    },
     release: (method) => {
       held.delete(method);
       for (const resolve of waiting.get(method) ?? []) {
@@ -94,9 +116,13 @@ export function createInMemoryIdentity(
       return stored === undefined ? undefined : copied(stored);
     },
     redirectToSignIn: async (returnTo) => {
-      await arrive("redirectToSignIn");
       redirects.push(returnTo);
+      await arrive("redirectToSignIn");
       failIfTold("redirectToSignIn");
+      // The page has left; it settles only if it comes back.
+      await new Promise<void>((resolve) => {
+        away.push(resolve);
+      });
     },
     handleSignInCallback: async () => {
       await arrive("handleSignInCallback");
