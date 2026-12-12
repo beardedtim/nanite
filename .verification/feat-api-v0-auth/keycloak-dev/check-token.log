@@ -1,0 +1,9 @@
+PASS alice gets an access token
+payload: {"iss":"http://localhost:8180/realms/nanite","aud":"nanite-api","sub":"43d8d2f9-875d-48a1-b00f-63c54b9cc67d","azp":"nanite-dev","preferred_username":"alice"}
+PASS iss is http://localhost:8180/realms/nanite
+PASS aud contains nanite-api
+PASS sub is present
+wrong password: HTTP 400 {"error":"invalid_grant","error_description":"Invalid user credentials"}
+PASS a wrong password is refused (400 invalid_grant, no token)
+ALL PASS
+exit=0
