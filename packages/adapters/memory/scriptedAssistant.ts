@@ -98,6 +98,7 @@ function chunksOf(text: string, size: number | undefined): string[] {
 function parseSteps(steps: readonly ScriptStep[]): ScriptStep[] {
   const parsed = scriptSchema.safeParse(steps);
   if (!parsed.success) {
+    // biome-ignore lint/plugin/no-adapter-throw: the script is the caller's own code, so an invalid one is a bug in it, not an Assistant outage.
     throw new Error(
       `The Assistant's script is invalid:\n${z.prettifyError(parsed.error)}`,
       { cause: parsed.error },
