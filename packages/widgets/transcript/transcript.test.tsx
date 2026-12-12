@@ -36,7 +36,7 @@ function fromAssistant(
 function transcriptWith(contract: Partial<TranscriptContract>) {
   return (
     <UiProvider>
-      <TranscriptContext value={{ messages: [], replying: false, ...contract }}>
+      <TranscriptContext value={{ messages: [], ...contract }}>
         <Transcript />
       </TranscriptContext>
     </UiProvider>
@@ -126,7 +126,6 @@ describe("Transcript", () => {
           phase: "streaming",
         }),
       ],
-      replying: true,
     });
 
     const cursors = log.getByText(cursor);
@@ -139,17 +138,31 @@ describe("Transcript", () => {
     );
   });
 
-  it("shows a cursor for a Reply that has said nothing yet", async () => {
+  it("shows a cursor for a Streaming Reply that has said nothing yet", async () => {
     const { log } = await renderTranscript({
       messages: [
         fromUser("m1", "Hello"),
         fromAssistant("m2", [], { state: "replying", phase: "streaming" }),
       ],
-      replying: true,
     });
 
     const reply = log.getByRole("article", { name: "Assistant" });
     await expect.element(reply.getByText(cursor)).toBeVisible();
+  });
+
+  it("shows no cursor for a Waiting Reply, which is still an empty busy Assistant Message", async () => {
+    const { log } = await renderTranscript({
+      messages: [
+        fromUser("m1", "Hello"),
+        fromAssistant("m2", [], { state: "replying", phase: "waiting" }),
+      ],
+    });
+
+    const reply = log.getByRole("article", { name: "Assistant" });
+    await expect.element(reply).toHaveAttribute("aria-busy", "true");
+    await expect.element(reply).toHaveAttribute("aria-live", "off");
+    await expect.element(log.getByText(cursor)).not.toBeInTheDocument();
+    expect(reply.element().textContent).toBe("Assistant");
   });
 
   it("keeps a Reply in progress out of the announcements until it settles", async () => {
@@ -162,7 +175,6 @@ describe("Transcript", () => {
     ];
     const { screen, log } = await renderTranscript({
       messages,
-      replying: true,
     });
 
     const reply = log.getByRole("article", { name: "Assistant" });
@@ -179,7 +191,6 @@ describe("Transcript", () => {
           fromUser("m1", "Hello"),
           fromAssistant("m2", [text("Hi there.")]),
         ],
-        replying: false,
       }),
     );
 
@@ -197,7 +208,6 @@ describe("Transcript", () => {
         fromUser("m1", "Hello"),
         fromAssistant("m2", [], { state: "replying", phase: "streaming" }),
       ],
-      replying: true,
     });
 
     const status = screen.getByRole("status");
@@ -207,11 +217,39 @@ describe("Transcript", () => {
     await screen.rerender(
       transcriptWith({
         messages: [fromUser("m1", "Hello"), fromAssistant("m2", [text("Hi.")])],
-        replying: false,
       }),
     );
 
     await expect.element(status).toHaveTextContent("");
+  });
+
+  it("says it is dialing the Assistant while a Reply waits, then that it is replying", async () => {
+    const { screen, log } = await renderTranscript({
+      messages: [
+        fromUser("m1", "Hello"),
+        fromAssistant("m2", [], { state: "replying", phase: "waiting" }),
+      ],
+    });
+
+    const status = screen.getByRole("status");
+    await expect.element(status).toHaveTextContent("Dialing the Assistant…");
+    await expect.element(log.getByRole("status")).not.toBeInTheDocument();
+
+    await screen.rerender(
+      transcriptWith({
+        messages: [
+          fromUser("m1", "Hello"),
+          fromAssistant("m2", [], { state: "replying", phase: "streaming" }),
+        ],
+      }),
+    );
+
+    await expect.element(status).toHaveTextContent("Assistant is replying…");
+    await expect
+      .element(
+        log.getByRole("article", { name: "Assistant" }).getByText(cursor),
+      )
+      .toBeVisible();
   });
 
   it("shows an empty log for a Conversation with no Messages", async () => {
