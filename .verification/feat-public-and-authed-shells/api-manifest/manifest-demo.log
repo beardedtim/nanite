@@ -1,0 +1,8 @@
+preferred_username alice: 200 {"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"alice"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+no preferred_username: 200 {"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+empty preferred_username: 200 {"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+preferred_username 123: 200 {"user":{"id":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b","name":"8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+no token: 401 {"error":"Sign in to use the API."}
+token with no sub: 401 {"error":"Sign in to use the API."}
+GET /v0/hello with a valid token: 404 {"error":"No such route."}
+exit=0

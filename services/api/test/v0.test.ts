@@ -23,6 +23,10 @@ const unavailable = 503;
 
 const signIn = { error: "Sign in to use the API." };
 
+// The claim the user's name is read from, named outside the object literals
+// because it is not camelCase.
+const username = "preferred_username";
+
 // No route under /v0 reaches the database, and postgres.js connects lazily,
 // so this client never opens a connection.
 const neverUsed = postgres("postgres://nobody@localhost:1/nowhere");
@@ -79,34 +83,61 @@ async function unreachableKeySet(): Promise<URL> {
   return new URL(`http://127.0.0.1:${port}/protocol/openid-connect/certs`);
 }
 
-describe("GET /v0/hello", () => {
-  it("greets the user the token belongs to", async () => {
-    const { api, logged } = apiWith();
+/** The Manifest every signed-in User gets, for a User named `name`. */
+function manifestNaming(name: string) {
+  return {
+    user: { id: userId, name },
+    sections: [{ id: "notes" }, { id: "assistant" }],
+  };
+}
 
-    const response = await api.request("/v0/hello", bearer(await signToken()));
+describe("GET /v0/manifest", () => {
+  it("answers the Manifest of the user the token belongs to", async () => {
+    const { api, logged } = apiWith();
+    const token = await signToken({
+      claims: { [username]: "alice" },
+    });
+
+    const response = await api.request("/v0/manifest", bearer(token));
 
     expect(response.status).toBe(ok);
-    expect(await response.json()).toStrictEqual({
-      message: "Hello, world!",
-      userId,
-    });
+    expect(await response.json()).toStrictEqual(manifestNaming("alice"));
     expect(logged).toStrictEqual([]);
   });
+
+  it.each<[string, () => Promise<string>]>([
+    ["no preferred_username", () => signToken({ without: [username] })],
+    [
+      "an empty preferred_username",
+      () => signToken({ claims: { [username]: "" } }),
+    ],
+    [
+      "a preferred_username that is not text",
+      () => signToken({ claims: { [username]: 123 } }),
+    ],
+  ])(
+    "names the user by their sub when the token has %s",
+    async (_case, token) => {
+      const { api } = apiWith();
+
+      const response = await api.request("/v0/manifest", bearer(await token()));
+
+      expect(response.status).toBe(ok);
+      expect(await response.json()).toStrictEqual(manifestNaming(userId));
+    },
+  );
 
   it.each(["bearer", "BEARER", "Bearer "])(
     "reads the scheme %j case-insensitively, with any number of spaces",
     async (scheme) => {
       const { api } = apiWith();
 
-      const response = await api.request("/v0/hello", {
+      const response = await api.request("/v0/manifest", {
         headers: { authorization: `${scheme} ${await signToken()}` },
       });
 
       expect(response.status).toBe(ok);
-      expect(await response.json()).toStrictEqual({
-        message: "Hello, world!",
-        userId,
-      });
+      expect(await response.json()).toStrictEqual(manifestNaming(userId));
     },
   );
 
@@ -116,7 +147,7 @@ describe("GET /v0/hello", () => {
       claims: { aud: ["account", "nanite-api"] },
     });
 
-    const response = await api.request("/v0/hello", bearer(token));
+    const response = await api.request("/v0/manifest", bearer(token));
 
     expect(response.status).toBe(ok);
   });
@@ -172,7 +203,7 @@ describe("GET /v0/hello", () => {
   ])("answers 401 to %s, and logs nothing", async (_case, init) => {
     const { api, logged } = apiWith();
 
-    const response = await api.request("/v0/hello", await init());
+    const response = await api.request("/v0/manifest", await init());
 
     expect(response.status).toBe(unauthorized);
     expect(await response.json()).toStrictEqual(signIn);
@@ -184,7 +215,10 @@ describe("GET /v0/hello", () => {
       verifier(createRemoteJWKSet(await unavailableKeySet())),
     );
 
-    const response = await api.request("/v0/hello", bearer(await signToken()));
+    const response = await api.request(
+      "/v0/manifest",
+      bearer(await signToken()),
+    );
 
     expect(response.status).toBe(failed);
     expect(await response.json()).toStrictEqual({
@@ -205,7 +239,10 @@ describe("GET /v0/hello", () => {
       verifier(createRemoteJWKSet(await unreachableKeySet())),
     );
 
-    const response = await api.request("/v0/hello", bearer(await signToken()));
+    const response = await api.request(
+      "/v0/manifest",
+      bearer(await signToken()),
+    );
 
     expect(response.status).toBe(failed);
     expect(logged).toStrictEqual([
@@ -220,7 +257,7 @@ describe("GET /v0/hello", () => {
 });
 
 describe("an unknown path under /v0", () => {
-  const unknownPaths = ["/v0", "/v0/nowhere", "/v0/hello/deeper"];
+  const unknownPaths = ["/v0", "/v0/nowhere", "/v0/manifest/deeper"];
 
   it.each(unknownPaths)(
     "answers 401 to %s without a token, so routes cannot be probed",

@@ -1,0 +1,54 @@
+$ pnpm --filter @nanite/service-api test:slow
+
+> @nanite/service-api@0.0.0 test:slow /home/mothew/Projects/nanite/.worktrees/api-manifest/services/api
+> vitest run
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/api-manifest/services/api
+
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  18:10:44
+   Duration  4.58s (tests 84%, import 15%, transform 1%)
+
+exit=0
+
+$ pnpm --filter @nanite/service-api exec vitest run test/v0.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/api-manifest/services/api
+
+ ✓ test/v0.test.ts > GET /v0/manifest > answers the Manifest of the user the token belongs to 8ms
+ ✓ test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has no preferred_username 2ms
+ ✓ test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has an empty preferred_username 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > names the user by their sub when the token has a preferred_username that is not text 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > reads the scheme "bearer" case-insensitively, with any number of spaces 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > reads the scheme "BEARER" case-insensitively, with any number of spaces 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > reads the scheme "Bearer " case-insensitively, with any number of spaces 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > accepts a token whose aud lists the API among others 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to no Authorization header, and logs nothing 0ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a scheme other than Bearer, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a Bearer with no token, and logs nothing 0ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a malformed token, and logs nothing 0ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token signed by a key the issuer does not publish, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to an expired token, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token for another audience, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token from another issuer, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token that never expires, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token with no sub, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 401 to a token whose sub is not text, and logs nothing 1ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 500 and logs why when the key set answers other than 200 13ms
+ ✓ test/v0.test.ts > GET /v0/manifest > answers 500 and logs why when the key set cannot be reached 4ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 401 to /v0 without a token, so routes cannot be probed 0ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 401 to /v0/nowhere without a token, so routes cannot be probed 0ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 401 to /v0/manifest/deeper without a token, so routes cannot be probed 0ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 404 to /v0 with a valid token 1ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 404 to /v0/nowhere with a valid token 1ms
+ ✓ test/v0.test.ts > an unknown path under /v0 > answers 404 to /v0/manifest/deeper with a valid token 1ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  18:10:49
+   Duration  3.04s (import 71%, tests 23%, transform 5%, worker 1%)
+
+exit=0
