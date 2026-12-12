@@ -19,6 +19,8 @@
 | ----- | -------- |
 | Every criterion A1–A11, A14, A15 passes | `criteria.log` |
 | The guard check goes red without the guard | `red-tests.log` |
+| Comments and wording match the plan (sbxenv.yaml line 1, AGENTS.md, .prettierignore, CODEOWNERS) (A16) | `git diff main...HEAD`, reviewed by hand and in `REVIEW-1.md` |
+| Nothing outside the plan changed; `nanite-dev/` is moved unchanged (A17) | `git diff -M --stat main...HEAD` |
 | Format clean, `code-check` exit 0, 587 tests as at baseline, no warnings | `check.log`, `00-baseline.log` |
 
 ## Deviations

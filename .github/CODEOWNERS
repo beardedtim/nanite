@@ -29,7 +29,7 @@ package.json                @beardedtim
 /.github/                   @beardedtim
 
 # Scripts the owner runs on their machine, such as the plan sandbox
-/scripts/                  @beardedtim
+/scripts/                   @beardedtim
 
 # This file
 /.github/CODEOWNERS         @beardedtim

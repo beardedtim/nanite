@@ -26,3 +26,4 @@
 - 2026-12-12T21:53:08Z Rewrapped run.sh header comment lines past the file's width (comment only); reran everything.
 - 2026-12-12T21:53:08Z pnpm fmt changed nothing; pnpm code-check exit 0, 587 tests as at baseline, no warnings (check.log). Manual steps 2–4 run as written (manual-steps.log).
 - 2026-12-12T21:53:08Z Redacted the absolute repo path from the check logs, and kept sbx ls output out of evidence (it lists other projects on the host).
+- 2026-12-12T21:56:28Z Review round 1: APPROVE with 3 nits. Decisions: (1) CODEOWNERS /scripts/ owner one column short → fixed (one space; code change, so back to the reviewer); (2) A17 check wording used a path filter that hides renames → reworded to the full `git diff -M --stat`; (3) SUMMARY missing A16/A17 rows → added. REVIEW-1.md saved by the reviewer.
