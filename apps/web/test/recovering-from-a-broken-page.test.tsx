@@ -1,24 +1,29 @@
+import { createInMemoryIdentity } from "@nanite/adapters";
 import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { Shell } from "../src/shell/Shell";
+import { SessionStateProvider } from "../src/state/SessionStateProvider";
 import { BreaksAtBroken } from "./breaksAtBroken";
 
 // The real route table has no way to break a screen without mocking its
-// import, so this renders the real Shell around a page that fails.
+// import, so this renders the real Shell (with the Session it reads) around a
+// page that fails.
 
 describe("when a page fails", () => {
   it("says so, offers a reload, and the navigation still works", async () => {
     const location = memoryLocation({ path: "/broken", record: true });
     const screen = await render(
       <UiProvider>
-        <Router hook={location.hook}>
-          <Shell>
-            <BreaksAtBroken />
-          </Shell>
-        </Router>
+        <SessionStateProvider identity={createInMemoryIdentity()}>
+          <Router hook={location.hook}>
+            <Shell>
+              <BreaksAtBroken />
+            </Shell>
+          </Router>
+        </SessionStateProvider>
       </UiProvider>,
     );
     const alert = screen.getByRole("alert");

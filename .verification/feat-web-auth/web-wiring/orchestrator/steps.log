@@ -1,0 +1,16 @@
+PASS step 2: Sign in shown on /notes; header 49px before and 49px after
+PASS step 3: back on http://localhost:5173/notes, Sign in enabled, no alert
+PASS step 4: landed on http://localhost:5173/notes?x=1 as alice
+PASS step 5: after Back: http://localhost:5173/, signed in, no alert
+PASS step 5: second Back: http://localhost:5173/notes?x=1
+PASS step 6: still alice after reload
+PASS step 7: new tab: Sign in, then back on http://localhost:5173/about as alice with no password asked
+PASS step 8: with token: HTTP/1.1 200 OK body {"message":"Hello, world!","userId":"86e86070-53d3-456e-9d69-f24d7cb7f5d8"}; without: 401
+PASS step 9: after Sign out: http://localhost:5173/ shows Sign in
+PASS step 9: Keycloak asks for the password again
+PASS step 9: signed in again
+PASS step 10: reload kept alice; after Sign out: Sign in, no alert, oidc.user keys []
+PASS step 11: failure heading, line, Go to Home link to /, header alert beside Sign in
+step 12: Keycloak asked for the password: false
+PASS step 12: landed on http://localhost:5173/ as alice
+ALL PASS
