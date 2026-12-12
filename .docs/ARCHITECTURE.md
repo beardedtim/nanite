@@ -167,11 +167,15 @@ children, a widget's contract change ripples into the features that use it and n
 
 ### lib — `@nanite/lib`
 
-Small, generic helpers such as `cn()`.
+Small, generic helpers, such as `Result`.
 
 **MUST**
 
 - Be usable by any layer.
+- Export `Result<T, E>` (`{ readonly ok: true; readonly value: T } | { readonly ok: false; readonly
+error: E }`) and its constructors `ok(value)` and `err(error)`. `ok()` with no argument makes a
+  `Result<void, E>`. These are the only Result helpers. There is no `unwrap`: it would throw (see
+  [Ports and failures](#ports-and-failures)).
 
 **MUST NOT**
 
@@ -209,7 +213,8 @@ The domain: how the business delivers value. It defines the shapes every other l
 
 - Contain no React and import nothing from any UI layer.
 - Declare the **ports** (interfaces such as `OrderRepository`, `AssistantApi`, `Clock`) that its
-  use-cases need, next to the use-cases that use them.
+  use-cases need, next to the use-cases that use them. A port that can fail declares its failures
+  and returns a `Result` (see [Ports and failures](#ports-and-failures)).
 - Receive every dependency as an argument. A use-case never imports an adapter or IO library.
 - Define its **events** as discriminated unions, next to the use-cases that produce them.
 - Define the **reducers** `(state, event) => state` that give events their meaning, as pure
@@ -240,9 +245,8 @@ The domain: how the business delivers value. It defines the shapes every other l
 
   When the caller must know at once whether an action was accepted (for example, to clear an input
   only when a Message was sent), split the use-case in two. A synchronous `prepareXxx` checks the
-  input, draws IDs and times, and returns a typed result: `{ accepted: true, prepared }` or
-  `{ accepted: false, refusal }`. It never throws; a port failure is one of its refusals. The async
-  generator then takes the prepared value.
+  input, draws IDs and times, and returns `Result<Prepared, Refusal>`. It never throws; a port
+  failure is one of its refusals. The async generator then takes the prepared value.
 
 **MAY**
 
@@ -251,6 +255,33 @@ The domain: how the business delivers value. It defines the shapes every other l
 Why: the domain drives everything. Ports keep it testable with fakes and independent of
 technology. Every effectful use-case uses one streaming shape, so apps consume all of them the same
 way. Events streamed from an external API or LLM agent are how agents drive the app.
+
+#### Ports and failures
+
+A port reports every **expected failure** as a value, and throws only for a bug. Recorded in
+[ADR 0004](adr/0004-ports-return-a-result-and-only-bugs-throw.md).
+
+- An expected failure is anything the world outside our code can cause: the network is down, a
+  status is not 2xx, a body fails its schema, storage is full, a provider is unreachable, input is
+  refused.
+- A port method returns `Result<T, E>`, or `Promise<Result<T, E>>`. That promise never rejects for
+  an expected failure.
+- `E` is plain data, never an `Error`: a union told apart by `kind`, declared next to the port
+  (`{ kind: "unreachable" } | { kind: "refused"; reason: string }`). It may carry a free-text
+  `detail` for logs.
+- Absence is a value, not a failure. "No note has this ID" is `ok(undefined)`, and removing a
+  missing note is `ok()`. `err` means the port could not do what it was asked.
+- A port that returns a stream reports an expected failure as a final `{ type: "failed", error: E }`
+  item, with nothing after it.
+- A throw, a rejected promise, or a stream that rejects mid-iteration means a bug: one of our own
+  invariants is broken. The use-case's safety net reports it as an unexpected failure, so the
+  use-case still never throws.
+
+Use-cases branch on `result.ok` and `error.kind`. They do not `try/catch` around a port call.
+
+Why: a `catch` cannot tell an outage from a bug, and a port that throws says nothing in its type
+about how it fails. As values, failures are part of the port, so the type checker makes each
+use-case handle them, and a use-case can tell the User what actually went wrong.
 
 ### adapters — `@nanite/adapters`
 
@@ -261,10 +292,18 @@ Implementations of the ports declared in use-cases, organized in folders by tech
 
 - Import **types** from `use-cases` (to implement ports), plus `lib` and IO catalog packages.
 
+**MUST**
+
+- Return every expected failure as an `err` of the port's error type (see
+  [Ports and failures](#ports-and-failures)). This includes failures from the libraries they wrap:
+  a `fetch` that rejects, an SDK that throws, a body that fails its schema.
+
 **MUST NOT**
 
 - Contain React or business rules.
 - Be imported by anything other than apps.
+- Throw, except where one of our own invariants is broken. Such a site carries a
+  `// biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>` comment.
 
 Why: adapters are the outer ring of the hexagon. Only apps choose which adapter fills which port.
 If one technology's dependencies grow heavy, its folder can become its own package.
@@ -444,6 +483,9 @@ defines what each event means.
     may import Testcontainers. Node modules, `process` and `process.env` are allowed in services.
   - Biome replaces an override's options instead of merging them, so each `noRestrictedImports`
     override in `biome.jsonc` repeats every restriction that applies to its files.
+- **Biome GritQL plugin `.biome/no-adapter-throw.grit`**: a `throw` in `packages/adapters/**`,
+  outside tests, fails lint unless a `biome-ignore` comment says why it is a bug. Port types make
+  callers handle a `Result`, but only this plugin stops an adapter from throwing anyway.
 - **Biome GritQL plugin `.biome/use-cases-type-only.grit`**: in widgets, features and adapters,
   imports from `@nanite/use-cases` must be `import type`. `@nanite/use-cases` is a `devDependency`
   there. (`noRestrictedImports` cannot tell type imports from value imports.)
