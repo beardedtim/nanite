@@ -2,8 +2,10 @@
 // told to stop.
 import { inspect } from "node:util";
 import { serve } from "@hono/node-server";
+import { createRemoteJWKSet } from "jose";
 import postgres from "postgres";
 import { createApi, type Log } from "./api";
+import { createJwtVerifier } from "./auth/verifyToken";
 import { readConfig } from "./config";
 import { migrate } from "./migrate";
 
@@ -24,6 +26,15 @@ function ignoreNotice(): void {
 
 const config = readConfig(process.env);
 const sql = postgres(config.databaseUrl, { onnotice: ignoreNotice });
+// `jose` fetches the issuer's key set on first use and caches it, so the API
+// starts even while Keycloak is down; `/v0` then answers 500 and logs why.
+const verifyToken = createJwtVerifier({
+  issuer: config.oidcIssuer,
+  audience: config.oidcAudience,
+  keys: createRemoteJWKSet(
+    new URL(`${config.oidcIssuer}/protocol/openid-connect/certs`),
+  ),
+});
 
 const applied = await migrate(sql);
 say(
@@ -33,7 +44,7 @@ say(
 );
 
 const server = serve(
-  { fetch: createApi({ sql, log }).fetch, port: config.port },
+  { fetch: createApi({ sql, log, verifyToken }).fetch, port: config.port },
   (info) => {
     say(`Listening on http://localhost:${info.port}`);
   },

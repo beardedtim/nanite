@@ -16,6 +16,7 @@
   "dependencies": {
     "@hono/node-server": "catalog:",
     "hono": "catalog:",
+    "jose": "catalog:",
     "postgres": "catalog:",
     "tsx": "catalog:",
     "zod": "catalog:"

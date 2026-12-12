@@ -4,6 +4,9 @@ import { z } from "zod";
 // biome-ignore lint/security/noSecrets: the local dev database's password, as compose.yaml sets it.
 const defaultDatabaseUrl = "postgres://postgres:postgres@localhost:9999/nanite";
 const defaultPort = 8787;
+// The realm in `compose.yaml`'s Keycloak, and the audience its tokens carry.
+const defaultOidcIssuer = "http://localhost:8180/realms/nanite";
+const defaultOidcAudience = "nanite-api";
 const highestPort = 65_535;
 
 const portError = `PORT must be a port number (1–${highestPort}).`;
@@ -18,6 +21,13 @@ const configSchema = z.object({
     .min(1, { error: portError })
     .max(highestPort, { error: portError })
     .default(defaultPort),
+  oidcIssuer: z
+    .url({ error: "OIDC_ISSUER must be a URL." })
+    .default(defaultOidcIssuer),
+  oidcAudience: z
+    .string({ error: "OIDC_AUDIENCE must be text." })
+    .min(1, { error: "OIDC_AUDIENCE must not be empty." })
+    .default(defaultOidcAudience),
 });
 
 export interface Config {
@@ -25,6 +35,10 @@ export interface Config {
   readonly databaseUrl: string;
   /** The port the API listens on. */
   readonly port: number;
+  /** The `iss` of the access tokens the API accepts; its key set is found under it. */
+  readonly oidcIssuer: string;
+  /** The `aud` the access tokens the API accepts must carry. */
+  readonly oidcAudience: string;
 }
 
 /** Reads the config from the environment, or throws what is wrong with it. */
@@ -32,6 +46,8 @@ export function readConfig(environment: NodeJS.ProcessEnv): Config {
   const parsed = configSchema.safeParse({
     databaseUrl: environment.DATABASE_URL,
     port: environment.PORT,
+    oidcIssuer: environment.OIDC_ISSUER,
+    oidcAudience: environment.OIDC_AUDIENCE,
   });
   if (!parsed.success) {
     throw new Error(

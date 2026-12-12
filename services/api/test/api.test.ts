@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 import { createApi } from "../src/api";
+import { refuseEveryToken } from "./tokens";
 
 const notFound = 404;
 
@@ -14,7 +15,11 @@ function ignoreLog(): void {
 
 describe("the API", () => {
   it("answers an unknown route with 404 and an error body", async () => {
-    const api = createApi({ sql: neverUsed, log: ignoreLog });
+    const api = createApi({
+      sql: neverUsed,
+      log: ignoreLog,
+      verifyToken: refuseEveryToken,
+    });
 
     const response = await api.request("/nowhere");
 

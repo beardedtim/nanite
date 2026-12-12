@@ -1,0 +1,28 @@
+
+> @nanite/service-api@0.0.0 start /home/mothew/Projects/nanite/.worktrees/api-v0-auth/services/api
+> tsx src/main.ts
+
+No migration applied.
+Listening on http://localhost:5201
+Request failed: TypeError: fetch failed
+    at node:internal/deps/undici/undici:16416:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async fetchJwks (file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/jose@6.3.1/node_modules/jose/dist/webapi/jwks/remote.js:11:20)
+    at async reload (file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/jose@6.3.1/node_modules/jose/dist/webapi/jwks/remote.js:65:5)
+    at async file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/jose@6.3.1/node_modules/jose/dist/webapi/jwks/remote.js:68:60
+    at async verifySignature (file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/jose@6.3.1/node_modules/jose/dist/webapi/lib/jws_verify.js:60:38)
+    at async jwtVerify (file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/jose@6.3.1/node_modules/jose/dist/webapi/jwt/verify.js:5:27)
+    at async <anonymous> (/home/mothew/Projects/nanite/.worktrees/api-v0-auth/services/api/src/auth/verifyToken.ts:61:27)
+    at async <anonymous> (/home/mothew/Projects/nanite/.worktrees/api-v0-auth/services/api/src/auth/authedRoutes.ts:23:52)
+    at async dispatch (file:///home/mothew/Projects/nanite/.worktrees/api-v0-auth/node_modules/.pnpm/hono@5.0.0/node_modules/hono/dist/compose.js:18:11) {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:5209
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 5209
+  }
+}
+Stopping.
+ ELIFECYCLE  Command failed.

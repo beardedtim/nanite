@@ -1,4 +1,4 @@
-import { createApi, type Log } from "@nanite/service-api";
+import { createApi, type Log, type VerifyToken } from "@nanite/service-api";
 import postgres from "postgres";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { aNote, describeNotesRepository } from "../shared/notesRepositorySuite";
@@ -18,6 +18,19 @@ const neverUsedUrl = "postgres://nobody@localhost:1/nowhere";
 function ignore(): void {
   // The route table's API serves no request.
 }
+
+// The notes routes are public, so no request here sends a token. One that
+// reached /v0 would get a 401.
+const refuseEveryToken: VerifyToken = () => Promise.resolve(undefined);
+
+// Routes the API offers that no client adapter uses, on purpose. Each bends
+// ADR 0002 and needs its reason; the last test fails for any other route.
+const unusedOnPurpose: ReadonlySet<string> = new Set([
+  // The mock that proves the authenticated /v0 router (it answers the signed-in
+  // user's ID). It goes when the first real route moves under /v0. Only this
+  // route is excepted, not /v0 as a whole, so later /v0 routes are checked.
+  "GET /v0/hello",
+]);
 
 /** Every route the API offers, as "METHOD /path/:param". */
 function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
@@ -88,12 +101,20 @@ function failingOnLog(): Log {
 }
 
 const offered = offeredRoutes(
-  createApi({ sql: postgres(neverUsedUrl), log: ignore }).routes,
+  createApi({
+    sql: postgres(neverUsedUrl),
+    log: ignore,
+    verifyToken: refuseEveryToken,
+  }).routes,
 );
 const used = new Set<string>();
 
 describeNotesRepository("httpNotesRepository", async () => {
-  const api = createApi({ sql: await freshDatabase(), log: failingOnLog() });
+  const api = createApi({
+    sql: await freshDatabase(),
+    log: failingOnLog(),
+    verifyToken: refuseEveryToken,
+  });
   return createHttpNotesRepository({
     baseUrl: "http://api.test",
     fetch: recording(api, offered, used),
@@ -106,7 +127,11 @@ describe("httpNotesRepository", () => {
     const notes = createHttpNotesRepository({
       baseUrl: "http://api.test",
       fetch: recording(
-        createApi({ sql: await freshDatabase(), log: failingOnLog() }),
+        createApi({
+          sql: await freshDatabase(),
+          log: failingOnLog(),
+          verifyToken: refuseEveryToken,
+        }),
         offered,
         used,
       ),
@@ -125,7 +150,11 @@ describe("httpNotesRepository", () => {
     const notes = createHttpNotesRepository({
       baseUrl: "http://api.test/",
       fetch: recording(
-        createApi({ sql, log: (message) => logged.push(message) }),
+        createApi({
+          sql,
+          log: (message) => logged.push(message),
+          verifyToken: refuseEveryToken,
+        }),
         offered,
         used,
       ),
@@ -146,7 +175,11 @@ describe("httpNotesRepository with the IDs . and ..", () => {
       const notes = createHttpNotesRepository({
         baseUrl: "http://api.test",
         fetch: recording(
-          createApi({ sql: await freshDatabase(), log: failingOnLog() }),
+          createApi({
+            sql: await freshDatabase(),
+            log: failingOnLog(),
+            verifyToken: refuseEveryToken,
+          }),
           offered,
           used,
         ),
@@ -163,7 +196,11 @@ describe("httpNotesRepository with the IDs . and ..", () => {
     const notes = createHttpNotesRepository({
       baseUrl: "http://api.test",
       fetch: recording(
-        createApi({ sql: await freshDatabase(), log: failingOnLog() }),
+        createApi({
+          sql: await freshDatabase(),
+          log: failingOnLog(),
+          verifyToken: refuseEveryToken,
+        }),
         offered,
         used,
       ),
@@ -191,6 +228,10 @@ describe("httpNotesRepository when the API answers 200 with a body that is not J
 // (`-t`) or after a failure above, it reports routes as unused that are not.
 describe("the API and its clients", () => {
   it("offers no route that no client adapter uses", () => {
-    expect([...offered].filter((route) => !used.has(route))).toStrictEqual([]);
+    expect(
+      [...offered].filter(
+        (route) => !(used.has(route) || unusedOnPurpose.has(route)),
+      ),
+    ).toStrictEqual([]);
   });
 });
