@@ -94,6 +94,7 @@ export function createLocalStorageNotesRepository({
   prefix = defaultPrefix,
 }: LocalStorageNotesOptions = {}): NotesRepository {
   if (prefix === "") {
+    // biome-ignore lint/plugin/no-adapter-throw: an empty prefix is a wiring bug in the caller, found when the repository is created, before any storage call.
     throw new Error(
       "The notes key prefix must not be empty, or every key would be read as a note.",
     );

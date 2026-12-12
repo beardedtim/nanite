@@ -1,0 +1,6 @@
+=== red check: drop the two new exclusions from biome.jsonc, rerun probes 10 and 11's throws
+packages/adapters/oidc/testManager.ts:109:3 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  × Return an err of the port's error type. Throw only for a bug, with a biome-ignore comment saying why: // biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>
+packages/adapters/system/probe.test.tsx:3:3 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  × Return an err of the port's error type. Throw only for a bug, with a biome-ignore comment saying why: // biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>
+restored: byte-identical (biome.jsonc, testManager.ts); probe.test.tsx removed

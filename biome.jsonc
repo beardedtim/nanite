@@ -190,6 +190,19 @@
       },
     },
     {
+      // ARCHITECTURE.md: an adapter returns an err for an expected failure and
+      // throws only for a bug. Tests and their support code may throw.
+      "includes": [
+        "packages/adapters/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!packages/adapters/http/test/**",
+        "!packages/adapters/oidc/testManager.ts",
+        "!packages/adapters/shared/notesRepositorySuite.ts",
+      ],
+      "plugins": ["./.biome/no-adapter-throw.grit"],
+    },
+    {
       // A service is Node server code, so Node modules, process and its
       // environment are allowed.
       "includes": ["services/**"],

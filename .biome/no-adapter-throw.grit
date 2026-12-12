@@ -1,0 +1,10 @@
+language js
+
+// Adapters report expected failures as a value, not a throw. See
+// .docs/adr/0004-ports-return-a-result-and-only-bugs-throw.md.
+JsThrowStatement() as $throw where {
+  register_diagnostic(
+    span = $throw,
+    message = "Return an err of the port's error type. Throw only for a bug, with a biome-ignore comment saying why: // biome-ignore lint/plugin/no-adapter-throw: <why this is a bug>"
+  )
+}

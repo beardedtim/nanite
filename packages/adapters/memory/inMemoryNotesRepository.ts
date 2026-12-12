@@ -6,6 +6,7 @@ import { noteToStore } from "../shared/storedNote";
 function seeded(note: Note): Note {
   const valid = noteToStore(note);
   if (!valid.ok) {
+    // biome-ignore lint/plugin/no-adapter-throw: the seed is the test's own data, so an invalid one is a bug in the test, not a storage failure.
     throw new Error(
       `Note "${note.id}" cannot be saved:\n${valid.error.reason}`,
     );
