@@ -115,7 +115,9 @@ function partEvents(reply: ReplyRef) {
     return [{ type: "partFinished", ...reply, index }];
   }
 
-  function from(chunk: Exclude<ReplyChunk, { type: "finished" }>): ChatEvent[] {
+  function from(
+    chunk: Exclude<ReplyChunk, { type: "finished" } | { type: "failed" }>,
+  ): ChatEvent[] {
     switch (chunk.type) {
       case "started":
         // The start is no Part's business: `starting` reports it.
@@ -180,11 +182,14 @@ function endEvent(reply: ReplyRef, outcome: ReplyOutcome): ChatEvent[] {
   }
 }
 
-/** How the Assistant's stream ended, as far as `sendMessage` saw it. */
-type Ending = typeof finishedChunk | "cutOff" | "threw";
+/**
+ * How the Assistant's stream ended, as far as `sendMessage` saw it: with its
+ * `finished` chunk, cut off, or failed (a `failed` chunk, or a throw).
+ */
+type Ending = typeof finishedChunk | "cutOff" | "failed";
 
 /**
- * How the Reply ended. The abort is checked before a throw, so anything
+ * How the Reply ended. The abort is checked before a failure, so anything
  * thrown after a Stop still counts as Stopped.
  */
 function outcomeOf(ending: Ending, aborted: boolean): ReplyOutcome {
@@ -194,7 +199,7 @@ function outcomeOf(ending: Ending, aborted: boolean): ReplyOutcome {
   if (aborted) {
     return { state: "stopped" };
   }
-  if (ending === "threw") {
+  if (ending === "failed") {
     return { state: "failed", error: replyFailedMessage };
   }
   return { state: "failed", error: replyCutOffMessage };
@@ -222,27 +227,34 @@ export interface SendMessagePorts {
  *
  * `replyRequested` comes before the Assistant is asked. `replyStarted` comes
  * once, on the Assistant's first chunk of any kind: its `started` chunk, or,
- * if it sends none, whatever comes first. Every later `started` is ignored. A
- * Reply that ends before any chunk (Stopped while Waiting, the Assistant
- * throws, or the stream ends empty) has no `replyStarted`.
+ * if it sends none, whatever comes first, apart from `failed`. Every later
+ * `started` is ignored. A Reply that ends before any chunk (Stopped while
+ * Waiting, the Assistant fails or throws, or the stream ends empty) has no
+ * `replyStarted`.
  *
  * The Assistant is given the whole Conversation, ending with the new Message.
  * `prepareMessage` decides whether a Message may be sent; this does not check
  * it again.
  *
- * Aborting `signal` Stops the Reply, keeping what it said so far; if it is
- * already aborted, the Reply is Stopped before the Assistant is asked.
- * Whether a Reply was Stopped is decided by `signal` alone: anything the
- * Assistant throws after the abort (an `AbortError` or not) counts as
- * Stopped, and anything it throws before counts as failed, even an
- * `AbortError`, because the User did not ask to stop. A stream that ends
- * without its `finished` chunk counts as failed.
+ * The Assistant's `failed` chunk fails the Reply, keeping what it said so
+ * far; its error is never shown to the User. A stream that ends with
+ * neither `finished` nor `failed` was cut off, and fails with its own message.
  *
- * Never throws once `replyRequested` is yielded. A throw, even one the caller
- * delivers with `throw()`, ends the Reply as Stopped if `signal` has aborted,
- * else as failed. A throw while the Reply's closing events are being yielded
- * changes nothing. A throw the caller delivers at `messageSent`, before any
- * Reply exists, still propagates.
+ * Aborting `signal` Stops the Reply, keeping what it said so far; if it is
+ * already aborted, the Reply is Stopped before the Assistant is asked. The
+ * Assistant's stream is cut short at the abort, so a Stop is prompt even when
+ * the Assistant ignores it. Whether a Reply was Stopped is decided by
+ * `signal` alone: anything the Assistant reports or throws after the abort
+ * counts as Stopped.
+ *
+ * Never throws once `replyRequested` is yielded. An Assistant that throws or
+ * rejects has a bug; the `catch` here is the safety net for it. A throw
+ * before the abort counts as failed, even an `AbortError`, because the User
+ * did not ask to stop. A throw, even one the caller delivers with `throw()`,
+ * ends the Reply as Stopped if `signal` has aborted, else as failed. A throw
+ * while the Reply's closing events are being yielded changes nothing. A
+ * throw the caller delivers at `messageSent`, before any Reply exists, still
+ * propagates.
  *
  * Stop a Reply only through `signal`. Closing the generator with `return()`
  * abandons the Reply without an ending event, so it stays "replying" in state.
@@ -272,6 +284,11 @@ export async function* sendMessage(
       );
       const start = starting(reply);
       for await (const chunk of untilAborted(stream, ports.signal)) {
+        if (chunk.type === "failed") {
+          // A failure is not the Assistant starting: no `replyStarted`.
+          ending = "failed";
+          break;
+        }
         yield* start();
         if (chunk.type === "finished") {
           ending = finishedChunk;
@@ -281,7 +298,8 @@ export async function* sendMessage(
       }
     }
   } catch {
-    ending = "threw";
+    // The safety net: the Assistant threw or rejected, which is a bug.
+    ending = "failed";
   }
 
   const outcome = outcomeOf(ending, ports.signal.aborted);
