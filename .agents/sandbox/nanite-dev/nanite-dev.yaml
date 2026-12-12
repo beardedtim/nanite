@@ -1,0 +1,47 @@
+# syntax=docker/sandbox-kit:3
+#
+# The toolchain nanite needs inside a Docker sandbox: pnpm, a Node runtime that
+# pnpm installs and manages (`pnpm env use`), and Playwright's Chromium.
+#
+# Versions are required args with no defaults, so they come from the repo
+# (package.json, pnpm-lock.yaml, the CI setup action) through sbxenv.yaml and
+# the launcher, never from a copy in this file. sbx rebuilds the kit when an
+# arg changes and reuses its cached build otherwise.
+schemaVersion: "3"
+kind: mixin
+displayName: nanite dev toolchain
+description: pnpm, pnpm-managed Node and Playwright Chromium for working on nanite in a sandbox.
+args:
+  node:
+    required: true
+    description: Node version for `pnpm env use --global` (a major such as "24", or an exact version).
+    buildArg: NODE_VERSION
+  pnpm:
+    required: true
+    description: pnpm version, from `packageManager` in package.json.
+    buildArg: PNPM_VERSION
+  playwright:
+    required: true
+    description: Playwright version, from pnpm-lock.yaml, so the browser build matches the tests.
+    buildArg: PLAYWRIGHT_VERSION
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        # `playwright install-deps` apt-installs Chromium's system libraries,
+        # against the sandbox base's own apt sources (Docker Hardened Debian).
+        allow:
+          - deb.debian.org
+          - dhi.io
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # Shared libraries are not copyable overlay content: they need the
+        # base's own dpkg database, so this half stays a create-time hook.
+        - command: |
+            set -euo pipefail
+            /opt/pnpm/playwright install-deps chromium
+            rm -rf /var/lib/apt/lists/*
+          user: "0"
+          env: [HTTP_PROXY, HTTPS_PROXY]
+          description: Install Chromium's system libraries

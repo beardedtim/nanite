@@ -4,6 +4,9 @@
 
 Before changing anything in this repo, read and follow [`.docs/CODING_WORKFLOW.md`](.docs/CODING_WORKFLOW.md).
 
+Plans run in a Docker sandbox, not in this checkout. Unless `NANITE_SANDBOX` is `1`, run
+`implement-plan` and `run-plan` through [`sandbox-plan`](.agents/skills/sandbox-plan/SKILL.md).
+
 ## Architecture
 
 Before writing or moving any code, read and follow [`.docs/ARCHITECTURE.md`](.docs/ARCHITECTURE.md).

@@ -1,0 +1,45 @@
+# A Docker sandbox (sbx) for running agent plan skills on nanite.
+# Launch it through ./run.sh, which fills in the version args from the repo.
+schemaVersion: "1"
+agent: claude
+
+# A private clone of the repo, not a bind mount: the agent cannot touch the
+# host checkout, and its commits come back through the `sandbox-<name>` remote.
+workspace:
+  path: ../..
+  clone: true
+
+args:
+  node:
+    # The Node major CI uses (.github/actions/setup/action.yml).
+    default: "24"
+    description: Node version pnpm installs.
+  pnpm:
+    required: true
+    description: pnpm version, from packageManager in package.json.
+  playwright:
+    required: true
+    description: Playwright version, from pnpm-lock.yaml.
+
+kits:
+  - source: ./nanite-dev
+    args:
+      node: ${{ env.args.node }}
+      pnpm: ${{ env.args.pnpm }}
+      playwright: ${{ env.args.playwright }}
+
+env:
+  # Tells skills they are already inside the plan sandbox (see AGENTS.md).
+  NANITE_SANDBOX: "1"
+  # The identity agents commit as in this repo (see AGENTS.md, Sign Offs).
+  GIT_AUTHOR_NAME: Agent 47
+  GIT_AUTHOR_EMAIL: coding-agent@mck-p.com
+  GIT_COMMITTER_NAME: Agent 47
+  GIT_COMMITTER_EMAIL: coding-agent@mck-p.com
+  # Also set by the kit's profile.d, which non-login shells do not read.
+  PNPM_HOME: /opt/pnpm
+  PLAYWRIGHT_BROWSERS_PATH: /opt/ms-playwright
+
+sandboxOptions:
+  # Only the skills committed to this repo, never the host's global ones.
+  skills: "off"
