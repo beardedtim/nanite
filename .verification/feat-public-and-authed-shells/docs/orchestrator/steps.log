@@ -1,0 +1,33 @@
+## step1
+.docs/ARCHITECTURE.md:399:**Session** is signed in, the **Manifest** has loaded, and the M
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:1:# Signed-in pages sit in an Auth
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:3:The web app had one shell around
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:5:The **Manifest** is what the API
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:7:The Manifest is the first API ca
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:21:- **Loading the Manifest only o
+.docs/adr/0005-signed-in-pages-wait-for-the-manifest.md:28:- A signed-in User on a public 
+.docs/GLOSSARY.md:23:**Manifest**:
+.docs/GLOSSARY.md:28:A part of the app that needs a **Session**, such as Notes or the **As
+exit=0
+## step2
+9:- `http/httpManifestApi.contract.test.ts`: the Manifest ad
+17:- anything under `http/`, including `http/httpManifestApi
+## step3
+81:- `http/test/routeOwners.ts` names, for each route the AP
+88:A new route needs an entry in `routeOwners.ts` and a test
+106:  (`contract.ts`, `routeOwners.ts` and the database help
+## step4 Section avoid
+25:_Avoid_: Config, bootstrap, profile
+29:_Avoid_: Module, app, area
+## ADR consequences
+25:- The header remounts when the User moves between a public and a signed-in pa
+26:- `pnpm dev` alone no longer reaches a Section. It needs the API running too:
+## step6
+70:      main.tsx      # entry: builds the adapters and renders `App`
+71:      routes.tsx    # route table: path → shell and screen
+72:      shell/        # the shells: persistent chrome around the screens
+412:Only routes, shells and screens may import the router.
+## step9
+11:`packages/adapters/http/test/routeOwners.ts`, and a use in its owner's contract test (see
+## stale
+stale grep exit=1

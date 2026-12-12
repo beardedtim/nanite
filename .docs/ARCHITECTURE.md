@@ -67,9 +67,9 @@ packages/
 apps/
   <name>/
     src/
-      main.tsx      # entry: mounts the shell and the routes
-      routes.tsx    # route table: path → screen
-      shell/        # persistent chrome around every screen
+      main.tsx      # entry: builds the adapters and renders `App`
+      routes.tsx    # route table: path → shell and screen
+      shell/        # the shells: persistent chrome around the screens
       screens/      # one folder per screen
 services/
   <name>/
@@ -381,15 +381,23 @@ The choice of state library is a catalog decision and is not fixed here.
 
 Why: all knowledge of _which_ implementation is used lives here and nowhere else.
 
-#### Routes, shell and screens
+#### Routes, shells and screens
 
 An app that has URLs splits its tree into three parts, all inside the app:
 
-- **Routes** (`src/routes.tsx`): the route table. Each path maps to exactly one screen.
-- **Shell** (`src/shell/`): the persistent chrome rendered around every screen. It composes
-  features (for example, `Navigation`) and provides their contracts, just as a screen does.
+- **Routes** (`src/routes.tsx`): the route table. Each path maps to one screen and one shell.
+- **Shells** (`src/shell/`): the persistent chrome rendered around the screens. An app has one or
+  more, and the route table chooses the shell for each route. A shell composes features (for
+  example, `Navigation`) and provides their contracts, just as a screen does.
 - **Screens** (`src/screens/<name>/`): one per route. A screen is where an app composes features
   into a page.
+
+A shell may gate what it renders on app state. Until it can render the screen, it may render
+something else in its place, such as a loading screen, a sign-in prompt or Not found. The web app
+has two: the Public Shell, which never waits, and the Authed Shell, which renders its screen only
+once the
+**Session** is signed in, the **Manifest** has loaded, and the Manifest lists the page's **Section**.
+Recorded in [ADR 0005](adr/0005-signed-in-pages-wait-for-the-manifest.md).
 
 A screen **MUST**:
 
@@ -401,11 +409,13 @@ A screen **MUST NOT**:
 - Be imported by anything outside its app.
 - Import another screen. Shared composition belongs in a feature.
 
-Only routes, the shell and screens may import the router.
+Only routes, shells and screens may import the router.
 
 Why: features are units of value and know nothing about pages. Deciding which features share a
-page, and wiring them to the URL, is the app's job. Screens stay inside the app until a second app
-needs the same ones; only then do they move to their own package.
+page, which shell it sits in, and wiring them to the URL, is the app's job. The route table already
+decides what goes where, so it picks the shell too, and a page needs no guard of its own. Screens
+stay inside the app until a second app needs the same ones; only then do they move to their own
+package.
 
 ### services — `services/<name>`
 
