@@ -1,0 +1,11 @@
+probe: packages/widgets/probe.ts
+  | import { type Note } from "@nanite/use-cases";
+  | export type N = Note;
+packages/widgets/probe.ts:1:8 lint/style/useImportType  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Found 1 warning.
+  × Some warnings were emitted while running checks.
+check:lint exit=1
+git status after:
+ D .biome/use-cases-type-only.grit
+ M biome.jsonc
+?? .verification/feat-result-ports/a4-drop-biome-imports/
