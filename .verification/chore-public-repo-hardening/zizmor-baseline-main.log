@@ -1,0 +1,227 @@
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/actions/setup/action.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/ci.yml
+error[unpinned-uses]: unpinned action reference
+ --> ./.github/actions/setup/action.yml:8:13
+  |
+8 |     - uses: pnpm/action-setup@v6
+  |             ^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+  |
+  = note: audit confidence → High
+  = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/actions/setup/action.yml:10:13
+   |
+10 |     - uses: actions/setup-node@v7
+   |             ^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:28:9
+   |
+28 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:37:9
+   |
+37 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:46:9
+   |
+46 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:55:9
+   |
+55 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:64:9
+   |
+64 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+help[artipacked]: credential persistence through GitHub Actions artifacts
+  --> ./.github/workflows/ci.yml:87:9
+   |
+87 |       - uses: actions/checkout@v7
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ does not set persist-credentials: false
+   |
+   = note: audit confidence → Low
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#artipacked
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:28:15
+   |
+28 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:37:15
+   |
+37 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:46:15
+   |
+46 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:55:15
+   |
+55 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:64:15
+   |
+64 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:70:15
+   |
+70 |       - uses: actions/cache@v6
+   |               ^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/ci.yml:87:15
+   |
+87 |       - uses: actions/checkout@v7
+   |               ^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:29:15
+   |
+29 |       - uses: ./.github/actions/setup
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^
+   |         |     |
+   |         |     use '$/...' instead of './...'
+   |         this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:38:15
+   |
+38 |       - uses: ./.github/actions/setup
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^
+   |         |     |
+   |         |     use '$/...' instead of './...'
+   |         this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:47:15
+   |
+47 |       - uses: ./.github/actions/setup
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^
+   |         |     |
+   |         |     use '$/...' instead of './...'
+   |         this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:56:15
+   |
+56 |       - uses: ./.github/actions/setup
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^
+   |         |     |
+   |         |     use '$/...' instead of './...'
+   |         this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:65:15
+   |
+65 |         - uses: ./.github/actions/setup
+   |           -     ^^^^^^^^^^^^^^^^^^^^^^^ use '$/...' instead of './...'
+   |  _________|
+   | |
+66 | |
+67 | |       # Every package pins the catalog's playwright, so one browser serves all.
+   | |_______________________________________________________________________________- this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+help[self-repository]: use GitHub's dedicated self-repository syntax
+  --> ./.github/workflows/ci.yml:88:15
+   |
+88 |         - uses: ./.github/actions/setup
+   |           -     ^^^^^^^^^^^^^^^^^^^^^^^ use '$/...' instead of './...'
+   |  _________|
+   | |
+89 | |       # Testcontainers starts Postgres on the runner's own Docker.
+   | |__________________________________________________________________- this step
+   |
+   = note: audit confidence → High
+   = note: this finding has an auto-fix
+   = help: audit documentation → https://docs.zizmor.sh/audits/#self-repository
+
+21 findings (12 unsafe fixes): 0 informational, 12 low, 0 medium, 9 high
+exit=14

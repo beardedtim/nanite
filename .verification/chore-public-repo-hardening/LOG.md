@@ -1,0 +1,22 @@
+# Run log: public-repo-hardening
+
+## Repo profile
+
+- Default branch: `main` (HEAD = origin/main = 59ce3163909e78126bbda5bdfd535da4719ae064)
+- Branch naming: `feat/`, `chore/`, `fix/`, `refactor/`; the plan names `chore/public-repo-hardening`
+- Install: `pnpm install --frozen-lockfile`
+- Check: `pnpm fmt` then `pnpm code-check` (exit 0, no warnings); `pnpm test:slow` (Docker)
+- Dev server: none needed (no app change)
+- Test runner: Vitest (`pnpm test`, `pnpm test:slow`)
+- Evidence folder: `.verification/chore-public-repo-hardening/`
+- Sign-off: `By: Agent 47 (session-f9238871)`
+- Running inside the sandbox (NANITE_SANDBOX=1), so sandbox-plan is not needed.
+
+## Events
+
+- 2026-12-12T21:10:23Z Vetted plan revision 4. No stop conditions. Gaps filled by convention: none so far.
+- 2026-12-12T21:10:23Z Cut `chore/public-repo-hardening` from main.
+- 2026-12-12T21:12:30Z Baseline on main: `pnpm code-check` exit 0 (587 fast tests: lib 6, components 34, use-cases 245, adapters 144, widgets 41, features 71, web 46); `pnpm test:slow` exit 0 (api 47, adapters 23). No failures present.
+- 2026-12-12T21:12:30Z zizmor 1.33.1 --offline on main: 21 findings, exit 14: unpinned-uses ×9, artipacked ×6, self-repository ×6 (zizmor-baseline-main.log). self-repository is not predicted by the plan and its fix (`uses: $/...`) contradicts Design ("Local ./.github/actions/setup is unchanged"), the pin check's local rule and Done when 1 and 4. STOP and asked the owner.
+- 2026-12-12T21:12:30Z Owner answered: switch to `$/`. The 6 local uses become `$/.github/actions/setup`; the pin check accepts `./` and `$/` as local; Done when 1 and 4 widen to accept `$/`, and check 4 gains a passing `$/local` case.
+- 2026-12-12T21:12:30Z Path: light. ~10 files, a few hundred lines; the zizmor piece needs the other three, so little runs in parallel.
