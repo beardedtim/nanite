@@ -9,16 +9,16 @@ If `NANITE_SANDBOX` is `1`, you are already inside the sandbox: run the plan ski
 
 ## Steps
 
-1. **Get the skill and the plan path.** The skill is `implement-plan` (any skill in `.claude/skills` works). Ask for the plan path if there is none.
+1. **Get the plan path.** Ask for it if there is none. Only `implement-plan` runs this way: `make-plan` is a conversation, and writes its plan to the ignored `.scratch/`, so run it on the host.
 2. **Launch** from the repo root, in the background, since a run can take hours:
 
    ```sh
-   .agents/sandbox/run.sh <skill> <plan-path>
+   .agents/sandbox/run.sh <plan-path>
    ```
 
-   It starts from `origin/main` as fetched at launch. Pass `--base <ref>` to start from another branch or commit. A plan that is not committed there is copied in. If the user wants to watch or steer the run, they need their own terminal: tell them to run `! .agents/sandbox/run.sh --attach <skill> <plan-path>`.
+   It starts from `origin/main` as fetched at launch. Pass `--base <ref>` to start from another branch or commit. A plan that is not committed there is copied in. If the user wants to watch or steer the run, they need their own terminal: tell them to run `! .agents/sandbox/run.sh --attach <plan-path>`. If they detach while the agent is still working, `run.sh` says so and stops; once the agent is done, run `.agents/sandbox/run.sh --finish <sandbox>` for the checks and the fetch.
 3. **While it runs,** the agent's stream-json log is at `.scratch/sandbox-runs/<sandbox>.log`. Read it only when asked or when the run ends.
-4. **When it ends,** `run.sh` has already run `pnpm code-check` and `pnpm test:slow` on the sandbox's final commit and printed PASS or FAIL for each (output in `<sandbox>.checks.log`). Report:
+4. **When it ends,** `run.sh` has already run `pnpm code-check` and `pnpm test:slow` on a clean checkout of the sandbox's last commit and printed PASS or FAIL for each (output in `<sandbox>.checks.log`). Uncommitted work in the sandbox is neither checked nor fetched; a `WARN` line says when there is some. Report:
    - the sandbox name, and the branches fetched under `sandbox-<name>/`;
    - both check results, with the failing output if either failed;
    - the run's verdict from its `REPORT.md` (`git show sandbox-<name>/<branch>:<path>`), in a few plain sentences. The sandbox's verification is a claim until it is re-checked on the host.
