@@ -1,0 +1,6 @@
+== 14. cleanup
+ Container nanite-api-keycloak-1 Stopping 
+ Container nanite-api-keycloak-1 Stopped 
+Going to remove nanite-api-keycloak-1
+ Container nanite-api-keycloak-1 Removing 
+ Container nanite-api-keycloak-1 Removed 

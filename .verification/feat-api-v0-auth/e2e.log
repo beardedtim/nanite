@@ -1,0 +1,55 @@
+== 1. compose up --wait
+ Container nanite-api-database-1 Healthy 
+ Container nanite-api-keycloak-1 Healthy 
+exit=0
+== 2. check-token.sh
+PASS alice gets an access token
+payload: {"iss":"http://localhost:8180/realms/nanite","aud":"nanite-api","sub":"70362ad9-d017-4231-9a89-943529ffe691","azp":"nanite-dev","preferred_username":"alice"}
+PASS iss is http://localhost:8180/realms/nanite
+PASS aud contains nanite-api
+PASS sub is present
+wrong password: HTTP 400 {"error":"invalid_grant","error_description":"Invalid user credentials"}
+PASS a wrong password is refused (400 invalid_grant, no token)
+ALL PASS
+== 3. pnpm dev:api
+Listening on http://localhost:8787
+== 4. alice's token
+eyJ
+alice's sub: 70362ad9-d017-4231-9a89-943529ffe691
+== 5. no token
+HTTP/1.1 401 Unauthorized
+{"error":"Sign in to use the API."}
+== 6. alice's token
+HTTP/1.1 200 OK
+{"message":"Hello, world!","userId":"70362ad9-d017-4231-9a89-943529ffe691"}
+== 7. lowercase scheme
+HTTP/1.1 200 OK
+{"message":"Hello, world!","userId":"70362ad9-d017-4231-9a89-943529ffe691"}
+== 8. tampered token
+HTTP/1.1 401 Unauthorized
+{"error":"Sign in to use the API."}
+== 9. unknown path under /v0, without then with the token
+HTTP/1.1 401 Unauthorized
+{"error":"Sign in to use the API."}
+HTTP/1.1 404 Not Found
+{"error":"No such route."}
+== 10. /notes, then /nowhere
+HTTP/1.1 200 OK
+[]
+HTTP/1.1 404 Not Found
+{"error":"No such route."}
+-- API log so far (expect no 'Request failed')
+0
+== 11. Keycloak down, API restarted
+ Container nanite-api-keycloak-1 Stopped 
+HTTP/1.1 500 Internal Server Error
+{"error":"Something went wrong."}
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:8180
+    code: 'ECONNREFUSED',
+Request failed: TypeError: fetch failed
+== 12. Keycloak back, same API
+ Container nanite-api-keycloak-1 Started 
+healthy
+HTTP/1.1 200 OK
+{"message":"Hello, world!","userId":"70362ad9-d017-4231-9a89-943529ffe691"}
+== done
