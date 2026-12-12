@@ -1,0 +1,10 @@
+FAIL alice gets an access token: {"error":"invalid_grant","error_description":"Invalid user credentials"}
+payload: 
+FAIL iss is http://localhost:8180/realms/nanite: 
+FAIL aud contains nanite-api: aud=
+FAIL sub is present: sub=
+wrong password: HTTP 200 {"access_token":"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI0a3hXaWZvbWNDNXRYUExYTnM0Qm1SOEFLaW9BQ3RlSDJ5ZUlWM1A4VW9RIn0.eyJleHAiOjE3OTcwMzg2ODUsImlhdCI6MTc5NzAzODM4NS
+FAIL a wrong password is refused (400 invalid_grant, no token): HTTP 200 {"access_token":"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI0a3hXaWZvbWNDNXRYUExYTnM0Qm1SOEFLaW9BQ3RlSDJ5ZUlWM1A4VW9RIn
+5 FAILED
+exit=1
+restored-identical

@@ -1,0 +1,47 @@
+== step 1
+ Container nanite-api-keycloak-1 Started 
+ Container nanite-api-keycloak-1 Waiting 
+ Container nanite-api-keycloak-1 Healthy 
+exit=0
+== step 2
+healthy
+== step 3
+PASS alice gets an access token
+payload: {"iss":"http://localhost:8180/realms/nanite","aud":"nanite-api","sub":"f0eb705c-134a-4079-b913-d2049c0164c0","azp":"nanite-dev","preferred_username":"alice"}
+PASS iss is http://localhost:8180/realms/nanite
+PASS aud contains nanite-api
+PASS sub is present
+wrong password: HTTP 400 {"error":"invalid_grant","error_description":"Invalid user credentials"}
+PASS a wrong password is refused (400 invalid_grant, no token)
+ALL PASS
+exit=0
+== step 4
+{
+  "iss": "http://localhost:8180/realms/nanite",
+  "aud": "nanite-api",
+  "sub": "f0eb705c-134a-4079-b913-d2049c0164c0"
+}
+== step 5
+{"error":"invalid_grant","error_description":"Invalid user credentials"} 400
+== step 6
+ Container nanite-api-keycloak-1 Healthy 
+exit=0
+PASS a wrong password is refused (400 invalid_grant, no token)
+ALL PASS
+exit=0
+== orchestrator red: audience mapper removed
+ Container nanite-api-keycloak-1 Healthy 
+FAIL aud contains nanite-api: aud=null
+1 FAILED
+restored: byte-identical
+?? services/api/keycloak/nanite-realm.json
+== restore container
+ Container nanite-api-keycloak-1 Healthy 
+ALL PASS
+== step 7
+ Container nanite-api-keycloak-1 Stopping 
+ Container nanite-api-keycloak-1 Stopped 
+Going to remove nanite-api-keycloak-1
+ Container nanite-api-keycloak-1 Removing 
+ Container nanite-api-keycloak-1 Removed 
+nanite-api-database-1

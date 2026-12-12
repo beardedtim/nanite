@@ -1,4 +1,5 @@
-# The dev database for `pnpm dev:api`. The slow tests start their own.
+# The dev database and Keycloak for `pnpm dev:api`. The slow tests start their own database and
+# need no Keycloak.
 name: nanite-api
 
 services:
@@ -19,6 +20,56 @@ services:
       interval: 1s
       timeout: 5s
       retries: 30
+
+  # Keycloak signs the access tokens that the API's `/v0` routes need. It runs in dev mode, keeps its
+  # data inside the container, and imports the `nanite` realm from ./keycloak/nanite-realm.json.
+  #
+  # Start it, and wait until it is ready (10 to 30 seconds):
+  #   docker compose -f services/api/compose.yaml up -d --wait keycloak
+  #
+  # `--import-realm` skips a realm that already exists, so a restart ignores edits to the JSON. To
+  # reload the JSON, recreate the container (this drops admin-console changes):
+  #   docker compose -f services/api/compose.yaml up -d --force-recreate --wait keycloak
+  #
+  # To keep a change made in the admin console (http://localhost:8180, admin/admin), export the realm
+  # back to the JSON. The export cannot read the database while the server holds its lock, and the
+  # database lives in the container, so stop it, copy the database out and export from the copy:
+  #   docker compose -f services/api/compose.yaml stop keycloak
+  #   rm -rf /tmp/nanite-keycloak-h2
+  #   docker compose -f services/api/compose.yaml cp keycloak:/opt/keycloak/data/h2 /tmp/nanite-keycloak-h2
+  #   docker compose -f services/api/compose.yaml run --rm --no-deps \
+  #     -v /tmp/nanite-keycloak-h2:/opt/keycloak/data/h2 -v ./services/api/keycloak:/export \
+  #     keycloak export --realm nanite --users same_file --file /export/nanite-realm.json
+  #   docker compose -f services/api/compose.yaml start keycloak
+  # The export lists every default too; review the diff before committing it.
+  #
+  # Get an access token for the test user alice (password alice) through the dev-only client:
+  #   curl -s -d grant_type=password -d client_id=nanite-dev -d username=alice -d password=alice \
+  #     http://localhost:8180/realms/nanite/protocol/openid-connect/token | jq -r .access_token
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Pins the tokens' `iss`, whichever URL the caller used.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      # 8080 is often taken; the API is 8787, the web app 5173.
+      - "8180:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl, so bash opens the management port itself. It looks for a 200, not the
+      # word UP, which a DOWN body listing one healthy check would also contain.
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q 'HTTP/1.. 200' <&3",
+        ]
+      interval: 2s
+      retries: 60
 
 volumes:
   database:
