@@ -1,3 +1,6 @@
+export { Account } from "./account/Account";
+export type { AccountContract, AccountStatus } from "./account/AccountContext";
+export { AccountContext, useAccount } from "./account/AccountContext";
 export { Chat } from "./chat/Chat";
 export type { ChatContract } from "./chat/ChatContext";
 export { ChatContext, useChat } from "./chat/ChatContext";
