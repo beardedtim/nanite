@@ -1,0 +1,106 @@
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED code-check <repo>
+> pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm test
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt <repo>
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:lint <repo>
+> biome lint --error-on-warnings && node .biome/no-infos.mjs
+
+Checked 267 files in 152ms. No fixes applied.
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:deps <repo>
+> depcruise apps packages services
+
+
+✔ no dependency violations found (230 modules, 738 dependencies cruised)
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:types <repo>
+> pnpm --recursive --parallel check:types
+
+Scope: 8 of 9 workspace projects
+apps/web check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/adapters check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json && tsc --noEmit -p tsconfig.node.json
+packages/components check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/features check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/lib check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/use-cases check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+packages/widgets check:types$ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.source.json
+services/api check:types$ tsc --noEmit -p tsconfig.json
+packages/lib check:types: Done
+services/api check:types: Done
+packages/use-cases check:types: Done
+packages/components check:types: Done
+packages/widgets check:types: Done
+packages/adapters check:types: Done
+packages/features check:types: Done
+apps/web check:types: Done
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED check:actions <repo>
+> node .github/scripts/check-action-pins.mjs
+
+
+> nanite@0.0.0-SEMANTICALLY_RELEASED test <repo>
+> pnpm --recursive test
+
+Scope: 8 of 9 workspace projects
+packages/components test$ vitest run
+packages/lib test$ vitest run
+packages/lib test:  RUN  v5.1.2 <repo>/packages/lib
+packages/lib test:  Test Files  1 passed (1)
+packages/lib test:       Tests  6 passed (6)
+packages/lib test:    Start at  16:49:37
+packages/lib test:    Duration  82ms (import 42%, transform 25%, tests 18%, worker 15%, environment 1%)
+packages/lib test: Done
+packages/components test:  RUN  v5.1.2 <repo>/packages/components
+packages/components test:       API started at http://localhost:23315/
+packages/components test:  Test Files  3 passed (3)
+packages/components test:       Tests  34 passed (34)
+packages/components test:    Start at  16:49:37
+packages/components test:    Duration  2.53s (import 38%, tests 36%, worker 26%)
+packages/components test: Done
+packages/use-cases test$ vitest run
+packages/use-cases test:  RUN  v5.1.2 <repo>/packages/use-cases
+packages/use-cases test:  Test Files  25 passed (25)
+packages/use-cases test:       Tests  245 passed (245)
+packages/use-cases test:    Start at  16:49:40
+packages/use-cases test:    Duration  392ms (import 63%, transform 22%, tests 10%, worker 6%)
+packages/use-cases test: Done
+packages/adapters test$ vitest run --project browser
+packages/widgets test$ vitest run
+packages/widgets test:  RUN  v5.1.2 <repo>/packages/widgets
+packages/widgets test:       API started at http://localhost:23315/
+packages/adapters test:  RUN  v5.1.2 <repo>/packages/adapters
+packages/adapters test:  Test Files  12 passed (12)
+packages/adapters test:       Tests  144 passed (144)
+packages/adapters test:    Start at  16:49:41
+packages/adapters test:    Duration  1.11s (worker 84%, import 13%, tests 3%)
+packages/adapters test: Done
+packages/widgets test:  Test Files  4 passed (4)
+packages/widgets test:       Tests  41 passed (41)
+packages/widgets test:    Start at  16:49:41
+packages/widgets test:    Duration  3.03s (tests 38%, import 34%, worker 28%)
+packages/widgets test: Done
+packages/features test$ vitest run
+packages/features test:  RUN  v5.1.2 <repo>/packages/features
+packages/features test:       API started at http://localhost:23315/
+packages/features test:  Test Files  7 passed (7)
+packages/features test:       Tests  71 passed (71)
+packages/features test:    Start at  16:49:44
+packages/features test:    Duration  6.02s (tests 41%, import 40%, worker 19%)
+packages/features test: Done
+apps/web test$ vitest run
+apps/web test:  RUN  v5.1.2 <repo>/apps/web
+apps/web test:       API started at http://localhost:23315/
+apps/web test:  Test Files  8 passed (8)
+apps/web test:       Tests  46 passed (46)
+apps/web test:    Start at  16:49:51
+apps/web test:    Duration  4.59s (import 41%, tests 40%, worker 18%)
+apps/web test: Done
+exit=0

@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
 # Run implement-plan in a fresh Docker sandbox (sbx) on the latest origin default branch.
 #
-#   .agents/sandbox/run.sh [--attach] [--base <ref>] <plan-path>
-#   .agents/sandbox/run.sh --finish <sandbox>
+#   scripts/sandbox/run.sh [--base <ref>] <plan-path>
+#   scripts/sandbox/run.sh --finish <sandbox>
 #
 #   <plan-path>  the plan to implement; copied in if it is not on the base as it is here.
+#                Opens an interactive session running `/implement-plan <plan-path>`:
+#                detach with Ctrl-\, re-attach with `sbx run --name <sandbox>`.
 #   --base       start from <ref> instead of origin's default branch (fetched first).
-#   --attach     the interactive session instead of a headless run: detach with Ctrl-\,
-#                re-attach with `sbx run --name <sandbox>`.
 #   --finish     check a finished sandbox's work and fetch it (run.sh does this itself
-#                unless you detach from an --attach session while the agent works).
+#                unless you detach while the agent works).
 #
-# The sandbox is declared in sbxenv.yaml next to this file. A headless run's
-# stream-json output goes to .scratch/sandbox-runs/<sandbox>.log.
+# Run it from your own terminal: a launch without one is refused before anything is
+# created. The sandbox is declared in sbxenv.yaml next to this file.
 #
-# When the agent is done, `pnpm code-check` and `pnpm test:slow` run on a clean
-# checkout of the sandbox's last commit (uncommitted work is not checked, and is
-# reported), then its branches are fetched into this repo under the
-# `sandbox-<sandbox>` remote. sbx also mirrors them to refs/sandboxes/<sandbox>/*,
-# which survive `sbx rm --force <sandbox>`. The sandbox is kept until you remove it.
+# When the session ends and the agent is done, `pnpm code-check` and
+# `pnpm test:slow` run on a clean checkout of the sandbox's last commit
+# (uncommitted work is not checked, and is reported), then its branches are
+# fetched into this repo under the `sandbox-<sandbox>` remote. sbx also mirrors
+# them to refs/sandboxes/<sandbox>/*, which survive `sbx rm --force <sandbox>`.
+# The sandbox is kept until you remove it.
 set -euo pipefail
 
 # All in main(), so bash parses the whole script before running any of it: a run
 # lasts hours, and editing or pulling this file meanwhile must not change it.
 main() {
-  usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-  local attach=0 base="" finish=""
+  usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+  local base="" finish=""
   while [[ "${1:-}" == --* ]]; do
     case "$1" in
-      --attach) attach=1 ;;
       --base) base="${2:?--base needs a ref}"; shift ;;
       --finish) finish="${2:?--finish needs a sandbox name}"; shift ;;
       *) usage ;;
@@ -47,6 +47,9 @@ main() {
     return
   fi
   [[ $# -eq 1 ]] || usage
+  # The session needs a person at a terminal. Checked first, so nothing is created
+  # when there is none, and an agent cannot launch a sandbox by accident.
+  [[ -t 0 && -t 1 ]] || { echo "run.sh is interactive: run it from your own terminal" >&2; exit 2; }
 
   # Resolved against the caller's directory, before moving to the repo root.
   local plan_abs plan_rel
@@ -67,15 +70,13 @@ main() {
   playwright_version="$(sed -nE 's/^  playwright@([0-9][^:]*):$/\1/p' pnpm-lock.yaml | head -n1)"
   [[ -n "$pnpm_version" && -n "$playwright_version" ]] || { echo "could not read pnpm/playwright versions" >&2; exit 1; }
 
-  local slug name log
+  local slug name
   slug="$(basename "$plan_rel" .md | tr -c 'a-zA-Z0-9\n' '-' | tr 'A-Z' 'a-z' | cut -c1-24 | sed 's/-*$//')"
   name="nanite-plan-${slug}-$(date +%m%d-%H%M%S)"
   if sbx ls 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -qxF "$name"; then
     echo "a sandbox named $name already exists; try again in a second" >&2
     exit 1
   fi
-  log="$(log_path "$repo" "$name")"
-  mkdir -p "$(dirname "$log")"
 
   echo "sandbox $name: implement-plan on $base (${sha:0:7}), pnpm $pnpm_version, playwright $playwright_version"
 
@@ -94,28 +95,19 @@ main() {
   in_sandbox "$repo" "$name" pnpm install --frozen-lockfile >/dev/null
 
   local prompt="${SANDBOX_PROMPT:-/implement-plan $plan_rel}"
-  if (( attach )); then
-    sbx run --name "$name" -w "$repo" -- "$prompt" || true
-    if agent_running "$repo" "$name"; then
-      echo
-      echo "Detached; the agent is still working in $name."
-      echo "Re-attach:      sbx run --name $name"
-      echo "When it is done: $0 --finish $name"
-      return
-    fi
-  else
-    echo "log: $log"
-    in_sandbox "$repo" "$name" claude -p "$prompt" --output-format stream-json --verbose >"$log" 2>&1 \
-      || echo "claude exited non-zero; see $log" >&2
-    tail -n 1 "$log" | jq -r '.result // empty' 2>/dev/null || true
+  sbx run --name "$name" -w "$repo" -- "$prompt" || true
+  if agent_running "$repo" "$name"; then
+    echo
+    echo "Detached; the agent is still working in $name."
+    echo "Re-attach:      sbx run --name $name"
+    echo "When it is done: $0 --finish $name"
+    return
   fi
 
   finish_run "$repo" "$name"
 }
 
 in_sandbox() { local repo="$1" name="$2"; shift 2; sbx exec -w "$repo" "$name" "$@"; }
-
-log_path() { echo "$1/.scratch/sandbox-runs/$2.log"; }
 
 agent_running() { in_sandbox "$1" "$2" pgrep -x claude >/dev/null 2>&1; }
 
@@ -131,8 +123,7 @@ finish_run() {
   fi
 
   local checks head dirty gate
-  checks="$(log_path "$repo" "$name")"
-  checks="${checks%.log}.checks.log"
+  checks="$repo/.scratch/sandbox-runs/$name.checks.log"
   mkdir -p "$(dirname "$checks")"
   head="$(in_sandbox "$repo" "$name" git log -1 --format='%h %s (%D)')"
   dirty="$(in_sandbox "$repo" "$name" git status --porcelain)"

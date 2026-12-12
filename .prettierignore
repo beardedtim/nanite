@@ -10,3 +10,6 @@ skills-lock.json
 
 # ignore this entirely
 .claude/
+
+# Shell and sandbox config, not formatted by Prettier.
+scripts/
