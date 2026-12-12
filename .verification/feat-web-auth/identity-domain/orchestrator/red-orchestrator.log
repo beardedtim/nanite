@@ -1,0 +1,7 @@
+     × sends another host, by backslash to / 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  identity/safeReturnTo.test.ts > safeReturnTo > sends another host, by backslash to /
+AssertionError: expected '/\evil.com' to be '/' // Object.is equality
+Received: "/\evil.com"
+      Tests  1 failed | 13 passed (14)
+restored-identical
