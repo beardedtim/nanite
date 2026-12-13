@@ -1,5 +1,0 @@
-     × finishes signing in at the callback and returns to the page the User started on 137ms
-     × goes Home, still signed in, when a used callback is opened again 14948ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  2 failed | 9 passed (11)
-restored-identical

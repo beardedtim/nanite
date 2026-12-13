@@ -1,5 +1,7 @@
 # Manual test steps: the API service, notes on Postgres, and the HTTP notes adapter
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-api-service/evidence.tar.xz -C .verification/feat-api-service`.
+
 What changed: a new **services** layer (`services/<name>`) and its first member, the API service
 (`services/api`, `@nanite/service-api`), which serves notes from Postgres (ParadeDB). A new
 `createHttpNotesRepository` in `@nanite/adapters` implements the `NotesRepository` port against it, and

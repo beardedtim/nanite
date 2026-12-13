@@ -1,5 +1,7 @@
 # Manual test steps: ports return a Result, and only bugs throw
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-result-ports/evidence.tar.xz -C .verification/feat-result-ports`.
+
 What changed, for someone with no context:
 
 - **Imports between packages** are checked by dependency-cruiser (`.dependency-cruiser.mjs`,

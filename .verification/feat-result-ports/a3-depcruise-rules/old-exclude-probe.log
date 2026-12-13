@@ -1,8 +1,0 @@
---- committed config
-  error postgres-only-in-services: packages/adapters/probe.ts → node_modules/.pnpm/postgres@4.3.0/node_modules/postgres/types/index.d.ts
-x 1 dependency violations (1 errors, 0 warnings). 225 modules, 702 dependencies cruised.
-exit=1
---- a2's exclude: (^|/)(node_modules|dist|\.verification)/
-✔ no dependency violations found (199 modules, 475 dependencies cruised)
-exit=0
-tree restored

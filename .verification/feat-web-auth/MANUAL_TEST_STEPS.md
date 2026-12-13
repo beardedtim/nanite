@@ -1,5 +1,7 @@
 # Manual test steps: sign in to the web app with Keycloak (feat/web-auth)
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-web-auth/evidence.tar.xz -C .verification/feat-web-auth`.
+
 For a person or agent with no other context. Run everything from the repository root on
 `feat/web-auth`. Each node's own, more detailed steps are in `<node>/MANUAL_TEST_STEPS.md`.
 
