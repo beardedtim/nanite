@@ -42,7 +42,7 @@ describe("signing in", () => {
       callback: { user: alice, returnTo: "/notes?x=1" },
       holding: ["handleSignInCallback"],
     });
-    const { screen, url, history } = await renderApp({
+    const { screen, url, history, manifest } = await renderApp({
       path: callbackPath,
       identity,
     });
@@ -65,6 +65,8 @@ describe("signing in", () => {
     expect(history()).toEqual(["/notes?x=1"]);
     // Handled once, under StrictMode, then the stored Session was read.
     expect(identity.calls).toEqual(["handleSignInCallback", "storedUser"]);
+    // Loaded once, after signing in: nothing remounted on the way.
+    expect(manifest.calls).toBe(1);
   });
 
   it("ends signed in when the stored Session was read before the callback", async () => {
@@ -216,5 +218,36 @@ describe("signing out", () => {
       .toBeEnabled();
     await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();
     expect(identity.currentUser()).toBeUndefined();
+  });
+});
+
+describe("signing in again as the same User", () => {
+  it("loads the Manifest again, without remounting the app", async () => {
+    // Held, as the real callback waits on the provider: the app renders
+    // while it completes, with no User signed in.
+    const identity = createInMemoryIdentity({
+      user: alice,
+      callback: { user: alice, returnTo: "/" },
+      holding: ["handleSignInCallback"],
+    });
+    const { screen, manifest, goTo, url } = await renderApp({
+      path: "/",
+      identity,
+    });
+    const notesLink = screen
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Notes" });
+    await expect.element(notesLink).toBeVisible();
+    expect(manifest.calls).toBe(1);
+
+    goTo(callbackPath);
+    await expect.element(notesLink).not.toBeInTheDocument();
+
+    identity.release("handleSignInCallback");
+
+    await expect.poll(url).toBe("/");
+    await expect.poll(() => manifest.calls).toBe(2);
+    await expect.element(notesLink).toBeVisible();
+    expect(identity.calls).toEqual(["storedUser", "handleSignInCallback"]);
   });
 });

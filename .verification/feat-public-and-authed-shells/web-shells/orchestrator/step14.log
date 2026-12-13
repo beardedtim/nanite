@@ -1,0 +1,16 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:13:25
+   Duration  2.37s (tests 57%, import 29%, worker 14%)
+
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/01-sign-in-prompt.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/02-signing-in.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/03-loading-screen.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/04-failed-manifest.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/05-loaded-notes.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/06-home-manifest-failed.png

@@ -1,0 +1,84 @@
+$ pnpm --filter @nanite/app-web test --reporter=verbose
+
+> @nanite/app-web@0.0.0 test /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+      API started at http://localhost:23315/
+
+stderr | test/recovering-from-a-broken-page.test.tsx > when a page fails > says so, offers a reload, and the navigation still works
+[Error: Failed to fetch dynamically imported module]
+
+The above error occurred in the <BreaksAtBroken> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, PageErrorBoundary.
+
+ ✓ |chromium| test/loading-a-page.test.tsx > a page whose code is still loading > shows Loading… below the header of a public page 65ms
+ ✓ |chromium| test/loading-a-page.test.tsx > a page whose code is still loading > shows Loading… below the header of a signed-in page, once the Manifest has loaded 15ms
+ ✓ |chromium| test/recovering-from-a-broken-page.test.tsx > when a page fails > says so, offers a reload, and the navigation still works 194ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > leaves for the sign-in page, to come back to the page and query the User was on 178ms
+ ✓ |chromium| test/routing.test.tsx > opening a URL directly > / shows the Home page 65ms
+ ✓ |chromium| test/routing.test.tsx > opening a URL directly > /about shows the About page 21ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed out > asks the User to sign in, and comes back to the page and query 216ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > sends a Message with Enter, and sees the Reply stream in and finish 288ms
+ ✓ |chromium| test/navigation.test.tsx > primary navigation > takes the user to About and marks it as the current page 140ms
+ ✓ |chromium| test/navigation.test.tsx > primary navigation > takes the user back Home 70ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > offers Sign in again when the User comes Back from the sign-in page 93ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed out > names the Assistant on its own page 13ms
+ ✓ |chromium| test/navigation.test.tsx > primary navigation > takes the user to the Assistant and marks it as the current page 75ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > creates a note and opens it 500ms
+ ✓ |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user where they went if they move on while a new note waits 536ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > sees the Assistant being dialed until it starts, then the Reply stream in 246ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > gives a new note a fresh ID when the app opens again 154ms
+ ✓ |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user on the note they opened while a new note waits 207ms
+ ✓ |chromium| test/routing.test.tsx > opening a URL directly > /notes shows the Notes page 787ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > shows the loading screen, with no navigation, until the Manifest loads 781ms
+ ✓ |chromium| test/routing.test.tsx > opening a URL directly > /notes/some-note shows the Notes page 13ms
+ ✓ |chromium| test/routing.test.tsx > opening a URL directly > an unknown URL shows Not found, with the navigation still available 15ms
+ ✓ |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > loads the notes again before creating one after a failed load 969ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > finishes signing in at the callback and returns to the page the User started on 806ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > links only the Sections the Manifest lists, and shows Not found for the rest 21ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > names the User as the Manifest does, once it has loaded 34ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > Stops a Reply while it waits for the Assistant, leaving it with no text 598ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > ends signed in when the stored Session was read before the callback 71ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > goes home, not off the site, when the callback's return path is unsafe 15ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > public pages > / shows at once, linking no Section until the Manifest loads 64ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > public pages > /about shows at once, linking no Section until the Manifest loads 62ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > public pages > shows no error, and no Section links, when the Manifest fails 24ms
+ ✓ |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > tells the user when the notes cannot be loaded 17ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > says so, and links home, when the callback fails 119ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > says the app could not load, with the header and Try again 10ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > tells the User to sign in again when the API no longer accepts their Session 9ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > shows the page after Try again, once the Manifest loads 58ms
+ ✓ |chromium| test/opening-signed-in-pages.test.tsx > signing out on a signed-in page > asks the User to sign in, and drops the Manifest's links 50ms
+ ✓ |chromium| test/navigation.test.tsx > primary navigation > keeps the Conversation, and lets its Reply finish, while the user visits Notes 959ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > saves edits to the title and body, and shows them when the app opens again 686ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > comes back to Home when the User signs in again from the failed callback page 50ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in > goes Home, still signed in, when a used callback is opened again 16ms
+ ✓ |chromium| test/signing-in.test.tsx > a stored Session > shows who the User is signed in as when the app opens 14ms
+ ✓ |chromium| test/signing-in.test.tsx > signing out > shows Sign in once the Session has ended 54ms
+ ✓ |chromium| test/signing-in.test.tsx > signing out > shows Sign in, with no error, even when the provider cannot be reached 49ms
+ ✓ |chromium| test/signing-in.test.tsx > signing in again as the same User > loads the Manifest again, without remounting the app 116ms
+ ✓ |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > tells the user when an edit cannot be saved 564ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > deletes a note once the user confirms 351ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > Stops a Reply part way, keeping what it said 633ms
+ ✓ |chromium| test/recovering-from-storage-errors.test.tsx > when notes storage fails > still tells the user about a failed save after they leave the notes 141ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > opens a note from its URL 29ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > opens another note from the list 78ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > adds no history when the user picks the note already open 78ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > opens a note whose ID looks like an escape sequence 95ms
+ ✓ |chromium| test/managing-notes.test.tsx > managing notes > says so when the URL names a note that does not exist 11ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > says when a Reply fails, and lets the User send again 165ms
+ ✓ |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > leaves the user where they went if they move on while a delete waits 1225ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > gives the Assistant the whole Conversation, ending with the new Message 150ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > keeps the User's text in the Composer when the Message cannot be sent 51ms
+ ✓ |chromium| test/moving-on-from-notes.test.tsx > moving on from notes > keeps the notes loaded while the user visits another page 116ms
+ ✓ |chromium| test/talking-to-the-assistant.test.tsx > talking to the Assistant > keeps the Composer in view and follows the Reply when the Conversation outgrows the window 148ms
+
+ Test Files  10 passed (10)
+      Tests  61 passed (61)
+   Start at  18:57:46
+   Duration  5.04s (import 43%, tests 35%, worker 22%)
+
+exit=0
