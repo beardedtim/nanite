@@ -1,5 +1,5 @@
 import { createApi, type Log, type VerifyToken } from "@nanite/service-api";
-import postgres from "postgres";
+import { Pool } from "pg";
 import { onTestFinished } from "vitest";
 
 // What every contract test uses to run a client adapter against the API
@@ -9,8 +9,8 @@ type Api = ReturnType<typeof createApi>;
 
 const notFound = 404;
 
-// postgres.js connects lazily, so an API built on this never connects as long
-// as only its route table is read.
+// A `pg` pool connects on its first query, so an API built on this never
+// connects as long as only its route table is read.
 const neverUsedUrl = "postgres://nobody@localhost:1/nowhere";
 
 function ignore(): void {
@@ -48,7 +48,7 @@ function matches(route: string, method: string, path: string): boolean {
 /** Every route the API offers, read from an API that serves no request. */
 export const offered: ReadonlySet<string> = offeredRoutes(
   createApi({
-    sql: postgres(neverUsedUrl),
+    pool: new Pool({ connectionString: neverUsedUrl }),
     log: ignore,
     verifyToken: refuseEveryToken,
   }).routes,

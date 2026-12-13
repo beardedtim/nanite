@@ -17,9 +17,10 @@
     "@nanite/use-cases": "workspace:*",
     "@testcontainers/postgresql": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
-    "postgres": "catalog:",
+    "pg": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

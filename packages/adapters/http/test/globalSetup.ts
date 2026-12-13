@@ -2,9 +2,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { migrate } from "@nanite/service-api";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
-import postgres from "postgres";
+import { escapeIdentifier, Pool } from "pg";
 import type { TestProject } from "vitest/node";
-import { databaseUrl, ignoreNotice, templateDatabase } from "./database";
+import { databaseUrl, onServer, templateDatabase } from "./database";
 
 // A copy of services/api/test/globalSetup.ts: a service exports nothing for
 // tests, so its database helpers are not shared.
@@ -44,16 +44,14 @@ export async function setup(
   const container = await new PostgreSqlContainer(image).start();
   const serverUrl = container.getConnectionUri();
 
-  const server = postgres(serverUrl, { onnotice: ignoreNotice });
-  try {
-    await server`create database ${server(templateDatabase)}`;
-  } finally {
-    await server.end();
-  }
+  await onServer(
+    serverUrl,
+    `create database ${escapeIdentifier(templateDatabase)}`,
+  );
   // `create database … template` refuses a template someone is connected to,
   // so this client is closed before any test runs.
-  const template = postgres(databaseUrl(serverUrl, templateDatabase), {
-    onnotice: ignoreNotice,
+  const template = new Pool({
+    connectionString: databaseUrl(serverUrl, templateDatabase),
   });
   try {
     await migrate(template);

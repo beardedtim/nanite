@@ -1,37 +1,39 @@
 import { tmpdir } from "node:os";
-import type { Sql } from "postgres";
+import type { Pool } from "pg";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { migrate } from "../src/migrate";
 import { emptyDatabase } from "./database";
 
-async function hasNotesTable(sql: Sql): Promise<boolean> {
-  const [row] = await sql<{ exists: boolean }[]>`
-    select to_regclass('public.notes') is not null as exists
-  `;
+async function hasNotesTable(pool: Pool): Promise<boolean> {
+  const {
+    rows: [row],
+  } = await pool.query<{ exists: boolean }>(
+    "select to_regclass('public.notes') is not null as exists",
+  );
   return row?.exists === true;
 }
 
 describe("migrate", () => {
   it("applies every migration to an empty database", async () => {
-    const sql = await emptyDatabase();
+    const pool = await emptyDatabase();
 
-    await migrate(sql);
+    await migrate(pool);
 
-    expect(await hasNotesTable(sql)).toBe(true);
+    expect(await hasNotesTable(pool)).toBe(true);
   });
 
   it("applies nothing the second time", async () => {
-    const sql = await emptyDatabase();
-    await migrate(sql);
+    const pool = await emptyDatabase();
+    await migrate(pool);
 
-    const applied = await migrate(sql);
+    const applied = await migrate(pool);
 
     expect(applied).toStrictEqual([]);
-    expect(await hasNotesTable(sql)).toBe(true);
+    expect(await hasNotesTable(pool)).toBe(true);
   });
 
   it("finds its migrations from any working directory", async () => {
-    const sql = await emptyDatabase();
+    const pool = await emptyDatabase();
     const workingDirectory = process.cwd();
     onTestFinished(() => {
       process.chdir(workingDirectory);
@@ -42,8 +44,8 @@ describe("migrate", () => {
     vi.resetModules();
     const fresh = await import("../src/migrate");
 
-    await fresh.migrate(sql);
+    await fresh.migrate(pool);
 
-    expect(await hasNotesTable(sql)).toBe(true);
+    expect(await hasNotesTable(pool)).toBe(true);
   });
 });

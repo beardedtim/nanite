@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
-import postgres from "postgres";
+import { escapeIdentifier, Pool } from "pg";
 import type { TestProject } from "vitest/node";
 import { migrate } from "../src/migrate";
-import { databaseUrl, ignoreNotice, templateDatabase } from "./database";
+import { databaseUrl, onServer, templateDatabase } from "./database";
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -40,16 +40,14 @@ export async function setup(
   const container = await new PostgreSqlContainer(image).start();
   const serverUrl = container.getConnectionUri();
 
-  const server = postgres(serverUrl, { onnotice: ignoreNotice });
-  try {
-    await server`create database ${server(templateDatabase)}`;
-  } finally {
-    await server.end();
-  }
+  await onServer(
+    serverUrl,
+    `create database ${escapeIdentifier(templateDatabase)}`,
+  );
   // `create database … template` refuses a template someone is connected to,
   // so this client is closed before any test runs.
-  const template = postgres(databaseUrl(serverUrl, templateDatabase), {
-    onnotice: ignoreNotice,
+  const template = new Pool({
+    connectionString: databaseUrl(serverUrl, templateDatabase),
   });
   try {
     await migrate(template);

@@ -1,6 +1,6 @@
 // Helpers for the tests of the notes routes.
 import type { Hono } from "hono";
-import type { Sql } from "postgres";
+import type { Pool } from "pg";
 import { createApi } from "../src/api";
 import { freshDatabase } from "./database";
 import { refuseEveryToken } from "./tokens";
@@ -23,23 +23,23 @@ export interface Logged {
 
 export interface Running {
   readonly api: Hono;
-  readonly sql: Sql;
+  readonly pool: Pool;
   readonly logged: Logged[];
 }
 
 /** The API on a fresh database, recording what it logs. */
 export async function runningApi(): Promise<Running> {
-  const sql = await freshDatabase();
+  const pool = await freshDatabase();
   const logged: Logged[] = [];
   const api = createApi({
-    sql,
+    pool,
     log: (message, cause) => {
       logged.push({ message, cause });
     },
     // The notes routes are public; a test that reached /v0 would get a 401.
     verifyToken: refuseEveryToken,
   });
-  return { api, sql, logged };
+  return { api, pool, logged };
 }
 
 /** `PUT`s `body` as JSON. */
