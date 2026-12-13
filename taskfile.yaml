@@ -225,6 +225,16 @@ tasks:
     cmds:
       - pnpm check:suppressions
 
+  check:unused:
+    desc: Find unused files, exports and dependencies (knip).
+    cmds:
+      - pnpm check:unused
+
+  check:dupes:
+    desc: Find copy-pasted code that .jscpd-baseline.json does not already list (jscpd).
+    cmds:
+      - pnpm check:dupes
+
   # Evidence
 
   evidence:pack:

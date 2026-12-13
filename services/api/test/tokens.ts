@@ -30,8 +30,8 @@ const trustedKeys = createLocalJWKSet({
 });
 
 /** The issuer and audience the tests' checker expects. */
-export const issuer = "http://keycloak.test/realms/nanite";
-export const audience = "nanite-api";
+const issuer = "http://keycloak.test/realms/nanite";
+const audience = "nanite-api";
 /** The `sub` of a default token. */
 export const userId = "8f6f3a52-1c2d-4e5f-9a0b-1c2d3e4f5a6b";
 

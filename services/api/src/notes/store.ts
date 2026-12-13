@@ -14,7 +14,7 @@ function fromRow(row: NoteRow): StoredNote {
 }
 
 /** What a `jsonb` column holds. */
-export type Json =
+type Json =
   | string
   | number
   | boolean

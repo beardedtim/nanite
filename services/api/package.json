@@ -24,7 +24,6 @@
   "devDependencies": {
     "@testcontainers/postgresql": "catalog:",
     "@types/node": "catalog:",
-    "testcontainers": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

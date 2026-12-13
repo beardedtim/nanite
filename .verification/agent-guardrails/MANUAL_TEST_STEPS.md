@@ -47,3 +47,16 @@ pnpm install
 8. Optional, needs a signed-in `claude` CLI: `.verification/agent-guardrails/probe-hook.sh`
    **Expect:** the agent reports that the lint hook rejected `var`, and the final file reads
    `export const count = 1;`. (evidence: `05-probe-hook.log`)
+
+## Unused and duplicated code
+
+9. `pnpm check:unused && pnpm check:dupes`
+   **Expect:** both exit 0; jscpd lists the 4 clones `.jscpd-baseline.json` already holds, none marked `[NEW]`.
+   (evidence: `07-code-check.log`)
+10. `.verification/agent-guardrails/unused-dupes-tests.sh`
+    **Expect:** every line starts `ok` and it exits 0: an unused export and an unused file fail knip; a
+    schema copied between adapters fails jscpd as `[NEW]`; the same copy in a test file, and a baselined
+    clone moved down three lines, pass. (evidence: `06-unused-dupes-tests.log`)
+11. `pnpm test:slow` (Docker running)
+    **Expect:** exit 0, 87 tests: the API and the adapters' contract tests still pass without the
+    direct `testcontainers` dependency. (evidence: `08-test-slow.log`)

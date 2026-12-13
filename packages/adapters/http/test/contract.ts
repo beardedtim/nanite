@@ -20,7 +20,7 @@ function ignore(): void {
 const refuseEveryToken: VerifyToken = () => Promise.resolve(undefined);
 
 /** Every route the API offers, as "METHOD /path/:param". */
-export function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
+function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
   // `ALL` entries are middleware, not routes. A Set, because middleware
   // written inline on a route repeats its entry.
   return new Set(
@@ -30,17 +30,8 @@ export function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
   );
 }
 
-/** Every route the API offers, read from an API that serves no request. */
-export const offered: ReadonlySet<string> = offeredRoutes(
-  createApi({
-    sql: postgres(neverUsedUrl),
-    log: ignore,
-    verifyToken: refuseEveryToken,
-  }).routes,
-);
-
 // `:param` matches one non-empty segment; every other segment must be equal.
-export function matches(route: string, method: string, path: string): boolean {
+function matches(route: string, method: string, path: string): boolean {
   const [routeMethod, routePath = ""] = route.split(" ");
   const routeSegments = routePath.split("/");
   const segments = path.split("/");
@@ -53,6 +44,15 @@ export function matches(route: string, method: string, path: string): boolean {
     })
   );
 }
+
+/** Every route the API offers, read from an API that serves no request. */
+export const offered: ReadonlySet<string> = offeredRoutes(
+  createApi({
+    sql: postgres(neverUsedUrl),
+    log: ignore,
+    verifyToken: refuseEveryToken,
+  }).routes,
+);
 
 /**
  * A `fetch` that serves each request from `api` in-process, and adds the

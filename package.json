@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
     "dev:api": "pnpm --filter @nanite/service-api dev",
-    "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm check:evidence && pnpm check:suppressions && pnpm test",
+    "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm check:evidence && pnpm check:suppressions && pnpm check:unused && pnpm check:dupes && pnpm test",
     "check:fmt": "prettier --check .",
     "check:lint": "biome lint --error-on-warnings && node .biome/no-infos.mjs",
     "check:deps": "depcruise apps packages services",
@@ -12,6 +12,8 @@
     "check:actions": "node .github/scripts/check-action-pins.mjs",
     "check:evidence": "node .github/scripts/check-evidence.mjs",
     "check:suppressions": "node .github/scripts/check-suppressions.mjs",
+    "check:unused": "knip",
+    "check:dupes": "jscpd --baseline .jscpd-baseline.json --fail-on-new-clones 0 apps packages services",
     "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
     "test": "pnpm --recursive test",
@@ -24,9 +26,9 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "dependency-cruiser": "catalog:",
+    "jscpd": "catalog:",
+    "knip": "catalog:",
     "prettier": "catalog:",
-    "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }
