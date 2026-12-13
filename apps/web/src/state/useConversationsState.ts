@@ -43,13 +43,14 @@ export interface ConversationsStore {
 /**
  * Holds every Conversation and runs the Chat use-cases on `adapters`.
  *
- * - Events fold through `chatReducer` into a ref at once, then into React
- *   state, so a send always sees the Conversation as it is now, not as it
- *   was last rendered.
+ * - Events fold through `chatReducer` into a ref at once, and into React
+ *   state at most once per animation frame, so a Reply streaming many deltas
+ *   a frame renders once a frame. `send` reads the ref, so it always sees the
+ *   Conversation as it is now, not as it was last rendered.
  * - One `AbortController` per Conversation with a Reply going. It is how the
  *   app Stops that Reply, and its presence refuses a second send
  *   synchronously, because `replyRequested` arrives later.
- * - Unmounting Stops every Reply in progress.
+ * - Unmounting Stops every Reply in progress and cancels a pending frame.
  *
  * `adapters` are fixed for the lifetime of the component: the first ones are
  * kept and later ones ignored.
@@ -61,10 +62,17 @@ export function useConversationsState(
   const current = useRef<ChatState>(initialChatState);
   const [state, setState] = useState<ChatState>(initialChatState);
   const [controllers] = useState(() => new Map<string, AbortController>());
+  // The frame that will copy `current` into `state`, while one is pending.
+  const pendingFrame = useRef<number | null>(null);
 
   const fold = useCallback((event: ChatEvent) => {
     current.current = chatReducer(current.current, event);
-    setState(current.current);
+    if (pendingFrame.current === null) {
+      pendingFrame.current = requestAnimationFrame(() => {
+        pendingFrame.current = null;
+        setState(current.current);
+      });
+    }
   }, []);
 
   const send = useCallback(
@@ -121,11 +129,16 @@ export function useConversationsState(
   );
 
   // StrictMode runs this cleanup once on mount, before any send, so it
-  // aborts nothing then.
+  // aborts nothing then. Clearing the marker lets the next fold schedule a
+  // new frame, which pushes the whole of `current`, so nothing is lost.
   useEffect(
     () => () => {
       for (const controller of controllers.values()) {
         controller.abort();
+      }
+      if (pendingFrame.current !== null) {
+        cancelAnimationFrame(pendingFrame.current);
+        pendingFrame.current = null;
       }
     },
     [controllers],
