@@ -81,7 +81,9 @@ The verification discipline for everyone is the [`prove-work`](../prove-work/SKI
 
    _Done when_ every criterion has a result from this step, on this commit.
 
-8. **Report.** Write `REPORT.md` in the evidence folder following [`REPORT.md`](REPORT.md), built from `ACCEPTANCE.md`, `LOG.md` and step 7. It is written in plain English for someone who was not here: every result explained in words, not by pointing at a file or an id. Commit it. Confirm `git worktree list` shows only the main checkout and none of your processes is running. Then reply to the user as [`REPORT.md`](REPORT.md#the-reply-to-the-user) says.
+8. **Report.** Write `REPORT.md` in the evidence folder following [`REPORT.md`](REPORT.md), built from `ACCEPTANCE.md`, `LOG.md` and step 7. It is written in plain English for someone who was not here: every result explained in words, not by pointing at a file or an id. Commit it. Confirm `git worktree list` shows only the main checkout and none of your processes is running.
+
+9. **Draw the blast radius.** Run the [`blast-radius`](../blast-radius/SKILL.md) skill on the feature branch's evidence folder, so a reviewer can see how far the change reaches and what proves each part without reading the code. Pack and commit `blast-radius.html` with the rest of the evidence. Then reply to the user as [`REPORT.md`](REPORT.md#the-reply-to-the-user) says, giving the page's path next to `REPORT.md`'s. _Done when_ the page renders with no problems and you have read every panel.
 
 ## The light path
 
@@ -90,7 +92,7 @@ For a plan step 4 judged small. It keeps everything that makes the result trustw
 1. **Build it yourself** on the feature branch, in the main checkout. Hold yourself to [Done](IMPLEMENTER.md#done) and write the [evidence](IMPLEMENTER.md#evidence-your-nodes-evidence-folder) an implementer would, straight into the evidence folder (no node subfolder). Log as you go. _Done when_ every criterion passes in your own run and the check is clean.
 2. **Commit**, evidence included.
 3. **Dispatch one fresh reviewer** with the path to `REVIEWER.md` and a dispatch block whose worktree is the repo root, node is `whole`, and criteria are all of them. You built it, so this reviewer is the only independent eye: it must run every criterion's check itself, not a sample. Tell it to review the feature branch against the default branch rather than uncommitted changes. Fix what it finds yourself, log each decision, and send the next round to the same reviewer. _Done when_ it returns `APPROVE`.
-4. Continue at step 7, then step 8.
+4. Continue at step 7, then steps 8 and 9.
 
 ## Dispatch block
 

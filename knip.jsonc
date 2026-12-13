@@ -3,7 +3,8 @@
   "workspaces": {
     ".": {
       // Browser packages' tsconfig.source.json includes these type-only checks; nothing imports them.
-      "entry": ["typecheck/*.ts"],
+      // A skill's scripts are commands its SKILL.md tells agents to run; nothing imports them.
+      "entry": ["typecheck/*.ts", ".agents/skills/*/scripts/*.mjs"],
     },
   },
 }

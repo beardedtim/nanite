@@ -247,6 +247,11 @@ tasks:
     cmds:
       - pnpm --filter {{.PKG}} exec vitest run {{.CLI_ARGS}}
 
+  test:scripts:
+    desc: Run the tests of the check scripts in .github/scripts/ and the skills' scripts in .agents/skills/ (Node's test runner).
+    cmds:
+      - pnpm test:scripts
+
   test:slow:
     desc: Run the API's tests and the client adapters' contract tests on a real database (needs Docker).
     cmds:
