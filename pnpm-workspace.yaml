@@ -52,11 +52,11 @@ catalog:
   "@emotion/react": 11.14.0
 
   # Rich-text editor (components only)
-  "@tiptap/core": 3.35.2
-  "@tiptap/react": 3.35.2
-  "@tiptap/pm": 3.35.2
-  "@tiptap/starter-kit": 3.35.2
-  "@tiptap/markdown": 3.35.2
+  "@tiptap/core": 3.35.1
+  "@tiptap/react": 3.35.1
+  "@tiptap/pm": 3.35.1
+  "@tiptap/starter-kit": 3.35.1
+  "@tiptap/markdown": 3.35.1
 
   # Markdown rendering (components only)
   react-markdown: 10.1.0
