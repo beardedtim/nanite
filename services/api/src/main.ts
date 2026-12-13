@@ -3,13 +3,11 @@
 import { inspect } from "node:util";
 import { type ServerType, serve } from "@hono/node-server";
 import { createRemoteJWKSet } from "jose";
-import postgres from "postgres";
+import { Pool } from "pg";
 import { createApi, type Log } from "./api";
 import { createJwtVerifier } from "./auth/verifyToken";
 import { readConfig } from "./config";
 import { migrate } from "./migrate";
-
-const closeTimeoutSeconds = 5;
 
 function say(line: string): void {
   process.stdout.write(`${line}\n`);
@@ -18,11 +16,6 @@ function say(line: string): void {
 const log: Log = (message, cause) => {
   process.stderr.write(`${message}: ${inspect(cause)}\n`);
 };
-
-// Notices ("schema_migrations already exists, skipping") are not news.
-function ignoreNotice(): void {
-  // Nothing to report.
-}
 
 function listen(
   fetch: ReturnType<typeof createApi>["fetch"],
@@ -60,14 +53,16 @@ export interface Closable {
 export interface RunningApi {
   /** The HTTP server: stops accepting connections and waits for open ones to close. */
   readonly server: Closable;
-  /** The Postgres client: ends its connections, giving queries up to 5 seconds. */
+  /** The Postgres pool: waits for running queries, then ends its connections. */
   readonly database: Closable;
 }
 
 /** Reads the config, connects, migrates and serves. Resolves once the server is listening. */
 export async function start(): Promise<RunningApi> {
   const config = readConfig(process.env);
-  const sql = postgres(config.databaseUrl, { onnotice: ignoreNotice });
+  // The pool connects on its first query. `pg` drops Postgres notices
+  // ("schema_migrations already exists, skipping") unless asked for them.
+  const pool = new Pool({ connectionString: config.databaseUrl });
   // `jose` fetches the issuer's key set on first use and caches it, so the API
   // starts even while Keycloak is down; `/v0` then answers 500 and logs why.
   const verifyToken = createJwtVerifier({
@@ -78,7 +73,7 @@ export async function start(): Promise<RunningApi> {
     ),
   });
 
-  const applied = await migrate(sql);
+  const applied = await migrate(pool);
   say(
     applied.length === 0
       ? "No migration applied."
@@ -86,11 +81,11 @@ export async function start(): Promise<RunningApi> {
   );
 
   const server = await listen(
-    createApi({ sql, log, verifyToken }).fetch,
+    createApi({ pool, log, verifyToken }).fetch,
     config.port,
   );
   return {
     server: { shutdown: () => close(server) },
-    database: { shutdown: () => sql.end({ timeout: closeTimeoutSeconds }) },
+    database: { shutdown: () => pool.end() },
   };
 }

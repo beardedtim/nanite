@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createRemoteJWKSet } from "jose";
-import postgres from "postgres";
+import { Pool } from "pg";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createApi } from "../src/api";
 import type { VerifyToken } from "../src/auth/verifyToken";
@@ -27,14 +27,16 @@ const signIn = { error: "Sign in to use the API." };
 // because it is not camelCase.
 const username = "preferred_username";
 
-// No route under /v0 reaches the database, and postgres.js connects lazily,
-// so this client never opens a connection.
-const neverUsed = postgres("postgres://nobody@localhost:1/nowhere");
+// No route under /v0 reaches the database, and a `pg` pool connects on its
+// first query, so this pool never opens a connection.
+const neverUsed = new Pool({
+  connectionString: "postgres://nobody@localhost:1/nowhere",
+});
 
 function apiWith(verifyToken: VerifyToken = verifier()) {
   const logged: Logged[] = [];
   const api = createApi({
-    sql: neverUsed,
+    pool: neverUsed,
     log: (message, cause) => {
       logged.push({ message, cause });
     },

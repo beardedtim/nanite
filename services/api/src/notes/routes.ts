@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { Sql } from "postgres";
+import type { Pool } from "pg";
 import { z } from "zod";
 import { deleteNote, getNote, listNotes, upsertNote } from "./store";
 import { lookupIdSchema, putNoteSchema, toSent, toStored } from "./wire";
@@ -12,11 +12,11 @@ const notFound = 404;
 const noSuchNote = { error: "No such note." };
 
 /** The notes resource: `GET /`, `GET /:id`, `PUT /:id` and `DELETE /:id`. */
-export function notesRoutes(sql: Sql): Hono {
+export function notesRoutes(pool: Pool): Hono {
   const routes = new Hono();
 
   routes.get("/", async (context) => {
-    const notes = await listNotes(sql);
+    const notes = await listNotes(pool);
     return context.json(notes.map(toSent), ok);
   });
 
@@ -25,7 +25,7 @@ export function notesRoutes(sql: Sql): Hono {
     if (!id.success) {
       return context.json(noSuchNote, notFound);
     }
-    const note = await getNote(sql, id.data);
+    const note = await getNote(pool, id.data);
     return note === undefined
       ? context.json(noSuchNote, notFound)
       : context.json(toSent(note), ok);
@@ -49,14 +49,14 @@ export function notesRoutes(sql: Sql): Hono {
         badRequest,
       );
     }
-    await upsertNote(sql, toStored(note.data));
+    await upsertNote(pool, toStored(note.data));
     return context.body(null, noContent);
   });
 
   routes.delete("/:id", async (context) => {
     const id = lookupIdSchema.safeParse(context.req.param("id"));
     if (id.success) {
-      await deleteNote(sql, id.data);
+      await deleteNote(pool, id.data);
     }
     return context.body(null, noContent);
   });

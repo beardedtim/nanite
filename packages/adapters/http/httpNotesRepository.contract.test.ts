@@ -15,7 +15,7 @@ const used = new Set<string>();
 
 describeNotesRepository("httpNotesRepository", async () => {
   const api = createApi({
-    sql: await freshDatabase(),
+    pool: await freshDatabase(),
     log: failingOnLog(),
     verifyToken: refuseEveryToken,
   });
@@ -32,7 +32,7 @@ describe("httpNotesRepository", () => {
       baseUrl: "http://api.test",
       fetch: recording(
         createApi({
-          sql: await freshDatabase(),
+          pool: await freshDatabase(),
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
         }),
@@ -48,14 +48,14 @@ describe("httpNotesRepository", () => {
   });
 
   it("reports the status and the API's error as unavailable when the API fails", async () => {
-    const sql = await freshDatabase();
-    await sql.end();
+    const pool = await freshDatabase();
+    await pool.end();
     const logged: string[] = [];
     const notes = createHttpNotesRepository({
       baseUrl: "http://api.test/",
       fetch: recording(
         createApi({
-          sql,
+          pool,
           log: (message) => logged.push(message),
           verifyToken: refuseEveryToken,
         }),
@@ -129,7 +129,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
         baseUrl: "http://api.test",
         fetch: recording(
           createApi({
-            sql: await freshDatabase(),
+            pool: await freshDatabase(),
             log: failingOnLog(),
             verifyToken: refuseEveryToken,
           }),
@@ -150,7 +150,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
       baseUrl: "http://api.test",
       fetch: recording(
         createApi({
-          sql: await freshDatabase(),
+          pool: await freshDatabase(),
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
         }),

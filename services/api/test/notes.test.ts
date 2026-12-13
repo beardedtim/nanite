@@ -35,13 +35,12 @@ describe("the notes API", () => {
   });
 
   it("lets a known field win over an unknown field of the same name", async () => {
-    const { api, sql } = await runningApi();
+    const { api, pool } = await runningApi();
     await put(api, `/notes/${noteId}`, groceries);
     // A field kept by an older version that did not know it yet.
-    await sql`
-      update notes
-      set unknown_fields = ${sql.json({ title: "Old title", pinned: true })}
-    `;
+    await pool.query("update notes set unknown_fields = $1", [
+      JSON.stringify({ title: "Old title", pinned: true }),
+    ]);
 
     const read = await api.request(`/notes/${noteId}`);
 
@@ -171,8 +170,8 @@ describe("the notes API", () => {
   });
 
   it("answers a failure with a plain message, and logs the cause", async () => {
-    const { api, sql, logged } = await runningApi();
-    await sql.end();
+    const { api, pool, logged } = await runningApi();
+    await pool.end();
 
     const response = await api.request("/notes");
 

@@ -34,7 +34,7 @@ async function manifestOnTheApi(
 ) {
   const send = recording(
     createApi({
-      sql: await freshDatabase(),
+      pool: await freshDatabase(),
       log: options.log ?? failingOnLog(),
       verifyToken: options.verifyToken ?? acceptTheKnownToken,
     }),

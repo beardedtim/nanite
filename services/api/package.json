@@ -17,13 +17,14 @@
     "@hono/node-server": "catalog:",
     "hono": "catalog:",
     "jose": "catalog:",
-    "postgres": "catalog:",
+    "pg": "catalog:",
     "tsx": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

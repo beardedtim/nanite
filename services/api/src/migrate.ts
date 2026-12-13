@@ -1,21 +1,33 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Sql } from "postgres";
+import type { Pool, QueryResultRow } from "pg";
 
 // Found from this file, not the working directory, so the service can start
 // from anywhere.
 const migrationsDirectory = join(import.meta.dirname, "..", "migrations");
 
-interface Applied {
+interface Applied extends QueryResultRow {
   readonly name: string;
 }
 
-async function apply(sql: Sql, name: string): Promise<void> {
+async function apply(pool: Pool, name: string): Promise<void> {
   const migration = await readFile(join(migrationsDirectory, name), "utf8");
-  await sql.begin(async (transaction) => {
-    await transaction.unsafe(migration);
-    await transaction`insert into schema_migrations (name) values (${name})`;
-  });
+  // A transaction needs every statement on one connection.
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    // No parameters, so a file of several statements runs as one query.
+    await client.query(migration);
+    await client.query("insert into schema_migrations (name) values ($1)", [
+      name,
+    ]);
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /**
@@ -23,14 +35,16 @@ async function apply(sql: Sql, name: string): Promise<void> {
  * yet, in file-name order, each in its own transaction. Returns the names it
  * applied.
  */
-export async function migrate(sql: Sql): Promise<readonly string[]> {
-  await sql`
+export async function migrate(pool: Pool): Promise<readonly string[]> {
+  await pool.query(`
     create table if not exists schema_migrations (
       name text primary key,
       applied_at timestamptz not null default now()
     )
-  `;
-  const rows = await sql<Applied[]>`select name from schema_migrations`;
+  `);
+  const { rows } = await pool.query<Applied>(
+    "select name from schema_migrations",
+  );
   const done = new Set(rows.map((row) => row.name));
   const files = (await readdir(migrationsDirectory))
     .filter((file) => file.endsWith(".sql"))
@@ -39,7 +53,7 @@ export async function migrate(sql: Sql): Promise<readonly string[]> {
   const applied: string[] = [];
   for (const name of files.filter((file) => !done.has(file))) {
     // biome-ignore lint/performance/noAwaitInLoops: migrations apply one after another, in order.
-    await apply(sql, name);
+    await apply(pool, name);
     applied.push(name);
   }
   return applied;

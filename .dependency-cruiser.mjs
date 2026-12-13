@@ -255,7 +255,7 @@ export default {
         "Talking to Postgres belongs to services. Reach a service through an adapter in @nanite/adapters.",
       severity: "error",
       from: { path: "^(apps|packages)/", pathNot: contractTests },
-      to: { path: thirdParty("postgres") },
+      to: { path: thirdParty("pg") },
     },
     {
       name: "testcontainers-only-in-slow-tests",
