@@ -41,6 +41,9 @@ task setup   # install dependencies and the test browser
 task dev     # Postgres and Keycloak in Docker, then the API (:8787) and the web app (:5173)
 ```
 
+`task dev:otel` does the same as `task dev`, and also sends the API's traces and metrics to Grafana, at
+`http://localhost:3000` (`admin`/`admin`). See [`lgtm/README.md`](lgtm/README.md).
+
 Open `http://localhost:5173` and sign in as `alice`, password `alice` (the dev Keycloak's test user).
 `task --list` shows every other command: checks, tests, the database and Keycloak.
 

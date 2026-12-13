@@ -99,6 +99,18 @@ catalog:
   # JWT and JWKS (services only)
   jose: 6.3.1
 
+  # Telemetry (services only)
+  "@opentelemetry/api": 1.10.0
+  "@opentelemetry/core": 3.1.2
+  "@opentelemetry/sdk-node": 0.302.0
+  "@opentelemetry/auto-instrumentations-node": 0.84.1
+  "@opentelemetry/instrumentation": 0.302.0
+  "@opentelemetry/exporter-trace-otlp-http": 0.302.0
+  "@opentelemetry/exporter-metrics-otlp-http": 0.302.0
+  "@opentelemetry/sdk-metrics": 3.1.2
+  "@opentelemetry/sdk-trace": 3.1.2
+  "@hono/otel": 1.4.1
+
   # Postgres (services, and the client adapters' contract tests)
   pg: 8.23.1
   "@types/pg": 8.23.1
