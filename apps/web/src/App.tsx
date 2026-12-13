@@ -12,6 +12,7 @@ import { AppRoutes } from "./routes";
 import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
 import { ManifestStateProvider } from "./state/ManifestStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
+import { QueryStateProvider } from "./state/QueryStateProvider";
 import { SessionStateProvider } from "./state/SessionStateProvider";
 
 interface AppProps {
@@ -37,27 +38,30 @@ export interface AppAdapters {
  * The composition root. `main.tsx` and the tests both render this, so tests
  * exercise the real wiring. Swap only what sits at the edge (the location and
  * the adapters that fill use-case ports), never feature contracts.
- * `UiProvider` sits outermost so every component below can use Chakra. App
- * state sits above the routes, so it outlives any one screen; the routes
- * choose a shell for each screen. The Manifest sits right under the Session
- * it follows, with no `key`: it resets itself when the User changes, so
- * nothing below remounts on sign-in. Adapters go only to the state that runs
- * the use-cases; screens and features never see them.
+ * `UiProvider` sits outermost so every component below can use Chakra. The
+ * query cache sits right under it, outermost of the app state, and holds the
+ * Manifest. App state sits above the routes, so it outlives any one screen;
+ * the routes choose a shell for each screen. The Manifest sits right under
+ * the Session it follows, with no `key`: it resets itself when the User
+ * changes, so nothing below remounts on sign-in. Adapters go only to the
+ * state that runs the use-cases; screens and features never see them.
  */
 export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
-      <SessionStateProvider identity={adapters.identity}>
-        <ManifestStateProvider manifest={adapters.manifest}>
-          <NotesStateProvider adapters={adapters}>
-            <ConversationsStateProvider adapters={adapters}>
-              <Router hook={location}>
-                <AppRoutes />
-              </Router>
-            </ConversationsStateProvider>
-          </NotesStateProvider>
-        </ManifestStateProvider>
-      </SessionStateProvider>
+      <QueryStateProvider>
+        <SessionStateProvider identity={adapters.identity}>
+          <ManifestStateProvider manifest={adapters.manifest}>
+            <NotesStateProvider adapters={adapters}>
+              <ConversationsStateProvider adapters={adapters}>
+                <Router hook={location}>
+                  <AppRoutes />
+                </Router>
+              </ConversationsStateProvider>
+            </NotesStateProvider>
+          </ManifestStateProvider>
+        </SessionStateProvider>
+      </QueryStateProvider>
     </UiProvider>
   );
 }

@@ -9,6 +9,7 @@ import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { PublicShell } from "../src/shell/PublicShell";
 import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
+import { QueryStateProvider } from "../src/state/QueryStateProvider";
 import { SessionStateProvider } from "../src/state/SessionStateProvider";
 import { BreaksAtBroken } from "./breaksAtBroken";
 
@@ -21,15 +22,17 @@ describe("when a page fails", () => {
     const location = memoryLocation({ path: "/broken", record: true });
     const screen = await render(
       <UiProvider>
-        <SessionStateProvider identity={createInMemoryIdentity()}>
-          <ManifestStateProvider manifest={createInMemoryManifestApi()}>
-            <Router hook={location.hook}>
-              <PublicShell>
-                <BreaksAtBroken />
-              </PublicShell>
-            </Router>
-          </ManifestStateProvider>
-        </SessionStateProvider>
+        <QueryStateProvider>
+          <SessionStateProvider identity={createInMemoryIdentity()}>
+            <ManifestStateProvider manifest={createInMemoryManifestApi()}>
+              <Router hook={location.hook}>
+                <PublicShell>
+                  <BreaksAtBroken />
+                </PublicShell>
+              </Router>
+            </ManifestStateProvider>
+          </SessionStateProvider>
+        </QueryStateProvider>
       </UiProvider>,
     );
     const alert = screen.getByRole("alert");

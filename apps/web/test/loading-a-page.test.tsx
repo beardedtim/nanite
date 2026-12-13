@@ -11,6 +11,7 @@ import { memoryLocation } from "wouter/memory-location";
 import { AuthedShell } from "../src/shell/AuthedShell";
 import { PublicShell } from "../src/shell/PublicShell";
 import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
+import { QueryStateProvider } from "../src/state/QueryStateProvider";
 import { SessionStateProvider } from "../src/state/SessionStateProvider";
 import { testUser } from "./renderApp";
 
@@ -24,13 +25,15 @@ function renderAt(path: string, shell: ReactNode) {
   const location = memoryLocation({ path });
   return render(
     <UiProvider>
-      <SessionStateProvider
-        identity={createInMemoryIdentity({ user: testUser })}
-      >
-        <ManifestStateProvider manifest={createInMemoryManifestApi()}>
-          <Router hook={location.hook}>{shell}</Router>
-        </ManifestStateProvider>
-      </SessionStateProvider>
+      <QueryStateProvider>
+        <SessionStateProvider
+          identity={createInMemoryIdentity({ user: testUser })}
+        >
+          <ManifestStateProvider manifest={createInMemoryManifestApi()}>
+            <Router hook={location.hook}>{shell}</Router>
+          </ManifestStateProvider>
+        </SessionStateProvider>
+      </QueryStateProvider>
     </UiProvider>,
   );
 }
