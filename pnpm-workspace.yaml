@@ -6,6 +6,16 @@ saveExact: true
 # to `minimumReleaseAgeExclude` in the same PR.
 minimumReleaseAge: 10080
 
+# Transitive dependencies must come from the registry, never a git repo or a
+# tarball URL, where a compromised package could slip in unreviewed code.
+blockExoticSubdeps: true
+
+# Refuse a version published with weaker trust than earlier ones (for example,
+# by hand with a token after releases from a trusted publisher with
+# provenance), the sign of a stolen token. For a legitimate release that trips
+# it, add the package to `trustPolicyExclude` in the same PR.
+trustPolicy: no-downgrade
+
 packages:
   - apps/*
   - packages/*

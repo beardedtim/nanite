@@ -56,3 +56,6 @@ EOF
 
 FROM scratch
 COPY --from=build /out /
+# The agent runs as uid 1000, which owns the files above. Root is only for the
+# build stage, which a base with a non-root default user needs for apt.
+USER 1000:1000
