@@ -1,6 +1,0 @@
-http/httpManifestApi.ts(11,37): error TS2769: No overload matches this call.
-http/httpManifestApi.ts(26,5): error TS2322: Type 'string[]' is not assignable to type 'readonly SectionId[]'.
-memory/inMemoryManifestApi.ts(16,5): error TS2322: Type 'string[]' is not assignable to type 'readonly SectionId[]'.
-shared/sectionIds.ts(15,14): error TS2322: Type 'readonly ["notes", "assistant"]' is not assignable to type '"calendar"'.
-check:types exit=1
-restore: cmp identical (packages/use-cases/manifest/manifest.ts)

@@ -1,7 +1,0 @@
-
-> nanite@0.0.0-SEMANTICALLY_RELEASED check:fmt /home/mothew/Projects/nanite/.worktrees/docs
-> prettier --check .
-
-Checking formatting...
-All matched files use Prettier code style!
-check:fmt exit=0

@@ -1,5 +1,7 @@
 # Manual test steps: public pages in a Public Shell, signed-in pages in an Authed Shell
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-public-and-authed-shells/evidence.tar.xz -C .verification/feat-public-and-authed-shells`.
+
 For the whole change on `feat/public-and-authed-shells`. Run every step from the repo root. Each
 node's own steps (more detailed) are in `api-manifest/`, `domain/`, `adapters/`, `web-shells/` and
 `docs/` beside this file.

@@ -1,2 +1,0 @@
-$ grep -rn "v0/hello" services --include=*.ts
-exit=1 (1 = no match)

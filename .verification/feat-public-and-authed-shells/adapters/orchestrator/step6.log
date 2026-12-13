@@ -1,9 +1,0 @@
-== a4-unused-route.log
-packages/adapters test:slow: AssertionError: expected [ 'GET /v0/unused' ] to strictly equal []
-packages/adapters test:slow: +   "GET /v0/unused",
-PROBE FAILED THE RUN AS EXPECTED
-restore: cmp identical (services/api/src/v0/routes.ts)
-== a4-unoffered-route.log
-packages/adapters test:slow: Error: the client uses a route the API does not offer: GET /v0/manifests
-PROBE FAILED THE RUN AS EXPECTED
-restore: cmp identical (packages/adapters/http/httpManifestApi.ts)
