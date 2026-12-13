@@ -153,6 +153,17 @@ export default {
         pathNot: "^services/$1/",
       },
     },
+    {
+      name: "entry-loads-the-app-late",
+      comment:
+        "The API's entry.ts and lifecycle.ts import only Node built-ins and the lifecycle module statically, so telemetry can load in `init` before any app library. Load the app with `await import(...)`.",
+      severity: "error",
+      from: { path: "^services/api/src/(entry|lifecycle)\\.ts$" },
+      to: {
+        dependencyTypesNot: ["core", "dynamic-import", "type-only"],
+        pathNot: "^services/api/src/lifecycle\\.ts$",
+      },
+    },
 
     // Deep imports
     {

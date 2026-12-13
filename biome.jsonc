@@ -244,5 +244,17 @@
         },
       },
     },
+    {
+      // The import rules are one list, read together, that grows by design
+      // with each import rule we add; splitting it would scatter them.
+      "includes": [".dependency-cruiser.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off",
+          },
+        },
+      },
+    },
   ],
 }

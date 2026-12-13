@@ -8,8 +8,8 @@
     ".": "./index.ts"
   },
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/entry.ts",
+    "start": "tsx src/entry.ts",
     "check:types": "tsc --noEmit -p tsconfig.json",
     "test:slow": "vitest run"
   },

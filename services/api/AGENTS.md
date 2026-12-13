@@ -1,5 +1,25 @@
 # The API service
 
+## Starting and stopping
+
+The process starts at `src/entry.ts` (`pnpm dev:api`, `pnpm start`), which runs the lifecycle in
+`src/lifecycle.ts`:
+
+1. **init**: reads the config and, when `OTEL_ENABLED` is true, loads `src/telemetry.ts`, before any
+   app library is loaded. OpenTelemetry setup goes there.
+2. **start**: imports `src/main.ts` and calls `start()`, which migrates, serves, and returns the
+   running `{ server, database }`. Importing `main.ts` does nothing on its own.
+3. **shutdown**: one handler, for SIGINT, SIGTERM, an uncaught exception or an unhandled rejection,
+   stops the server and then the database.
+
+The lifecycle owns the exit: 0 after a signal and a clean shutdown, 1 for everything else (a crash, a
+failed start, a failed or slow shutdown, a second Ctrl-C a second or more after the first). Its
+lines say which: `Stopping: received SIGTERM.` and `Stopped.` on stdout, failures on stderr.
+
+`entry.ts` and `lifecycle.ts` import nothing statically except Node built-ins and the lifecycle
+module, so telemetry can load first. Load anything else with `await import(...)`. `pnpm check:deps`
+enforces this (`entry-loads-the-app-late`).
+
 ## Slow tests
 
 Before committing any change under `services/api/`, run `pnpm test:slow` with Docker running, in
