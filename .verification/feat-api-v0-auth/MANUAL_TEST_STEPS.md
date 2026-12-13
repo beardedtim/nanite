@@ -1,5 +1,7 @@
 # Manual test steps: an authenticated `/v0` router on the API, backed by Keycloak
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-api-v0-auth/evidence.tar.xz -C .verification/feat-api-v0-auth`.
+
 Run every command from the repository root, on the `feat/api-v0-auth` branch. Needs Docker, curl,
 jq and bash. Ports 8180 (Keycloak), 9999 (database) and 8787 (API) must be free.
 

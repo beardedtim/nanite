@@ -1,7 +1,0 @@
-
-  VITE v8.4.2  ready in 214 ms
-
-  ➜  Local:   http://localhost:5206/
-  ➜  Network: use --host to expose
-12:52:44 PM [vite] (client) page reload /home/mothew/Projects/nanite/.worktrees/b5-identity-result/packages/adapters/oidc/oidcIdentity.ts
-12:52:44 PM [vite] (client) hmr update /src/state/SessionStateProvider.tsx, /src/state/ConversationsStateProvider.tsx, /src/state/NotesStateProvider.tsx, /src/screens/notes/NotesScreen.tsx

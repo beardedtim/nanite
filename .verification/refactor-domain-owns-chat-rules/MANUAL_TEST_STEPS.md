@@ -1,5 +1,7 @@
 # Manual test steps: Chat and notes domain rules move into use-cases
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/refactor-domain-owns-chat-rules/evidence.tar.xz -C .verification/refactor-domain-owns-chat-rules`.
+
 This branch moves the Chat and notes rules out of the web app's state hooks and into
 `@nanite/use-cases`:
 

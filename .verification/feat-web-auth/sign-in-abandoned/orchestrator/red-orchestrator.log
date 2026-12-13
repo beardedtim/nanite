@@ -1,8 +1,0 @@
-     × ignores an abandoned sign-in while checking 4ms
-     × ignores an abandoned sign-in while signed out 1ms
-     × ignores an abandoned sign-in while completing a sign-in 0ms
-     × ignores an abandoned sign-in while signed in 1ms
-     × ignores an abandoned sign-in while failed 0ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  5 failed | 21 passed (26)
-restored-identical

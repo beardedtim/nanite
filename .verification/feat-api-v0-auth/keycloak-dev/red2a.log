@@ -1,9 +1,0 @@
-FAIL alice gets an access token: {"error":"invalid_grant","error_description":"Account is not fully set up"}
-payload: 
-FAIL iss is http://localhost:8180/realms/nanite: 
-FAIL aud contains nanite-api: aud=
-FAIL sub is present: sub=
-wrong password: HTTP 400 {"error":"invalid_grant","error_description":"Invalid user credentials"}
-PASS a wrong password is refused (400 invalid_grant, no token)
-4 FAILED
-exit=1

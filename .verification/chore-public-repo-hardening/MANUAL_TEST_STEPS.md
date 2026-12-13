@@ -1,5 +1,7 @@
 # Manual test steps: public repo hardening
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/chore-public-repo-hardening/evidence.tar.xz -C .verification/chore-public-repo-hardening`.
+
 ## Setup
 
 From the repo root, on branch `chore/public-repo-hardening`, with Node 24, pnpm 10.28 and `uv`
