@@ -4,6 +4,13 @@
 
 Before changing anything in this repo, read and follow [`.docs/CODING_WORKFLOW.md`](.docs/CODING_WORKFLOW.md).
 
+## Commands
+
+Every command you are expected to run is a task in [`taskfile.yaml`](taskfile.yaml): `task --list`
+shows them, with what each does. `task dev` starts the whole stack, and `task check` is the bar a
+change must pass. The tasks call the pnpm scripts, so `pnpm code-check` and `task check` are the same
+check. When you add a command people or agents run, add a task for it.
+
 ## Architecture
 
 Before writing or moving any code, read and follow [`.docs/ARCHITECTURE.md`](.docs/ARCHITECTURE.md).

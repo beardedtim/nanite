@@ -32,6 +32,18 @@ evidence instead of reading the diff.
 `nanite` is built by Tim Roberts, who teaches this way of working at
 [ProductWard](https://productward.com).
 
+## Running it locally
+
+You need Node, pnpm, Docker and [Task](https://taskfile.dev). Then:
+
+```sh
+task setup   # install dependencies and the test browser
+task dev     # Postgres and Keycloak in Docker, then the API (:8787) and the web app (:5173)
+```
+
+Open `http://localhost:5173` and sign in as `alice`, password `alice` (the dev Keycloak's test user).
+`task --list` shows every other command: checks, tests, the database and Keycloak.
+
 ## Overview
 
 `nanite` is a way of building web applications that Humans are able to use and gain
