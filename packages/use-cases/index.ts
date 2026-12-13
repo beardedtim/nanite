@@ -110,6 +110,8 @@ export { updateNote } from "./notes/updateNote";
 export { closePassage } from "./search/closePassage";
 export type { ClosePassageInput } from "./search/closePassage";
 export type { SearchEvent } from "./search/events";
+export type { ForgetSearchInput } from "./search/forgetSearch";
+export { forgetSearch } from "./search/forgetSearch";
 export type { LoadMorePassagesInput } from "./search/loadMorePassages";
 export { loadMorePassages, moreFailedMessage } from "./search/loadMorePassages";
 export type { OpenPassageInput } from "./search/openPassage";
@@ -121,6 +123,8 @@ export type {
   SearchRequest,
 } from "./search/ports";
 export type { RunSearchInput } from "./search/runSearch";
+export type { SearchStart } from "./search/searchCalls";
+export { readSearchStart, searchStartName } from "./search/searchCalls";
 export { runSearch, searchFailedMessage } from "./search/runSearch";
 export type {
   Passage,

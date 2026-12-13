@@ -15,6 +15,7 @@ interface Request {
  * Everything the Search use-cases report. Each request starts with its own
  * event (`searchStarted`, `moreStarted`, `passageOpening`) and ends with one
  * outcome, unless its signal aborts first, when it ends with nothing more.
+ * `passageClosed` and `searchForgotten` come from pure use-cases.
  */
 export type SearchEvent =
   | (Request & {
@@ -35,4 +36,5 @@ export type SearchEvent =
       readonly passageId: string;
       readonly message: string;
     })
-  | { readonly type: "passageClosed"; readonly searchId: string };
+  | { readonly type: "passageClosed"; readonly searchId: string }
+  | { readonly type: "searchForgotten"; readonly searchId: string };
