@@ -13,6 +13,9 @@ import { type ChatContract, ChatContext } from "./ChatContext";
 
 const createdAt = "2026-12-09T10:00:00.000Z";
 
+/** The height the parent gives Chat in tests. */
+const chatHeightPx = 400;
+
 /** What the feature asked its parent to do, in order. */
 export type ChatCall = readonly ["send", string] | readonly ["stop"];
 
@@ -47,9 +50,6 @@ export function longConversation(count = 12): Message[] {
       : fromAssistant(`m${index}`, `Answer ${index}\n\nWith a second line.`),
   );
 }
-
-/** The height the parent gives Chat in tests. */
-export const chatHeightPx = 400;
 
 /**
  * Chat under a fake parent, which `overrides` can adjust. It records what

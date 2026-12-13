@@ -20,7 +20,6 @@
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
     "postgres": "catalog:",
-    "testcontainers": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

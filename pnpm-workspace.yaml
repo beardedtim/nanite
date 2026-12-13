@@ -39,6 +39,10 @@ catalog:
   "@vitejs/plugin-react": 6.3.1
   # Checks imports between packages: .dependency-cruiser.mjs
   dependency-cruiser: 18.9.1
+  # Finds unused files, exports and dependencies: knip.json
+  knip: 6.52.0
+  # Finds copy-pasted code: .jscpd.json
+  jscpd: 5.4.3
 
   # Formatting
   prettier: 3.10.2
@@ -99,5 +103,4 @@ catalog:
   postgres: 4.3.0
 
   # Slow tests: a real database in Docker
-  testcontainers: 12.2.2
   "@testcontainers/postgresql": 12.2.2

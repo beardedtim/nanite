@@ -1,0 +1,11 @@
+{
+  "minTokens": 50,
+  "format": ["javascript", "typescript", "tsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/test/**"
+  ]
+}

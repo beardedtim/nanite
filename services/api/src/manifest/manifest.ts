@@ -1,7 +1,7 @@
 import type { User } from "../auth/verifyToken";
 
 /** A part of the app a User can open. An object, so it can gain fields. */
-export interface Section {
+interface Section {
   readonly id: "notes" | "assistant";
 }
 

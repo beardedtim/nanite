@@ -7,7 +7,6 @@ import type { OidcManager, OidcUser } from "./oidcIdentity";
 
 // The OIDC claim, by name (a computed key keeps its spelling).
 export const username = "preferred_username";
-export const aliceProfile = { sub: "user-1", [username]: "alice" };
 export const alice = { id: "user-1", name: "alice" };
 export const callbackUrl =
   "http://localhost:5173/auth/callback?code=one&state=one";
@@ -15,7 +14,7 @@ export const aliceAccessToken = "alice-access-token";
 
 export function oidcUser(overrides: Partial<OidcUser> = {}): OidcUser {
   return {
-    profile: aliceProfile,
+    profile: { sub: "user-1", [username]: "alice" },
     expired: false,
     // biome-ignore lint/style/useNamingConvention: oidc-client-ts's field.
     access_token: aliceAccessToken,

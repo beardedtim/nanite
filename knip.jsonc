@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      // Browser packages' tsconfig.source.json includes these type-only checks; nothing imports them.
+      "entry": ["typecheck/*.ts"],
+    },
+  },
+}

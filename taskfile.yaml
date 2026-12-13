@@ -220,6 +220,21 @@ tasks:
     cmds:
       - pnpm check:evidence
 
+  check:suppressions:
+    desc: Check that every lint or type suppression in the code is listed in .github/suppressions.txt.
+    cmds:
+      - pnpm check:suppressions
+
+  check:unused:
+    desc: Find unused files, exports and dependencies (knip).
+    cmds:
+      - pnpm check:unused
+
+  check:dupes:
+    desc: Fail when a block of code appears in three or more places outside tests (jscpd).
+    cmds:
+      - pnpm check:dupes
+
   # Evidence
 
   evidence:pack:

@@ -126,6 +126,39 @@ jobs:
       - uses: $/.github/actions/setup
       - run: pnpm check:evidence
 
+  suppressions:
+    name: Suppressions listed (check:suppressions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm check:suppressions
+
+  unused:
+    name: Unused code (knip)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm check:unused
+
+  dupes:
+    name: Code copied twice (jscpd)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm check:dupes
+
   zizmor:
     name: Workflow audit (zizmor)
     runs-on: ubuntu-latest
@@ -145,7 +178,21 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [fmt, lint, deps, types, test, test-slow, actions, evidence, zizmor]
+    needs:
+      [
+        fmt,
+        lint,
+        deps,
+        types,
+        test,
+        test-slow,
+        actions,
+        evidence,
+        suppressions,
+        unused,
+        dupes,
+        zizmor,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

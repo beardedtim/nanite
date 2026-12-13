@@ -20,7 +20,6 @@
     "@nanite/features": "workspace:*",
     "@nanite/lib": "workspace:*",
     "@nanite/use-cases": "workspace:*",
-    "@nanite/widgets": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

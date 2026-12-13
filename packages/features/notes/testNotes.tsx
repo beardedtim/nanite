@@ -22,6 +22,14 @@ function answer(parent: FakeParent, answers: Answer[]): Promise<boolean> {
   return Promise.resolve(next);
 }
 
+const plans: Note = {
+  id: "n2",
+  title: "Plans",
+  body: "",
+  createdAt: "2026-12-02T09:00:00.000Z",
+  updatedAt: "2026-12-02T09:00:00.000Z",
+};
+
 /** What the feature asked its parent to do, in order. */
 export type NotesCall =
   | readonly ["open", string]
@@ -35,14 +43,6 @@ export const groceries: Note = {
   body: "",
   createdAt: "2026-12-01T09:00:00.000Z",
   updatedAt: "2026-12-01T09:00:00.000Z",
-};
-
-export const plans: Note = {
-  id: "n2",
-  title: "Plans",
-  body: "",
-  createdAt: "2026-12-02T09:00:00.000Z",
-  updatedAt: "2026-12-02T09:00:00.000Z",
 };
 
 /**
