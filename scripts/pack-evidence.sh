@@ -2,8 +2,9 @@
 # Packs a verification evidence folder so only what a person looks at stays loose.
 #
 # Kept as files: visual evidence (images, videos, terminal recordings), anywhere in the folder,
-# and the folder's top-level MANUAL_TEST_STEPS.md. Everything else (logs, reports, reviews,
-# scripts, nested Markdown) goes into <folder>/evidence.tar.xz.
+# and the folder's top-level MANUAL_TEST_STEPS.md and blast-radius.html (the page the
+# blast-radius skill writes). Everything else (logs, reports, reviews, scripts, nested Markdown,
+# the blast-radius skill's facts.json and report.json) goes into <folder>/evidence.tar.xz.
 #
 # Safe to run again: new loose files are merged into the existing archive, and a file already in
 # it is replaced by the loose copy. Every file is compared with its archived copy before it is
@@ -22,8 +23,10 @@ set -euo pipefail
 
 archive_name="evidence.tar.xz"
 steps_name="MANUAL_TEST_STEPS.md"
-# Keep in step with VISUAL in .github/scripts/check-evidence.mjs.
+# Keep in step with VISUAL and KEPT_AT_TOP in .github/scripts/check-evidence.mjs. The archive itself
+# is kept too; loose_files never lists it.
 visual='\.(png|jpe?g|gif|webp|svg|avif|webm|mp4|mov|cast)$'
+kept_at_top=("$steps_name" "blast-radius.html")
 
 usage() {
   echo "usage: scripts/pack-evidence.sh <evidence folder>... | --all" >&2
@@ -33,7 +36,7 @@ usage() {
 # The loose files in $1 to pack, one per line, relative to $1, sorted.
 loose_files() {
   (cd "$1" && find . -type f ! -path "./$archive_name" | sed 's|^\./||' |
-    grep -Eiv "$visual" | grep -vx "$steps_name" | LC_ALL=C sort) || true
+    grep -Eiv "$visual" | grep -vxF "${kept_at_top[@]/#/-e}" | LC_ALL=C sort) || true
 }
 
 # Puts a pointer to the archive under the first heading of the steps file, once.

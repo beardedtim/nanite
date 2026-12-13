@@ -1,0 +1,198 @@
+{
+  "ignore": [".verification/**", ".scratch/**", ".ticket/**"],
+  "outside": ["**/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"],
+  "codeowners": ".github/CODEOWNERS",
+  "areas": [
+    {
+      "name": "App frame",
+      "ring": 3,
+      "globs": [
+        "apps/web/src/shell/**",
+        "apps/web/src/routes.tsx",
+        "apps/web/src/App.tsx",
+        "apps/web/src/main.tsx",
+        "apps/web/src/paths.ts",
+        "apps/web/src/sections.ts",
+        "apps/web/src/config.ts",
+        "apps/web/src/vite-env.d.ts",
+        "apps/web/index.html",
+        "apps/web/src/state/QueryStateProvider.tsx",
+        "apps/web/src/state/drain.ts",
+        "apps/web/src/state/serialQueue.ts",
+        "packages/features/navigation/**",
+        "packages/components/ui-provider/**"
+      ]
+    },
+    {
+      "name": "Shared helpers",
+      "ring": 3,
+      "globs": ["packages/lib/**"]
+    },
+    {
+      "name": "Web app build",
+      "ring": 3,
+      "globs": [
+        "apps/web/vite.config.ts",
+        "apps/web/tsconfig*.json",
+        "apps/web/.env.example"
+      ]
+    },
+    {
+      "name": "Package entry points",
+      "ring": 2,
+      "globs": ["packages/*/index.ts", "services/*/index.ts"]
+    },
+    {
+      "name": "Chat and the Assistant",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/chat/**",
+        "packages/features/chat/**",
+        "packages/widgets/composer/**",
+        "packages/widgets/transcript/**",
+        "packages/components/markdown/**",
+        "packages/adapters/memory/scriptedAssistant*",
+        "packages/adapters/memory/echoScript*",
+        "apps/web/src/screens/assistant/**",
+        "apps/web/src/state/*onversation*",
+        "apps/web/test/*assistant*"
+      ]
+    },
+    {
+      "name": "Storage in the browser",
+      "ring": 2,
+      "globs": [
+        "packages/adapters/storage/**",
+        "apps/web/test/recovering-from-storage-errors*"
+      ]
+    },
+    {
+      "name": "Notes",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/notes/**",
+        "packages/features/notes/**",
+        "packages/widgets/note-*/**",
+        "packages/components/rich-text-editor/**",
+        "packages/components/confirm-dialog/**",
+        "packages/adapters/http/httpNotesRepository*",
+        "packages/adapters/memory/inMemoryNotes*",
+        "packages/adapters/shared/*otes*",
+        "packages/adapters/shared/storedNote*",
+        "apps/web/src/screens/notes/**",
+        "apps/web/src/state/*otes*",
+        "apps/web/test/*notes*"
+      ]
+    },
+    {
+      "name": "Sign-in",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/identity/**",
+        "packages/adapters/oidc/**",
+        "packages/adapters/memory/inMemoryIdentity*",
+        "packages/adapters/shared/accessToken*",
+        "packages/features/account/**",
+        "apps/web/src/screens/auth-callback/**",
+        "apps/web/src/state/*ession*",
+        "apps/web/test/*sign*"
+      ]
+    },
+    {
+      "name": "Colour scheme",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/appearance/**",
+        "packages/features/color-scheme/**",
+        "packages/adapters/*/*ppearance*",
+        "apps/web/src/state/*olorScheme*",
+        "apps/web/test/choosing-a-color-scheme*"
+      ]
+    },
+    {
+      "name": "What the API offers",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/manifest/**",
+        "packages/adapters/http/httpManifestApi*",
+        "packages/adapters/memory/inMemoryManifest*",
+        "apps/web/src/state/*anifest*"
+      ]
+    },
+    {
+      "name": "Clock and IDs",
+      "ring": 2,
+      "globs": [
+        "packages/use-cases/system/**",
+        "packages/adapters/system/clock*",
+        "packages/adapters/system/ids*"
+      ]
+    },
+    {
+      "name": "Talking to the API",
+      "ring": 2,
+      "globs": ["packages/adapters/http/**", "packages/adapters/shared/**"]
+    },
+    {
+      "name": "Other screens",
+      "ring": 2,
+      "globs": [
+        "apps/web/src/screens/**",
+        "packages/components/page-heading/**"
+      ]
+    },
+    {
+      "name": "API service",
+      "ring": 2,
+      "globs": ["services/api/**"]
+    },
+    {
+      "name": "Telemetry",
+      "ring": 2,
+      "globs": ["lgtm/**"]
+    },
+    {
+      "name": "Test setup",
+      "ring": 2,
+      "globs": [
+        "**/vitest.config.ts",
+        "**/test/**",
+        "packages/*/tsconfig*.json"
+      ]
+    },
+    {
+      "name": "Agent rules and checks",
+      "ring": 4,
+      "globs": [
+        "AGENTS.md",
+        "**/AGENTS.md",
+        ".agents/**",
+        ".claude/**",
+        ".docs/**",
+        ".github/**",
+        ".biome/**",
+        "scripts/**",
+        "biome.jsonc",
+        "knip.jsonc",
+        ".jscpd.json",
+        ".dependency-cruiser.mjs",
+        "tsconfig.base.json",
+        "typecheck/**",
+        ".prettierignore",
+        "skills-lock.json",
+        "SECURITY.md",
+        "taskfile.yaml"
+      ]
+    },
+    {
+      "name": "Dependencies",
+      "ring": 4,
+      "globs": ["**/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+    },
+    {
+      "name": "Repo files",
+      "ring": 2,
+      "globs": [".gitignore", "README.md", "LICENSE"]
+    }
+  ]
+}

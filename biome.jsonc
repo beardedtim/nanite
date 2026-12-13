@@ -220,8 +220,8 @@
     },
     {
       // Tooling config runs in Node and must default-export its config.
-      // The lint scripts in .biome/ and the check scripts in .github/scripts/
-      // run in Node too.
+      // The lint scripts in .biome/, the check scripts in .github/scripts/ and
+      // the skills' scripts in .agents/skills/*/scripts/ run in Node too.
       "includes": [
         "**/*.config.ts",
         "**/*.config.mts",
@@ -230,6 +230,7 @@
         ".dependency-cruiser.mjs",
         ".biome/**/*.mjs",
         ".github/scripts/**/*.mjs",
+        ".agents/skills/*/scripts/**/*.mjs",
       ],
       "linter": {
         "rules": {
@@ -240,6 +241,20 @@
           "correctness": {
             "noNodejsModules": "off",
             "noProcessGlobal": "off",
+          },
+        },
+      },
+    },
+    {
+      // The blast radius page is one self-contained file by design (no build
+      // step), and its hex colours are the report's fixed palette, named once
+      // as custom properties at the top of its style block.
+      "includes": [".agents/skills/blast-radius/template.html"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noHexColors": "off",
+            "noExcessiveLinesPerFile": "off",
           },
         },
       },

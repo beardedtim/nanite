@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
     "dev:api": "pnpm --filter @nanite/service-api dev",
-    "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm check:evidence && pnpm check:suppressions && pnpm check:unused && pnpm check:dupes && pnpm test",
+    "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm check:evidence && pnpm check:suppressions && pnpm check:unused && pnpm check:dupes && pnpm test:scripts && pnpm test",
     "check:fmt": "prettier --check .",
     "check:lint": "biome lint --error-on-warnings && node .biome/no-infos.mjs",
     "check:deps": "depcruise apps packages services",
@@ -17,7 +17,8 @@
     "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
     "test": "pnpm --recursive test",
-    "test:slow": "pnpm --recursive test:slow"
+    "test:slow": "pnpm --recursive test:slow",
+    "test:scripts": "node --test '.github/scripts/*.test.mjs' '.agents/skills/*/scripts/*.test.mjs'"
   },
   "keywords": [],
   "author": "Tim Roberts <tim@mck-p.com>",

@@ -21,7 +21,7 @@ Evidence a reviewer should see (logs, recordings, screenshots, manual test steps
 
 6. **Exercise the real thing.** Tests prove the seams; a person will use the whole. Run the change the way a user would: the app in a browser, the CLI in a terminal, the endpoint with `curl`. Record anything visible per [`RECORDING.md`](RECORDING.md). _Done when_ every behaviour the change adds or alters has been run end to end, with its output or recording saved and checked by you, or is listed as unverified.
 
-7. **Back every claim.** List each claim the report will make (fixed, faster, covered, unchanged elsewhere) and point each to the output that proves it. A claim you reached by reading code is **reasoning**: run it, or label it as reasoning. _Done when_ every claim has a run behind it or a label.
+7. **Back every claim.** List each claim the report will make (fixed, faster, covered, unchanged elsewhere) and point each to the output that proves it. A claim you reached by reading code is **reasoning**: run it, or label it as reasoning. Name the claim each piece of evidence backs, in a claims table or next to the file, so a reviewer (or the `blast-radius` skill) can link proof to claim without guessing. _Done when_ every claim has a run behind it or a label.
 
 8. **Write the manual test steps** to `MANUAL_TEST_STEPS.md` in the evidence folder, for a person or agent who has none of your context:
 

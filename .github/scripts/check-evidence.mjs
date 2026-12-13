@@ -1,19 +1,20 @@
-// Fails when a committed file under .verification/ is neither visual evidence nor one of the two
-// files each evidence folder keeps loose.
+// Fails when a committed file under .verification/ is neither visual evidence nor one of the
+// files each evidence folder keeps loose at its top.
 //
 // Each folder holds its visual evidence (images, videos, terminal recordings) as files, anywhere
-// in the folder, plus its top-level MANUAL_TEST_STEPS.md and evidence.tar.xz. Everything else
-// (logs, reports, reviews, scripts) belongs in that archive, which `scripts/pack-evidence.sh`
-// makes. It reads the files git tracks or has staged, so evidence still being written is not
-// checked until it is added.
+// in the folder, plus its top-level MANUAL_TEST_STEPS.md, blast-radius.html (the page the
+// blast-radius skill writes) and evidence.tar.xz. Everything else (logs, reports, reviews,
+// scripts, the blast-radius skill's facts.json and report.json) belongs in that archive, which
+// `scripts/pack-evidence.sh` makes. It reads the files git tracks or has staged, so evidence still
+// being written is not checked until it is added.
 //
 // Usage: node .github/scripts/check-evidence.mjs
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-// Keep in step with `visual` in scripts/pack-evidence.sh.
+// Keep in step with `visual` and `kept_at_top` in scripts/pack-evidence.sh.
 const VISUAL = /\.(?:png|jpe?g|gif|webp|svg|avif|webm|mp4|mov|cast)$/iu;
-const KEPT_AT_TOP = new Set(["MANUAL_TEST_STEPS.md", "evidence.tar.xz"]);
+const KEPT_AT_TOP = new Set(["MANUAL_TEST_STEPS.md", "blast-radius.html", "evidence.tar.xz"]);
 const ROOT = ".verification/";
 
 const tracked = execFileSync("git", ["ls-files", "-z", "--", ROOT], {

@@ -159,6 +159,9 @@ vite.config.ts.timestamp-*
 # Agent Scratchpad
 .scratch/
 
+# Local work tickets, broken down from a plan
+.ticket/
+
 
 # Vitest browser mode failure screenshots
 .vitest/
