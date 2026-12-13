@@ -6,6 +6,7 @@ import {
   echoScriptWith,
   echoStartWaitMs,
   echoWaitMs,
+  searchOrEchoScript,
 } from "./scriptedAssistant";
 
 const createdAt = "2026-12-09T10:00:00.000Z";
@@ -122,5 +123,77 @@ describe("echoScript", () => {
       done: false,
       value: { type: "textDelta", text: "**big**\n" },
     });
+  });
+});
+
+describe("searchOrEchoScript", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function replyTo(text: string) {
+    return createScriptedAssistant(searchOrEchoScript)
+      .reply(
+        [...conversation, userSays("m-5", text)],
+        new AbortController().signal,
+      )
+      [Symbol.asyncIterator]();
+  }
+
+  it.each([
+    ["search for grace", "grace"],
+    ["  Search For   the desert fathers  ", "the desert fathers"],
+    ["SEARCH FOR Prayer", "Prayer"],
+  ])("launches Search when the User writes %j", async (text, query) => {
+    const chunks = await pullAll(replyTo(text), echoStartWaitMs);
+
+    expect(chunks).toStrictEqual([
+      { type: "started" },
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: `Searching for “${query}”.` },
+      { type: "partFinished" },
+      { type: "featureCall", name: "search:start", args: { query } },
+      { type: "finished" },
+    ]);
+  });
+
+  it("waits before it starts a search", async () => {
+    const next = replyTo("search for grace").next();
+
+    await expect(settlesAfter(next, echoStartWaitMs)).resolves.toStrictEqual({
+      early: false,
+      onTime: true,
+    });
+    await expect(next).resolves.toStrictEqual({
+      done: false,
+      value: { type: "started" },
+    });
+  });
+
+  it.each([
+    "search for",
+    "search for   ",
+    "please search for grace",
+    "searching for grace",
+  ])("echoes %j, which does not ask for a search", async (text) => {
+    const chunks = await pullAll(replyTo(text), echoStartWaitMs);
+    const echoed = await pullAll(
+      createScriptedAssistant(echoScript)
+        .reply(
+          [...conversation, userSays("m-5", text)],
+          new AbortController().signal,
+        )
+        [Symbol.asyncIterator](),
+      echoStartWaitMs,
+    );
+
+    expect(chunks).toStrictEqual(echoed);
+    expect(chunks).not.toContainEqual(
+      expect.objectContaining({ type: "featureCall" }),
+    );
   });
 });

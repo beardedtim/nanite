@@ -1,19 +1,27 @@
-import type { Message, PartKind } from "./conversation";
+import type { Message, StreamedPartKind } from "./conversation";
 
 /**
  * What the Assistant streams back while it replies. `started` says the
  * Assistant has accepted the request; send it once, before any other chunk.
  * It is optional: the Reply starts on whichever chunk comes first. A Part
  * opens with `partStarted`, fills with deltas and closes with `partFinished`;
- * the Reply ends with `finished`. An expected failure is a final `failed`
- * item, with nothing after it. A stream that ends without `finished` or
- * `failed` was cut off.
+ * a Feature Call arrives whole, as one `featureCall` chunk, and closes any
+ * Part still open. The Reply ends with `finished`. An expected failure is a
+ * final `failed` item, with nothing after it. A stream that ends without
+ * `finished` or `failed` was cut off.
  */
 export type ReplyChunk =
   | { readonly type: "started" }
-  | { readonly type: "partStarted"; readonly kind: PartKind }
+  | { readonly type: "partStarted"; readonly kind: StreamedPartKind }
   | { readonly type: "textDelta"; readonly text: string }
   | { readonly type: "partFinished" }
+  | {
+      readonly type: "featureCall";
+      /** `<namespace>:<verb>`, such as `search:start`. */
+      readonly name: string;
+      /** A JSON object the named call defines. */
+      readonly args: Readonly<Record<string, unknown>>;
+    }
   | { readonly type: "finished" }
   | { readonly type: "failed"; readonly error: AssistantError };
 

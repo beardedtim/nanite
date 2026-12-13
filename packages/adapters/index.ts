@@ -26,6 +26,7 @@ export {
   echoScriptWith,
   echoStartWaitMs,
   echoWaitMs,
+  searchOrEchoScript,
 } from "./memory/scriptedAssistant";
 export type {
   OidcIdentityOptions,

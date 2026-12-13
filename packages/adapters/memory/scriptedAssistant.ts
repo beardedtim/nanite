@@ -14,18 +14,26 @@ const scriptStepSchema = z.union([
   z.strictObject({ wait: z.number().nonnegative().max(longestWaitMs) }),
   z.strictObject({ fail: z.string() }),
   z.strictObject({ hang: z.literal(true) }),
+  z.strictObject({
+    // Only a name and a plain object: `sendMessage` checks the rest, so tests
+    // can script a malformed call for it to skip.
+    call: z.strictObject({
+      name: z.string().min(1),
+      args: z.record(z.string(), z.unknown()).optional(),
+    }),
+  }),
 ]);
 
 /**
  * The script rules a single step can't check: `start` comes at most once, and
- * never after a `say` that sends text.
+ * never after a `say` that sends text or a `call`.
  */
 const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
   let started = false;
-  let said = false;
+  let begun = false;
   for (const [index, step] of steps.entries()) {
-    if ("say" in step && step.say !== "") {
-      said = true;
+    if (("say" in step && step.say !== "") || "call" in step) {
+      begun = true;
     } else if ("start" in step) {
       if (started) {
         context.addIssue({
@@ -33,10 +41,11 @@ const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
           message: "The Reply can start only once",
           path: [index],
         });
-      } else if (said) {
+      } else if (begun) {
         context.addIssue({
           code: "custom",
-          message: "The Reply starts by itself when it first says something",
+          message:
+            "The Reply starts by itself when it first says something or calls a feature",
           path: [index],
         });
       }
@@ -47,6 +56,9 @@ const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
 
 /** The start of every word but the first: each word keeps its trailing space. */
 const wordStart = /(?<=\s)(?=\S)/u;
+
+/** The User's words that ask `searchOrEchoScript` to search, in any case. */
+const searchForPattern = /^search for\s+(?<query>.+)$/iu;
 
 /** Resolves after `ms`, or at once when `signal` aborts. Leaves nothing behind. */
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -107,7 +119,7 @@ function parseSteps(steps: readonly ScriptStep[]): ScriptStep[] {
   return parsed.data;
 }
 
-/** Whether the Reply has started, and whether its one text Part has. */
+/** Whether the Reply has started, and whether a text Part is open. */
 interface Reply {
   started: boolean;
   partOpen: boolean;
@@ -135,6 +147,33 @@ function* say(
   }
 }
 
+/** Closes the open text Part, if there is one. */
+function* finishPart(reply: Reply): Generator<ReplyChunk, void> {
+  if (reply.partOpen) {
+    reply.partOpen = false;
+    yield { type: "partFinished" };
+  }
+}
+
+/** Sends the Feature Call whole, after closing the text Part before it. */
+function* call(
+  step: {
+    readonly call: {
+      readonly name: string;
+      readonly args?: Readonly<Record<string, unknown>> | undefined;
+    };
+  },
+  reply: Reply,
+): Generator<ReplyChunk, void> {
+  yield* finishPart(reply);
+  yield* startReply(reply);
+  yield {
+    type: "featureCall",
+    name: step.call.name,
+    args: step.call.args ?? {},
+  };
+}
+
 /** Plays one step. Returns whether it ended the Reply. */
 async function* playStep(
   step: ScriptStep,
@@ -155,6 +194,8 @@ async function* playStep(
     return true;
   } else if ("hang" in step) {
     await hangUntilAborted(signal);
+  } else if ("call" in step) {
+    yield* call(step, reply);
   } else {
     step satisfies never;
   }
@@ -175,9 +216,7 @@ async function* playScript(
       return;
     }
   }
-  if (reply.partOpen) {
-    yield { type: "partFinished" };
-  }
+  yield* finishPart(reply);
   yield* startReply(reply);
   yield { type: "finished" };
 }
@@ -217,14 +256,19 @@ function lastUserText(messages: readonly Message[]): string {
  * - `say`: stream this Markdown text, `chunkSize` characters per delta (the
  *   whole text in one delta when left out). Empty text streams nothing.
  * - `start`: send `started`, saying the Assistant has accepted the request.
- *   At most once, and never after a `say` that sends text. Left out, the
- *   Reply starts just before its first text, or just before `finished` when
- *   it says nothing; so a `wait` or `hang` before then is the Assistant not
- *   having started yet.
+ *   At most once, and never after a `say` that sends text or a `call`. Left
+ *   out, the Reply starts just before its first text or `call`, or just
+ *   before `finished` when it does neither; so a `wait` or `hang` before then
+ *   is the Assistant not having started yet.
  * - `wait`: pause for this many milliseconds (at most 2^31 - 1).
  * - `fail`: end the stream with a `failed` chunk, its error `unavailable`
  *   with this text as its detail. Nothing after it is played.
  * - `hang`: never go on, until the signal aborts. For testing Stop.
+ * - `call`: send a Feature Call, whole, named `name` (`<namespace>:<verb>`)
+ *   with `args` (`{}` when left out). It closes the text Part before it, so
+ *   text said after it streams into a new one. Only a non-empty name and a
+ *   plain object are checked here; a malformed call is sent as it is, for
+ *   `sendMessage` to skip.
  */
 export type ScriptStep = z.infer<typeof scriptStepSchema>;
 
@@ -237,20 +281,22 @@ export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
  * finish.
  *
  * Every Reply starts with `started`: where the script's `start` step is, or
- * else just before the first text said, or just before `finished` when it
- * says nothing. A Reply that fails or is aborted first never starts.
+ * else just before the first text said or `call`, or just before `finished`
+ * when it does neither. A Reply that fails or is aborted first never starts.
  *
- * Every `say` in a Reply streams into one text Part, even with `wait`s
- * between them, so text said in pieces reads as one Markdown text. The Part
- * starts with the first text said and finishes just before `finished`; a
- * Reply that says nothing has no Part.
+ * The `say`s in a Reply stream into one text Part, even with `wait`s between
+ * them, so text said in pieces reads as one Markdown text, until a `call`
+ * closes it. The Part starts with the first text said and finishes just
+ * before the next `call` or `finished`; text said after a `call` starts a new
+ * Part. A Reply that says nothing has no text Part.
  *
  * Aborting `signal` ends the stream promptly, even during a `wait` or a
  * `hang`: it returns, with no `failed` chunk and no rejection, sends nothing
  * more, and clears its timer and listener. A `fail` leaves the Part open, as
  * a dropped connection would. An invalid script (a bad step, or a `start`
- * twice or after text) is a bug in the caller: the stream rejects before
- * anything is sent, unless `signal` has already aborted, when it just ends.
+ * twice or after text or a `call`) is a bug in the caller: the stream rejects
+ * before anything is sent, unless `signal` has already aborted, when it just
+ * ends.
  */
 export function createScriptedAssistant(script: Script): AssistantApi {
   return {
@@ -289,3 +335,23 @@ export function echoScriptWith(waitMs: number, startWaitMs: number): Script {
  * waiting `echoStartWaitMs` to start.
  */
 export const echoScript: Script = echoScriptWith(echoWaitMs, echoStartWaitMs);
+
+/**
+ * Launches Search when the User's last Message, trimmed, is `search for
+ * <query>` in any case: waits `echoStartWaitMs`, says `Searching for
+ * “<query>”.` and calls `search:start` with `{ query }`. Any other Message is
+ * echoed, as `echoScript` does.
+ */
+export const searchOrEchoScript: Script = (messages) => {
+  const query = searchForPattern.exec(lastUserText(messages).trim())?.groups
+    ?.query;
+  if (query === undefined) {
+    return echoScript(messages);
+  }
+  return [
+    { wait: echoStartWaitMs },
+    { say: `Searching for “${query}”.` },
+    // Adapters import only types from use-cases, so the name is written here.
+    { call: { name: "search:start", args: { query } } },
+  ];
+};

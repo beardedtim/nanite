@@ -1,4 +1,8 @@
-import type { PartKind, UserMessage } from "./conversation";
+import type {
+  FeatureCallPart,
+  StreamedPartKind,
+  UserMessage,
+} from "./conversation";
 
 /**
  * Everything the Chat use-cases report. Each event names its Conversation,
@@ -30,7 +34,7 @@ export type ChatEvent =
       readonly conversationId: string;
       readonly messageId: string;
       readonly index: number;
-      readonly kind: PartKind;
+      readonly kind: StreamedPartKind;
     }
   | {
       readonly type: "textDelta";
@@ -44,6 +48,15 @@ export type ChatEvent =
       readonly conversationId: string;
       readonly messageId: string;
       readonly index: number;
+    }
+  | {
+      /** A Feature Call Part, whole: it needs no `partFinished`. */
+      readonly type: "featureCalled";
+      readonly conversationId: string;
+      readonly messageId: string;
+      readonly index: number;
+      readonly name: FeatureCallPart["name"];
+      readonly args: FeatureCallPart["args"];
     }
   | {
       readonly type: "replyFinished";

@@ -7,6 +7,11 @@ import { useConversationsStore } from "../../state/conversationsStoreContext";
 /** The Conversation the Assistant screen always shows. */
 const conversationId = "assistant";
 
+/** This screen handles no Feature Call yet: each is Not available here. */
+function describeFeatureCall(): null {
+  return null;
+}
+
 /**
  * Talking to the Assistant. Turns the `assistant` Conversation into the Chat
  * contract. Chat fills the height it is given, so the screen grows to fill
@@ -25,7 +30,14 @@ export function AssistantScreen() {
   const stopHere = useCallback(() => stop(conversationId), [stop]);
 
   const contract = useMemo<ChatContract>(
-    () => ({ messages, status, lifecycle, send: sendHere, stop: stopHere }),
+    () => ({
+      messages,
+      status,
+      lifecycle,
+      send: sendHere,
+      stop: stopHere,
+      describeFeatureCall,
+    }),
     [messages, status, lifecycle, sendHere, stopHere],
   );
 

@@ -4,8 +4,8 @@ import {
   emptyConversation,
   type Message,
   type Part,
-  type PartKind,
   type ReplyOutcome,
+  type StreamedPartKind,
 } from "./conversation";
 import type { ChatEvent } from "./events";
 
@@ -17,7 +17,7 @@ function withConversation(
 }
 
 /** A new, empty Part; `undefined` for a kind this version does not know. */
-function emptyPart(kind: PartKind): Part | undefined {
+function emptyPart(kind: StreamedPartKind): Part | undefined {
   switch (kind) {
     case "text":
       return { kind, text: "" };
@@ -80,6 +80,14 @@ function streaming(
   };
 }
 
+/** Adds `part` to the Reply, only when it comes next, at `index`. */
+function appending(index: number, part: Part | undefined) {
+  return (reply: AssistantMessage): AssistantMessage | undefined =>
+    part !== undefined && index === reply.parts.length
+      ? { ...reply, parts: [...reply.parts, part] }
+      : undefined;
+}
+
 /** Nothing to apply: only the phase can change. */
 function unchanged(): undefined {
   // Returns `undefined`, so `changingReply` keeps the Reply as it is.
@@ -125,10 +133,12 @@ export function conversationIn(state: ChatState, id: string): Conversation {
 /**
  * Gives each Chat event its meaning. Pure. A Conversation it has not seen
  * starts empty, active and idle. `replyRequested` adds a Waiting Reply;
- * `replyStarted`, or any Part event for it, makes it Streaming. Events for a
- * Reply that has ended, or for a Message or Part it does not hold, leave state
- * alone. An Archived Conversation takes no new Messages, and Archiving it
- * Stops any Reply in progress.
+ * `replyStarted`, or any Part event for it, makes it Streaming. A
+ * `featureCalled` adds its Feature Call Part whole, as `partStarted` adds an
+ * empty one: only at the next index. Events for a Reply that has ended, or
+ * for a Message or Part it does not hold, leave state alone. An Archived
+ * Conversation takes no new Messages, and Archiving it Stops any Reply in
+ * progress.
  */
 export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
@@ -158,12 +168,7 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
       return changingReply(
         state,
         event,
-        streaming((reply) => {
-          const part = emptyPart(event.kind);
-          return part !== undefined && event.index === reply.parts.length
-            ? { ...reply, parts: [...reply.parts, part] }
-            : undefined;
-        }),
+        streaming(appending(event.index, emptyPart(event.kind))),
       );
     case "textDelta":
       return changingReply(
@@ -181,6 +186,18 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
               }
             : undefined;
         }),
+      );
+    case "featureCalled":
+      return changingReply(
+        state,
+        event,
+        streaming(
+          appending(event.index, {
+            kind: "featureCall",
+            name: event.name,
+            args: event.args,
+          }),
+        ),
       );
     case "partFinished":
       // Text Parts carry no state of their own to close; only the phase can

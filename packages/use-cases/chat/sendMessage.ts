@@ -1,4 +1,9 @@
-import { isPartKind, type PartKind, type ReplyOutcome } from "./conversation";
+import {
+  featureCallPartSchema,
+  isStreamedPartKind,
+  type ReplyOutcome,
+  type StreamedPartKind,
+} from "./conversation";
 import type { ChatEvent } from "./events";
 import type { AssistantApi, ReplyChunk } from "./ports";
 import type { PreparedMessage } from "./prepareMessage";
@@ -92,7 +97,9 @@ function untilAborted(
  * Turns the Assistant's chunks into Part events, numbering the Parts. Keeps
  * events well formed: every Part started is finished, and text that arrives
  * with no Part open starts a text Part, so none is lost. A Part of an
- * unknown kind, and its deltas, are skipped.
+ * unknown kind, and its deltas, are skipped. A Feature Call closes the Part
+ * open before it and takes the next number; one that fails its schema is
+ * skipped without a number.
  */
 function partEvents(reply: ReplyRef) {
   let open: number | undefined;
@@ -100,7 +107,7 @@ function partEvents(reply: ReplyRef) {
   /** Inside a Part of a kind this version does not know: drop its deltas. */
   let skipping = false;
 
-  function start(kind: PartKind): ChatEvent {
+  function start(kind: StreamedPartKind): ChatEvent {
     open = count;
     count += 1;
     return { type: "partStarted", ...reply, index: open, kind };
@@ -125,7 +132,8 @@ function partEvents(reply: ReplyRef) {
       case "partStarted":
         // A kind this version does not know is skipped without a number,
         // so the indices stay in step with the Parts the reducer holds.
-        skipping = !isPartKind(chunk.kind);
+        // So is `featureCall`, which never streams: it comes whole.
+        skipping = !isStreamedPartKind(chunk.kind);
         return skipping ? finish() : [...finish(), start(chunk.kind)];
       case "textDelta": {
         if (skipping) {
@@ -141,6 +149,31 @@ function partEvents(reply: ReplyRef) {
       case "partFinished":
         skipping = false;
         return finish();
+      case "featureCall": {
+        skipping = false;
+        const closed = finish();
+        const call = featureCallPartSchema.safeParse({
+          kind: "featureCall",
+          name: chunk.name,
+          args: chunk.args,
+        });
+        if (!call.success) {
+          // Skipped without a number, like a Part of an unknown kind.
+          return closed;
+        }
+        const index = count;
+        count += 1;
+        return [
+          ...closed,
+          {
+            type: "featureCalled",
+            ...reply,
+            index,
+            name: call.data.name,
+            args: call.data.args,
+          },
+        ];
+      }
       default:
         // A chunk this version does not know is skipped.
         chunk satisfies never;
