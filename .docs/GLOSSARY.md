@@ -83,7 +83,7 @@ A **Part** of the **Assistant**'s **Message** recording one use of a **Tool**, f
 _Avoid_: Function call, invocation
 
 **Feature Call**:
-A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query.
+A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query. It has a **name** of the form `<namespace>:<verb>`, such as `search:start`, where the namespace names the feature and the verb what it should do, and **args**, a JSON object the named call defines.
 _Avoid_: Client tool, action, command, intent
 
 **Launch**:
@@ -91,9 +91,23 @@ A **Feature Call** that only brings a feature into the **Workspace**; nothing go
 _Avoid_: Open, fire-and-forget, trigger
 
 **Workspace**:
-The area beside a **Chat** where **Feature Calls** bring features in for the **User** to work with.
+The area beside a **Chat**, or a tab beside it on a narrow screen, where **Feature Calls** bring features in for the **User** to work with.
 _Avoid_: Canvas, panel, sidebar
 
 **Stopped**:
 How a **Reply** ends when the **User** cuts it short, directly or by Archiving its **Conversation**; whatever it said so far is kept.
 _Avoid_: Cancelled, aborted, interrupted
+
+## Search
+
+**Search**:
+Finding **Passages** in the corpus by words and **Filters**, on its own page or brought into the **Workspace** by a **Feature Call**.
+_Avoid_: Lookup, query (for the feature)
+
+**Passage**:
+One excerpt of a writing in the corpus, with its title, author, work, era, sect, a short summary and its full text.
+_Avoid_: Document, result, hit, record
+
+**Filter**:
+A limit on a **Search** to one author, one era or one sect.
+_Avoid_: Facet (in UI copy), refinement

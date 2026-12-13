@@ -1,0 +1,48 @@
+import { UiProvider } from "@nanite/components";
+import type {
+  AssistantMessage,
+  Message,
+  Part,
+  ReplyOutcome,
+} from "@nanite/use-cases";
+import { Transcript } from "./Transcript";
+import {
+  type TranscriptContract,
+  TranscriptContext,
+} from "./TranscriptContext";
+
+// Test support, not exported from the package.
+
+const createdAt = "2026-12-09T10:00:00.000Z";
+
+export function text(markdown: string): Part {
+  return { kind: "text", text: markdown };
+}
+
+export function fromUser(id: string, markdown: string): Message {
+  return { id, role: "user", parts: [text(markdown)], createdAt };
+}
+
+export function fromAssistant(
+  id: string,
+  parts: readonly Part[],
+  outcome: ReplyOutcome = { state: "finished" },
+): AssistantMessage {
+  return { id, role: "assistant", parts, createdAt, outcome };
+}
+
+/**
+ * The Transcript with its parent faked one level up. Unless `contract` says
+ * otherwise, the parent handles no Feature Call.
+ */
+export function transcriptWith(contract: Partial<TranscriptContract>) {
+  return (
+    <UiProvider>
+      <TranscriptContext
+        value={{ messages: [], describeFeatureCall: () => null, ...contract }}
+      >
+        <Transcript />
+      </TranscriptContext>
+    </UiProvider>
+  );
+}

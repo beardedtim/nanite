@@ -1,4 +1,5 @@
 import { UiProvider } from "@nanite/components";
+import type { FeatureCallPart } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Chat } from "./Chat";
@@ -7,6 +8,21 @@ import { type ChatCall, chatWith, fromAssistant, fromUser } from "./testChat";
 // Following the newest content has its own file: chat-scrolling.
 
 const question = fromUser("m1", "What is **2 + 2**?");
+
+const notAvailableLine = /^AssistantSearching\.Not available here$/u;
+const describedLine = /^AssistantSearching\.Opened Search for “grace”$/u;
+
+const searchGrace: FeatureCallPart = {
+  kind: "featureCall",
+  name: "search:start",
+  args: { query: "grace" },
+};
+
+/** A finished Reply that says something, then makes `call`. */
+const replyCalling = {
+  ...fromAssistant("m2", "Searching."),
+  parts: [{ kind: "text", text: "Searching." } as const, searchGrace],
+};
 
 async function renderChat(
   overrides: Parameters<typeof chatWith>[1] = {},
@@ -49,6 +65,32 @@ describe("Chat", () => {
     await expect
       .element(screen.getByText("Ask the Assistant anything."))
       .not.toBeInTheDocument();
+  });
+
+  it("says a Feature Call its parent does not handle is Not available here", async () => {
+    const { log } = await renderChat({
+      messages: [question, replyCalling],
+      describeFeatureCall: () => null,
+    });
+
+    await expect
+      .element(log.getByRole("article", { name: "Assistant" }))
+      .toMatchTextContent(notAvailableLine);
+  });
+
+  it("shows what its parent says a Feature Call did", async () => {
+    const described: FeatureCallPart[] = [];
+    const { log } = await renderChat({
+      messages: [question, replyCalling],
+      describeFeatureCall: (part) => {
+        described.push(part);
+        return "Opened Search for “grace”";
+      },
+    });
+
+    const reply = log.getByRole("article", { name: "Assistant" });
+    await expect.element(reply).toMatchTextContent(describedLine);
+    expect(described).toContainEqual(searchGrace);
   });
 
   it("shows that the Assistant is replying, and offers Stop instead of Send", async () => {

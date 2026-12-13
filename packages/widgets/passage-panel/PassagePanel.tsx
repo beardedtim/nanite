@@ -1,0 +1,154 @@
+import {
+  Alert,
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
+import { Markdown } from "@nanite/components";
+import type { Passage, PassageState } from "@nanite/use-cases";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { usePassagePanel } from "./PassagePanelContext";
+
+/** The open Passage in full. */
+function PassageView({
+  passage,
+  headingId,
+  headingLevel,
+}: {
+  readonly passage: Passage;
+  readonly headingId: string;
+  readonly headingLevel: 2 | 3;
+}) {
+  return (
+    <Stack gap="3">
+      <Heading as={`h${headingLevel}`} id={headingId} size="lg">
+        {passage.title}
+      </Heading>
+      <Text color="fg.muted" fontSize="sm">
+        {passage.author} · {passage.work} · {passage.era} · {passage.sect}
+      </Text>
+      <Markdown source={passage.text} />
+      <Text as="cite" color="fg.muted" fontSize="sm">
+        {passage.source}
+      </Text>
+    </Stack>
+  );
+}
+
+/** The ID of the Passage the panel shows, or `null` while closed. */
+function shownId(passage: PassageState): string | null {
+  switch (passage.state) {
+    case "closed":
+      return null;
+    case "open":
+      return passage.passage.id;
+    default:
+      return passage.id;
+  }
+}
+
+/** What the panel shows for a Passage that is not open. */
+function notOpen(
+  passage: Exclude<PassageState, { state: "open" | "closed" }>,
+  retry: () => void,
+): ReactNode {
+  switch (passage.state) {
+    case "loading":
+      return (
+        <Text color="fg.muted" role="status">
+          Opening passage…
+        </Text>
+      );
+    case "missing":
+      return <Text>This passage is no longer available.</Text>;
+    case "failed":
+      return (
+        <Alert.Root alignItems="center" role="alert" status="error">
+          <Alert.Indicator />
+          <Alert.Title flex="1">{passage.message}</Alert.Title>
+          <Button onClick={retry} size="sm" variant="outline">
+            Try again
+          </Button>
+        </Alert.Root>
+      );
+    default:
+      passage satisfies never;
+      return null;
+  }
+}
+
+export interface PassagePanelProps {
+  /** The level of the Passage's title, under the heading the panel sits in. */
+  readonly headingLevel: 2 | 3;
+}
+
+/**
+ * The Passage the User opened from the results, in full: its title, author,
+ * work, era and sect, its text and the translation it comes from. A region
+ * named by its title; until it opens, by "Passage". Close passage is always
+ * there, whether it opens, fails or is gone.
+ */
+export function PassagePanel({ headingLevel }: PassagePanelProps) {
+  const { passage, retry, close } = usePassagePanel();
+  const headingId = useId();
+  const regionRef = useRef<HTMLElement>(null);
+  const id = shownId(passage);
+
+  // A Passage the User opens takes focus, so reading goes on in the panel,
+  // and is scrolled to when its top is out of view.
+  useEffect(() => {
+    const region = regionRef.current;
+    if (id === null || region === null) {
+      return;
+    }
+    region.focus({ preventScroll: true });
+    const { top } = region.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight) {
+      region.scrollIntoView({ block: "start" });
+    }
+  }, [id]);
+
+  if (passage.state === "closed") {
+    return null;
+  }
+  const open = passage.state === "open";
+  return (
+    <Box
+      aria-label={open ? undefined : "Passage"}
+      aria-labelledby={open ? headingId : undefined}
+      as="section"
+      bg="bg.panel"
+      borderColor="border"
+      borderRadius="l3"
+      borderWidth="1.5px"
+      _focusVisible={{
+        outline: "2px solid",
+        outlineColor: "colorPalette.focusRing",
+        outlineOffset: "2px",
+      }}
+      padding={{ base: "4", md: "6" }}
+      ref={regionRef}
+      tabIndex={-1}
+    >
+      <Stack gap="4">
+        <Flex justify="flex-end">
+          <Button onClick={close} size="sm" variant="outline">
+            Close passage
+          </Button>
+        </Flex>
+        {open ? (
+          <PassageView
+            headingId={headingId}
+            headingLevel={headingLevel}
+            passage={passage.passage}
+          />
+        ) : (
+          notOpen(passage, retry)
+        )}
+      </Stack>
+    </Box>
+  );
+}

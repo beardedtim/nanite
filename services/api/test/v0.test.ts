@@ -89,7 +89,7 @@ async function unreachableKeySet(): Promise<URL> {
 function manifestNaming(name: string) {
   return {
     user: { id: userId, name },
-    sections: [{ id: "notes" }, { id: "assistant" }],
+    sections: [{ id: "notes" }, { id: "assistant" }, { id: "search" }],
   };
 }
 

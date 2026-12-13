@@ -1,5 +1,5 @@
 /** A part of the app that needs sign-in, shown in the navigation when the Manifest lists it. */
-export type SectionId = "notes" | "assistant";
+export type SectionId = "notes" | "assistant" | "search";
 
 /**
  * What the API tells the app about the signed-in User when their Session

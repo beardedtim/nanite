@@ -1,6 +1,7 @@
 import type {
   ConversationLifecycle,
   ConversationStatus,
+  FeatureCallPart,
   Message,
 } from "@nanite/use-cases";
 import { createContext, use } from "react";
@@ -27,6 +28,12 @@ export interface ChatContract {
   readonly send: (text: string) => boolean;
   /** Stops the Reply in progress. Called only while `"replying"`. */
   readonly stop: () => void;
+  /**
+   * What a Feature Call Part did, in one short line, such as `Opened Search
+   * for “grace”`; `null` when this screen does not handle it, and Chat says
+   * "Not available here".
+   */
+  readonly describeFeatureCall: (part: FeatureCallPart) => string | null;
 }
 
 export const ChatContext = createContext<ChatContract | null>(null);

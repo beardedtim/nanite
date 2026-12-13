@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { fathersCorpus } from "./fathersCorpus";
+import { createInMemorySearch } from "./inMemorySearch";
+import { anyFilters, signal } from "./testPassages";
+
+// The corpus rules, from the plan: enough Passages, authors, sects and Desert
+// Fathers to make the Filters worth having, and queries that show each state.
+const minPassages = 24;
+const minAuthors = 10;
+const minSects = 3;
+const minDesertPassages = 4;
+const pageSize = 10;
+const minPrayer = 3;
+const schaffSource = /^(?<series>ANF|NPNF1|NPNF2) vol\. \d+, /u;
+
+const eras = [
+  "Apostolic Fathers (to c. 150)",
+  "Ante-Nicene (c. 150–325)",
+  "Nicene and Post-Nicene (325–451)",
+];
+
+const sects = ["Latin", "Greek", "Syriac", "Desert monastic"];
+
+/** How many Passages of the corpus the in-memory search finds for `query`. */
+async function matchesFor(query: string): Promise<number> {
+  const page = await createInMemorySearch().search(
+    { query, filters: anyFilters },
+    signal(),
+  );
+  if (!page.ok) {
+    throw new Error(`searching for ${query} failed`);
+  }
+  return page.value.total;
+}
+
+describe("fathersCorpus", () => {
+  it("holds at least 24 Passages with distinct IDs", () => {
+    expect(fathersCorpus.length).toBeGreaterThanOrEqual(minPassages);
+    expect(new Set(fathersCorpus.map((passage) => passage.id)).size).toBe(
+      fathersCorpus.length,
+    );
+  });
+
+  it("quotes at least 10 authors", () => {
+    const authors = new Set(fathersCorpus.map((passage) => passage.author));
+
+    expect(authors.size).toBeGreaterThanOrEqual(minAuthors);
+  });
+
+  it("places every Passage in one of the three eras, in their order", () => {
+    const seen = fathersCorpus.map((passage) => passage.era);
+
+    expect(eras).toEqual(expect.arrayContaining(seen));
+    expect([...new Set(seen)]).toStrictEqual(eras);
+  });
+
+  it("uses at least three of the four sects, and no other", () => {
+    const used = new Set(fathersCorpus.map((passage) => passage.sect));
+
+    expect(sects).toEqual(expect.arrayContaining([...used]));
+    expect(used.size).toBeGreaterThanOrEqual(minSects);
+  });
+
+  it("holds at least 4 Passages from the Desert Fathers' writings", () => {
+    const desertWorks = [
+      "Life of Antony",
+      "Life of Paul the First Hermit",
+      "Life of Hilarion",
+      "Institutes",
+      "Conferences",
+    ];
+    const desert = fathersCorpus.filter((passage) =>
+      desertWorks.includes(passage.work),
+    );
+
+    expect(desert.length).toBeGreaterThanOrEqual(minDesertPassages);
+    expect(desert.every((passage) => passage.sect === "Desert monastic")).toBe(
+      true,
+    );
+  });
+
+  it("names a source, a summary and text for every Passage", () => {
+    for (const passage of fathersCorpus) {
+      expect(passage.source).toMatch(schaffSource);
+      expect(passage.summary.trim()).not.toBe("");
+      expect(passage.text.trim()).not.toBe("");
+    }
+  });
+
+  it("matches more than 10 Passages for god, so Load more shows", async () => {
+    expect(await matchesFor("god")).toBeGreaterThan(pageSize);
+  });
+
+  it("matches between 3 and 10 Passages for prayer, all on one page", async () => {
+    const prayer = await matchesFor("prayer");
+
+    expect(prayer).toBeGreaterThanOrEqual(minPrayer);
+    expect(prayer).toBeLessThanOrEqual(pageSize);
+  });
+
+  it("matches at least one Passage for grace", async () => {
+    expect(await matchesFor("grace")).toBeGreaterThanOrEqual(1);
+  });
+});

@@ -3,10 +3,12 @@ import {
   createInMemoryIdentity,
   createInMemoryManifestApi,
   createInMemoryNotesRepository,
+  createInMemorySearch,
   createScriptedAssistant,
   type InMemoryAppearance,
   type InMemoryIdentity,
   type InMemoryManifestApi,
+  type InMemorySearch,
 } from "@nanite/adapters";
 import type {
   AssistantApi,
@@ -61,6 +63,12 @@ interface RenderAppOptions {
    * `defaultReplyText`.
    */
   assistant?: AssistantApi;
+  /**
+   * Where Search finds Passages. Pass one to fail, hold or release its
+   * answers, or to check what reached it. Defaults to one over the whole
+   * corpus that answers at once.
+   */
+  search?: InMemorySearch;
   /** Where IDs come from. Defaults to `note-1`, `note-2`, … per repository. */
   ids?: IdGenerator;
   /**
@@ -93,13 +101,14 @@ export const defaultReplyText = "Hello from the Assistant.";
  * Renders the whole app, as a user would open it, at `path`.
  * Only the edge is faked: the URL lives in memory instead of the address
  * bar, notes live in memory instead of localStorage, the Assistant is
- * scripted, the sign-in provider, the API's Manifest and the Color Scheme
- * live in memory, and the clock and IDs are predictable.
+ * scripted, the sign-in provider, the API's Manifest, the Color Scheme and
+ * Search's corpus live in memory, and the clock and IDs are predictable.
  */
 export async function renderApp({
   path = "/",
   notes = createInMemoryNotesRepository(),
   assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
+  search = createInMemorySearch(),
   ids = sequentialIds(notes),
   identity = createInMemoryIdentity({ user: testUser }),
   manifest = createInMemoryManifestApi({ currentUser: identity.currentUser }),
@@ -109,6 +118,7 @@ export async function renderApp({
   const adapters = {
     notes,
     assistant,
+    search,
     clock: fixedClock,
     ids,
     identity,
@@ -126,6 +136,11 @@ export async function renderApp({
     screen,
     /** The repository the app stores notes in, to check what reached it. */
     notes,
+    /**
+     * Where Search finds Passages, to fail, hold or release it and check what
+     * reached it. Read `search.requests` when asserting: it is a getter.
+     */
+    search,
     /** The sign-in provider, to check what reached it and bring the page back. */
     identity,
     /**

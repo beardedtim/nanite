@@ -160,7 +160,7 @@ describe("public pages", () => {
 
       await expect
         .poll(linkNames(nav))
-        .toEqual(["Home", "Notes", "Assistant", "About"]);
+        .toEqual(["Home", "Notes", "Assistant", "Search", "About"]);
     },
   );
 

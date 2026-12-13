@@ -65,7 +65,7 @@ describe("httpManifestApi on the API", () => {
     const manifest = await manifestOnTheApi();
 
     await expect(manifest.load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["notes", "assistant"] }),
+      ok({ user: alice, sections: ["notes", "assistant", "search"] }),
     );
   });
 
@@ -77,7 +77,7 @@ describe("httpManifestApi on the API", () => {
     });
 
     await expect(manifest.load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["notes", "assistant"] }),
+      ok({ user: alice, sections: ["notes", "assistant", "search"] }),
     );
     expect(sent).toStrictEqual(["http://api.test/v0/manifest"]);
   });

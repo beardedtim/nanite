@@ -19,6 +19,12 @@ export type {
 } from "./memory/inMemoryManifestApi";
 export { createInMemoryManifestApi } from "./memory/inMemoryManifestApi";
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
+export { fathersCorpus } from "./memory/fathersCorpus";
+export type {
+  InMemorySearch,
+  InMemorySearchOptions,
+} from "./memory/inMemorySearch";
+export { createInMemorySearch } from "./memory/inMemorySearch";
 export type { Script, ScriptStep } from "./memory/scriptedAssistant";
 export {
   createScriptedAssistant,
@@ -26,6 +32,7 @@ export {
   echoScriptWith,
   echoStartWaitMs,
   echoWaitMs,
+  searchOrEchoScript,
 } from "./memory/scriptedAssistant";
 export type {
   OidcIdentityOptions,

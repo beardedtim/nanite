@@ -5,8 +5,19 @@ import { z } from "zod";
  * drift. Timestamps are UTC ISO 8601 strings, so a Conversation is plain JSON.
  */
 
-/** Every Part kind; the `Record` type fails to compile when one is missing. */
-const partKinds: Readonly<Record<PartKind, true>> = { text: true };
+/**
+ * Every Part kind that streams in, opened by `partStarted`; the `Record` type
+ * fails to compile when one is missing.
+ */
+const streamedPartKinds: Readonly<Record<StreamedPartKind, true>> = {
+  text: true,
+};
+
+/**
+ * A Feature Call's name: `<namespace>:<verb>`, such as `search:start`. The
+ * namespace names the feature, the verb what it should do.
+ */
+const featureCallNamePattern = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
 
 /** A Part of Markdown text. */
 export const textPartSchema = z
@@ -14,14 +25,34 @@ export const textPartSchema = z
   .readonly();
 
 /**
- * One piece of a Message. A union on `kind` so new kinds (Tool Calls,
- * Feature Calls) slot in; every switch on `kind` must stay exhaustive.
+ * A Part asking the app to bring one of its features into the Workspace.
+ * `args` is a JSON object that the named call defines; the domain of the
+ * feature that owns the namespace checks it, ignoring keys it does not know.
+ * It arrives whole, never streamed.
  */
-export const partSchema = z.discriminatedUnion("kind", [textPartSchema]);
+export const featureCallPartSchema = z
+  .object({
+    kind: z.literal("featureCall"),
+    name: z.string().regex(featureCallNamePattern),
+    args: z.record(z.string(), z.json()).readonly(),
+  })
+  .readonly();
+
+/**
+ * One piece of a Message. A union on `kind` so new kinds (Tool Calls) slot
+ * in; every switch on `kind` must stay exhaustive.
+ */
+export const partSchema = z.discriminatedUnion("kind", [
+  textPartSchema,
+  featureCallPartSchema,
+]);
 
 export type TextPart = z.infer<typeof textPartSchema>;
+export type FeatureCallPart = z.infer<typeof featureCallPartSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type PartKind = Part["kind"];
+/** The Part kinds that stream in: opened by `partStarted`, filled by deltas. */
+export type StreamedPartKind = TextPart["kind"];
 
 /**
  * The two phases of a Reply in progress: Waiting for the Assistant to start,
@@ -94,7 +125,10 @@ export function emptyConversation(id: string): Conversation {
   return { id, messages: [], status: "idle", lifecycle: "active" };
 }
 
-/** Whether `kind` is a Part kind this version knows (it may come off the wire). */
-export function isPartKind(kind: string): kind is PartKind {
-  return Object.hasOwn(partKinds, kind);
+/**
+ * Whether `kind` is a Part kind this version knows to stream in (it may come
+ * off the wire). A Feature Call is a Part, but it never streams.
+ */
+export function isStreamedPartKind(kind: string): kind is StreamedPartKind {
+  return Object.hasOwn(streamedPartKinds, kind);
 }

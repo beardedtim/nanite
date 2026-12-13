@@ -71,6 +71,7 @@ export function chatWith(
     stop: () => {
       calls.push(["stop"]);
     },
+    describeFeatureCall: () => null,
     ...overrides,
   };
   return (

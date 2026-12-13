@@ -35,9 +35,45 @@ describe("conversationSchema", () => {
     );
   });
 
+  it("accepts an Assistant Message with a Feature Call Part", () => {
+    const withCall = {
+      ...conversation,
+      messages: [
+        {
+          ...conversation.messages[1],
+          parts: [
+            {
+              kind: "featureCall",
+              name: "search:start",
+              args: { query: "grace", page: 2, filters: { era: null } },
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(conversationSchema.parse(withCall)).toStrictEqual(withCall);
+  });
+
   it.each([
     ["a Part of an unknown kind", { kind: "hologram" }],
     ["a text Part without text", { kind: "text" }],
+    [
+      "a Feature Call with a name that is not namespace:verb",
+      { kind: "featureCall", name: "search", args: {} },
+    ],
+    [
+      "a Feature Call with a name in capitals",
+      { kind: "featureCall", name: "Search:Start", args: {} },
+    ],
+    [
+      "a Feature Call whose args are not an object",
+      { kind: "featureCall", name: "search:start", args: ["grace"] },
+    ],
+    [
+      "a Feature Call without args",
+      { kind: "featureCall", name: "search:start" },
+    ],
   ])("rejects %s", (_, part) => {
     const invalid = {
       ...conversation,
