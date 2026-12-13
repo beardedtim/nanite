@@ -1,0 +1,241 @@
+# Every command a person or an agent is expected to run in this repo. `task --list` shows them all.
+# The pnpm scripts in package.json stay the source of truth (CI runs them); these tasks call them.
+# A new command people run belongs here too, with a `desc`.
+#
+# Pass extra arguments after `--`, e.g. `task test:pkg PKG=@nanite/app-web -- test/routing.test.tsx`.
+version: "3"
+
+vars:
+  COMPOSE: docker compose -f services/api/compose.yaml
+  # The dev stack's test user (services/api/keycloak/nanite-realm.json); not a real secret.
+  TEST_USER: alice
+  # Where `task evidence:*` looks, from the current branch: slashes become `-`.
+  BRANCH:
+    sh: git rev-parse --abbrev-ref HEAD
+  EVIDENCE: '.verification/{{.BRANCH | replace "/" "-"}}'
+
+tasks:
+  default:
+    desc: List every task.
+    silent: true
+    cmds:
+      - task --list
+
+  # Setup
+
+  install:
+    desc: Install the workspace's dependencies.
+    cmds:
+      - pnpm install
+
+  browsers:
+    desc: Install Chromium for the browser tests (once per machine).
+    cmds:
+      - pnpm --filter @nanite/app-web exec playwright install chromium
+
+  setup:
+    desc: Install dependencies and the test browser.
+    cmds:
+      - task: install
+      - task: browsers
+
+  # Running the app
+
+  dev:
+    desc: Start Postgres and Keycloak if needed, then the API (:8787) and the web app (:5173) together. Ctrl-C stops both.
+    cmds:
+      - task: services:up
+      - task: dev:both
+
+  dev:both:
+    internal: true
+    deps: [dev:api, dev:web]
+
+  dev:api:
+    desc: Run the API on :8787, reloading on change. Applies pending migrations at start. Needs `task services:up`.
+    cmds:
+      - pnpm dev:api
+
+  dev:web:
+    desc: Run the web app on :5173 (the only port Keycloak accepts), proxying /api to the API.
+    cmds:
+      - pnpm dev
+
+  build:
+    desc: Build the web app into apps/web/dist.
+    cmds:
+      - pnpm --filter @nanite/app-web build
+
+  preview:
+    desc: Serve the built web app, proxying /api like `task dev:web`.
+    cmds:
+      - pnpm --filter @nanite/app-web preview
+
+  # Docker services (Postgres on :9999, Keycloak on :8180)
+
+  services:up:
+    desc: Start Postgres and Keycloak, and wait until both are healthy.
+    cmds:
+      - "{{.COMPOSE}} up -d --wait"
+
+  services:down:
+    desc: Stop Postgres and Keycloak. The dev database is kept.
+    cmds:
+      - "{{.COMPOSE}} down"
+
+  services:status:
+    desc: Show the services and their health.
+    cmds:
+      - "{{.COMPOSE}} ps"
+
+  services:logs:
+    desc: Follow the services' logs. Name one after `--` (database or keycloak).
+    cmds:
+      - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+
+  # Database
+
+  db:psql:
+    desc: Open psql on the dev database.
+    interactive: true
+    cmds:
+      - "{{.COMPOSE}} exec database psql -U postgres -d nanite"
+
+  db:migrations:
+    desc: List the migrations applied to the dev database. The API applies pending ones when it starts.
+    cmds:
+      - '{{.COMPOSE}} exec -T database psql -U postgres -d nanite -c "select name, applied_at from schema_migrations order by name"'
+
+  db:reset:
+    desc: Delete the dev database and start an empty one. The next `task dev:api` migrates it.
+    prompt: This deletes every row in the dev database. Continue?
+    cmds:
+      - "{{.COMPOSE}} rm --stop --force --volumes database"
+      - docker volume rm --force nanite-api_database
+      - "{{.COMPOSE}} up -d --wait database"
+
+  # Keycloak
+
+  keycloak:reload:
+    desc: Recreate Keycloak to load services/api/keycloak/nanite-realm.json again. Drops admin-console changes.
+    cmds:
+      - "{{.COMPOSE}} up -d --force-recreate --wait keycloak"
+
+  keycloak:export:
+    desc: Export the realm, admin-console changes included, back to services/api/keycloak/nanite-realm.json. Review the diff before committing.
+    cmds:
+      - "{{.COMPOSE}} stop keycloak"
+      - defer: "{{.COMPOSE}} start keycloak"
+      - |
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        {{.COMPOSE}} cp keycloak:/opt/keycloak/data/h2 "$tmp/h2"
+        {{.COMPOSE}} run --rm --no-deps \
+          -v "$tmp/h2:/opt/keycloak/data/h2" -v ./services/api/keycloak:/export \
+          keycloak export --realm nanite --users same_file --file /export/nanite-realm.json
+
+  token:
+    desc: Print an access token for the test user, for curl against the API (needs jq).
+    silent: true
+    cmds:
+      - >-
+        curl -sf -d grant_type=password -d client_id=nanite-dev
+        -d username={{.TEST_USER}} -d password={{.TEST_USER}}
+        http://localhost:8180/realms/nanite/protocol/openid-connect/token | jq -r .access_token
+
+  api:manifest:
+    desc: Call GET /v0/manifest on the running API as the test user.
+    silent: true
+    cmds:
+      - 'curl -s -H "Authorization: Bearer $(task token)" http://localhost:8787/v0/manifest; echo'
+
+  # Checks (CI runs each of these; `task check` runs them all)
+
+  check:
+    desc: Every check CI runs except the slow tests. Must exit 0 with no warnings before a change is done.
+    cmds:
+      - pnpm code-check
+
+  verify:
+    desc: "What a change needs before it is done: format, every check, then the slow tests (needs Docker)."
+    cmds:
+      - task: fmt
+      - task: check
+      - task: test:slow
+
+  fmt:
+    desc: Format the repo with Prettier.
+    cmds:
+      - pnpm fmt
+
+  fmt:check:
+    desc: Fail on any file Prettier would change.
+    cmds:
+      - pnpm check:fmt
+
+  lint:
+    desc: Lint with Biome, failing on warnings and infos.
+    cmds:
+      - pnpm check:lint
+
+  lint:fix:
+    desc: Apply Biome's safe fixes.
+    cmds:
+      - pnpm lint:fix
+
+  deps:
+    desc: Check imports between layers (dependency-cruiser).
+    cmds:
+      - pnpm check:deps
+
+  types:
+    desc: Type-check every package.
+    cmds:
+      - pnpm check:types
+
+  test:
+    desc: Run every package's tests in Chromium (Vitest browser mode).
+    cmds:
+      - pnpm test
+
+  test:pkg:
+    desc: "Run one package's tests, e.g. `task test:pkg PKG=@nanite/app-web -- test/routing.test.tsx`."
+    requires:
+      vars: [PKG]
+    cmds:
+      - pnpm --filter {{.PKG}} exec vitest run {{.CLI_ARGS}}
+
+  test:slow:
+    desc: Run the API's tests and the client adapters' contract tests on a real database (needs Docker).
+    cmds:
+      - pnpm test:slow
+
+  check:actions:
+    desc: Check that every GitHub Action is pinned to a commit SHA.
+    cmds:
+      - pnpm check:actions
+
+  check:evidence:
+    desc: Check that committed evidence under .verification/ is packed.
+    cmds:
+      - pnpm check:evidence
+
+  # Evidence
+
+  evidence:pack:
+    desc: Pack this branch's evidence folder (.verification/<branch>) before committing it.
+    cmds:
+      - scripts/pack-evidence.sh {{.EVIDENCE}}
+
+  evidence:extract:
+    desc: Extract this branch's evidence.tar.xz in place, to read it.
+    cmds:
+      - tar -xJf {{.EVIDENCE}}/evidence.tar.xz -C {{.EVIDENCE}}
+
+  # Plan sandbox
+
+  sandbox:
+    desc: "Run implement-plan in a Docker sandbox, from your own terminal: `task sandbox -- <plan-path>`."
+    interactive: true
+    cmds:
+      - scripts/sandbox/run.sh {{.CLI_ARGS}}
