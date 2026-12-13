@@ -5,4 +5,5 @@ import type { SectionId } from "@nanite/use-cases";
 export const sectionLinks: Readonly<Record<SectionId, NavigationLink>> = {
   notes: { href: "/notes", label: "Notes" },
   assistant: { href: "/assistant", label: "Assistant" },
+  search: { href: "/search", label: "Search" },
 };

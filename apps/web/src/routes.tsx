@@ -6,6 +6,7 @@ import { AssistantScreen } from "./screens/assistant/AssistantScreen";
 import { AuthCallbackScreen } from "./screens/auth-callback/AuthCallbackScreen";
 import { HomeScreen } from "./screens/home/HomeScreen";
 import { NotFoundScreen } from "./screens/not-found/NotFoundScreen";
+import { SearchScreen } from "./screens/search/SearchScreen";
 import { AuthedShell } from "./shell/AuthedShell";
 import { PublicShell } from "./shell/PublicShell";
 
@@ -41,6 +42,11 @@ export function AppRoutes() {
       <Route path="/assistant">
         <AuthedShell section="assistant">
           <AssistantScreen />
+        </AuthedShell>
+      </Route>
+      <Route path="/search">
+        <AuthedShell section="search">
+          <SearchScreen />
         </AuthedShell>
       </Route>
       <Route path="/about">

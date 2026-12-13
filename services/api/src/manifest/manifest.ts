@@ -2,7 +2,7 @@ import type { User } from "../auth/verifyToken";
 
 /** A part of the app a User can open. An object, so it can gain fields. */
 interface Section {
-  readonly id: "notes" | "assistant";
+  readonly id: "notes" | "assistant" | "search";
 }
 
 /** What the app needs to know about the signed-in User to build its pages. */
@@ -15,6 +15,6 @@ export interface Manifest {
 export function manifestFor(user: User): Manifest {
   return {
     user: { id: user.id, name: user.name },
-    sections: [{ id: "notes" }, { id: "assistant" }],
+    sections: [{ id: "notes" }, { id: "assistant" }, { id: "search" }],
   };
 }
