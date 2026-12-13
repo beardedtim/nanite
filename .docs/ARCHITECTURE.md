@@ -244,8 +244,10 @@ The domain: how the business delivers value. It defines the shapes every other l
   where the use-case says so.)
 
   Callers cancel through an `AbortSignal` passed in the ports, and the use-case then ends with its
-  own event. A use-case that takes no signal cannot be cancelled. Calling `return()` on the
-  generator abandons it without that event and may leave state mid-operation.
+  own event or, where the use-case says so, with no further event: a request superseded by a newer
+  one, as in Search, is not a failure and changes nothing. A use-case that takes no signal cannot be
+  cancelled. Calling `return()` on the generator abandons it without that event and may leave state
+  mid-operation.
 
   When the caller must know at once whether an action was accepted (for example, to clear an input
   only when a Message was sent), split the use-case in two. A synchronous `prepareXxx` checks the

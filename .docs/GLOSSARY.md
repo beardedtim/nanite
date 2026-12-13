@@ -97,3 +97,17 @@ _Avoid_: Canvas, panel, sidebar
 **Stopped**:
 How a **Reply** ends when the **User** cuts it short, directly or by Archiving its **Conversation**; whatever it said so far is kept.
 _Avoid_: Cancelled, aborted, interrupted
+
+## Search
+
+**Search**:
+Finding **Passages** in the corpus by words and **Filters**, on its own page or brought into the **Workspace** by a **Feature Call**.
+_Avoid_: Lookup, query (for the feature)
+
+**Passage**:
+One excerpt of a writing in the corpus, with its title, author, work, era, sect, a short summary and its full text.
+_Avoid_: Document, result, hit, record
+
+**Filter**:
+A limit on a **Search** to one author, one era or one sect.
+_Avoid_: Facet (in UI copy), refinement
