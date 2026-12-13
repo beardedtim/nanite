@@ -1,4 +1,5 @@
 import {
+  createInMemoryAppearance,
   createInMemoryIdentity,
   createInMemoryManifestApi,
 } from "@nanite/adapters";
@@ -8,6 +9,7 @@ import { render } from "vitest-browser-react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { PublicShell } from "../src/shell/PublicShell";
+import { ColorSchemeStateProvider } from "../src/state/ColorSchemeStateProvider";
 import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
 import { QueryStateProvider } from "../src/state/QueryStateProvider";
 import { SessionStateProvider } from "../src/state/SessionStateProvider";
@@ -20,19 +22,25 @@ import { BreaksAtBroken } from "./breaksAtBroken";
 describe("when a page fails", () => {
   it("says so, offers a reload, and the navigation still works", async () => {
     const location = memoryLocation({ path: "/broken", record: true });
+    const appearance = createInMemoryAppearance();
     const screen = await render(
       <UiProvider>
-        <QueryStateProvider>
-          <SessionStateProvider identity={createInMemoryIdentity()}>
-            <ManifestStateProvider manifest={createInMemoryManifestApi()}>
-              <Router hook={location.hook}>
-                <PublicShell>
-                  <BreaksAtBroken />
-                </PublicShell>
-              </Router>
-            </ManifestStateProvider>
-          </SessionStateProvider>
-        </QueryStateProvider>
+        <ColorSchemeStateProvider
+          preferences={appearance.preferences}
+          system={appearance.system}
+        >
+          <QueryStateProvider>
+            <SessionStateProvider identity={createInMemoryIdentity()}>
+              <ManifestStateProvider manifest={createInMemoryManifestApi()}>
+                <Router hook={location.hook}>
+                  <PublicShell>
+                    <BreaksAtBroken />
+                  </PublicShell>
+                </Router>
+              </ManifestStateProvider>
+            </SessionStateProvider>
+          </QueryStateProvider>
+        </ColorSchemeStateProvider>
       </UiProvider>,
     );
     const alert = screen.getByRole("alert");

@@ -19,17 +19,19 @@ function isEmptyDoc(state: EditorState): boolean {
 const editorCss = {
   "& .ProseMirror": {
     position: "relative",
-    minHeight: "12rem",
-    padding: "3",
-    borderWidth: "1px",
+    minHeight: "16rem",
+    padding: "4",
+    borderWidth: "1.5px",
     borderColor: "border",
-    borderRadius: "l2",
+    borderRadius: "l3",
+    bg: "bg.panel",
     outline: "none",
-    lineHeight: "1.6",
+    lineHeight: "1.65",
   },
   "& .ProseMirror:focus-visible": {
-    borderColor: "colorPalette.focusRing",
-    boxShadow: "0 0 0 1px var(--chakra-colors-color-palette-focus-ring)",
+    outline: "2px solid",
+    outlineColor: "colorPalette.focusRing",
+    outlineOffset: "2px",
   },
   "& .ProseMirror[aria-placeholder]::before": {
     content: "attr(aria-placeholder)",
@@ -63,7 +65,7 @@ const editorCss = {
     padding: "3",
   },
   "& .ProseMirror pre code": { bg: "transparent", padding: "0" },
-  "& .ProseMirror hr": { borderColor: "border" },
+  "& .ProseMirror hr": { borderColor: "border.muted" },
 } as const;
 
 export interface RichTextEditorProps {

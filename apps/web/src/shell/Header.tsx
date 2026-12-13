@@ -1,8 +1,11 @@
-import { Box, Flex } from "@chakra-ui/react";
+import { Box, Flex, HStack, Text } from "@chakra-ui/react";
 import {
   Account,
   type AccountContract,
   AccountContext,
+  type ColorSchemeContract,
+  ColorSchemeContext,
+  ColorSchemeToggle,
   Navigation,
   type NavigationContract,
   NavigationContext,
@@ -11,6 +14,7 @@ import {
 import { useMemo } from "react";
 import { useLocation, useSearch } from "wouter";
 import { sectionLinks } from "../sections";
+import { useColorSchemeStore } from "../state/colorSchemeStoreContext";
 import { useManifestStore } from "../state/manifestStoreContext";
 import { useSessionStore } from "../state/sessionStoreContext";
 import { returnPath } from "./returnPath";
@@ -19,17 +23,17 @@ const homeLink: NavigationLink = { href: "/", label: "Home" };
 const aboutLink: NavigationLink = { href: "/about", label: "About" };
 
 /**
- * The header row of both shells: the Navigation and the Account. Provides
- * the contracts of the features it renders.
+ * The header of both shells: the wordmark, the Navigation, the Color Scheme
+ * toggle and the Account. Provides the contracts of the features it renders.
  *
  * - The links are Home, then the loaded Manifest's Sections in its order,
  *   then About. Until a Manifest has loaded, they are Home and About only.
  * - The Account names the User as the Manifest does once it has loaded, and
  *   as the Session does before that.
- * - The row is as tall as `Navigation`, which is taller than any of
- *   `Account`'s buttons, so it does not jump when `Account` appears after the
- *   Session check. `Account`'s cell carries on `Navigation`'s bottom border
- *   and side padding.
+ * - The row has a fixed minimum height, taller than any of its controls, so
+ *   it does not jump when `Account` appears after the Session check.
+ * - On a narrow screen the links drop to a row of their own below, so the
+ *   wordmark, the toggle and the Account keep the first.
  */
 export function Header() {
   const [location, setLocation] = useLocation();
@@ -67,18 +71,50 @@ export function Header() {
     [state, userName, signIn, signOut, location, search],
   );
 
+  const { colorScheme, toggle } = useColorSchemeStore();
+  const colorSchemeContract = useMemo<ColorSchemeContract>(
+    () => ({ colorScheme, toggle }),
+    [colorScheme, toggle],
+  );
+
   return (
-    <Flex align="stretch" as="header">
-      <Box flex="1" minWidth="0">
+    <Flex
+      align="center"
+      as="header"
+      borderBottomWidth="1.5px"
+      columnGap={{ base: "3", md: "8" }}
+      flexWrap="wrap"
+      minHeight="16"
+      paddingBlock="2"
+      paddingInline={{ base: "4", md: "8" }}
+      rowGap="2"
+    >
+      <Text
+        flex={{ base: "1", md: "0" }}
+        fontFamily="heading"
+        fontSize="2xl"
+        fontWeight="bold"
+        letterSpacing="-0.02em"
+      >
+        nanite
+      </Text>
+      <Box
+        flex={{ base: "1 0 100%", md: "1" }}
+        minWidth="0"
+        order={{ base: "1", md: "0" }}
+      >
         <NavigationContext value={navigation}>
           <Navigation />
         </NavigationContext>
       </Box>
-      <Flex align="center" borderBottomWidth="1px" flexShrink="0" px="4">
+      <HStack flexShrink="0" gap="3">
+        <ColorSchemeContext value={colorSchemeContract}>
+          <ColorSchemeToggle />
+        </ColorSchemeContext>
         <AccountContext value={account}>
           <Account />
         </AccountContext>
-      </Flex>
+      </HStack>
     </Flex>
   );
 }

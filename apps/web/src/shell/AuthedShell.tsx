@@ -57,7 +57,12 @@ export function AuthedShell({ section, children }: AuthedShellProps) {
     case "failed":
       return (
         <ShellLayout>
-          <Alert.Root m="4" role="alert" status="error" w="auto">
+          <Alert.Root
+            m={{ base: "4", md: "8" }}
+            role="alert"
+            status="error"
+            w="auto"
+          >
             <Alert.Indicator />
             <Alert.Content>
               <Alert.Title>{manifest.error}</Alert.Title>

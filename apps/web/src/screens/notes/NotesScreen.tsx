@@ -1,3 +1,4 @@
+import { PageHeading } from "@nanite/components";
 import {
   type NoteChanges,
   Notes,
@@ -118,7 +119,7 @@ export function NotesScreen() {
 
   return (
     <>
-      <h1>Notes</h1>
+      <PageHeading>Notes</PageHeading>
       <NotesContext value={contract}>
         <Notes />
       </NotesContext>

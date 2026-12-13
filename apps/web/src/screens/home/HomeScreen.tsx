@@ -1,3 +1,5 @@
+import { PageHeading } from "@nanite/components";
+
 export function HomeScreen() {
-  return <h1>Home</h1>;
+  return <PageHeading>Home</PageHeading>;
 }

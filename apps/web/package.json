@@ -13,6 +13,8 @@
   "dependencies": {
     "@chakra-ui/react": "catalog:",
     "@emotion/react": "catalog:",
+    "@fontsource-variable/bricolage-grotesque": "catalog:",
+    "@fontsource-variable/instrument-sans": "catalog:",
     "@nanite/adapters": "workspace:*",
     "@nanite/components": "workspace:*",
     "@nanite/features": "workspace:*",

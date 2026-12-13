@@ -61,12 +61,15 @@ const MessageView = memo(function MessageViewBody({
       aria-labelledby={labelId}
       aria-live={inProgress ? "off" : undefined}
       as="article"
-      bg={fromUser ? "bg.muted" : undefined}
+      // The User's Messages sit in a drawn box; the Assistant's run as text.
+      bg={fromUser ? "bg.panel" : undefined}
+      borderColor="border"
       borderRadius="l3"
+      borderWidth={fromUser ? "1.5px" : "0"}
       gap="1"
       maxWidth={fromUser ? "80%" : undefined}
-      paddingBlock={fromUser ? "2" : "0"}
-      paddingInline={fromUser ? "3" : "0"}
+      paddingBlock={fromUser ? "3" : "0"}
+      paddingInline={fromUser ? "4" : "0"}
     >
       <Text color="fg.muted" fontSize="xs" fontWeight="semibold" id={labelId}>
         {authorName[message.role]}
@@ -132,7 +135,7 @@ export const Transcript = memo(function TranscriptBody() {
 
   return (
     <Stack gap="3">
-      <Stack aria-label="Conversation" gap="5" role="log">
+      <Stack aria-label="Conversation" gap="7" role="log">
         {messages.map((message) => (
           <MessageView
             // A new key when a Reply settles remounts it, so the log reads

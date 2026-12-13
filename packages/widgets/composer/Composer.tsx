@@ -1,4 +1,4 @@
-import { Button, Field, HStack, Stack, Textarea } from "@chakra-ui/react";
+import { Button, Field, Flex, Textarea } from "@chakra-ui/react";
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -15,8 +15,9 @@ import { stopGuardMs } from "./stopGuard";
 const composingKeyCode = 229;
 
 /**
- * Where the User writes a Message. Enter sends it and Shift+Enter adds a new
- * line. While a Reply is in progress the User can keep typing the next
+ * Where the User writes a Message: a card with the theme's one hard shadow,
+ * since it is where the User acts, with Send inside it. Enter sends and
+ * Shift+Enter adds a new line. While a Reply is in progress the User can keep typing the next
  * Message, but it is not sent until the Reply ends; Stop takes Send's place.
  * An Archived Conversation cannot be written to.
  */
@@ -85,23 +86,43 @@ export const Composer = memo(function ComposerBody() {
   );
 
   return (
-    <Stack gap="2">
-      <Field.Root disabled={archived}>
-        <Field.Label>Message</Field.Label>
+    <Field.Root disabled={archived} gap="2">
+      <Field.Label color="fg.muted" fontSize="sm" fontWeight="semibold">
+        Message
+      </Field.Label>
+      <Flex
+        align="flex-end"
+        bg="bg.panel"
+        borderRadius="l3"
+        borderWidth="1.5px"
+        boxShadow="hard"
+        css={{
+          // The card shows the text field's focus, since the field has no
+          // border of its own.
+          "&:has(textarea:focus-visible)": {
+            outline: "2px solid",
+            outlineColor: "colorPalette.focusRing",
+            outlineOffset: "3px",
+          },
+        }}
+        gap="3"
+        padding="3"
+        paddingStart="4"
+        width="full"
+      >
         <Textarea
           autoresize
+          bg="transparent"
+          borderWidth="0"
+          flex="1"
+          focusRing="none"
+          fontSize="md"
           maxHeight="12lh"
           onChange={handleChange}
           onKeyDown={handleKeyDown}
+          paddingInline="0"
           value={draft}
         />
-        {archived ? (
-          <Field.HelperText>
-            This Conversation is archived, so nothing can be sent.
-          </Field.HelperText>
-        ) : null}
-      </Field.Root>
-      <HStack justifyContent="flex-end">
         {/* One button that changes, so focus stays on it when it does. */}
         {state === "replying" ? (
           <Button
@@ -125,7 +146,12 @@ export const Composer = memo(function ComposerBody() {
             Send
           </Button>
         )}
-      </HStack>
-    </Stack>
+      </Flex>
+      {archived ? (
+        <Field.HelperText>
+          This Conversation is archived, so nothing can be sent.
+        </Field.HelperText>
+      ) : null}
+    </Field.Root>
   );
 });

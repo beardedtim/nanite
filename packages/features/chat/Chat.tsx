@@ -69,7 +69,7 @@ export function Chat() {
         flex="1"
         _focusVisible={{
           outline: "2px solid",
-          outlineColor: "blue.solid",
+          outlineColor: "colorPalette.focusRing",
           outlineOffset: "-2px",
         }}
         minHeight="0"
@@ -92,7 +92,7 @@ export function Chat() {
           </TranscriptContext>
         </Box>
       </Box>
-      <Box borderTopWidth="1px" flexShrink="0" paddingTop="3">
+      <Box flexShrink="0" paddingTop="4">
         <ComposerContext value={composer}>
           <Composer />
         </ComposerContext>

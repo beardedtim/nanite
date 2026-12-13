@@ -63,6 +63,9 @@ catalog:
   # UI (Chakra UI v3)
   "@chakra-ui/react": 3.38.0
   "@emotion/react": 11.14.0
+  # Self-hosted typefaces for the theme (apps only): no request to a font CDN
+  "@fontsource-variable/bricolage-grotesque": 5.3.0
+  "@fontsource-variable/instrument-sans": 5.3.0
 
   # Rich-text editor (components only)
   "@tiptap/core": 3.35.1

@@ -61,8 +61,12 @@ export function NoteEditor() {
       <Field.Root>
         <Field.Label>Title</Field.Label>
         <Input
+          fontFamily="heading"
+          fontSize="xl"
+          fontWeight="bold"
           onChange={handleTitle}
           placeholder="Untitled"
+          size="xl"
           value={note.title}
         />
       </Field.Root>

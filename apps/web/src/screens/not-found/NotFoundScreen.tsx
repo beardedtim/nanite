@@ -1,3 +1,5 @@
+import { PageHeading } from "@nanite/components";
+
 export function NotFoundScreen() {
-  return <h1>Not found</h1>;
+  return <PageHeading>Not found</PageHeading>;
 }

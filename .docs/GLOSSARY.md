@@ -28,6 +28,10 @@ _Avoid_: Config, bootstrap, profile
 A part of the app that needs a **Session**, such as Notes or the **Assistant**. Its link appears in the navigation only when the loaded **Manifest** lists it.
 _Avoid_: Module, app, area
 
+**Color Scheme**:
+Whether the app is drawn light or dark. It follows the **User**'s system until they choose one with the header's toggle; their choice is kept in this browser and wins over the system from then on.
+_Avoid_: Theme (the theme is the whole look, in both **Color Schemes**), mode, dark mode
+
 ## Chat
 
 **Chat**:
