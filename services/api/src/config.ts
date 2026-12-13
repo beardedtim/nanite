@@ -28,6 +28,10 @@ const configSchema = z.object({
     .string({ error: "OIDC_AUDIENCE must be text." })
     .min(1, { error: "OIDC_AUDIENCE must not be empty." })
     .default(defaultOidcAudience),
+  // `true`/`false`, `1`/`0` and the like, in any case; an empty value is refused.
+  telemetryEnabled: z
+    .stringbool({ error: "OTEL_ENABLED must be true or false." })
+    .default(false),
 });
 
 export interface Config {
@@ -39,6 +43,8 @@ export interface Config {
   readonly oidcIssuer: string;
   /** The `aud` the access tokens the API accepts must carry. */
   readonly oidcAudience: string;
+  /** Whether `entry.ts` loads `telemetry.ts` before the app. Off unless `OTEL_ENABLED` is true. */
+  readonly telemetryEnabled: boolean;
 }
 
 /** Reads the config from the environment, or throws what is wrong with it. */
@@ -48,6 +54,7 @@ export function readConfig(environment: NodeJS.ProcessEnv): Config {
     port: environment.PORT,
     oidcIssuer: environment.OIDC_ISSUER,
     oidcAudience: environment.OIDC_AUDIENCE,
+    telemetryEnabled: environment.OTEL_ENABLED,
   });
   if (!parsed.success) {
     throw new Error(

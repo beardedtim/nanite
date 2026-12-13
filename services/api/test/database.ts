@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import postgres, { type Sql } from "postgres";
 import { inject, onTestFinished } from "vitest";
 
-async function newDatabase(template: string | undefined): Promise<Sql> {
+/** Creates a database on the test server, from `template` if given; returns its URL. */
+async function createDatabase(template: string | undefined): Promise<string> {
   const serverUrl = inject("databaseUrl");
   const name = `test_${randomUUID().replaceAll("-", "")}`;
   const server = postgres(serverUrl, { onnotice: ignoreNotice });
@@ -13,7 +14,11 @@ async function newDatabase(template: string | undefined): Promise<Sql> {
   } finally {
     await server.end();
   }
-  const sql = postgres(databaseUrl(serverUrl, name), {
+  return databaseUrl(serverUrl, name);
+}
+
+async function newDatabase(template: string | undefined): Promise<Sql> {
+  const sql = postgres(await createDatabase(template), {
     onnotice: ignoreNotice,
   });
   // postgres.js keeps its sockets referenced, so an open pool would keep the
@@ -47,4 +52,12 @@ export async function freshDatabase(): Promise<Sql> {
 /** A new database with no migration applied, closed when the test ends. */
 export async function emptyDatabase(): Promise<Sql> {
   return await newDatabase(undefined);
+}
+
+/**
+ * The URL of a new database with every migration applied, for a test that
+ * runs the API in its own process. Nothing is left open.
+ */
+export async function freshDatabaseUrl(): Promise<string> {
+  return await createDatabase(templateDatabase);
 }
