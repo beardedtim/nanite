@@ -6,21 +6,27 @@ const lineWaitMs = 20_000;
 // The lines `util.inspect` prints under an error, one per stack frame.
 const stackLine = /^\s+at /u;
 
-/** Kills `child`'s process group; nothing happens if it is already gone. */
-function killGroup(child: ChildProcess): void {
-  if (child.pid === undefined) {
+// Longer than the lifecycle's 10 s shutdown timeout, which bounds a clean stop.
+const stopWaitMs = 12_000;
+
+/**
+ * Stops `child` if it is still running: SIGTERM, which `tsx` passes on to the
+ * app it runs, then SIGKILL if it has not exited in time.
+ */
+async function stop(
+  child: ChildProcess,
+  exited: Promise<number | null>,
+): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) {
     return;
   }
-  try {
-    process.kill(-child.pid, "SIGKILL");
-  } catch (error) {
-    if (!(
-      error instanceof Error &&
-      "code" in error &&
-      error.code === "ESRCH"
-    )) {
-      throw error;
-    }
+  child.kill("SIGTERM");
+  const stopped = await Promise.race([
+    exited.then(() => true),
+    sleep(stopWaitMs).then(() => false),
+  ]);
+  if (!stopped) {
+    child.kill("SIGKILL");
   }
 }
 
@@ -50,8 +56,8 @@ export interface Child {
 
 /**
  * Runs `node <args>` from `services/api`, with only `PATH` and `environment`
- * set. When the test ends, kills it and anything it started (`tsx` runs the
- * app in a child of its own), so a failed test leaves no server running.
+ * set. When the test ends, stops it if it is still running. It stays in the
+ * test's process group, so a Ctrl-C that interrupts the run reaches it too.
  */
 export function runNode(
   args: readonly string[],
@@ -61,8 +67,6 @@ export function runNode(
     cwd: serviceRoot,
     env: Object.fromEntries([["PATH", process.env.PATH ?? ""], ...environment]),
     stdio: ["ignore", "pipe", "pipe"],
-    // Its own process group, so the test can kill the whole group.
-    detached: true,
   });
   let stdout = "";
   let stderr = "";
@@ -88,8 +92,8 @@ export function runNode(
     });
   });
 
-  onTestFinished(() => {
-    killGroup(child);
+  onTestFinished(async () => {
+    await stop(child, exited);
   });
 
   return {

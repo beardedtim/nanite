@@ -36,6 +36,12 @@ function complain(line: string): void {
   process.stderr.write(`${line}\n`);
 }
 
+// A closed stdout or stderr (EPIPE) is not a crash. Unheard, its error would
+// be an uncaught exception, and reporting that would fail the same way.
+function ignoreOutputError(): void {
+  // Nothing to do: the lines are lost either way.
+}
+
 function stayAlive(): void {
   // Nothing to do: the timer only keeps the event loop alive.
 }
@@ -149,6 +155,8 @@ function run<Running>({
     }
   }
 
+  process.stdout.on("error", ignoreOutputError);
+  process.stderr.on("error", ignoreOutputError);
   process.on("SIGINT", () => {
     onSignal("SIGINT");
   });

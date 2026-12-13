@@ -55,6 +55,17 @@ describe("a signal while running", () => {
   });
 });
 
+describe("closed output", () => {
+  it("a signal still stops it cleanly, with exit 0, after its stdout and stderr are closed", async () => {
+    const app = runApp();
+    await app.waitForLine("ready");
+    app.process.stdout?.destroy();
+    app.process.stderr?.destroy();
+    app.signal("SIGTERM");
+    expect(await app.exited).toBe(0);
+  });
+});
+
 describe("a crash while running", () => {
   it("an uncaught exception runs the handler with the error, then exits 1", async () => {
     const app = runApp([["FIXTURE_RUN", "throw"]]);

@@ -16,7 +16,7 @@ Port 8787 must be free (no other `task dev:api` running).
 ## Steps
 
 1. `pnpm --filter @nanite/service-api test:slow`
-   **Expect:** exit 0; `Test Files  8 passed (8)` and `Tests  74 passed (74)`. This includes the
+   **Expect:** exit 0; `Test Files  8 passed (8)` and `Tests  75 passed (75)`. This includes the
    lifecycle tests (`test/lifecycle.test.ts`, `test/lifecycle-start-up.test.ts`: one case per row
    of the plan's behaviour table) and the entry tests (`test/entry.test.ts`). (evidence: `test-slow.log`)
 
@@ -46,8 +46,9 @@ Port 8787 must be free (no other `task dev:api` running).
    `Stopping: received SIGTERM.`, `Stopped.`, `Listening on http://localhost:8787` again (no
    `EADDRINUSE`), then after Ctrl-C `Stopping: received SIGINT.` and `Stopped.`, with no
    `Received SIGINT while stopping`. The trailing `ELIFECYCLE  Command failed.` and
-   `task: Failed to run task "dev:api": exit status 130` are expected. (evidence: `dev-api.log`,
-   recording `dev-api.cast`: `asciinema play .verification/api-entry-lifecycle/dev-api.cast`)
+   `task: Failed to run task "dev:api": exit status 130` are expected. The script records to a
+   temporary file, so the tree stays clean. (evidence: `dev-api.log`, and the committed recording,
+   made with `SAVE_CAST=1`: `asciinema play .verification/api-entry-lifecycle/dev-api.cast`)
 
 6. By hand, the same as step 5 in your own terminal: `task dev:api`, save any file under
    `services/api/src/`, then press Ctrl-C once.
