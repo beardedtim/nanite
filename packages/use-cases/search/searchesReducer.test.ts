@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { closePassage } from "./closePassage";
 import type { SearchEvent } from "./events";
+import { forgetSearch } from "./forgetSearch";
 import { noFilters } from "./search";
 import {
   initialSearchesState,
@@ -226,9 +227,48 @@ describe("searchesReducer", () => {
     });
   });
 
+  describe("forgetting a Search", () => {
+    it("drops the Search, so it is idle again, and keeps the others", () => {
+      const other = "launch:m-1:0";
+      const both = fold(loaded, [
+        {
+          type: "searchStarted",
+          searchId: other,
+          requestId: "s-9",
+          query: "grace",
+          filters: noFilters,
+        },
+      ]);
+
+      const state = searchesReducer(both, forgetSearch({ searchId: other }));
+
+      expect(state.has(other)).toBe(false);
+      expect(searchIn(state, other)).toStrictEqual(
+        searchIn(initialSearchesState, other),
+      );
+      expect(search(state)).toStrictEqual(search(loaded));
+    });
+
+    it("ignores the outcome of a request still in flight when it was forgotten", () => {
+      const state = fold(initialSearchesState, [
+        started("s-1"),
+        forgetSearch({ searchId }),
+        { type: "searchLoaded", ...request("s-1"), page: firstPage },
+      ]);
+
+      expect(search(state).results).toStrictEqual({ state: "idle" });
+    });
+
+    it("leaves state alone when forgetting a Search it does not hold", () => {
+      expect(
+        searchesReducer(loaded, forgetSearch({ searchId: "unseen" })),
+      ).toBe(loaded);
+    });
+  });
+
   it("leaves state alone for an event it does not know", () => {
     const unknown = {
-      type: "searchForgotten",
+      type: "searchRemembered",
       searchId,
     } as unknown as SearchEvent;
 

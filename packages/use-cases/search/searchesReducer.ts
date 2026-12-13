@@ -150,6 +150,8 @@ export function searchIn(state: SearchesState, id: string): SearchState {
  * - A new search leaves the open Passage alone.
  * - Closing a Passage that is already closed, or one of a Search it has not
  *   seen, leaves state alone.
+ * - `searchForgotten` drops the Search, so it is idle again; forgetting one
+ *   it does not hold leaves state alone.
  */
 export function searchesReducer(
   state: SearchesState,
@@ -287,6 +289,14 @@ export function searchesReducer(
           ? undefined
           : { ...search, passage: { state: "closed" } },
       );
+    case "searchForgotten": {
+      if (!state.has(event.searchId)) {
+        return state;
+      }
+      const next = new Map(state);
+      next.delete(event.searchId);
+      return next;
+    }
     default:
       // The compiler proves every event is handled; at runtime an unknown
       // event leaves state alone.
