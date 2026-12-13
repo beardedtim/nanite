@@ -1,5 +1,7 @@
 # Manual test steps: Chat and the Assistant screen
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-chat/evidence.tar.xz -C .verification/feat-chat`.
+
 The whole `feat/chat` feature: a Navigation link to `/assistant`, where the User talks to a scripted
 Assistant that echoes their Message back word by word, rendered as Markdown. The echo waits 40 ms
 between words, so a Message of N words takes about N × 40 ms to come back: 15 words ≈ 0.6 s,

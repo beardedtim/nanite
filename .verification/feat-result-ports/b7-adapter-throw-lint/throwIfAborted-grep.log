@@ -1,2 +1,0 @@
-$ git grep -n throwIfAborted packages/adapters
-exit=1

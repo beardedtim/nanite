@@ -1,5 +1,0 @@
-     × shows a disabled button while it leaves to sign in 14992ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  |chromium| account/account.test.tsx > Account > shows a disabled button while it leaves to sign in
-      Tests  1 failed | 10 passed (11)
-restored-identical

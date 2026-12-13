@@ -1,5 +1,7 @@
 # Manual test steps: the plan sandbox is a script the user runs
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/sandbox-user-script/evidence.tar.xz -C .verification/sandbox-user-script`.
+
 ## Setup
 
 From the repo root, on the `sandbox-user-script` branch. Needs bash, git and `script`

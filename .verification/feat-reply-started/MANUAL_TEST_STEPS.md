@@ -1,5 +1,7 @@
 # Manual test steps: tell the app when the Assistant starts replying
 
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/feat-reply-started/evidence.tar.xz -C .verification/feat-reply-started`.
+
 The app now tells a **Reply** that is **Waiting** for the Assistant apart from one that is
 **Streaming**. The `replyStarted` event was renamed `replyRequested`, and a new `replyStarted`
 event is yielded once the Assistant starts. The Transcript shows "Dialing the Assistant…" while a

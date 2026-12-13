@@ -10,9 +10,11 @@ evidence instead of reading the diff.
 
 - **The evidence** lives in [`.verification/`](.verification/), one folder per branch. Start with
   [`feat-chat`](.verification/feat-chat/), the Chat screen: [manual test
-  steps](.verification/feat-chat/MANUAL_TEST_STEPS.md) with screenshots, a video of the whole flow
-  (`flow.webm`), and a folder per plan step holding the agent's summary, the reviews, and
-  `red-tests.md`, which shows each new test failing against a deliberately broken version.
+  steps](.verification/feat-chat/MANUAL_TEST_STEPS.md) with screenshots and a video of the whole
+  flow (`flow.webm`). The rest is packed in `evidence.tar.xz` beside them: a folder per plan step
+  holding the agent's summary, the reviews, and `red-tests.md`, which shows each new test failing
+  against a deliberately broken version. Extract it with
+  `tar -xJf .verification/feat-chat/evidence.tar.xz -C .verification/feat-chat`.
 - **The architecture** is in [`ARCHITECTURE.md`](.docs/ARCHITECTURE.md): the layers and what each
   may import. dependency-cruiser enforces the imports between layers, so a change that crosses a
   layer boundary fails `pnpm check:deps`.

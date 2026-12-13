@@ -1,6 +1,0 @@
- Container nanite-api-keycloak-1 Started 
- Container nanite-api-keycloak-1 Waiting 
-application not healthy after 45s
-up exit=1
-{"Status":"starting","FailingStreak":22,"last":1}
-restored-identical

@@ -1,8 +1,0 @@
-probe: services/api/src/probe.ts
-  | import "oidc-client-ts";
-check:deps exit=1
-  error not-to-unresolvable: services/api/src/probe.ts → oidc-client-ts
-  x 1 dependency violations (1 errors, 0 warnings). 232 modules, 739 dependencies cruised.
-rules seen: not-to-unresolvable 
-tree restored: git status unchanged, probe files gone
-exit=0

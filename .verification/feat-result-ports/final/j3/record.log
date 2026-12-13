@@ -1,6 +1,0 @@
-OK   1: http://localhost:5206/notes shows Sign in
-OK   2: back on http://localhost:5206/notes, signed in as alice
-OK   3: after reload with Keycloak unreachable: still alice
-OK   4: url http://localhost:5206/notes; Sign in enabled true; alice shown 0; alerts 0; stored session cleared; requests to Keycloak refused during sign-out: ["GET http://localhost:8180/realms/nanite/.well-known/openid-configuration"]
-all steps OK
-exit=0
