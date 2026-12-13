@@ -1,6 +1,12 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
 import { Markdown } from "@nanite/components";
-import type { Message, Part, ReplyPhase, Role } from "@nanite/use-cases";
+import type {
+  FeatureCallPart,
+  Message,
+  Part,
+  ReplyPhase,
+  Role,
+} from "@nanite/use-cases";
 import { memo, useId } from "react";
 import { useTranscript } from "./TranscriptContext";
 
@@ -9,6 +15,21 @@ const authorName: Record<Role, string> = {
   user: "User",
   assistant: "Assistant",
 };
+
+/** What the Transcript says of a Feature Call nothing here handles. */
+const notAvailable = "Not available here";
+
+/** A Feature Call, as one muted line saying what it did. */
+function FeatureCallLine({ part }: { readonly part: FeatureCallPart }) {
+  // Read here, not passed down, so a new `describeFeatureCall` re-renders
+  // only the Feature Call lines, not every memoised Message.
+  const { describeFeatureCall } = useTranscript();
+  return (
+    <Text color="fg.muted" fontSize="sm">
+      {describeFeatureCall(part) ?? notAvailable}
+    </Text>
+  );
+}
 
 /**
  * One Part of a Message. The switch is exhaustive: a new Part kind fails to
@@ -24,8 +45,10 @@ function PartView({
   switch (part.kind) {
     case "text":
       return <Markdown source={part.text} streaming={streaming} />;
+    case "featureCall":
+      return <FeatureCallLine part={part} />;
     default:
-      part.kind satisfies never;
+      part satisfies never;
       return null;
   }
 }

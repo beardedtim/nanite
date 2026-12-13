@@ -1,47 +1,16 @@
 import { UiProvider } from "@nanite/components";
-import type {
-  AssistantMessage,
-  Message,
-  Part,
-  ReplyOutcome,
-} from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
-import { Transcript } from "./Transcript";
 import {
-  type TranscriptContract,
-  TranscriptContext,
-} from "./TranscriptContext";
+  fromAssistant,
+  fromUser,
+  text,
+  transcriptWith,
+} from "./testTranscript";
+import { Transcript } from "./Transcript";
+import type { TranscriptContract } from "./TranscriptContext";
 
-const createdAt = "2026-12-09T10:00:00.000Z";
 const cursor = "▍";
-
-function text(markdown: string): Part {
-  return { kind: "text", text: markdown };
-}
-
-function fromUser(id: string, markdown: string): Message {
-  return { id, role: "user", parts: [text(markdown)], createdAt };
-}
-
-function fromAssistant(
-  id: string,
-  parts: readonly Part[],
-  outcome: ReplyOutcome = { state: "finished" },
-): AssistantMessage {
-  return { id, role: "assistant", parts, createdAt, outcome };
-}
-
-/** The Transcript with its parent faked one level up. */
-function transcriptWith(contract: Partial<TranscriptContract>) {
-  return (
-    <UiProvider>
-      <TranscriptContext value={{ messages: [], ...contract }}>
-        <Transcript />
-      </TranscriptContext>
-    </UiProvider>
-  );
-}
 
 async function renderTranscript(contract: Partial<TranscriptContract>) {
   const screen = await render(transcriptWith(contract));

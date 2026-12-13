@@ -83,7 +83,7 @@ A **Part** of the **Assistant**'s **Message** recording one use of a **Tool**, f
 _Avoid_: Function call, invocation
 
 **Feature Call**:
-A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query.
+A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query. It has a **name** of the form `<namespace>:<verb>`, such as `search:start`, where the namespace names the feature and the verb what it should do, and **args**, a JSON object the named call defines.
 _Avoid_: Client tool, action, command, intent
 
 **Launch**:
@@ -91,7 +91,7 @@ A **Feature Call** that only brings a feature into the **Workspace**; nothing go
 _Avoid_: Open, fire-and-forget, trigger
 
 **Workspace**:
-The area beside a **Chat** where **Feature Calls** bring features in for the **User** to work with.
+The area beside a **Chat**, or a tab beside it on a narrow screen, where **Feature Calls** bring features in for the **User** to work with.
 _Avoid_: Canvas, panel, sidebar
 
 **Stopped**:
