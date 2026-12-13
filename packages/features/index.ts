@@ -27,3 +27,7 @@ export type {
   NotesListEntry,
 } from "./notes/NotesContext";
 export { NotesContext, useNotes } from "./notes/NotesContext";
+export type { SearchProps } from "./search/Search";
+export { Search } from "./search/Search";
+export type { SearchContract } from "./search/SearchContext";
+export { SearchContext, useSearch } from "./search/SearchContext";
