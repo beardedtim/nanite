@@ -104,4 +104,40 @@ export { initialNotesState, notesReducer } from "./notes/notesReducer";
 export type { NotesRepository, NotesStorageError } from "./notes/ports";
 export type { UpdateNoteInput } from "./notes/updateNote";
 export { updateNote } from "./notes/updateNote";
+export { closePassage } from "./search/closePassage";
+export type { ClosePassageInput } from "./search/closePassage";
+export type { SearchEvent } from "./search/events";
+export type { LoadMorePassagesInput } from "./search/loadMorePassages";
+export { loadMorePassages, moreFailedMessage } from "./search/loadMorePassages";
+export type { OpenPassageInput } from "./search/openPassage";
+export { openPassage, passageFailedMessage } from "./search/openPassage";
+export type {
+  SearchApi,
+  SearchError,
+  SearchPorts,
+  SearchRequest,
+} from "./search/ports";
+export type { RunSearchInput } from "./search/runSearch";
+export { runSearch, searchFailedMessage } from "./search/runSearch";
+export type {
+  Passage,
+  PassageSummary,
+  SearchFacets,
+  SearchFilters,
+  SearchPage,
+} from "./search/search";
+export { noFilters } from "./search/search";
+export type {
+  MoreState,
+  PassageState,
+  SearchesState,
+  SearchRequests,
+  SearchResults,
+  SearchState,
+} from "./search/searchesReducer";
+export {
+  initialSearchesState,
+  searchesReducer,
+  searchIn,
+} from "./search/searchesReducer";
 export type { Clock, IdGenerator } from "./system/ports";
