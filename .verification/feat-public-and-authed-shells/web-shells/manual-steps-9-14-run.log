@@ -1,0 +1,83 @@
+### step 9
+$ curl -i -H 'Authorization: Bearer test-token' http://localhost:5181/api/v0/manifest
+HTTP/1.1 401 Unauthorized
+Vary: Origin
+content-type: application/json
+date: Sat, 12 Dec 2026 23:58:54 GMT
+connection: close
+Transfer-Encoding: chunked
+
+{"error":"Sign in to use the API.","reached":{"method":"GET","path":"/v0/manifest","host":"localhost:18787","authorization":"Bearer test-token"}}
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:5181/notes   (the app itself, not proxied)
+200
+exit=0
+5181 free
+18787 free
+### step 10
+4:import { loadEnv, type ProxyOptions } from "vite";
+10:const defaultApiProxyTarget = "http://localhost:8787";
+23:      changeOrigin: true,
+24:      rewrite: (path) => path.slice("/api".length),
+32:  const env = loadEnv(mode, appDir, "");
+33:  const proxy = apiProxy(env.API_PROXY_TARGET || defaultApiProxyTarget);
+36:    server: { port: PORT, strictPort: true, proxy },
+37:    preview: { port: PORT, strictPort: true, proxy },
+apps/web/src/config.ts:1:/** Where the browser sends API requests when `VITE_API_BASE_URL` is unset. */
+apps/web/src/config.ts:2:const defaultApiBaseUrl = "/api";
+apps/web/src/config.ts:5: * The API's base URL, from `VITE_API_BASE_URL` at build time. The default,
+apps/web/src/config.ts:6: * `/api`, is this app's own origin, which Vite's dev server proxies to the API
+apps/web/src/config.ts:10:  import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl;
+apps/web/src/vite-env.d.ts:5:  /** Where the browser sends API requests. Defaults to `/api`. */
+apps/web/src/vite-env.d.ts:6:  readonly VITE_API_BASE_URL?: string;
+### step 11
+# Settings for the web app. Copy this file to `.env.local` (not tracked) to
+# change them; a variable set in the shell wins over the file.
+
+# Where the browser sends API requests. Default: /api
+#
+# The default is the app's own origin: Vite's dev server (`pnpm dev`) and
+# `vite preview` forward /api/* to API_PROXY_TARGET. Read at build time.
+#
+# A URL on another origin (http://localhost:8787, https://api.example.com)
+# is called directly, so that server must allow this app's origin with CORS.
+VITE_API_BASE_URL=/api
+
+# Where the dev server forwards /api/*, with /api stripped:
+# /api/v0/manifest reaches GET /v0/manifest. Default: http://localhost:8787
+#
+# Used only by `pnpm dev` and `vite preview`, never by the built app.
+# `pnpm dev` needs the API running here (`pnpm dev:api`, with the stack from
+# services/api/compose.yaml) before Notes or the Assistant will open.
+API_PROXY_TARGET=http://localhost:8787
+exit=1
+### step 12
+ apps/web/test/navigation.test.tsx                  |  4 +++
+ .../test/recovering-from-a-broken-page.test.tsx    | 24 +++++++++------
+ apps/web/test/renderApp.tsx                        | 35 ++++++++++++++++++----
+ apps/web/test/signing-in.test.tsx                  | 35 +++++++++++++++++++++-
+ 4 files changed, 83 insertions(+), 15 deletions(-)
+### step 13
+A7 prompt: red, restored=true
+A7 redirecting: red, restored=true
+A8 loading screen: red, restored=true
+A9 not found: red, restored=true
+A9/A10 links: red, restored=true
+A11 message: red, restored=true
+A11 retry: red, restored=true
+A12 sign out: red, restored=true
+A13 name: red, restored=true
+A18 same User again: red, restored=true
+A18 no remount: red, restored=true
+A21 Suspense in the shell: red, restored=true
+exit=0
+### step 14
+      Tests  6 passed (6)
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/01-sign-in-prompt.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/02-signing-in.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/03-loading-screen.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/04-failed-manifest.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/05-loaded-notes.png
+/home/mothew/Projects/nanite/.worktrees/web-shells/.verification/feat-public-and-authed-shells/web-shells/06-home-manifest-failed.png
+exit=0
+0
+git status unchanged by steps 9-14

@@ -1,0 +1,172 @@
+
+> @nanite/app-web@0.0.0 test /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+> vitest run
+
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+      API started at http://localhost:23315/
+
+ ❯ |chromium| test/opening-signed-in-pages.test.tsx (12 tests | 1 failed) 16113ms
+   ❯ opening a signed-in page signed out (2)
+     × asks the User to sign in, and comes back to the page and query 15000ms
+ ❯ |chromium| test/signing-in.test.tsx (12 tests | 2 failed) 31247ms
+   ❯ signing in (8)
+     × leaves for the sign-in page, to come back to the page and query the User was on 14990ms
+     × offers Sign in again when the User comes Back from the sign-in page 14953ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed out > asks the User to sign in, and comes back to the page and query
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('main').getByRole('button', { name: 'Signing in…' })
+
+ARIA tree:
+- status: Loading…
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-uc89f9"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"css-1xrpz2b"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mLoading…[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/opening-signed-in-pages.test.tsx/chromium-opening-a-signed-in-page-signed-out---asks-the-User-to-sign-in--and-comes-back-to-the-page-and-query.png
+
+ ❯ test/opening-signed-in-pages.test.tsx:49:8
+     47|     await expect
+     48|       .element(main.getByRole("button", { name: "Signing in…" }))
+     49|       .toBeDisabled();
+       |        ^
+     50|     await expect.element(prompt).toBeVisible();
+     51|     await expect
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step                   locator                                                                start  duration  location
+  react.render           page                                                                   +60ms         -  test/renderApp.tsx:108:18
+  toBeVisible            page.getByRole('heading', { name: 'Sign in to continue', level: 1 })   +62ms       2ms  test/opening-signed-in-pages.test.tsx:36:18
+  toBeVisible            page.getByRole('main').getByText('Sign in to open Notes.')             +64ms       1ms  test/opening-signed-in-pages.test.tsx:38:8
+  not.toBeInTheDocument  page.getByRole('heading', { name: 'Notes', level: 1 })                 +65ms       0ms  test/opening-signed-in-pages.test.tsx:41:8
+  click                  page.getByRole('main').getByRole('button', { name: 'Sign in' })        +65ms      82ms  test/opening-signed-in-pages.test.tsx:44:57
+  toBeDisabled           page.getByRole('main').getByRole('button', { name: 'Signing in…' })   +148ms   14758ms  test/opening-signed-in-pages.test.tsx:48:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |chromium| test/signing-in.test.tsx > signing in > leaves for the sign-in page, to come back to the page and query the User was on
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Signing in…' })
+
+ARIA tree:
+- status: Loading…
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-uc89f9"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"css-1xrpz2b"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mLoading…[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/signing-in.test.tsx/chromium-signing-in---leaves-for-the-sign-in-page--to-come-back-to-the-page-and-query-the-User-was-on.png
+
+ ❯ test/signing-in.test.tsx:19:8
+     17|     await expect
+     18|       .element(account.getByRole("button", { name: "Signing in…" }))
+     19|       .toBeDisabled();
+       |        ^
+     20|     expect(identity.redirects).toEqual(["/notes?x=1"]);
+     21|   });
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                                                                     start  duration  location
+  react.render  page                                                                                        +51ms         -  test/renderApp.tsx:108:18
+  click         page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign in' })       +52ms     106ms  test/signing-in.test.tsx:15:60
+  toBeDisabled  page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Signing in…' })  +159ms   14743ms  test/signing-in.test.tsx:18:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |chromium| test/signing-in.test.tsx > signing in > offers Sign in again when the User comes Back from the sign-in page
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Signing in…' })
+
+ARIA tree:
+- status: Loading…
+
+HTML:
+[36m<body>[39m
+  [0m
+  
+
+[0m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"css-uc89f9"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"css-1xrpz2b"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mLoading…[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/signing-in.test.tsx/chromium-signing-in---offers-Sign-in-again-when-the-User-comes-Back-from-the-sign-in-page.png
+
+ ❯ test/signing-in.test.tsx:30:8
+     28|     await expect
+     29|       .element(account.getByRole("button", { name: "Signing in…" }))
+     30|       .toBeVisible();
+       |        ^
+     31|
+     32|     identity.comeBack();
+
+Caused by: Error: Matcher did not succeed in time.
+
+Trace:
+  step          locator                                                                                    start  duration  location
+  react.render  page                                                                                       +13ms         -  test/renderApp.tsx:108:18
+  click         page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign in' })      +13ms      44ms  test/signing-in.test.tsx:27:60
+  toBeVisible   page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Signing in…' })  +57ms   14846ms  test/signing-in.test.tsx:29:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  3 failed | 58 passed (61)
+   Start at  19:13:28
+   Duration  34.07s (tests 70%, import 20%, worker 10%)
+
+/home/mothew/Projects/nanite/.worktrees/web-shells/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/app-web@0.0.0 test: `vitest run`
+Exit status 1
+restored byte-identical

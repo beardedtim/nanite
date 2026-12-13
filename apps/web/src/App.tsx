@@ -4,12 +4,13 @@ import type {
   Clock,
   IdGenerator,
   Identity,
+  ManifestApi,
   NotesRepository,
 } from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
 import { AppRoutes } from "./routes";
-import { Shell } from "./shell/Shell";
 import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
+import { ManifestStateProvider } from "./state/ManifestStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
 import { SessionStateProvider } from "./state/SessionStateProvider";
 
@@ -28,6 +29,8 @@ export interface AppAdapters {
   readonly ids: IdGenerator;
   /** Who the User is signed in as, and how they sign in and out. */
   readonly identity: Identity;
+  /** What the API says about the signed-in User: their name and Sections. */
+  readonly manifest: ManifestApi;
 }
 
 /**
@@ -35,23 +38,25 @@ export interface AppAdapters {
  * exercise the real wiring. Swap only what sits at the edge (the location and
  * the adapters that fill use-case ports), never feature contracts.
  * `UiProvider` sits outermost so every component below can use Chakra. App
- * state sits above the routes, so it outlives any one screen. Adapters go
- * only to the state that runs the use-cases; screens and features never see
- * them.
+ * state sits above the routes, so it outlives any one screen; the routes
+ * choose a shell for each screen. The Manifest sits right under the Session
+ * it follows, with no `key`: it resets itself when the User changes, so
+ * nothing below remounts on sign-in. Adapters go only to the state that runs
+ * the use-cases; screens and features never see them.
  */
 export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
       <SessionStateProvider identity={adapters.identity}>
-        <NotesStateProvider adapters={adapters}>
-          <ConversationsStateProvider adapters={adapters}>
-            <Router hook={location}>
-              <Shell>
+        <ManifestStateProvider manifest={adapters.manifest}>
+          <NotesStateProvider adapters={adapters}>
+            <ConversationsStateProvider adapters={adapters}>
+              <Router hook={location}>
                 <AppRoutes />
-              </Shell>
-            </Router>
-          </ConversationsStateProvider>
-        </NotesStateProvider>
+              </Router>
+            </ConversationsStateProvider>
+          </NotesStateProvider>
+        </ManifestStateProvider>
       </SessionStateProvider>
     </UiProvider>
   );

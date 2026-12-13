@@ -38,6 +38,10 @@ describe("primary navigation", () => {
   it("takes the user to the Assistant and marks it as the current page", async () => {
     const { screen, url } = await renderApp({ path: "/" });
     const nav = screen.getByRole("navigation", { name: "Primary" });
+    // Section links come from the Manifest, once it has loaded.
+    await expect
+      .element(nav.getByRole("link", { name: "Assistant" }))
+      .toBeVisible();
 
     await nav.getByRole("link", { name: "Assistant" }).click();
 

@@ -1,0 +1,183 @@
+## A7 prompt
+Bug: A signed-out User gets the page itself, not the sign-in prompt (apps/web/src/shell/AuthedShell.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "sign in")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × asks the User to sign in, and comes back to the page and query 15013ms
+     × asks the User to sign in, and drops the Manifest's links 14953ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 9 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed out > asks the User to sign in, and comes back to the page and query
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('heading', { name: 'Sign in to continue', level: 1 })
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > signing out on a signed-in page > asks the User to sign in, and drops the Manifest's links
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('heading', { name: 'Sign in to continue', level: 1 })
+Caused by: Error: Matcher did not succeed in time.
+
+## A7 redirecting
+Bug: The prompt's button stays enabled while leaving to sign in (apps/web/src/shell/SignInPrompt.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "asks the User")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × asks the User to sign in, and comes back to the page and query 14996ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 10 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed out > asks the User to sign in, and comes back to the page and query
+Error: expect(element).toBeDisabled()
+Received element is not disabled:
+Caused by: Error: Matcher did not succeed in time.
+
+## A8 loading screen
+Bug: A loading Manifest shows the page instead of the loading screen (apps/web/src/shell/AuthedShell.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "loading screen")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × shows the loading screen, with no navigation, until the Manifest loads 15014ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > shows the loading screen, with no navigation, until the Manifest loads
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <nav
+Caused by: Error: Matcher did not succeed in time.
+
+## A9 not found
+Bug: A Section the Manifest leaves out still opens (apps/web/src/shell/AuthedShell.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "links only")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × links only the Sections the Manifest lists, and shows Not found for the rest 15016ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > links only the Sections the Manifest lists, and shows Not found for the rest
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('heading', { name: 'Not found', level: 1 })
+Caused by: Error: Matcher did not succeed in time.
+
+## A9/A10 links
+Bug: The header links every Section, whatever the Manifest says (apps/web/src/shell/Header.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "links only|linking no Section|no Section links")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × links only the Sections the Manifest lists, and shows Not found for the rest 180ms
+     × / shows at once, linking no Section until the Manifest loads 84ms
+     × /about shows at once, linking no Section until the Manifest loads 82ms
+     × shows no error, and no Section links, when the Manifest fails 86ms
+ Test Files  1 failed (1)
+      Tests  4 failed | 8 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > links only the Sections the Manifest lists, and shows Not found for the rest
+AssertionError: expected [ 'Home', 'Notes', 'Assistant', …(1) ] to deeply equal [ 'Home', 'Assistant', 'About' ]
+- Expected
++ Received
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > public pages > / shows at once, linking no Section until the Manifest loads
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > public pages > /about shows at once, linking no Section until the Manifest loads
+AssertionError: expected [ 'Home', 'Notes', 'Assistant', …(1) ] to deeply equal [ 'Home', 'About' ]
+- Expected
+
+## A11 message
+Bug: The failed Manifest's message is replaced by a generic one (apps/web/src/shell/AuthedShell.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "could not load|no longer accepts")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × says the app could not load, with the header and Try again 15013ms
+     × tells the User to sign in again when the API no longer accepts their Session 14952ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > says the app could not load, with the header and Try again
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('main').getByRole('alert').getByText('Could not load the app. Check your connection, then try again.')
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > tells the User to sign in again when the API no longer accepts their Session
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('alert').getByText('Your Session has ended. Sign out, then sign in again.')
+Caused by: Error: Matcher did not succeed in time.
+
+## A11 retry
+Bug: Try again does nothing (apps/web/src/state/ManifestStateProvider.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "after Try again")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × shows the page after Try again, once the Manifest loads 14996ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > when the Manifest fails > shows the page after Try again, once the Manifest loads
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('heading', { name: 'Notes', level: 1 })
+Caused by: Error: Matcher did not succeed in time.
+
+## A12 sign out
+Bug: The Manifest outlives the Session it was loaded for (apps/web/src/state/ManifestStateProvider.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "drops the Manifest")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × asks the User to sign in, and drops the Manifest's links 1011ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > signing out on a signed-in page > asks the User to sign in, and drops the Manifest's links
+AssertionError: expected [ 'Home', 'Notes', 'Assistant', …(1) ] to deeply equal [ 'Home', 'About' ]
+- Expected
++ Received
+
+## A13 name
+Bug: The Account names the User as the Session does, ignoring the Manifest (apps/web/src/shell/Header.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/opening-signed-in-pages.test.tsx" "-t" "names the User")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × names the User as the Manifest does, once it has loaded 15012ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/opening-signed-in-pages.test.tsx > opening a signed-in page signed in > names the User as the Manifest does, once it has loaded
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('group', { name: 'Account' }).getByText('Alice Liddell')
+Caused by: Error: Matcher did not succeed in time.
+
+## A18 same User again
+Bug: The load guard keeps the last ID through sign-out, so the same User never reloads (apps/web/src/state/ManifestStateProvider.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/signing-in.test.tsx" "-t" "loads the Manifest again")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × loads the Manifest again, without remounting the app 1270ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/signing-in.test.tsx > signing in again as the same User > loads the Manifest again, without remounting the app
+AssertionError: expected 1 to be 2 // Object.is equality
+- Expected
++ Received
+Caused by: Error: Matcher did not succeed in time.
+
+## A18 no remount
+Bug: Everything below the Manifest remounts when the User changes (as a key on the provider would) (apps/web/src/state/ManifestStateProvider.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/signing-in.test.tsx" "-t" "finishes signing in at the callback")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × finishes signing in at the callback and returns to the page the User started on 956ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+ FAIL  |chromium| test/signing-in.test.tsx > signing in > finishes signing in at the callback and returns to the page the User started on
+AssertionError: expected [ 'handleSignInCallback', …(2) ] to deeply equal [ Array(2) ]
+- Expected
++ Received
+
+## A21 Suspense in the shell
+Bug: The shells hold no Suspense boundary for a lazy screen (apps/web/src/shell/ScreenFrame.tsx)
+Run: (cd apps/web && pnpm exec vitest run "test/loading-a-page.test.tsx")
+Exit: 1 -> RED
+Restored byte-identical: yes
+
+     × shows Loading… below the header of a public page 15035ms
+     × shows Loading… below the header of a signed-in page, once the Manifest has loaded 14941ms
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+ FAIL  |chromium| test/loading-a-page.test.tsx > a page whose code is still loading > shows Loading… below the header of a public page
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('navigation', { name: 'Primary' })
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |chromium| test/loading-a-page.test.tsx > a page whose code is still loading > shows Loading… below the header of a signed-in page, once the Manifest has loaded
+VitestBrowserElementError: Cannot find element with locator: page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Notes' })
+Caused by: Error: Matcher did not succeed in time.
+
+all red and restored: true

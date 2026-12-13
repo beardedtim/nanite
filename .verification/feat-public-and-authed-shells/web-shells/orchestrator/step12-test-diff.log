@@ -1,0 +1,201 @@
+diff --git a/apps/web/test/navigation.test.tsx b/apps/web/test/navigation.test.tsx
+index 22cf814..9f09aaa 100644
+--- a/apps/web/test/navigation.test.tsx
++++ b/apps/web/test/navigation.test.tsx
+@@ -38,6 +38,10 @@ describe("primary navigation", () => {
+   it("takes the user to the Assistant and marks it as the current page", async () => {
+     const { screen, url } = await renderApp({ path: "/" });
+     const nav = screen.getByRole("navigation", { name: "Primary" });
++    // Section links come from the Manifest, once it has loaded.
++    await expect
++      .element(nav.getByRole("link", { name: "Assistant" }))
++      .toBeVisible();
+ 
+     await nav.getByRole("link", { name: "Assistant" }).click();
+ 
+diff --git a/apps/web/test/recovering-from-a-broken-page.test.tsx b/apps/web/test/recovering-from-a-broken-page.test.tsx
+index 6b7ab8a..103ba3c 100644
+--- a/apps/web/test/recovering-from-a-broken-page.test.tsx
++++ b/apps/web/test/recovering-from-a-broken-page.test.tsx
+@@ -1,16 +1,20 @@
+-import { createInMemoryIdentity } from "@nanite/adapters";
++import {
++  createInMemoryIdentity,
++  createInMemoryManifestApi,
++} from "@nanite/adapters";
+ import { UiProvider } from "@nanite/components";
+ import { describe, expect, it } from "vitest";
+ import { render } from "vitest-browser-react";
+ import { Router } from "wouter";
+ import { memoryLocation } from "wouter/memory-location";
+-import { Shell } from "../src/shell/Shell";
++import { PublicShell } from "../src/shell/PublicShell";
++import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
+ import { SessionStateProvider } from "../src/state/SessionStateProvider";
+ import { BreaksAtBroken } from "./breaksAtBroken";
+ 
+ // The real route table has no way to break a screen without mocking its
+-// import, so this renders the real Shell (with the Session it reads) around a
+-// page that fails.
++// import, so this renders the real PublicShell (with the Session and the
++// Manifest it reads) around a page that fails.
+ 
+ describe("when a page fails", () => {
+   it("says so, offers a reload, and the navigation still works", async () => {
+@@ -18,11 +22,13 @@ describe("when a page fails", () => {
+     const screen = await render(
+       <UiProvider>
+         <SessionStateProvider identity={createInMemoryIdentity()}>
+-          <Router hook={location.hook}>
+-            <Shell>
+-              <BreaksAtBroken />
+-            </Shell>
+-          </Router>
++          <ManifestStateProvider manifest={createInMemoryManifestApi()}>
++            <Router hook={location.hook}>
++              <PublicShell>
++                <BreaksAtBroken />
++              </PublicShell>
++            </Router>
++          </ManifestStateProvider>
+         </SessionStateProvider>
+       </UiProvider>,
+     );
+diff --git a/apps/web/test/renderApp.tsx b/apps/web/test/renderApp.tsx
+index 26eb9b5..54dbfa1 100644
+--- a/apps/web/test/renderApp.tsx
++++ b/apps/web/test/renderApp.tsx
+@@ -1,8 +1,10 @@
+ import {
+   createInMemoryIdentity,
++  createInMemoryManifestApi,
+   createInMemoryNotesRepository,
+   createScriptedAssistant,
+   type InMemoryIdentity,
++  type InMemoryManifestApi,
+ } from "@nanite/adapters";
+ import type {
+   AssistantApi,
+@@ -61,11 +63,21 @@ interface RenderAppOptions {
+   ids?: IdGenerator;
+   /**
+    * The sign-in provider. Pass one to set who is signed in, what the sign-in
+-   * callback holds, and to check what reached it. Defaults to signed out.
++   * callback holds, and to check what reached it. Defaults to signed in as
++   * `testUser`; pass `createInMemoryIdentity()` to start signed out.
+    */
+   identity?: InMemoryIdentity;
++  /**
++   * The API's Manifest. Pass one to hold or fail its load, fix what it
++   * holds, or count its calls. Defaults to one naming whoever `identity` has
++   * signed in, with every Section.
++   */
++  manifest?: InMemoryManifestApi;
+ }
+ 
++/** Who is signed in when a test does not pass its own `identity`. */
++export const testUser = { id: "user-test", name: "test" };
++
+ /** What the default Assistant says, at once, to every Message. */
+ export const defaultReplyText = "Hello from the Assistant.";
+ 
+@@ -73,18 +85,26 @@ export const defaultReplyText = "Hello from the Assistant.";
+  * Renders the whole app, as a user would open it, at `path`.
+  * Only the edge is faked: the URL lives in memory instead of the address
+  * bar, notes live in memory instead of localStorage, the Assistant is
+- * scripted, the sign-in provider lives in memory, and the clock and IDs are
+- * predictable.
++ * scripted, the sign-in provider and the API's Manifest live in memory, and
++ * the clock and IDs are predictable.
+  */
+ export async function renderApp({
+   path = "/",
+   notes = createInMemoryNotesRepository(),
+   assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
+   ids = sequentialIds(notes),
+-  identity = createInMemoryIdentity(),
++  identity = createInMemoryIdentity({ user: testUser }),
++  manifest = createInMemoryManifestApi({ currentUser: identity.currentUser }),
+ }: RenderAppOptions = {}) {
+   const location = memoryLocation({ path, record: true });
+-  const adapters = { notes, assistant, clock: fixedClock, ids, identity };
++  const adapters = {
++    notes,
++    assistant,
++    clock: fixedClock,
++    ids,
++    identity,
++    manifest,
++  };
+   const screen = await render(
+     <StrictMode>
+       <App adapters={adapters} location={location.hook} />
+@@ -97,6 +117,11 @@ export async function renderApp({
+     notes,
+     /** The sign-in provider, to check what reached it and bring the page back. */
+     identity,
++    /**
++     * The API's Manifest, to release or fix its loads and count its calls.
++     * Read `manifest.calls` when asserting: it is a getter.
++     */
++    manifest,
+     /** The URL the user would see in the address bar right now. */
+     url: (): string | undefined => location.history.at(-1),
+     /** Moves to `to` inside the app, as a link would. */
+diff --git a/apps/web/test/signing-in.test.tsx b/apps/web/test/signing-in.test.tsx
+index fdeb135..11d31c9 100644
+--- a/apps/web/test/signing-in.test.tsx
++++ b/apps/web/test/signing-in.test.tsx
+@@ -42,7 +42,7 @@ describe("signing in", () => {
+       callback: { user: alice, returnTo: "/notes?x=1" },
+       holding: ["handleSignInCallback"],
+     });
+-    const { screen, url, history } = await renderApp({
++    const { screen, url, history, manifest } = await renderApp({
+       path: callbackPath,
+       identity,
+     });
+@@ -65,6 +65,8 @@ describe("signing in", () => {
+     expect(history()).toEqual(["/notes?x=1"]);
+     // Handled once, under StrictMode, then the stored Session was read.
+     expect(identity.calls).toEqual(["handleSignInCallback", "storedUser"]);
++    // Loaded once, after signing in: nothing remounted on the way.
++    expect(manifest.calls).toBe(1);
+   });
+ 
+   it("ends signed in when the stored Session was read before the callback", async () => {
+@@ -218,3 +220,34 @@ describe("signing out", () => {
+     expect(identity.currentUser()).toBeUndefined();
+   });
+ });
++
++describe("signing in again as the same User", () => {
++  it("loads the Manifest again, without remounting the app", async () => {
++    // Held, as the real callback waits on the provider: the app renders
++    // while it completes, with no User signed in.
++    const identity = createInMemoryIdentity({
++      user: alice,
++      callback: { user: alice, returnTo: "/" },
++      holding: ["handleSignInCallback"],
++    });
++    const { screen, manifest, goTo, url } = await renderApp({
++      path: "/",
++      identity,
++    });
++    const notesLink = screen
++      .getByRole("navigation", { name: "Primary" })
++      .getByRole("link", { name: "Notes" });
++    await expect.element(notesLink).toBeVisible();
++    expect(manifest.calls).toBe(1);
++
++    goTo(callbackPath);
++    await expect.element(notesLink).not.toBeInTheDocument();
++
++    identity.release("handleSignInCallback");
++
++    await expect.poll(url).toBe("/");
++    await expect.poll(() => manifest.calls).toBe(2);
++    await expect.element(notesLink).toBeVisible();
++    expect(identity.calls).toEqual(["storedUser", "handleSignInCallback"]);
++  });
++});

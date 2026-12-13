@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/web-shells/apps/web
+      API started at http://localhost:23315/
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 9 skipped (12)
+   Start at  19:09:55
+   Duration  1.29s (import 56%, worker 27%, tests 17%)
+
