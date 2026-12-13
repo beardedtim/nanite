@@ -31,7 +31,8 @@ Then open Grafana at `http://localhost:3000` (`admin`/`admin`) and go to **Explo
   server span, a span named by route (`GET /notes`) and the `pg` spans.
 - **Prometheus** for metrics, such as
   `http_server_request_duration_seconds_count{service_name="nanite-api"}`. The SDK sends them once a
-  minute.
+  minute. Each request is counted twice, by the HTTP instrumentation and by `@hono/otel`; only the
+  second has an `http_route` label, so add `http_route!=""` to count each request once.
 - **Loki** for logs: empty for now. The API's logs come with ticket 2, the browser's with ticket 5.
 
 `task lgtm:status` shows both and their health, `task lgtm:logs -- alloy` (or `-- lgtm`) follows
