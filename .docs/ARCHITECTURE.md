@@ -501,6 +501,8 @@ defines what each event means.
     standalone").
   - Only apps may import the router (`wouter`). Every other layer takes navigation through its
     contract or props.
+  - Only apps may import TanStack Query (`@tanstack/*`). Features and widgets get loaded data through
+    their contract.
   - `@tiptap/*` may be imported only in components, so the editor stays inside one wrapper.
   - `react-markdown` and `remark-gfm` may be imported only in components, so Markdown rendering
     stays inside one wrapper.

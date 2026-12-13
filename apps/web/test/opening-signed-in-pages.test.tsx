@@ -247,6 +247,28 @@ describe("when the Manifest fails", () => {
       .toBeVisible();
     expect(manifest.calls).toBe(2);
   });
+
+  it("shows the loading screen, not the failure, while Try again loads", async () => {
+    const manifest = createInMemoryManifestApi({ failing: "unavailable" });
+    const { screen } = await renderApp({ path: "/notes", manifest });
+    const tryAgain = screen.getByRole("button", { name: "Try again" });
+    await expect.element(tryAgain).toBeVisible();
+
+    manifest.succeed();
+    manifest.hold();
+    await tryAgain.click();
+
+    await expect
+      .element(screen.getByRole("status"))
+      .toHaveTextContent("Loading…");
+    await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();
+
+    manifest.release();
+
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Notes" }))
+      .toBeVisible();
+  });
 });
 
 describe("signing out on a signed-in page", () => {

@@ -116,6 +116,21 @@ describe("createInMemoryManifestApi", () => {
       expect(await settled(manifest.load())).toBe(true);
     });
 
+    it("holds a load made after hold(), even after an earlier release(), until the next release()", async () => {
+      const manifest = createInMemoryManifestApi({ holding: true });
+      manifest.release();
+      await manifest.load();
+
+      manifest.hold();
+      const later = manifest.load();
+
+      expect(await settled(later)).toBe(false);
+
+      manifest.release();
+
+      await expect(later).resolves.toMatchObject({ ok: true });
+    });
+
     it("answers what holds when it is released, not when it was called", async () => {
       const manifest = createInMemoryManifestApi({
         holding: true,

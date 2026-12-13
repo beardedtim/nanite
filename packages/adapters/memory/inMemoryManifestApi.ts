@@ -32,14 +32,19 @@ export interface InMemoryManifestOptions {
   readonly manifest?: Manifest;
   /** Every `load` answers an `err` of this kind, until `succeed()`. */
   readonly failing?: ManifestError["kind"];
-  /** Every `load` waits, before answering, until `release()`. */
+  /** Starts held, as if `hold()` were called first. */
   readonly holding?: boolean;
 }
 
 export interface InMemoryManifestApi extends ManifestApi {
   /** How many times `load` has been called, held calls included. */
   readonly calls: number;
-  /** Lets every held `load`, waiting now or made later, answer. */
+  /** Makes every `load` from now on wait, before answering, until `release()`. */
+  readonly hold: () => void;
+  /**
+   * Lets every held `load` answer, and stops holding: later loads answer at
+   * once, until the next `hold()`.
+   */
   readonly release: () => void;
   /** Stops failing: later answers are the Manifest. */
   readonly succeed: () => void;
@@ -47,10 +52,10 @@ export interface InMemoryManifestApi extends ManifestApi {
 
 /**
  * A `ManifestApi` kept in memory, for tests and `renderApp`. Each `load`
- * answers when it is released (at once, unless `holding`): an `err` while
- * `failing`, else the fixed `manifest`, else one for `currentUser` with every
- * Section, else one for a test User. Manifests are copied in and out, so
- * callers never share one.
+ * answers when it is released (at once, unless held by `holding` or
+ * `hold()`): an `err` while `failing`, else the fixed `manifest`, else one
+ * for `currentUser` with every Section, else one for a test User. Manifests
+ * are copied in and out, so callers never share one.
  */
 export function createInMemoryManifestApi(
   options: InMemoryManifestOptions = {},
@@ -86,6 +91,9 @@ export function createInMemoryManifestApi(
   return {
     get calls() {
       return calls;
+    },
+    hold: () => {
+      holding = true;
     },
     release: () => {
       holding = false;

@@ -199,6 +199,15 @@ export default {
       to: { path: thirdParty("wouter") },
     },
     {
+      name: "tanstack-query-only-in-apps",
+      comment:
+        "Server-state caching is app state. Features and widgets get data through their contract; services hold no client cache.",
+      severity: "error",
+      // biome-ignore lint/security/noSecrets: a path regex, not a secret.
+      from: { path: "^(packages|services)/" },
+      to: { path: thirdParty("@tanstack/[^/]+") },
+    },
+    {
       name: "tiptap-only-in-components",
       comment:
         "TipTap stays inside @nanite/components. Use its editor component instead.",
