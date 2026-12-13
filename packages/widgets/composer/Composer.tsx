@@ -2,6 +2,7 @@ import { Button, Field, HStack, Stack, Textarea } from "@chakra-ui/react";
 import {
   type ChangeEvent,
   type KeyboardEvent,
+  memo,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -19,7 +20,7 @@ const composingKeyCode = 229;
  * Message, but it is not sent until the Reply ends; Stop takes Send's place.
  * An Archived Conversation cannot be written to.
  */
-export function Composer() {
+export const Composer = memo(function ComposerBody() {
   const { state, send, stop } = useComposer();
   const [draft, setDraft] = useState("");
   const archived = state === "archived";
@@ -127,4 +128,4 @@ export function Composer() {
       </HStack>
     </Stack>
   );
-}
+});

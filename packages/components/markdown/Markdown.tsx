@@ -1,5 +1,5 @@
 import { Box, chakra, Link } from "@chakra-ui/react";
-import { type ComponentProps, useId, useMemo } from "react";
+import { type ComponentProps, memo, useId, useMemo } from "react";
 import ReactMarkdown, {
   type Components,
   type ExtraProps,
@@ -188,7 +188,10 @@ export interface MarkdownProps {
  * it is, never turned into elements. Images are shown as their alt text. The
  * Markdown library stays inside this component.
  */
-export function Markdown({ source, streaming = false }: MarkdownProps) {
+export const Markdown = memo(function MarkdownBody({
+  source,
+  streaming = false,
+}: MarkdownProps) {
   // Unique per instance, so ids inside one text never clash with another's.
   const prefix = `${useId()}-`;
   const idOptions = useMemo<
@@ -223,4 +226,4 @@ export function Markdown({ source, streaming = false }: MarkdownProps) {
       ) : null}
     </Box>
   );
-}
+});

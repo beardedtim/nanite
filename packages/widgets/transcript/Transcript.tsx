@@ -1,7 +1,7 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
 import { Markdown } from "@nanite/components";
 import type { Message, Part, ReplyPhase, Role } from "@nanite/use-cases";
-import { useId } from "react";
+import { memo, useId } from "react";
 import { useTranscript } from "./TranscriptContext";
 
 /** Each author's name, as the GLOSSARY has it. */
@@ -35,7 +35,11 @@ function lastTextIndex(parts: readonly Part[]): number {
   return parts.findLastIndex((part) => part.kind === "text");
 }
 
-function MessageView({ message }: { readonly message: Message }) {
+const MessageView = memo(function MessageViewBody({
+  message,
+}: {
+  readonly message: Message;
+}) {
   const labelId = useId();
   const outcome = message.role === "assistant" ? message.outcome : undefined;
   const inProgress = outcome?.state === "replying";
@@ -90,7 +94,7 @@ function MessageView({ message }: { readonly message: Message }) {
       ) : null}
     </Stack>
   );
-}
+});
 
 /** Whether a Message is done changing, for its key. */
 function settled(message: Message): boolean {
@@ -122,7 +126,7 @@ const statusText: Record<ReplyPhase, string> = {
  * The status line, outside the log, announces a Reply in progress: first
  * "Dialing the Assistant…" while it waits, then "Assistant is replying…".
  */
-export function Transcript() {
+export const Transcript = memo(function TranscriptBody() {
   const { messages } = useTranscript();
   const phase = replyInProgress(messages);
 
@@ -144,4 +148,4 @@ export function Transcript() {
       </Box>
     </Stack>
   );
-}
+});
