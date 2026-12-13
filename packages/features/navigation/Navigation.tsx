@@ -21,8 +21,10 @@ function isCurrent(href: string, currentPath: string): boolean {
 }
 
 /**
- * Primary navigation: a bar of links, with the current one marked. Styled
- * with Chakra, so it must render inside `UiProvider` from @nanite/components.
+ * Primary navigation: a row of links, with the current one filled in the
+ * accent. It sets no padding or border of its own, so its parent decides
+ * where it sits. Styled with Chakra, so it must render inside `UiProvider`
+ * from @nanite/components.
  */
 export function Navigation() {
   const { links, currentPath, navigate } = useNavigation();
@@ -40,12 +42,12 @@ export function Navigation() {
   );
 
   return (
-    <Box aria-label="Primary" as="nav" borderBottomWidth="1px" px="4" py="3">
+    <Box aria-label="Primary" as="nav">
       {/* Safari drops list semantics from unstyled lists, so restate the role. */}
       <List.Root
         flexDirection="row"
         flexWrap="wrap"
-        gap="4"
+        gap="1"
         role="list"
         variant="plain"
       >
@@ -53,17 +55,24 @@ export function Navigation() {
           <List.Item key={link.href}>
             <Link
               _currentPage={{
-                color: "fg",
+                bg: "sage.solid",
+                borderColor: "sage.border",
+                color: "sage.contrast",
                 fontWeight: "semibold",
-                textDecoration: "underline",
-                textUnderlineOffset: "4px",
               }}
+              _hover={{ color: "fg", bg: "bg.muted", textDecoration: "none" }}
               aria-current={
                 isCurrent(link.href, currentPath) ? "page" : undefined
               }
+              borderColor="transparent"
+              borderRadius="l2"
+              borderWidth="1.5px"
               color="fg.muted"
+              fontWeight="medium"
               href={link.href}
+              minHeight="10"
               onClick={handleClick}
+              paddingInline="3"
             >
               {link.label}
             </Link>

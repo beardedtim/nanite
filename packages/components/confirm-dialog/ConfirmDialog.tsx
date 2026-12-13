@@ -58,7 +58,12 @@ export function ConfirmDialog({
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content>
+          {/* Drawn like the Composer: while open, it is where the User acts. */}
+          <Dialog.Content
+            borderRadius="l3"
+            borderWidth="1.5px"
+            boxShadow="hard"
+          >
             <Dialog.Header>
               <Dialog.Title>{title}</Dialog.Title>
             </Dialog.Header>

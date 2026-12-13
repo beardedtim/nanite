@@ -3,8 +3,8 @@ import { type MouseEvent, useCallback } from "react";
 import { useNoteList } from "./NoteListContext";
 
 /**
- * The user's notes, with the selected one marked, and a way to start a new
- * one. Rows are buttons, not links: the widget knows no URLs, so selecting is
+ * The user's notes, with the selected one filled in the accent, and a way to
+ * start a new one. Rows are buttons, not links: the widget knows no URLs, so selecting is
  * an action it hands to its parent. `aria-current="true"` marks the current
  * item in a set, as `"page"` would for links.
  */
@@ -21,7 +21,10 @@ export function NoteList() {
 
   return (
     <Stack aria-label="Notes" as="nav" gap="3">
-      <Button onClick={create}>New note</Button>
+      {/* Outline, so the accent fill means only "the open note". */}
+      <Button onClick={create} variant="outline">
+        New note
+      </Button>
       {notes.length === 0 ? (
         <Text color="fg.muted">No notes yet</Text>
       ) : (
@@ -33,13 +36,19 @@ export function NoteList() {
               <List.Item key={note.id}>
                 <Button
                   aria-current={selected ? "true" : undefined}
+                  borderColor={selected ? "sage.border" : "transparent"}
+                  borderWidth="1.5px"
+                  colorPalette={selected ? "sage" : undefined}
+                  fontWeight={selected ? "semibold" : "medium"}
                   justifyContent="flex-start"
                   onClick={handleSelect}
                   value={note.id}
-                  variant={selected ? "subtle" : "ghost"}
+                  variant={selected ? "solid" : "ghost"}
                   width="full"
                 >
-                  {note.title}
+                  <Text as="span" truncate>
+                    {note.title}
+                  </Text>
                 </Button>
               </List.Item>
             );

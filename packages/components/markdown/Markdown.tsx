@@ -12,7 +12,7 @@ const remarkPlugins = [remarkGfm];
 
 /** Typography for the plain elements react-markdown renders. */
 const markdownCss = {
-  lineHeight: "1.6",
+  lineHeight: "1.65",
   overflowWrap: "anywhere",
   "& > * + *": { marginTop: "3" },
   "& h1": { fontSize: "2xl", fontWeight: "bold" },
@@ -44,11 +44,11 @@ const markdownCss = {
     overflowX: "auto",
   },
   "& pre code": { bg: "transparent", padding: "0" },
-  "& hr": { borderColor: "border" },
+  "& hr": { borderColor: "border.muted" },
   "& table": { borderCollapse: "collapse" },
   "& th, & td": {
     borderWidth: "1px",
-    borderColor: "border",
+    borderColor: "border.muted",
     paddingInline: "2",
     paddingBlock: "1",
   },
@@ -86,8 +86,10 @@ function MarkdownLink({
     : { rel: "noopener noreferrer", target: "_blank" };
   return (
     <Link
-      colorPalette="blue"
       textDecoration="underline"
+      textDecorationColor="sage.fg"
+      textDecorationThickness="2px"
+      textUnderlineOffset="3px"
       {...rest}
       {...external}
       href={href}

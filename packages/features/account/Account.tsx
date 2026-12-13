@@ -49,7 +49,7 @@ export function Account() {
     case "signedIn":
       return (
         <AccountGroup>
-          <Text fontSize="sm" fontWeight="medium">
+          <Text color="fg.muted" fontSize="sm" fontWeight="medium">
             {userName || fallbackName}
           </Text>
           <Button onClick={signOut} size="sm" variant="outline">

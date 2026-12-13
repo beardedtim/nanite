@@ -1,3 +1,5 @@
+import { PageHeading } from "@nanite/components";
+
 export function AboutScreen() {
-  return <h1>About</h1>;
+  return <PageHeading>About</PageHeading>;
 }

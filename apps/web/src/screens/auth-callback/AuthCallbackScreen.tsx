@@ -1,4 +1,5 @@
-import { Link as ChakraLink } from "@chakra-ui/react";
+import { Link as ChakraLink, Text } from "@chakra-ui/react";
+import { PageHeading } from "@nanite/components";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useSessionStore } from "../../state/sessionStoreContext";
@@ -37,13 +38,19 @@ export function AuthCallbackScreen() {
   if (returnTo !== undefined && state.status === "failed") {
     return (
       <>
-        <h1>Signing in didn't work</h1>
-        <p>Use Sign in at the top of the page to try again.</p>
+        <PageHeading>Signing in didn't work</PageHeading>
+        <Text marginBottom="3">
+          Use Sign in at the top of the page to try again.
+        </Text>
         <ChakraLink asChild variant="underline">
           <Link href="/">Go to Home</Link>
         </ChakraLink>
       </>
     );
   }
-  return <p role="status">Signing in…</p>;
+  return (
+    <Text color="fg.muted" role="status">
+      Signing in…
+    </Text>
+  );
 }

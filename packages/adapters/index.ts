@@ -3,6 +3,11 @@ export { createHttpManifestApi } from "./http/httpManifestApi";
 export type { HttpNotesOptions } from "./http/httpNotesRepository";
 export { createHttpNotesRepository } from "./http/httpNotesRepository";
 export type {
+  InMemoryAppearance,
+  InMemoryAppearanceOptions,
+} from "./memory/inMemoryAppearance";
+export { createInMemoryAppearance } from "./memory/inMemoryAppearance";
+export type {
   IdentityMethod,
   InMemoryIdentity,
   InMemoryIdentityOptions,
@@ -32,7 +37,10 @@ export { createOidcAccessToken } from "./oidc/oidcAccessToken";
 export type { OidcManagerOptions } from "./oidc/oidcManager";
 export { createOidcManager } from "./oidc/oidcManager";
 export type { AccessTokenSource } from "./shared/accessToken";
+export type { LocalStorageAppearanceOptions } from "./storage/localStorageAppearance";
+export { createLocalStorageAppearance } from "./storage/localStorageAppearance";
 export type { LocalStorageNotesOptions } from "./storage/localStorageNotesRepository";
 export { createLocalStorageNotesRepository } from "./storage/localStorageNotesRepository";
+export { systemAppearance } from "./system/systemAppearance";
 export { systemClock } from "./system/clock";
 export { randomIds } from "./system/ids";

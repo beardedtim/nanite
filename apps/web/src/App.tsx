@@ -1,14 +1,17 @@
 import { UiProvider } from "@nanite/components";
 import type {
+  AppearancePreferences,
   AssistantApi,
   Clock,
   IdGenerator,
   Identity,
   ManifestApi,
   NotesRepository,
+  SystemAppearance,
 } from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
 import { AppRoutes } from "./routes";
+import { ColorSchemeStateProvider } from "./state/ColorSchemeStateProvider";
 import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
 import { ManifestStateProvider } from "./state/ManifestStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
@@ -32,14 +35,19 @@ export interface AppAdapters {
   readonly identity: Identity;
   /** What the API says about the signed-in User: their name and Sections. */
   readonly manifest: ManifestApi;
+  /** Where the User's chosen Color Scheme is kept between visits. */
+  readonly appearance: AppearancePreferences;
+  /** Whether the system prefers dark, followed until the User chooses. */
+  readonly systemAppearance: SystemAppearance;
 }
 
 /**
  * The composition root. `main.tsx` and the tests both render this, so tests
  * exercise the real wiring. Swap only what sits at the edge (the location and
  * the adapters that fill use-case ports), never feature contracts.
- * `UiProvider` sits outermost so every component below can use Chakra. The
- * query cache sits right under it, outermost of the app state, and holds the
+ * `UiProvider` sits outermost so every component below can use Chakra, with
+ * the Color Scheme right under it, since it draws the whole page. The query
+ * cache sits right under it, outermost of the app state, and holds the
  * Manifest. App state sits above the routes, so it outlives any one screen;
  * the routes choose a shell for each screen. The Manifest sits right under
  * the Session it follows, with no `key`: it resets itself when the User
@@ -49,19 +57,24 @@ export interface AppAdapters {
 export function App({ location, adapters }: AppProps) {
   return (
     <UiProvider>
-      <QueryStateProvider>
-        <SessionStateProvider identity={adapters.identity}>
-          <ManifestStateProvider manifest={adapters.manifest}>
-            <NotesStateProvider adapters={adapters}>
-              <ConversationsStateProvider adapters={adapters}>
-                <Router hook={location}>
-                  <AppRoutes />
-                </Router>
-              </ConversationsStateProvider>
-            </NotesStateProvider>
-          </ManifestStateProvider>
-        </SessionStateProvider>
-      </QueryStateProvider>
+      <ColorSchemeStateProvider
+        preferences={adapters.appearance}
+        system={adapters.systemAppearance}
+      >
+        <QueryStateProvider>
+          <SessionStateProvider identity={adapters.identity}>
+            <ManifestStateProvider manifest={adapters.manifest}>
+              <NotesStateProvider adapters={adapters}>
+                <ConversationsStateProvider adapters={adapters}>
+                  <Router hook={location}>
+                    <AppRoutes />
+                  </Router>
+                </ConversationsStateProvider>
+              </NotesStateProvider>
+            </ManifestStateProvider>
+          </SessionStateProvider>
+        </QueryStateProvider>
+      </ColorSchemeStateProvider>
     </UiProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { Box, Flex } from "@chakra-ui/react";
+import { PageHeading } from "@nanite/components";
 import { Chat, type ChatContract, ChatContext } from "@nanite/features";
 import { useCallback, useMemo } from "react";
 import { useConversationsStore } from "../../state/conversationsStoreContext";
@@ -29,16 +30,22 @@ export function AssistantScreen() {
   );
 
   return (
-    // Lines up with the navigation links. Other screens have no padding yet
-    // (see the plan's follow-ups); Chat needs it, or it touches both edges.
-    <Flex direction="column" flex="1" minHeight="0" paddingInline="4">
-      <h1>Assistant</h1>
+    // A reading width for the Conversation, centred in the page's frame.
+    <Flex
+      direction="column"
+      flex="1"
+      marginInline="auto"
+      maxWidth="3xl"
+      minHeight="0"
+      width="full"
+    >
+      <PageHeading>Assistant</PageHeading>
       {/* Takes the space left, without growing with the Messages: the
           positioned box has a definite height, so Chat's 100% resolves.
           In a very short window it keeps room for some Messages and the
           Composer, and the page scrolls instead. */}
       <Box flex="1" minHeight="20rem" position="relative">
-        <Box inset="0" paddingBottom="4" position="absolute">
+        <Box inset="0" position="absolute">
           <ChatContext value={contract}>
             {/* Keyed by Conversation, so another one would open at its end. */}
             <Chat key={conversationId} />

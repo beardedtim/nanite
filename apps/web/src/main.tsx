@@ -1,5 +1,8 @@
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/instrument-sans";
 import {
   createHttpManifestApi,
+  createLocalStorageAppearance,
   createLocalStorageNotesRepository,
   createOidcAccessToken,
   createOidcIdentity,
@@ -7,6 +10,7 @@ import {
   createScriptedAssistant,
   echoScript,
   randomIds,
+  systemAppearance,
   systemClock,
 } from "@nanite/adapters";
 import { StrictMode } from "react";
@@ -47,6 +51,8 @@ const adapters: AppAdapters = {
     baseUrl: apiBaseUrl,
     accessToken: createOidcAccessToken(signInManager),
   }),
+  appearance: createLocalStorageAppearance(),
+  systemAppearance,
 };
 
 createRoot(container).render(

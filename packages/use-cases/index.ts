@@ -1,3 +1,10 @@
+export type { ColorScheme } from "./appearance/colorScheme";
+export { otherColorScheme, resolveColorScheme } from "./appearance/colorScheme";
+export type {
+  AppearanceError,
+  AppearancePreferences,
+  SystemAppearance,
+} from "./appearance/ports";
 export type { ArchiveConversationInput } from "./chat/archiveConversation";
 export {
   archiveConversation,

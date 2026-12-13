@@ -1,4 +1,5 @@
 import {
+  createInMemoryAppearance,
   createInMemoryIdentity,
   createInMemoryManifestApi,
 } from "@nanite/adapters";
@@ -10,6 +11,7 @@ import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { AuthedShell } from "../src/shell/AuthedShell";
 import { PublicShell } from "../src/shell/PublicShell";
+import { ColorSchemeStateProvider } from "../src/state/ColorSchemeStateProvider";
 import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
 import { QueryStateProvider } from "../src/state/QueryStateProvider";
 import { SessionStateProvider } from "../src/state/SessionStateProvider";
@@ -23,17 +25,23 @@ const NeverLoads = lazy(() => new Promise<never>(() => undefined));
 
 function renderAt(path: string, shell: ReactNode) {
   const location = memoryLocation({ path });
+  const appearance = createInMemoryAppearance();
   return render(
     <UiProvider>
-      <QueryStateProvider>
-        <SessionStateProvider
-          identity={createInMemoryIdentity({ user: testUser })}
-        >
-          <ManifestStateProvider manifest={createInMemoryManifestApi()}>
-            <Router hook={location.hook}>{shell}</Router>
-          </ManifestStateProvider>
-        </SessionStateProvider>
-      </QueryStateProvider>
+      <ColorSchemeStateProvider
+        preferences={appearance.preferences}
+        system={appearance.system}
+      >
+        <QueryStateProvider>
+          <SessionStateProvider
+            identity={createInMemoryIdentity({ user: testUser })}
+          >
+            <ManifestStateProvider manifest={createInMemoryManifestApi()}>
+              <Router hook={location.hook}>{shell}</Router>
+            </ManifestStateProvider>
+          </SessionStateProvider>
+        </QueryStateProvider>
+      </ColorSchemeStateProvider>
     </UiProvider>,
   );
 }

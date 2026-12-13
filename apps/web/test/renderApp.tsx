@@ -1,8 +1,10 @@
 import {
+  createInMemoryAppearance,
   createInMemoryIdentity,
   createInMemoryManifestApi,
   createInMemoryNotesRepository,
   createScriptedAssistant,
+  type InMemoryAppearance,
   type InMemoryIdentity,
   type InMemoryManifestApi,
 } from "@nanite/adapters";
@@ -73,6 +75,12 @@ interface RenderAppOptions {
    * signed in, with every Section.
    */
   manifest?: InMemoryManifestApi;
+  /**
+   * The User's stored Color Scheme and their system's preference. Pass one
+   * to start with a choice or a dark system, or to change the system's
+   * preference mid-test. Defaults to no choice on a light system.
+   */
+  appearance?: InMemoryAppearance;
 }
 
 /** Who is signed in when a test does not pass its own `identity`. */
@@ -85,8 +93,8 @@ export const defaultReplyText = "Hello from the Assistant.";
  * Renders the whole app, as a user would open it, at `path`.
  * Only the edge is faked: the URL lives in memory instead of the address
  * bar, notes live in memory instead of localStorage, the Assistant is
- * scripted, the sign-in provider and the API's Manifest live in memory, and
- * the clock and IDs are predictable.
+ * scripted, the sign-in provider, the API's Manifest and the Color Scheme
+ * live in memory, and the clock and IDs are predictable.
  */
 export async function renderApp({
   path = "/",
@@ -95,6 +103,7 @@ export async function renderApp({
   ids = sequentialIds(notes),
   identity = createInMemoryIdentity({ user: testUser }),
   manifest = createInMemoryManifestApi({ currentUser: identity.currentUser }),
+  appearance = createInMemoryAppearance(),
 }: RenderAppOptions = {}) {
   const location = memoryLocation({ path, record: true });
   const adapters = {
@@ -104,6 +113,8 @@ export async function renderApp({
     ids,
     identity,
     manifest,
+    appearance: appearance.preferences,
+    systemAppearance: appearance.system,
   };
   const screen = await render(
     <StrictMode>
@@ -122,6 +133,8 @@ export async function renderApp({
      * Read `manifest.calls` when asserting: it is a getter.
      */
     manifest,
+    /** The stored Color Scheme and the system's preference, to check or change. */
+    appearance,
     /** The URL the user would see in the address bar right now. */
     url: (): string | undefined => location.history.at(-1),
     /** Moves to `to` inside the app, as a link would. */

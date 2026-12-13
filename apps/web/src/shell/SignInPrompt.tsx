@@ -1,4 +1,5 @@
-import { Button, Heading, Stack, Text } from "@chakra-ui/react";
+import { Button, Stack, Text } from "@chakra-ui/react";
+import { PageHeading } from "@nanite/components";
 import { useCallback } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useSessionStore } from "../state/sessionStoreContext";
@@ -25,11 +26,9 @@ export function SignInPrompt({ label }: SignInPromptProps) {
   );
 
   return (
-    <Stack align="start" gap="3" p="4">
-      <Heading as="h1" size="xl">
-        Sign in to continue
-      </Heading>
-      <Text>Sign in to open {label}.</Text>
+    <Stack align="start" gap="4">
+      <PageHeading>Sign in to continue</PageHeading>
+      <Text fontSize="lg">Sign in to open {label}.</Text>
       <Button disabled={redirecting} onClick={signInHere}>
         {redirecting ? "Signing in…" : "Sign in"}
       </Button>
