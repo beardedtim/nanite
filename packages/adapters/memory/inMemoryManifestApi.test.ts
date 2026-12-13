@@ -27,7 +27,7 @@ describe("createInMemoryManifestApi", () => {
     await expect(manifest.load()).resolves.toStrictEqual(
       ok({
         user: { id: "user-test", name: "test" },
-        sections: ["notes", "assistant"],
+        sections: ["notes", "assistant", "search"],
       }),
     );
   });
@@ -37,7 +37,7 @@ describe("createInMemoryManifestApi", () => {
       const manifest = createInMemoryManifestApi({ currentUser: () => alice });
 
       await expect(manifest.load()).resolves.toStrictEqual(
-        ok({ user: alice, sections: ["notes", "assistant"] }),
+        ok({ user: alice, sections: ["notes", "assistant", "search"] }),
       );
     });
 
@@ -52,7 +52,7 @@ describe("createInMemoryManifestApi", () => {
       );
       current = alice;
       await expect(manifest.load()).resolves.toStrictEqual(
-        ok({ user: alice, sections: ["notes", "assistant"] }),
+        ok({ user: alice, sections: ["notes", "assistant", "search"] }),
       );
     });
 

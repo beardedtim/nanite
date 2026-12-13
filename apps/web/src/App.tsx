@@ -7,6 +7,7 @@ import type {
   Identity,
   ManifestApi,
   NotesRepository,
+  SearchApi,
   SystemAppearance,
 } from "@nanite/use-cases";
 import { type BaseLocationHook, Router } from "wouter";
@@ -16,6 +17,7 @@ import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
 import { ManifestStateProvider } from "./state/ManifestStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
 import { QueryStateProvider } from "./state/QueryStateProvider";
+import { SearchesStateProvider } from "./state/SearchesStateProvider";
 import { SessionStateProvider } from "./state/SessionStateProvider";
 
 interface AppProps {
@@ -29,6 +31,8 @@ interface AppProps {
 export interface AppAdapters {
   readonly notes: NotesRepository;
   readonly assistant: AssistantApi;
+  /** Where Search finds Passages. */
+  readonly search: SearchApi;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   /** Who the User is signed in as, and how they sign in and out. */
@@ -66,9 +70,11 @@ export function App({ location, adapters }: AppProps) {
             <ManifestStateProvider manifest={adapters.manifest}>
               <NotesStateProvider adapters={adapters}>
                 <ConversationsStateProvider adapters={adapters}>
-                  <Router hook={location}>
-                    <AppRoutes />
-                  </Router>
+                  <SearchesStateProvider adapters={adapters}>
+                    <Router hook={location}>
+                      <AppRoutes />
+                    </Router>
+                  </SearchesStateProvider>
                 </ConversationsStateProvider>
               </NotesStateProvider>
             </ManifestStateProvider>

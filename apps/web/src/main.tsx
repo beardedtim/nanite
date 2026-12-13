@@ -2,6 +2,7 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/instrument-sans";
 import {
   createHttpManifestApi,
+  createInMemorySearch,
   createLocalStorageAppearance,
   createLocalStorageNotesRepository,
   createOidcAccessToken,
@@ -44,6 +45,9 @@ const adapters: AppAdapters = {
   notes: createLocalStorageNotesRepository(),
   // No real Assistant service yet: this one echoes the User's Message.
   assistant: createScriptedAssistant(echoScript),
+  // No real search service yet: this one searches a corpus held in the
+  // browser, slowly enough that "Searching…" can be seen.
+  search: createInMemorySearch({ delayMs: 400 }),
   clock: systemClock,
   ids: randomIds,
   identity,

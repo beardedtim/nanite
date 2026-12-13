@@ -4,7 +4,11 @@ import type { SectionId } from "@nanite/use-cases";
 // types), so this one is checked against `SectionId` both ways: `satisfies`
 // refuses an ID that is not a `SectionId`, and the type of `everySectionId`
 // refuses a list that leaves one out.
-const listed = ["notes", "assistant"] as const satisfies readonly SectionId[];
+const listed = [
+  "notes",
+  "assistant",
+  "search",
+] as const satisfies readonly SectionId[];
 
 type UnlistedSectionId = Exclude<SectionId, (typeof listed)[number]>;
 
