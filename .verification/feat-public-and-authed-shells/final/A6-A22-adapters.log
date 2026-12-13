@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the stored User's access token 1ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves the token of a User whose token never expires 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > reads the stored User afresh each time, so a renewed token is sent 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when no User is stored 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User's token has expired 0ms
+ ✓ |browser (chromium)| oidc/oidcAccessToken.test.ts > createOidcAccessToken > resolves undefined when the stored User cannot be read 1ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers a test User with every Section by default 2ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers the current User with every Section 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers unauthorized while no User is signed in, and reads the User at each load 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > with currentUser > answers a fixed manifest instead of one for the current User 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unauthorized on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unavailable on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers unreadable on every load while failing 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > answers the Manifest after succeed() 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers no load until release(), then every waiting one 1ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers later loads at once after release() 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > holding > answers what holds when it is released, not when it was called 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > counts every load, held and failed ones included 0ms
+ ✓ |browser (chromium)| memory/inMemoryManifestApi.test.ts > createInMemoryManifestApi > keeps its Manifest when a caller changes one it was given or answered 0ms
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  19:16:17
+   Duration  372ms (worker 96%, import 2%, tests 2%)
+

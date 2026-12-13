@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/mothew/Projects/nanite/packages/use-cases
+
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > starts idle, with no Manifest and no error 1ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loading from idle, clearing the Manifest and any error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loading from loading, clearing the Manifest and any error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loading from loaded, clearing the Manifest and any error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loading from failed, clearing the Manifest and any error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loaded with the new Manifest from idle, with no error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loaded with the new Manifest from loading, with no error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loaded with the new Manifest from loaded, with no error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is loaded with the new Manifest from failed, with no error 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is failed with the message from idle, dropping any Manifest 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is failed with the message from loading, dropping any Manifest 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is failed with the message from loaded, dropping any Manifest 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > is failed with the message from failed, dropping any Manifest 0ms
+ ✓ manifest/manifestReducer.test.ts > manifestReducer > leaves state alone for an event it does not know 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest > reports loading, then the Manifest, and returns it 1ms
+ ✓ manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unauthorized 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unavailable 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest > reports a failure, with a message for the User, when the API is unreadable 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest > exports the messages it reports 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest on a Manifest API that throws > ends in manifestFailed and returns undefined, without throwing 0ms
+ ✓ manifest/loadManifest.test.ts > loadManifest on a Manifest API that rejects > ends in manifestFailed and returns undefined, without throwing 0ms
+ ✓ manifest/loadManifest.test.ts > reportingManifestFailures > reports a failure instead of throwing when something goes wrong after its first event 0ms
+ ✓ manifest/loadManifest.test.ts > reportingManifestFailures > keeps its fallback when something goes wrong after the failure is reported 0ms
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  19:16:16
+   Duration  85ms (import 42%, transform 22%, tests 20%, worker 14%, environment 1%)
+

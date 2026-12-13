@@ -1,0 +1,6 @@
+GET /v0/manifest with alice's token:
+{"user":{"id":"12494fcc-1858-41af-9065-5e92f6a217d0","name":"alice"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+Through the web dev proxy (needs pnpm dev):
+{"user":{"id":"12494fcc-1858-41af-9065-5e92f6a217d0","name":"alice"},"sections":[{"id":"notes"},{"id":"assistant"}]}
+Without a token, through the proxy:
+{"error":"Sign in to use the API."} 401

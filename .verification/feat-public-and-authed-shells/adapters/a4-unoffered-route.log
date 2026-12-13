@@ -2,26 +2,26 @@
 #                  with:    const path = "/v0/manifests";
 # then: pnpm test:slow
 
-> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite/.worktrees/adapters
+> nanite@0.0.0-SEMANTICALLY_RELEASED test:slow /home/mothew/Projects/nanite
 > pnpm --recursive test:slow
 
 Scope: 8 of 9 workspace projects
 services/api test:slow$ vitest run
-services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/services/api
+services/api test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/services/api
 services/api test:slow:  Test Files  5 passed (5)
 services/api test:slow:       Tests  50 passed (50)
-services/api test:slow:    Start at  18:39:42
-services/api test:slow:    Duration  5.11s (tests 80%, import 18%, transform 1%)
+services/api test:slow:    Start at  19:16:05
+services/api test:slow:    Duration  4.50s (tests 82%, import 17%, transform 1%)
 services/api test:slow: Done
 packages/adapters test:slow$ vitest run --project contract
-packages/adapters test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters
-packages/adapters test:slow:  ❯ |contract| http/httpManifestApi.contract.test.ts (12 tests | 10 failed) 595ms
+packages/adapters test:slow:  RUN  v5.1.2 /home/mothew/Projects/nanite/packages/adapters
+packages/adapters test:slow:  ❯ |contract| http/httpManifestApi.contract.test.ts (12 tests | 10 failed) 662ms
 packages/adapters test:slow:    ❯ httpManifestApi on the API (5)
-packages/adapters test:slow:      × loads the signed-in User's Manifest, sending the access token as a Bearer token 133ms
-packages/adapters test:slow:      × reaches /v0/manifest from a baseUrl with trailing slashes 164ms
-packages/adapters test:slow:      × answers unauthorized, and sends no request, when there is no access token 70ms
-packages/adapters test:slow:      × answers unauthorized when the API refuses the token 132ms
-packages/adapters test:slow:      × reports the status and the API's error as unavailable when the API fails 90ms
+packages/adapters test:slow:      × loads the signed-in User's Manifest, sending the access token as a Bearer token 143ms
+packages/adapters test:slow:      × reaches /v0/manifest from a baseUrl with trailing slashes 168ms
+packages/adapters test:slow:      × answers unauthorized, and sends no request, when there is no access token 76ms
+packages/adapters test:slow:      × answers unauthorized when the API refuses the token 167ms
+packages/adapters test:slow:      × reports the status and the API's error as unavailable when the API fails 101ms
 packages/adapters test:slow:    ❯ httpManifestApi (6)
 packages/adapters test:slow:      × reports a request that cannot be sent as unavailable 0ms
 packages/adapters test:slow:      × reports a body that fails while it is read as unavailable 1ms
@@ -262,10 +262,10 @@ packages/adapters test:slow:     227| });
 packages/adapters test:slow: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
 packages/adapters test:slow:  Test Files  1 failed | 2 passed (3)
 packages/adapters test:slow:       Tests  10 failed | 27 passed (37)
-packages/adapters test:slow:    Start at  18:39:48
-packages/adapters test:slow:    Duration  5.03s (tests 91%, import 7%, transform 2%)
+packages/adapters test:slow:    Start at  19:16:10
+packages/adapters test:slow:    Duration  4.94s (tests 92%, import 6%, transform 2%)
 packages/adapters test:slow: Failed
-/home/mothew/Projects/nanite/.worktrees/adapters/packages/adapters:
+/home/mothew/Projects/nanite/packages/adapters:
  ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nanite/adapters@0.0.0 test:slow: `vitest run --project contract`
 Exit status 1
  ELIFECYCLE  Command failed with exit code 1.

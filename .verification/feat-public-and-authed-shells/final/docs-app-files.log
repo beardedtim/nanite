@@ -1,0 +1,15 @@
+apps/web/.env.example
+apps/web/src/config.ts
+apps/web/src/sections.ts
+apps/web/src/state/ManifestStateProvider.tsx
+
+apps/web/src/shell:
+AuthedShell.tsx
+Header.tsx
+LoadingScreen.tsx
+PageErrorBoundary.tsx
+PublicShell.tsx
+returnPath.ts
+ScreenFrame.tsx
+ShellLayout.tsx
+SignInPrompt.tsx
