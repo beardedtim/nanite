@@ -15,7 +15,6 @@
       "Edit(/.dependency-cruiser.mjs)",
       "Edit(/knip.jsonc)",
       "Edit(/.jscpd.json)",
-      "Edit(/.jscpd-baseline.json)",
       "Edit(/tsconfig.base.json)",
       "Edit(/typecheck/**)",
       "Edit(/.prettierignore)",

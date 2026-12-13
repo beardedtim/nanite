@@ -51,12 +51,13 @@ pnpm install
 ## Unused and duplicated code
 
 9. `pnpm check:unused && pnpm check:dupes`
-   **Expect:** both exit 0; jscpd lists the 4 clones `.jscpd-baseline.json` already holds, none marked `[NEW]`.
+   **Expect:** both exit 0 with no output after the pnpm banner: today's 4 clones are all pairs.
    (evidence: `07-code-check.log`)
 10. `.verification/agent-guardrails/unused-dupes-tests.sh`
-    **Expect:** every line starts `ok` and it exits 0: an unused export and an unused file fail knip; a
-    schema copied between adapters fails jscpd as `[NEW]`; the same copy in a test file, and a baselined
-    clone moved down three lines, pass. (evidence: `06-unused-dupes-tests.log`)
+    **Expect:** every line starts `ok` and it exits 0. An unused export and an unused file fail knip.
+    For jscpd, one copy of a block passes and a second copy fails, naming all three places; a copy in
+    a test file does not count; one copy of a section that contains an already-shared block fails;
+    and a third copy of the existing vitest-config pair fails. (evidence: `06-unused-dupes-tests.log`)
 11. `pnpm test:slow` (Docker running)
     **Expect:** exit 0, 87 tests: the API and the adapters' contract tests still pass without the
     direct `testcontainers` dependency. (evidence: `08-test-slow.log`)

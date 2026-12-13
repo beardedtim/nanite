@@ -29,7 +29,6 @@ package.json                @beardedtim
 /.dependency-cruiser.mjs    @beardedtim
 /knip.jsonc                 @beardedtim
 /.jscpd.json                @beardedtim
-/.jscpd-baseline.json       @beardedtim
 /tsconfig.base.json         @beardedtim
 /typecheck/                 @beardedtim
 /.prettierignore            @beardedtim

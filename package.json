@@ -13,7 +13,7 @@
     "check:evidence": "node .github/scripts/check-evidence.mjs",
     "check:suppressions": "node .github/scripts/check-suppressions.mjs",
     "check:unused": "knip",
-    "check:dupes": "jscpd --baseline .jscpd-baseline.json --fail-on-new-clones 0 apps packages services",
+    "check:dupes": "node .github/scripts/check-dupes.mjs",
     "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
     "test": "pnpm --recursive test",

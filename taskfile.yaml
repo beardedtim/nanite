@@ -231,7 +231,7 @@ tasks:
       - pnpm check:unused
 
   check:dupes:
-    desc: Find copy-pasted code that .jscpd-baseline.json does not already list (jscpd).
+    desc: Fail when a block of code appears in three or more places outside tests (jscpd).
     cmds:
       - pnpm check:dupes
 

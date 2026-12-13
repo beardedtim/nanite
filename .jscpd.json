@@ -7,6 +7,5 @@
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/test/**"
-  ],
-  "reporters": ["console"]
+  ]
 }

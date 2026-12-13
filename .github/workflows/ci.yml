@@ -149,7 +149,7 @@ jobs:
       - run: pnpm check:unused
 
   dupes:
-    name: New duplicates (jscpd)
+    name: Code copied twice (jscpd)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
