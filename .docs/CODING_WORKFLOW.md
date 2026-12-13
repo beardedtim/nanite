@@ -39,6 +39,20 @@ Why: the logs and Markdown are there to rerun and audit, not to read in a diff. 
 evidence is one file a reviewer can open when they want it, and the screenshots and steps they do
 read are not buried among hundreds of logs.
 
+## Suppressions
+
+Make a failing check pass by fixing the code, not by turning the check off for it. A suppression,
+meaning a `biome-ignore` comment (any form) or a `@ts-expect-error`, `@ts-ignore` or `@ts-nocheck`,
+is allowed only where the code cannot pass any other way, such as a field name a library chooses.
+Its comment says why.
+
+Every suppression is listed in [`.github/suppressions.txt`](../.github/suppressions.txt), by file
+and rule. `pnpm check:suppressions`, part of `code-check`, fails on a suppression the list does not
+cover and on an entry the code no longer needs. CODEOWNERS guards the list, so a new suppression
+merges only after the owner reviews it. When you remove one, remove or lower its entry too.
+
+Why: a suppression is the easiest way past any check, and without a list nobody sees one added.
+
 ## CI
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and every push

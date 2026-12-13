@@ -220,6 +220,11 @@ tasks:
     cmds:
       - pnpm check:evidence
 
+  check:suppressions:
+    desc: Check that every lint or type suppression in the code is listed in .github/suppressions.txt.
+    cmds:
+      - pnpm check:suppressions
+
   # Evidence
 
   evidence:pack:

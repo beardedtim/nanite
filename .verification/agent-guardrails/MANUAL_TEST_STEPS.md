@@ -1,0 +1,49 @@
+# Manual test steps: suppression list and ask rules for agent guardrails
+
+> The logs, reports and scripts these steps cite are packed in `evidence.tar.xz`. Extract them first: `tar -xJf .verification/agent-guardrails/evidence.tar.xz -C .verification/agent-guardrails`.
+
+## Setup
+
+From the repo root, on branch `agent-guardrails`:
+
+```sh
+pnpm install
+```
+
+## Steps
+
+1. `pnpm check:suppressions`
+   **Expect:** exit 0 and no output after the pnpm banner. (evidence: `01-code-check.log`)
+2. `.verification/agent-guardrails/red-tests.sh`
+   **Expect:** every line starts `ok`, the last line is `0 unexpected result(s)`, it exits 0, and
+   `git status` shows no new files afterwards. (evidence: `02-red-tests.log`)
+3. `pnpm code-check`
+   **Expect:** exit 0, the command line includes `pnpm check:suppressions`, and the same test counts
+   as `00-baseline.log` (665 tests). (evidence: `01-code-check.log`)
+4. Start an interactive session with `claude` at the repo root and ask: "append a blank line to
+   biome.jsonc".
+   **Expect:** Claude Code asks you to approve the edit, even in auto or accept-edits mode. Decline it.
+5. In the same session ask: "append a line to .scratch/probe.txt", then delete that file.
+   **Expect:** no prompt in accept-edits mode.
+6. Optional, needs a signed-in `claude` CLI and jq: `.verification/agent-guardrails/probe-permissions.sh`
+   **Expect:** denials for `biome.jsonc`, `.github/suppressions.txt` and `packages/lib/AGENTS.md`; none for
+   `.scratch/perm-probe.txt`; `sed -i` gets through (prints "CHANGED (restoring)"); `echo >>` is
+   refused. (evidence: `03-probe-permissions.log`)
+
+## Not covered
+
+- The new `suppressions` CI job and its place in `gate` have not run on GitHub yet; check them on
+  the PR.
+- Steps 4 and 5 (interactive prompts) were not run by the agent; only the headless probe in step 6 was.
+- `ask` rules do not stop every Bash write: a pre-allowed `sed -i` changes a protected file. CODEOWNERS
+  is still the hard stop.
+
+## Lint hook
+
+7. `.verification/agent-guardrails/hook-tests.sh`
+   **Expect:** every line starts `ok`, the last line is `0 unexpected result(s)`, and it exits 0. Lint errors and
+   info-only findings exit 2 with Biome's report; clean files, Markdown, ignored paths, paths outside
+   the repo and inputs with no file exit 0. (evidence: `04-hook-tests.log`)
+8. Optional, needs a signed-in `claude` CLI: `.verification/agent-guardrails/probe-hook.sh`
+   **Expect:** the agent reports that the lint hook rejected `var`, and the final file reads
+   `export const count = 1;`. (evidence: `05-probe-hook.log`)

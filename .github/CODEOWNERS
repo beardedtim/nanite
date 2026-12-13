@@ -4,6 +4,10 @@
 #
 # A later pattern overrides an earlier one for the same file, so keep the
 # self-protecting entries at the bottom.
+#
+# The `ask` list in .claude/settings.json names the same paths, so an agent
+# asks before editing one instead of finding out at review. Keep the two in
+# step.
 
 # Agent instructions, at any depth, and the docs they point to
 AGENTS.md                   @beardedtim
