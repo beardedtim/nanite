@@ -1,8 +1,10 @@
 import {
   createInMemoryIdentity,
+  createInMemoryManifestApi,
   createInMemoryNotesRepository,
   createScriptedAssistant,
   type InMemoryIdentity,
+  type InMemoryManifestApi,
 } from "@nanite/adapters";
 import type {
   AssistantApi,
@@ -61,10 +63,20 @@ interface RenderAppOptions {
   ids?: IdGenerator;
   /**
    * The sign-in provider. Pass one to set who is signed in, what the sign-in
-   * callback holds, and to check what reached it. Defaults to signed out.
+   * callback holds, and to check what reached it. Defaults to signed in as
+   * `testUser`; pass `createInMemoryIdentity()` to start signed out.
    */
   identity?: InMemoryIdentity;
+  /**
+   * The API's Manifest. Pass one to hold or fail its load, fix what it
+   * holds, or count its calls. Defaults to one naming whoever `identity` has
+   * signed in, with every Section.
+   */
+  manifest?: InMemoryManifestApi;
 }
+
+/** Who is signed in when a test does not pass its own `identity`. */
+export const testUser = { id: "user-test", name: "test" };
 
 /** What the default Assistant says, at once, to every Message. */
 export const defaultReplyText = "Hello from the Assistant.";
@@ -73,18 +85,26 @@ export const defaultReplyText = "Hello from the Assistant.";
  * Renders the whole app, as a user would open it, at `path`.
  * Only the edge is faked: the URL lives in memory instead of the address
  * bar, notes live in memory instead of localStorage, the Assistant is
- * scripted, the sign-in provider lives in memory, and the clock and IDs are
- * predictable.
+ * scripted, the sign-in provider and the API's Manifest live in memory, and
+ * the clock and IDs are predictable.
  */
 export async function renderApp({
   path = "/",
   notes = createInMemoryNotesRepository(),
   assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
   ids = sequentialIds(notes),
-  identity = createInMemoryIdentity(),
+  identity = createInMemoryIdentity({ user: testUser }),
+  manifest = createInMemoryManifestApi({ currentUser: identity.currentUser }),
 }: RenderAppOptions = {}) {
   const location = memoryLocation({ path, record: true });
-  const adapters = { notes, assistant, clock: fixedClock, ids, identity };
+  const adapters = {
+    notes,
+    assistant,
+    clock: fixedClock,
+    ids,
+    identity,
+    manifest,
+  };
   const screen = await render(
     <StrictMode>
       <App adapters={adapters} location={location.hook} />
@@ -97,6 +117,11 @@ export async function renderApp({
     notes,
     /** The sign-in provider, to check what reached it and bring the page back. */
     identity,
+    /**
+     * The API's Manifest, to release or fix its loads and count its calls.
+     * Read `manifest.calls` when asserting: it is a getter.
+     */
+    manifest,
     /** The URL the user would see in the address bar right now. */
     url: (): string | undefined => location.history.at(-1),
     /** Moves to `to` inside the app, as a link would. */

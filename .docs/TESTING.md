@@ -31,14 +31,14 @@ component boundaries are free to change.
 
 Each layer is tested at its own boundary, and faked only at the seam it is built on.
 
-| Under test                   | Render                                      | Fake                                                       | Assert on                                        |
-| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
-| widget / feature             | the unit inside `<XxxContext value={fake}>` | its own contract                                           | what it shows; what it asks the contract to do   |
-| app (shell, screens, routes) | the whole app through `renderApp()`         | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
+| Under test                    | Render                                      | Fake                                                       | Assert on                                        |
+| ----------------------------- | ------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| widget / feature              | the unit inside `<XxxContext value={fake}>` | its own contract                                           | what it shows; what it asks the contract to do   |
+| app (shells, screens, routes) | the whole app through `renderApp()`         | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
 
 - A widget's or feature's contract is its whole world, so a fake contract is the honest seam. Record
   the calls it makes (`navigatedTo.push(to)`), and don't use spies.
-- Screens and the shell are **never** tested against fake feature contracts. A screen's whole job is
+- Screens and shells are **never** tested against fake feature contracts. A screen's whole job is
   turning the URL and app state into contracts; faking them would test nothing that can break.
   Render the real app and fake only what lies outside it.
 - `apps/<name>/src/App.tsx` is the composition root. `main.tsx` and `test/renderApp.tsx` both render
@@ -73,17 +73,28 @@ A service is tested at its HTTP seam, against a real database. Tests send reques
 reads back. Each test gets a fresh database, and the database is never faked: the SQL is the part
 most likely to break.
 
-A client adapter for a service is proven by the shared port suite (for notes,
-`describeNotesRepository`), run through a **contract test**: the adapter talks to the real service
-in-process, on a real database. The contract test also fails when the client uses a route the service
-does not offer, and when the service offers a route no client uses.
+A client adapter for a service is proven by a **contract test**: the adapter talks to the real
+service in-process, on a real database. Where a port has a shared suite (for notes,
+`describeNotesRepository`), the contract test runs it. The contract tests also fail when a client
+uses a route the service does not offer, and when the service offers a route no client uses:
+
+- `http/test/routeOwners.ts` names, for each route the API offers, the client adapter that owns it
+  (`GET /v0/manifest` → `manifest`).
+- Each HTTP adapter's contract file fails on a request to a route the API does not offer, and ends
+  by checking that it used every route it owns.
+- `http/routes.contract.test.ts` checks that every route the API offers has an owner, and that every
+  owned route is offered.
+
+A new route needs an entry in `routeOwners.ts` and a test in its owner's contract file that uses it.
+A new HTTP adapter adds its routes there, under its own name.
 
 These are **slow tests**. They run in Node, not Chromium, they need Docker (Testcontainers starts a
 database for the run), and they run with `pnpm test:slow`, not `pnpm test`.
 
 Why: the wire and the database are the seams a service is built on. A fake database would test our
 guess at Postgres, and a fake service would test our guess at the API, which is the very thing the
-contract test exists to check.
+contract test exists to check. The contract files run apart, so none of them sees every route used.
+The map lets each file check only its own routes, while one test still catches a route nobody uses.
 
 ## Where tests live
 
@@ -91,7 +102,9 @@ contract test exists to check.
 - Apps: in `apps/<name>/test/`, named for what the user does (`navigation.test.tsx`), not for the
   screen that does it. A user journey often crosses screens.
 - Services: in `services/<name>/test/`, with the database helpers (`globalSetup.ts`, `database.ts`).
-- Contract tests: next to the client adapter, as `<adapter>.contract.test.ts`.
+- Contract tests: next to the client adapter, as `<adapter>.contract.test.ts`. Their shared support
+  (`contract.ts`, `routeOwners.ts` and the database helpers) is in `packages/adapters/http/test/`,
+  and the check across all of them is `http/routes.contract.test.ts`.
 
 ## Tooling
 

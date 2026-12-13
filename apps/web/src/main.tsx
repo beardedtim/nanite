@@ -1,5 +1,7 @@
 import {
+  createHttpManifestApi,
   createLocalStorageNotesRepository,
+  createOidcAccessToken,
   createOidcIdentity,
   createOidcManager,
   createScriptedAssistant,
@@ -11,6 +13,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useBrowserLocation } from "wouter/use-browser-location";
 import { App, type AppAdapters } from "./App";
+import { apiBaseUrl } from "./config";
 
 const container = document.querySelector("#root");
 if (container === null) {
@@ -24,14 +27,14 @@ const signInClientId = "nanite-web";
 
 // Built once, outside React: the identity keeps the sign-in callback's
 // result for StrictMode's second effect run, and the manager starts its
-// token-renewal timer when it is created.
-const identity = createOidcIdentity(
-  createOidcManager({
-    authority: signInAuthority,
-    clientId: signInClientId,
-    origin: globalThis.location.origin,
-  }),
-);
+// token-renewal timer when it is created. The identity and the API's access
+// tokens share the one manager, so they read the same stored User.
+const signInManager = createOidcManager({
+  authority: signInAuthority,
+  clientId: signInClientId,
+  origin: globalThis.location.origin,
+});
+const identity = createOidcIdentity(signInManager);
 
 const adapters: AppAdapters = {
   notes: createLocalStorageNotesRepository(),
@@ -40,6 +43,10 @@ const adapters: AppAdapters = {
   clock: systemClock,
   ids: randomIds,
   identity,
+  manifest: createHttpManifestApi({
+    baseUrl: apiBaseUrl,
+    accessToken: createOidcAccessToken(signInManager),
+  }),
 };
 
 createRoot(container).render(

@@ -20,6 +20,14 @@ _Avoid_: Log in, login, authenticate
 How a **User** ends their **Session**; the app forgets them even when the sign-in provider cannot be reached.
 _Avoid_: Log out, logout
 
+**Manifest**:
+What the API tells the app about the signed-in **User**: their name, and the **Sections** they can open. It is loaded once each time a **User** becomes signed in, and dropped at **Sign out**. Signed-in pages wait for it.
+_Avoid_: Config, bootstrap, profile
+
+**Section**:
+A part of the app that needs a **Session**, such as Notes or the **Assistant**. Its link appears in the navigation only when the loaded **Manifest** lists it.
+_Avoid_: Module, app, area
+
 ## Chat
 
 **Chat**:

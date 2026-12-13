@@ -1,0 +1,111 @@
+import { err, ok, type Result } from "@nanite/lib";
+import type {
+  Manifest,
+  ManifestApi,
+  ManifestError,
+  SignedInUser,
+} from "@nanite/use-cases";
+import { everySectionId } from "../shared/sectionIds";
+
+/** Whom the Manifest is for when the test names no one. */
+const testUser: SignedInUser = { id: "user-test", name: "test" };
+
+function manifestFor(user: SignedInUser): Manifest {
+  return {
+    user: { id: user.id, name: user.name },
+    sections: [...everySectionId],
+  };
+}
+
+export interface InMemoryManifestOptions {
+  /**
+   * The User the Manifest is for, read when each `load` answers, as the real
+   * API reads it from the token. While it returns `undefined`, `load` answers
+   * `unauthorized`. Pass `InMemoryIdentity.currentUser` to name whoever is
+   * signed in.
+   */
+  readonly currentUser?: () => SignedInUser | undefined;
+  /**
+   * A fixed Manifest every `load` answers; it wins over `currentUser`. When
+   * neither is given, `load` answers a test User with every Section.
+   */
+  readonly manifest?: Manifest;
+  /** Every `load` answers an `err` of this kind, until `succeed()`. */
+  readonly failing?: ManifestError["kind"];
+  /** Every `load` waits, before answering, until `release()`. */
+  readonly holding?: boolean;
+}
+
+export interface InMemoryManifestApi extends ManifestApi {
+  /** How many times `load` has been called, held calls included. */
+  readonly calls: number;
+  /** Lets every held `load`, waiting now or made later, answer. */
+  readonly release: () => void;
+  /** Stops failing: later answers are the Manifest. */
+  readonly succeed: () => void;
+}
+
+/**
+ * A `ManifestApi` kept in memory, for tests and `renderApp`. Each `load`
+ * answers when it is released (at once, unless `holding`): an `err` while
+ * `failing`, else the fixed `manifest`, else one for `currentUser` with every
+ * Section, else one for a test User. Manifests are copied in and out, so
+ * callers never share one.
+ */
+export function createInMemoryManifestApi(
+  options: InMemoryManifestOptions = {},
+): InMemoryManifestApi {
+  const fixed =
+    options.manifest === undefined
+      ? undefined
+      : structuredClone(options.manifest);
+  let { failing } = options;
+  let holding = options.holding === true;
+  let waiting: (() => void)[] = [];
+  let calls = 0;
+
+  function answer(): Result<Manifest, ManifestError> {
+    if (failing !== undefined) {
+      return err({
+        kind: failing,
+        detail: "load failed (in-memory Manifest told to fail)",
+      });
+    }
+    if (fixed !== undefined) {
+      return ok(structuredClone(fixed));
+    }
+    if (options.currentUser === undefined) {
+      return ok(manifestFor(testUser));
+    }
+    const user = options.currentUser();
+    return user === undefined
+      ? err({ kind: "unauthorized", detail: "No User is signed in." })
+      : ok(manifestFor(user));
+  }
+
+  return {
+    get calls() {
+      return calls;
+    },
+    release: () => {
+      holding = false;
+      const released = waiting;
+      waiting = [];
+      for (const resolve of released) {
+        resolve();
+      }
+    },
+    succeed: () => {
+      failing = undefined;
+    },
+    load: async () => {
+      calls += 1;
+      if (holding) {
+        await new Promise<void>((resolve) => {
+          waiting.push(resolve);
+        });
+      }
+      return answer();
+    },
+  };
+}

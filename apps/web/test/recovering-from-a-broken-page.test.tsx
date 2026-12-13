@@ -1,16 +1,20 @@
-import { createInMemoryIdentity } from "@nanite/adapters";
+import {
+  createInMemoryIdentity,
+  createInMemoryManifestApi,
+} from "@nanite/adapters";
 import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { Shell } from "../src/shell/Shell";
+import { PublicShell } from "../src/shell/PublicShell";
+import { ManifestStateProvider } from "../src/state/ManifestStateProvider";
 import { SessionStateProvider } from "../src/state/SessionStateProvider";
 import { BreaksAtBroken } from "./breaksAtBroken";
 
 // The real route table has no way to break a screen without mocking its
-// import, so this renders the real Shell (with the Session it reads) around a
-// page that fails.
+// import, so this renders the real PublicShell (with the Session and the
+// Manifest it reads) around a page that fails.
 
 describe("when a page fails", () => {
   it("says so, offers a reload, and the navigation still works", async () => {
@@ -18,11 +22,13 @@ describe("when a page fails", () => {
     const screen = await render(
       <UiProvider>
         <SessionStateProvider identity={createInMemoryIdentity()}>
-          <Router hook={location.hook}>
-            <Shell>
-              <BreaksAtBroken />
-            </Shell>
-          </Router>
+          <ManifestStateProvider manifest={createInMemoryManifestApi()}>
+            <Router hook={location.hook}>
+              <PublicShell>
+                <BreaksAtBroken />
+              </PublicShell>
+            </Router>
+          </ManifestStateProvider>
         </SessionStateProvider>
       </UiProvider>,
     );

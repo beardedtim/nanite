@@ -1,5 +1,6 @@
 import { ok } from "@nanite/lib";
 import { afterEach, describe, expect, it } from "vitest";
+import { createOidcAccessToken } from "./oidcAccessToken";
 import { createOidcIdentity } from "./oidcIdentity";
 import { createOidcManager } from "./oidcManager";
 
@@ -66,6 +67,22 @@ describe("createOidcManager", () => {
     await expect(
       identityOnTheRealManager().storedUser(),
     ).resolves.toStrictEqual(ok({ id: "user-1", name: "alice" }));
+  });
+
+  it("gives the stored session's access token to send to the API", async () => {
+    globalThis.sessionStorage.setItem(
+      storageKey,
+      storedSession(nowInSeconds() + tokenLifetimeSeconds),
+    );
+    const manager = createOidcManager({
+      authority,
+      clientId,
+      origin: "http://localhost:5173",
+    });
+
+    await expect(createOidcAccessToken(manager)()).resolves.toBe(
+      "access-token",
+    );
   });
 
   it("does not read a session from localStorage", async () => {
