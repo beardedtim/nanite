@@ -7,6 +7,7 @@ version: "3"
 
 vars:
   COMPOSE: docker compose -f services/api/compose.yaml
+  LGTM: docker compose -f lgtm/compose.yaml
   # The dev stack's test user (services/api/keycloak/nanite-realm.json); not a real secret.
   TEST_USER: alice
   # Where `task evidence:*` looks, from the current branch: slashes become `-`.
@@ -51,6 +52,25 @@ tasks:
     internal: true
     deps: [dev:api, dev:web]
 
+  dev:otel:
+    desc: Like `task dev`, with the API's traces and metrics sent to Alloy and shown in Grafana (:3000, admin/admin). Starts the telemetry stack too. Ctrl-C stops both apps.
+    cmds:
+      - task: services:up
+      - task: lgtm:up
+      - task: dev:both:otel
+
+  # A task's `env:` does not reach its deps, so the API with telemetry on is a task of its own.
+  dev:both:otel:
+    internal: true
+    deps: [dev:api:otel, dev:web]
+
+  dev:api:otel:
+    internal: true
+    env:
+      OTEL_ENABLED: "true"
+    cmds:
+      - pnpm dev:api
+
   dev:api:
     desc: Run the API on :8787, reloading on change. Applies pending migrations at start. Needs `task services:up`.
     cmds:
@@ -92,6 +112,28 @@ tasks:
     desc: Follow the services' logs. Name one after `--` (database or keycloak).
     cmds:
       - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+
+  # Telemetry (Grafana on :3000, Alloy on :4317/:4318/:12347)
+
+  lgtm:up:
+    desc: Start Grafana's LGTM stack and Alloy (lgtm/README.md), and wait until both are healthy.
+    cmds:
+      - "{{.LGTM}} up -d --wait"
+
+  lgtm:down:
+    desc: Stop the LGTM stack and Alloy. Stored traces, metrics and logs are kept.
+    cmds:
+      - "{{.LGTM}} down"
+
+  lgtm:status:
+    desc: Show the LGTM stack and Alloy, and their health.
+    cmds:
+      - "{{.LGTM}} ps"
+
+  lgtm:logs:
+    desc: Follow the LGTM stack's and Alloy's logs. Name one after `--` (lgtm or alloy).
+    cmds:
+      - "{{.LGTM}} logs -f {{.CLI_ARGS}}"
 
   # Database
 

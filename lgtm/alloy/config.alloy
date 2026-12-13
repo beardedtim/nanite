@@ -1,0 +1,62 @@
+// Grafana Alloy: the single entry point for nanite's telemetry (ADR 0007).
+// This file is the one place that knows where telemetry ends up. Everything
+// that sends telemetry (the API now, the browser from ticket 5) sends it here;
+// to move the backend, change only this file.
+
+// OTLP from the API's OpenTelemetry SDK: traces, metrics and logs.
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+  }
+}
+
+// Faro from the web app (used from ticket 5). No API key: a key would ship in
+// the browser bundle. CORS allows only the dev server.
+faro.receiver "default" {
+  server {
+    listen_address       = "0.0.0.0"
+    listen_port          = 12347
+    cors_allowed_origins = ["http://localhost:5173"]
+  }
+
+  output {
+    logs   = [loki.write.lgtm.receiver]
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces  = [otelcol.exporter.otlphttp.lgtm.input]
+    metrics = [otelcol.exporter.otlphttp.lgtm.input]
+    logs    = [otelcol.exporter.otlphttp.lgtm.input]
+  }
+}
+
+// The LGTM image's bundled collector, which feeds Tempo, Prometheus and Loki.
+otelcol.exporter.otlphttp "lgtm" {
+  client {
+    endpoint = "http://lgtm:4318"
+
+    tls {
+      insecure = true
+    }
+  }
+}
+
+// Faro's logs go straight to the bundled Loki.
+loki.write "lgtm" {
+  endpoint {
+    url = "http://lgtm:3100/loki/api/v1/push"
+  }
+}

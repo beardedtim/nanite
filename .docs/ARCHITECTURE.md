@@ -114,7 +114,8 @@ fail lint. A single entry point keeps each package's public surface deliberate.
 Validation uses `zod`, the catalog's only validation library, in any layer that validates; adapters
 own the schemas for data they read from IO and type them against the domain types.
 
-Server and database libraries (`hono`, `@hono/*`, `postgres`) belong to services. Testcontainers
+Server and database libraries (`hono`, `@hono/*`, `postgres`) belong to services, and so does
+OpenTelemetry (`@opentelemetry/*`), which instruments them. Testcontainers
 belongs to slow tests: a service's own, and the client adapters' contract tests, which may also use
 `postgres`.
 

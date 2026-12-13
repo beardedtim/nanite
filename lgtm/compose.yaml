@@ -1,0 +1,63 @@
+# Grafana's all-in-one LGTM image (Grafana, Tempo, Loki, Prometheus) behind Grafana Alloy, for
+# development, demos and testing only. Never run it in production.
+#
+# Alloy is the only thing that receives telemetry (ADR 0007); `lgtm` publishes only Grafana.
+#   - Grafana:    http://localhost:3000 (login admin/admin)
+#   - OTLP gRPC:  localhost:4317 (Alloy)
+#   - OTLP HTTP:  localhost:4318 (Alloy; the API's SDK sends here by default)
+#   - Faro:       http://localhost:12347/collect (Alloy; the web app sends here from ticket 5)
+#   - Alloy UI:   http://localhost:12345
+#
+# Start both and wait until they are healthy: `task lgtm:up`. Stop them, keeping the data: `task
+# lgtm:down`. See lgtm/README.md.
+name: nanite-lgtm
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.42.0
+    ports:
+      - "3000:3000"
+    volumes:
+      - lgtm:/data
+    # The image writes /tmp/ready once Grafana, Loki, Tempo, Pyroscope and its collector are up. The
+    # first start takes tens of seconds.
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+      start_period: 10s
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "12347:12347"
+      - "12345:12345"
+    depends_on:
+      lgtm:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl or wget, so bash opens the UI port itself and looks for a 200. Its
+      # /bin/sh is dash, which has no /dev/tcp, so the check runs bash by name.
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q 'HTTP/1.. 200' <&3",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  lgtm:
