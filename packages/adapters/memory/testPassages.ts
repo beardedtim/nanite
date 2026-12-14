@@ -1,11 +1,12 @@
-import type { Passage, SearchFilters } from "@nanite/use-cases";
+import type { Passage, SearchFilters, SearchPage } from "@nanite/use-cases";
 
 /** Test support for the in-memory search: a small corpus and helpers. */
 
 export const anyFilters: SearchFilters = {
+  type: null,
   author: null,
   era: null,
-  sect: null,
+  tradition: null,
 };
 
 /** A Passage whose every field names `id`, apart from those given. */
@@ -16,7 +17,7 @@ export function passage(id: string, fields: Partial<Passage> = {}): Passage {
     author: "Author A",
     work: `Work ${id}`,
     era: "Era 1",
-    sect: "Sect 1",
+    traditions: ["Tradition 1"],
     summary: `Summary ${id}`,
     text: `Text ${id}`,
     source: `Source ${id}`,
@@ -31,7 +32,7 @@ export const bread = passage("bread", {
 
 export const wine = passage("wine", {
   author: "Author B",
-  sect: "Sect 2",
+  traditions: ["Tradition 2"],
   text: "The bread and the WINE of the feast.",
 });
 
@@ -42,7 +43,7 @@ export const breadCorpus: readonly Passage[] = [
   passage("desert", {
     author: "Author C",
     era: "Era 2",
-    sect: "Sect 2",
+    traditions: ["Tradition 2", "Tradition 3"],
     work: "Life in the desert",
     summary: "He fled to the desert and ate bread.",
   }),
@@ -65,3 +66,10 @@ export async function settled(
   await new Promise((resolve) => setTimeout(resolve, afterMs));
   return done;
 }
+
+/** The IDs of a page's Passages, in order. */
+export const ids = (found: SearchPage) => found.passages.map((each) => each.id);
+
+/** Facet options as the in-memory search makes them: labelled with their value, uncounted. */
+export const options = (...values: string[]) =>
+  values.map((value) => ({ value, label: value, count: null }));

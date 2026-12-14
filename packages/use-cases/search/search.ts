@@ -8,8 +8,10 @@ export interface PassageSummary {
   readonly author: string;
   /** The writing the excerpt comes from. */
   readonly work: string;
-  readonly era: string;
-  readonly sect: string;
+  /** The era's label, or `null` when the search service does not know it. */
+  readonly era: string | null;
+  /** The names of the author's traditions (`["Protestant (Anglican)"]`); empty when unknown. */
+  readonly traditions: readonly string[];
   /** One or two sentences on what the Passage says. */
   readonly summary: string;
 }
@@ -23,26 +25,42 @@ export interface Passage extends PassageSummary {
 }
 
 /**
- * The Filters on a Search: each limits it to one author, one era or one sect,
- * or is `null` for any.
+ * The Filters on a Search: each limits it to one type, one author, one era or
+ * one tradition, or is `null` for any. Each holds a Facet option's `value`.
  */
 export interface SearchFilters {
+  readonly type: string | null;
   readonly author: string | null;
   readonly era: string | null;
-  readonly sect: string | null;
+  readonly tradition: string | null;
 }
 
-/** No Filter set: a Search over every author, era and sect. */
-export const noFilters: SearchFilters = { author: null, era: null, sect: null };
+/** No Filter set: a Search over every type, author, era and tradition. */
+export const noFilters: SearchFilters = {
+  type: null,
+  author: null,
+  era: null,
+  tradition: null,
+};
+
+/** One value a Filter can take: what the search service filters by, and what the User reads. */
+export interface FacetOption {
+  readonly value: string;
+  readonly label: string;
+  /** How many Passages matching the query have it, or `null` when not counted. */
+  readonly count: number | null;
+}
 
 /**
- * The values each Filter can take: those found in the Passages that match the
- * query, with the Filters ignored, in the order the corpus gives them.
+ * The values each Filter can take: those of the Passages that match the
+ * query, with the author, era and tradition Filters ignored, in the order the
+ * search service gives them. A Filter with no values is not offered.
  */
 export interface SearchFacets {
-  readonly authors: readonly string[];
-  readonly eras: readonly string[];
-  readonly sects: readonly string[];
+  readonly types: readonly FacetOption[];
+  readonly authors: readonly FacetOption[];
+  readonly eras: readonly FacetOption[];
+  readonly traditions: readonly FacetOption[];
 }
 
 /** One page of a Search's matches. */

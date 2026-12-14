@@ -36,7 +36,10 @@ function openPassageId(passage: PassageState): string | null {
 /** Whether any Filter is set. */
 function isFiltered({ filters }: SearchState): boolean {
   return (
-    filters.author !== null || filters.era !== null || filters.sect !== null
+    filters.type !== null ||
+    filters.author !== null ||
+    filters.era !== null ||
+    filters.tradition !== null
   );
 }
 

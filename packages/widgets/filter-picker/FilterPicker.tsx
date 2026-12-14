@@ -1,5 +1,9 @@
 import { Field, Flex, NativeSelect } from "@chakra-ui/react";
-import type { SearchFacets, SearchFilters } from "@nanite/use-cases";
+import type {
+  FacetOption,
+  SearchFacets,
+  SearchFilters,
+} from "@nanite/use-cases";
 import { type ChangeEvent, useCallback } from "react";
 import { useFilterPicker } from "./FilterPickerContext";
 
@@ -12,22 +16,36 @@ interface FilterKind {
 }
 
 const filterKinds: readonly FilterKind[] = [
+  { key: "type", facet: "types", label: "Type", any: "Any type" },
   { key: "author", facet: "authors", label: "Author", any: "Any author" },
   { key: "era", facet: "eras", label: "Era", any: "Any era" },
-  { key: "sect", facet: "sects", label: "Sect", any: "Any sect" },
+  {
+    key: "tradition",
+    facet: "traditions",
+    label: "Tradition",
+    any: "Any tradition",
+  },
 ];
 
 /**
  * The values to offer: the facets, plus the chosen value when the facets no
- * longer have it, so the select still shows what is chosen.
+ * longer have it, shown as its value, so the select still shows what is
+ * chosen.
  */
 function optionsFor(
-  values: readonly string[],
+  values: readonly FacetOption[],
   chosen: string | null,
-): readonly string[] {
-  return chosen === null || values.includes(chosen)
+): readonly FacetOption[] {
+  return chosen === null || values.some((option) => option.value === chosen)
     ? values
-    : [...values, chosen];
+    : [...values, { value: chosen, label: chosen, count: null }];
+}
+
+/** What an option reads: its label, then its count when it has one. */
+function textOf(option: FacetOption): string {
+  return option.count === null
+    ? option.label
+    : `${option.label} · ${option.count}`;
 }
 
 function FilterSelect({
@@ -38,7 +56,7 @@ function FilterSelect({
 }: {
   readonly kind: FilterKind;
   readonly filters: SearchFilters;
-  readonly values: readonly string[];
+  readonly values: readonly FacetOption[];
   readonly filter: (filters: SearchFilters) => void;
 }) {
   const chosen = filters[kind.key];
@@ -58,9 +76,9 @@ function FilterSelect({
       <NativeSelect.Root size="sm">
         <NativeSelect.Field onChange={handleChange} value={chosen ?? ""}>
           <option value="">{kind.any}</option>
-          {optionsFor(values, chosen).map((value) => (
-            <option key={value} value={value}>
-              {value}
+          {optionsFor(values, chosen).map((option) => (
+            <option key={option.value} value={option.value}>
+              {textOf(option)}
             </option>
           ))}
         </NativeSelect.Field>
@@ -71,14 +89,19 @@ function FilterSelect({
 }
 
 /**
- * The Filters on a Search: one select each for author, era and sect, offering
- * the values found in the query's matches. Picking one searches again at once.
+ * The Filters on a Search: one select each for type, author, era and
+ * tradition, offering the values found in the query's matches, with their
+ * counts. A Filter with no values to offer and none chosen is left out.
+ * Picking one searches again at once.
  */
 export function FilterPicker() {
   const { filters, facets, filter } = useFilterPicker();
+  const shown = filterKinds.filter(
+    (kind) => facets[kind.facet].length > 0 || filters[kind.key] !== null,
+  );
   return (
     <Flex gap="3" wrap="wrap">
-      {filterKinds.map((kind) => (
+      {shown.map((kind) => (
         <FilterSelect
           filter={filter}
           filters={filters}

@@ -66,7 +66,10 @@ describe("sendMessage: Feature Calls", () => {
   });
 
   it("keeps args that are any JSON object", async () => {
-    const args = { query: "grace", filters: { era: null, sects: ["Latin"] } };
+    const args = {
+      query: "grace",
+      filters: { era: null, traditions: ["Latin"] },
+    };
     const { assistant } = saying(
       { type: "featureCall", name: "search:start", args },
       { type: "finished" },

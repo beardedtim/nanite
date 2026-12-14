@@ -38,7 +38,7 @@ export function HomeScreen() {
         <FeaturedPassage />
       </Grid>
       <FeatureSection
-        description="Search by word or phrase, then narrow by author, era or sect. Open any passage to read it whole, with its source."
+        description="Search by word or phrase, then narrow by author, era or tradition. Open any passage to read it whole, with its source."
         heading="Search the Fathers"
         preview={<SearchPreview />}
       />
