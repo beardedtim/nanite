@@ -27,6 +27,10 @@ export type {
   NotesListEntry,
 } from "./notes/NotesContext";
 export { NotesContext, useNotes } from "./notes/NotesContext";
+export type { PassageProps } from "./passage/Passage";
+export { Passage } from "./passage/Passage";
+export type { PassageContract } from "./passage/PassageContext";
+export { PassageContext, usePassage } from "./passage/PassageContext";
 export type { SearchProps } from "./search/Search";
 export { Search } from "./search/Search";
 export type { SearchContract } from "./search/SearchContext";
