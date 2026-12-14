@@ -7,12 +7,16 @@ it listens on `127.0.0.1` only, and refuses any body that is not JSON (415).
 
 ## Starting and stopping
 
-Start its database, then the service (`127.0.0.1:8788`, reloading on change):
+`task dev` starts it with its database, the API and the web app. To start it on its own, start its
+database, then the service (`127.0.0.1:8788`, reloading on change):
 
 ```sh
 task services:up        # the API's database and Keycloak, and this service's database (:9998)
-pnpm dev:assistant
+task dev:assistant      # runs `pnpm dev:assistant`
 ```
+
+`task assistant:logs` follows its database's logs, and `task api:reply -- "hello there"` sends a
+Message through the running API and prints the Reply's NDJSON.
 
 `src/entry.ts` runs `start()` in `src/main.ts` under the lifecycle in `src/lifecycle.ts`, a copy of
 the API's (see `services/api/AGENTS.md`; keep the two alike). `start()` reads the config, prints the

@@ -38,8 +38,11 @@ You need Node, pnpm, Docker and [Task](https://taskfile.dev). Then:
 
 ```sh
 task setup   # install dependencies and the test browser
-task dev     # Postgres and Keycloak in Docker, then the API (:8787) and the web app (:5173)
+task dev     # Postgres and Keycloak in Docker, then the API (:8787), the Assistant service (:8788) and the web app (:5173)
 ```
+
+The Assistant echoes your Message until you put a Together AI key in `services/assistant/.env` (see
+[`services/assistant/AGENTS.md`](services/assistant/AGENTS.md)).
 
 `task dev:otel` does the same as `task dev`, and also sends the API's traces and metrics to Grafana, at
 `http://localhost:3000` (`admin`/`admin`). See [`lgtm/README.md`](lgtm/README.md).
