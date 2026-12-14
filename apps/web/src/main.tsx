@@ -1,6 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/instrument-sans";
 import {
+  createFeaturedPassages,
   createHttpAssistantApi,
   createHttpManifestApi,
   createInMemorySearch,
@@ -50,6 +51,7 @@ const adapters: AppAdapters = {
   // No real search service yet: this one searches a corpus held in the
   // browser, slowly enough that "Searching…" can be seen.
   search: createInMemorySearch({ delayMs: 400 }),
+  featured: createFeaturedPassages(),
   clock: systemClock,
   ids: randomIds,
   identity,

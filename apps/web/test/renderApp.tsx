@@ -1,4 +1,5 @@
 import {
+  createFeaturedPassages,
   createInMemoryAppearance,
   createInMemoryIdentity,
   createInMemoryManifestApi,
@@ -13,6 +14,7 @@ import {
 import type {
   AssistantApi,
   Clock,
+  FeaturedPassages,
   IdGenerator,
   NotesRepository,
 } from "@nanite/use-cases";
@@ -69,6 +71,11 @@ interface RenderAppOptions {
    * corpus that answers at once.
    */
   search?: InMemorySearch;
+  /**
+   * Chooses Home's featured passage. Defaults to the first featured
+   * Passage, `tertullian-blood-is-seed`, every time.
+   */
+  featured?: FeaturedPassages;
   /** Where IDs come from. Defaults to `note-1`, `note-2`, … per repository. */
   ids?: IdGenerator;
   /**
@@ -94,6 +101,9 @@ interface RenderAppOptions {
 /** Who is signed in when a test does not pass its own `identity`. */
 export const testUser = { id: "user-test", name: "test" };
 
+/** Home's `<h1>`. */
+export const homeHeading = "Read the early Church in its own words";
+
 /** What the default Assistant says, at once, to every Message. */
 export const defaultReplyText = "Hello from the Assistant.";
 
@@ -102,13 +112,15 @@ export const defaultReplyText = "Hello from the Assistant.";
  * Only the edge is faked: the URL lives in memory instead of the address
  * bar, notes live in memory instead of localStorage, the Assistant is
  * scripted, the sign-in provider, the API's Manifest, the Color Scheme and
- * Search's corpus live in memory, and the clock and IDs are predictable.
+ * Search's corpus live in memory, the featured passage is fixed, and the
+ * clock and IDs are predictable.
  */
 export async function renderApp({
   path = "/",
   notes = createInMemoryNotesRepository(),
   assistant = createScriptedAssistant(() => [{ say: defaultReplyText }]),
   search = createInMemorySearch(),
+  featured = createFeaturedPassages({ random: () => 0 }),
   ids = sequentialIds(notes),
   identity = createInMemoryIdentity({ user: testUser }),
   manifest = createInMemoryManifestApi({ currentUser: identity.currentUser }),
@@ -119,6 +131,7 @@ export async function renderApp({
     notes,
     assistant,
     search,
+    featured,
     clock: fixedClock,
     ids,
     identity,

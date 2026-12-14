@@ -21,6 +21,8 @@ export type {
 } from "./memory/inMemoryManifestApi";
 export { createInMemoryManifestApi } from "./memory/inMemoryManifestApi";
 export { createInMemoryNotesRepository } from "./memory/inMemoryNotesRepository";
+export type { FeaturedPassagesOptions } from "./memory/featuredPassages";
+export { createFeaturedPassages } from "./memory/featuredPassages";
 export { fathersCorpus } from "./memory/fathersCorpus";
 export type {
   InMemorySearch,

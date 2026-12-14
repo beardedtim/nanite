@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gatedAssistant } from "./assistantFakes";
-import { renderApp } from "./renderApp";
+import { homeHeading, renderApp } from "./renderApp";
 
 describe("primary navigation", () => {
   it("takes the user to About and marks it as the current page", async () => {
@@ -30,7 +30,7 @@ describe("primary navigation", () => {
       .click();
 
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     expect(url()).toBe("/");
   });

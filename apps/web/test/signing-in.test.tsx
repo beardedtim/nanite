@@ -1,6 +1,6 @@
 import { createInMemoryIdentity } from "@nanite/adapters";
 import { describe, expect, it } from "vitest";
-import { renderApp } from "./renderApp";
+import { homeHeading, renderApp } from "./renderApp";
 
 const alice = { id: "user-alice", name: "alice" };
 const failure = "Signing in didn't work. Try again.";
@@ -93,7 +93,7 @@ describe("signing in", () => {
     const { screen, url } = await renderApp({ path: callbackPath, identity });
 
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     expect(url()).toBe("/");
   });
@@ -121,7 +121,7 @@ describe("signing in", () => {
     await screen.getByRole("link", { name: "Go to Home" }).click();
 
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     expect(url()).toBe("/");
     // The failure stays in the header, with Sign in to try again.
@@ -163,7 +163,7 @@ describe("signing in", () => {
     const { screen, url } = await renderApp({ path: callbackPath, identity });
 
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     expect(url()).toBe("/");
     await expect

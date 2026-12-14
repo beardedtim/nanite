@@ -37,6 +37,11 @@ export interface SearchApi {
   ) => Promise<Result<Passage | undefined, SearchError>>;
 }
 
+/** Chooses the featured passage. A port so tests can fix the choice. */
+export interface FeaturedPassages {
+  readonly pick: () => Passage;
+}
+
 /**
  * The ports every effectful Search use-case takes. Aborting `signal` ends the
  * use-case with no further events: a superseded request is not a failure.
