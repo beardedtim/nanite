@@ -8,7 +8,8 @@ wins: update these diagrams to match it.
 An arrow points from the layer that depends to the layer it depends on. A dashed arrow is
 `import type` only: the layer may name domain types but never call domain code. Every client layer
 may also import `lib`, and apps may import widgets and components directly; those edges are left
-out to keep the picture readable.
+out to keep the picture readable. The browser reaches only the API; the API reaches the Assistant
+service at `ASSISTANT_URL`.
 
 ```mermaid
 flowchart TD
@@ -21,7 +22,8 @@ flowchart TD
     lib["<b>lib</b><br/>shared helpers for every client layer"]
 
     subgraph network["Over the network, never imported"]
-        services["<b>services</b><br/>services/api, Postgres"]
+        api["<b>services/api</b><br/>checks the sign-in, Postgres"]
+        assistant["<b>services/assistant</b><br/>Conversations, model loop, Postgres"]
     end
 
     apps -->|"renders, provides contract"| features
@@ -34,7 +36,8 @@ flowchart TD
     widgets -.->|import type| usecases
     adapters -.->|"implements ports (import type)"| usecases
 
-    adapters ==>|HTTP| services
+    adapters ==>|HTTP| api
+    api ==>|"HTTP, Reply requests"| assistant
 
     components --> lib
     usecases --> lib
@@ -56,12 +59,17 @@ sequenceDiagram
     participant U as use-case (askAssistant)
     participant P as adapter
     participant S as service (services/api)
+    participant Q as service (services/assistant)
     participant R as reducer (chatReducer)
 
     F->>A: ask(prompt) via ChatContract
     A->>U: input, ports (after prepare… if it has one)
     U->>P: port call
     P->>S: HTTP request
+    opt a Reply request (POST /v0/conversations/:id/replies)
+        S->>Q: POST /v0/replies, with the User's ID
+        Q-->>S: NDJSON Reply chunks
+    end
     S-->>P: HTTP response
     P-->>U: domain value
     loop each event the generator yields
@@ -75,3 +83,7 @@ sequenceDiagram
 
 The use-case never throws: failures arrive as events, so the app reads the stream with `next()` and
 no `catch`. The reducer, not the app, decides what each event means.
+
+For a Reply request, the API adds the signed-in User's ID and passes the Assistant service's NDJSON
+stream back to the adapter untouched, one `ReplyChunk` per line
+([ADR 0009](adr/0009-the-assistant-service-stores-each-conversation.md)).

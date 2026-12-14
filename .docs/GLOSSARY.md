@@ -66,6 +66,10 @@ _Avoid_: Block, chunk, segment, content
 The **Assistant**'s **Message** while it is being produced, from the moment it is requested until it finishes, is **Stopped** or fails. A **Reply** in progress is first **Waiting**, then **Streaming**.
 _Avoid_: Response, completion, generation, answer
 
+**Reply request**:
+What the app sends the **Assistant** to ask for a **Reply**: the **Conversation**, the **User**'s new **Message**, and the **Message** before it as the User saw it. The **Assistant** keeps the rest of the **Conversation** itself.
+_Avoid_: Prompt, payload, context
+
 **Waiting**:
 The first phase of a **Reply** in progress: the app has asked the **Assistant** for it, and the **Assistant** has not started yet. A **Reply** can be **Stopped** or fail while Waiting, without ever Streaming.
 _Avoid_: Pending, queued, connecting

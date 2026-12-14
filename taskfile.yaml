@@ -44,26 +44,26 @@ tasks:
   # Running the app
 
   dev:
-    desc: Start Postgres and Keycloak if needed, then the API (:8787) and the web app (:5173) together. Ctrl-C stops both.
+    desc: Start the Postgres databases and Keycloak if needed, then the API (:8787), the Assistant service (:8788) and the web app (:5173) together. Ctrl-C stops all three.
     cmds:
       - task: services:up
-      - task: dev:both
+      - task: dev:all
 
-  dev:both:
+  dev:all:
     internal: true
-    deps: [dev:api, dev:web]
+    deps: [dev:api, dev:assistant, dev:web]
 
   dev:otel:
-    desc: Like `task dev`, with the API's traces and metrics sent to Alloy and shown in Grafana (:3000, admin/admin). Starts the telemetry stack too. Ctrl-C stops both apps.
+    desc: Like `task dev`, with the API's traces and metrics sent to Alloy and shown in Grafana (:3000, admin/admin). Starts the telemetry stack too. Ctrl-C stops all three.
     cmds:
       - task: services:up
       - task: lgtm:up
-      - task: dev:both:otel
+      - task: dev:all:otel
 
   # A task's `env:` does not reach its deps, so the API with telemetry on is a task of its own.
-  dev:both:otel:
+  dev:all:otel:
     internal: true
-    deps: [dev:api:otel, dev:web]
+    deps: [dev:api:otel, dev:assistant, dev:web]
 
   dev:api:otel:
     internal: true
@@ -76,6 +76,11 @@ tasks:
     desc: Run the API on :8787, reloading on change. Applies pending migrations at start. Needs `task services:up`.
     cmds:
       - pnpm dev:api
+
+  dev:assistant:
+    desc: Run the Assistant service on :8788, reloading on change. Applies pending migrations at start. Uses a fake that echoes unless TOGETHER_API_KEY is set (services/assistant/.env). Needs `task services:up`.
+    cmds:
+      - pnpm dev:assistant
 
   dev:web:
     desc: Run the web app on :5173 (the only port Keycloak accepts), proxying /api to the API.
@@ -92,7 +97,7 @@ tasks:
     cmds:
       - pnpm --filter @nanite/app-web preview
 
-  # Docker services (Postgres on :9999, Keycloak on :8180)
+  # Docker services (the API's Postgres on :9999 and Keycloak on :8180, the Assistant service's Postgres on :9998)
 
   services:up:
     desc: Start the API's Postgres and Keycloak and the Assistant service's Postgres, and wait until all are healthy.
@@ -113,9 +118,14 @@ tasks:
       - "{{.ASSISTANT_COMPOSE}} ps"
 
   services:logs:
-    desc: Follow the services' logs. Name one after `--` (database or keycloak).
+    desc: Follow the logs of the API's Postgres and Keycloak. Name one after `--` (database or keycloak).
     cmds:
       - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+
+  assistant:logs:
+    desc: Follow the logs of the Assistant service's Postgres.
+    cmds:
+      - "{{.ASSISTANT_COMPOSE}} logs -f database"
 
   # Telemetry (Grafana on :3000, Alloy on :4317/:4318/:12347)
 
@@ -195,6 +205,19 @@ tasks:
     cmds:
       - 'curl -s -H "Authorization: Bearer $(task token)" http://localhost:8787/v0/manifest; echo'
 
+  api:reply:
+    desc: 'Send a Message as the test user to a new Conversation, through the running API, and print the Reply as NDJSON: `task api:reply -- "hello there"`. Needs `task dev`.'
+    silent: true
+    cmds:
+      - |
+        set -- {{.CLI_ARGS}}
+        if [ -z "$*" ]; then echo 'Give the Message after --: task api:reply -- "hello there"' >&2; exit 1; fi
+        id=$(node -e 'console.log(crypto.randomUUID())')
+        body=$(jq -n --arg text "$*" --arg id "$id" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+          '{replyId: "r-\($id)", message: {id: "m-\($id)", role: "user", parts: [{kind: "text", text: $text}], createdAt: $at}, previous: null}')
+        curl -sN -X POST -H "Authorization: Bearer $(task token)" -H 'content-type: application/json' \
+          -d "$body" "http://localhost:8787/v0/conversations/c-$id/replies"
+
   # Checks (CI runs each of these; `task check` runs them all)
 
   check:
@@ -257,7 +280,7 @@ tasks:
       - pnpm test:scripts
 
   test:slow:
-    desc: Run the API's tests and the client adapters' contract tests on a real database (needs Docker).
+    desc: Run the API's and the Assistant service's tests and the client adapters' contract tests on real databases (needs Docker).
     cmds:
       - pnpm test:slow
 
