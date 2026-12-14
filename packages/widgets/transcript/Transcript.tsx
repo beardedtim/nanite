@@ -1,14 +1,21 @@
-import { Box, chakra, Stack, Text } from "@chakra-ui/react";
+import { Box, Stack, Text } from "@chakra-ui/react";
 import { Markdown } from "@nanite/components";
 import type {
   FeatureCallPart,
+  LookupPart,
   Message,
   Part,
   ReplyPhase,
   Role,
   ThinkingPart,
 } from "@nanite/use-cases";
-import { memo, useCallback, useId, useState } from "react";
+import { memo, useId } from "react";
+import {
+  type IndexedLookup,
+  type IndexedThinking,
+  LookupsGroup,
+  ThinkingGroup,
+} from "./partGroups";
 import { useTranscript } from "./TranscriptContext";
 
 /** Each author's name, as the GLOSSARY has it. */
@@ -32,91 +39,19 @@ function FeatureCallLine({ part }: { readonly part: FeatureCallPart }) {
   );
 }
 
-/** The Thinking toggle's name, settled and while the Assistant is still at it. */
-const thinkingName = "Thinking";
-const thinkingLiveName = "Thinking…";
+/** The Parts each group shows rather than `PartView`. */
+type GroupedPart = ThinkingPart | LookupPart;
 
 /**
- * Thinking Parts that sit next to each other, as one group the User can open
- * and close. It is open while the Assistant is still thinking in it, and
- * closed once it has moved on, unless the User has chosen otherwise.
- */
-function ThinkingGroup({
-  texts,
-  live,
-}: {
-  readonly texts: readonly string[];
-  readonly live: boolean;
-}) {
-  const contentId = useId();
-  const [chosen, setChosen] = useState<boolean | undefined>(undefined);
-  const open = chosen ?? live;
-  const toggle = useCallback(() => setChosen(!open), [open]);
-  const name = live ? thinkingLiveName : thinkingName;
-
-  return (
-    <Box>
-      <chakra.button
-        alignItems="center"
-        aria-controls={contentId}
-        aria-expanded={open}
-        borderRadius="l1"
-        color="fg.muted"
-        cursor="pointer"
-        display="inline-flex"
-        fontSize="sm"
-        gap="1.5"
-        _focusVisible={{
-          outline: "2px solid",
-          outlineColor: "colorPalette.focusRing",
-          outlineOffset: "2px",
-        }}
-        _hover={{ color: "fg", textDecoration: "underline" }}
-        minHeight="11"
-        onClick={toggle}
-        type="button"
-      >
-        <chakra.span
-          aria-hidden="true"
-          display="inline-block"
-          transform={open ? "rotate(90deg)" : undefined}
-        >
-          ▸
-        </chakra.span>
-        {name}
-      </chakra.button>
-      {/* Set apart like a quotation: it is the Assistant's aside, not its answer. */}
-      <Box
-        borderColor="border.emphasized"
-        borderInlineStartWidth="2px"
-        color="fg.muted"
-        fontSize="sm"
-        hidden={!open}
-        id={contentId}
-        paddingInlineStart="3"
-      >
-        <Stack gap="2">
-          {texts.map((text, index) => (
-            // Thinking is only ever appended, so an index is a stable key.
-            // biome-ignore lint/suspicious/noArrayIndexKey: see above.
-            <Markdown key={index} source={text} streaming={false} />
-          ))}
-        </Stack>
-      </Box>
-    </Box>
-  );
-}
-
-/**
- * One Part of a Message, other than Thinking, which `ThinkingGroup` shows.
- * The switch is exhaustive: a new Part kind fails to compile here until the
- * Transcript can show it.
+ * One Part of a Message, other than Thinking and Lookups, which their groups
+ * show. The switch is exhaustive: a new Part kind fails to compile here
+ * until the Transcript can show it.
  */
 function PartView({
   part,
   streaming,
 }: {
-  readonly part: Exclude<Part, ThinkingPart>;
+  readonly part: Exclude<Part, GroupedPart>;
   readonly streaming: boolean;
 }) {
   switch (part.kind) {
@@ -131,43 +66,85 @@ function PartView({
 }
 
 /**
- * What a Message shows, in order: each Part but Thinking on its own, and
- * Thinking Parts next to each other as one group. Each item keeps the index
- * of its first Part, which never changes as Parts are appended.
+ * What a Message shows, in order: each Part but Thinking and Lookups on its
+ * own; Thinking Parts next to each other as one group, and Lookups next to
+ * each other as another. Thinking and Lookups that alternate stay groups of
+ * their own. Each item keeps the index of its first Part, which never
+ * changes as Parts are appended.
  */
 type Shown =
   | {
       readonly kind: "part";
       readonly index: number;
-      readonly part: Exclude<Part, ThinkingPart>;
+      readonly part: Exclude<Part, GroupedPart>;
     }
   | {
       readonly kind: "thinking";
       readonly index: number;
-      readonly texts: readonly string[];
+      readonly texts: readonly IndexedThinking[];
+    }
+  | {
+      readonly kind: "lookups";
+      readonly index: number;
+      readonly lookups: readonly IndexedLookup[];
     };
 
 function shownParts(parts: readonly Part[]): Shown[] {
   const shown: Shown[] = [];
   for (const [index, part] of parts.entries()) {
     const last = shown.at(-1);
-    if (part.kind !== "thinking") {
-      shown.push({ kind: "part", index, part });
-    } else if (last?.kind === "thinking") {
-      shown[shown.length - 1] = { ...last, texts: [...last.texts, part.text] };
-    } else {
-      shown.push({ kind: "thinking", index, texts: [part.text] });
+    switch (part.kind) {
+      case "thinking":
+        if (last?.kind === "thinking") {
+          shown[shown.length - 1] = {
+            ...last,
+            texts: [...last.texts, { index, text: part.text }],
+          };
+        } else {
+          shown.push({
+            kind: "thinking",
+            index,
+            texts: [{ index, text: part.text }],
+          });
+        }
+        break;
+      case "lookup":
+        if (last?.kind === "lookups") {
+          shown[shown.length - 1] = {
+            ...last,
+            lookups: [...last.lookups, { index, lookup: part }],
+          };
+        } else {
+          shown.push({
+            kind: "lookups",
+            index,
+            lookups: [{ index, lookup: part }],
+          });
+        }
+        break;
+      case "text":
+      case "featureCall":
+        shown.push({ kind: "part", index, part });
+        break;
+      default:
+        part satisfies never;
     }
   }
   return shown;
 }
 
+/** Whether the Assistant is at work in a group: Thinking, or Lookups. */
+function grouped(part: Part | undefined): boolean {
+  return part?.kind === "thinking" || part?.kind === "lookup";
+}
+
 /**
  * The index of the text Part that gets the cursor while streaming: the last
- * one, unless the Assistant is thinking after it, when nothing does.
+ * one, unless the Assistant is thinking or looking in the library after it,
+ * when nothing does.
  */
 function cursorIndex(parts: readonly Part[]): number {
-  if (parts.at(-1)?.kind === "thinking") {
+  if (grouped(parts.at(-1))) {
     return -1;
   }
   return parts.findLastIndex((part) => part.kind === "text");
@@ -186,7 +163,7 @@ const MessageView = memo(function MessageViewBody({
   const streaming =
     outcome?.state === "replying" && outcome.phase === "streaming";
   const cursorAt = streaming ? cursorIndex(message.parts) : -1;
-  const thinking = message.parts.at(-1)?.kind === "thinking";
+  const atWork = grouped(message.parts.at(-1));
   const fromUser = message.role === "user";
   const shown = shownParts(message.parts);
 
@@ -214,26 +191,39 @@ const MessageView = memo(function MessageViewBody({
       <Text color="fg.muted" fontSize="xs" fontWeight="semibold" id={labelId}>
         {authorName[message.role]}
       </Text>
-      {shown.map((item, position) =>
+      {shown.map((item, position) => {
         // Parts are only ever appended, so each item's first index is a
         // stable key.
-        item.kind === "thinking" ? (
-          <ThinkingGroup
-            key={item.index}
-            live={streaming && position === shown.length - 1}
-            texts={item.texts}
-          />
-        ) : (
-          <PartView
-            key={item.index}
-            part={item.part}
-            streaming={item.index === cursorAt}
-          />
-        ),
-      )}
+        const live = streaming && position === shown.length - 1;
+        switch (item.kind) {
+          case "thinking":
+            return (
+              <ThinkingGroup key={item.index} live={live} texts={item.texts} />
+            );
+          case "lookups":
+            return (
+              <LookupsGroup
+                key={item.index}
+                live={live}
+                lookups={item.lookups}
+              />
+            );
+          case "part":
+            return (
+              <PartView
+                key={item.index}
+                part={item.part}
+                streaming={item.index === cursorAt}
+              />
+            );
+          default:
+            item satisfies never;
+            return null;
+        }
+      })}
       {/* A Streaming Reply with no text yet still shows that text is coming,
-          unless its Thinking already shows the Assistant at work. */}
-      {streaming && cursorAt === -1 && !thinking ? (
+          unless its Thinking or Lookups already show the Assistant at work. */}
+      {streaming && cursorAt === -1 && !atWork ? (
         <Markdown source="" streaming />
       ) : null}
       {outcome?.state === "stopped" ? (

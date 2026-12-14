@@ -22,7 +22,6 @@ packages/adapters/oidc/toSignedInUser.ts lint/style/useNamingConvention
 packages/adapters/storage/localStorageNotesRepository.ts lint/plugin/no-adapter-throw
 packages/components/ui-provider/theme.ts lint/style/useNamingConvention 3
 packages/lib/result/result.test.ts @ts-expect-error 2
-packages/widgets/transcript/Transcript.tsx lint/suspicious/noArrayIndexKey
 services/api/src/auth/authedRoutes.ts lint/style/useNamingConvention
 services/api/src/config.ts lint/security/noSecrets
 services/api/src/migrate.ts lint/performance/noAwaitInLoops

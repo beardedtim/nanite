@@ -51,6 +51,15 @@ const chunkSchemas: Readonly<Record<ReplyChunk["type"], z.ZodType<Read>>> = {
     name: z.string(),
     args: z.record(z.string(), z.unknown()),
   }),
+  // Whole, never streamed. `sendMessage` checks it again as a Lookup Part.
+  lookup: z.object({
+    type: z.literal("lookup"),
+    label: z.string(),
+    ok: z.boolean(),
+    passages: z.array(
+      z.object({ collectionId: z.string(), id: z.string(), where: z.string() }),
+    ),
+  }),
   finished: z.object({ type: z.literal("finished") }),
   failed: z.object({
     type: z.literal("failed"),

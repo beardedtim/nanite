@@ -135,11 +135,11 @@ export function conversationIn(state: ChatState, id: string): Conversation {
  * Gives each Chat event its meaning. Pure. A Conversation it has not seen
  * starts empty, active and idle. `replyRequested` adds a Waiting Reply;
  * `replyStarted`, or any Part event for it, makes it Streaming. A
- * `featureCalled` adds its Feature Call Part whole, as `partStarted` adds an
- * empty one: only at the next index. Events for a Reply that has ended, or
- * for a Message or Part it does not hold, leave state alone. An Archived
- * Conversation takes no new Messages, and Archiving it Stops any Reply in
- * progress.
+ * `featureCalled` adds its Feature Call Part whole, and `lookedUp` its Lookup
+ * Part, as `partStarted` adds an empty one: only at the next index. Events
+ * for a Reply that has ended, or for a Message or Part it does not hold,
+ * leave state alone. An Archived Conversation takes no new Messages, and
+ * Archiving it Stops any Reply in progress.
  */
 export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
@@ -178,7 +178,7 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
         streaming((reply) => {
           const part = reply.parts[event.index];
           // A delta fills a streamed Part, text or Thinking; never a Feature
-          // Call, which comes whole.
+          // Call or a Lookup, which come whole.
           return part?.kind === "text" || part?.kind === "thinking"
             ? {
                 ...reply,
@@ -199,6 +199,19 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
             kind: "featureCall",
             name: event.name,
             args: event.args,
+          }),
+        ),
+      );
+    case "lookedUp":
+      return changingReply(
+        state,
+        event,
+        streaming(
+          appending(event.index, {
+            kind: "lookup",
+            label: event.label,
+            ok: event.ok,
+            passages: event.passages,
           }),
         ),
       );

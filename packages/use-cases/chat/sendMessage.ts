@@ -1,19 +1,10 @@
-import {
-  featureCallPartSchema,
-  isStreamedPartKind,
-  type ReplyOutcome,
-  type StreamedPartKind,
-} from "./conversation";
+import type { ReplyOutcome } from "./conversation";
 import type { ChatEvent } from "./events";
+import { partEvents, type ReplyRef } from "./partEvents";
 import type { AssistantApi, ReplyChunk } from "./ports";
 import type { PreparedMessage } from "./prepareMessage";
 
 const finishedChunk = Symbol("finished");
-
-interface ReplyRef {
-  readonly conversationId: string;
-  readonly messageId: string;
-}
 
 /**
  * Lets the Assistant clean up its stream. Not awaited, since it may still be
@@ -91,97 +82,6 @@ function untilAborted(
       };
     },
   };
-}
-
-/**
- * Turns the Assistant's chunks into Part events, numbering the Parts. Keeps
- * events well formed: every Part started is finished, and text that arrives
- * with no Part open starts a text Part, so none is lost. A Part of an
- * unknown kind, and its deltas, are skipped. A Feature Call closes the Part
- * open before it and takes the next number; one that fails its schema is
- * skipped without a number.
- */
-function partEvents(reply: ReplyRef) {
-  let open: number | undefined;
-  let count = 0;
-  /** Inside a Part of a kind this version does not know: drop its deltas. */
-  let skipping = false;
-
-  function start(kind: StreamedPartKind): ChatEvent {
-    open = count;
-    count += 1;
-    return { type: "partStarted", ...reply, index: open, kind };
-  }
-
-  function finish(): ChatEvent[] {
-    if (open === undefined) {
-      return [];
-    }
-    const index = open;
-    open = undefined;
-    return [{ type: "partFinished", ...reply, index }];
-  }
-
-  function from(
-    chunk: Exclude<ReplyChunk, { type: "finished" } | { type: "failed" }>,
-  ): ChatEvent[] {
-    switch (chunk.type) {
-      case "started":
-        // The start is no Part's business: `starting` reports it.
-        return [];
-      case "partStarted":
-        // A kind this version does not know is skipped without a number,
-        // so the indices stay in step with the Parts the reducer holds.
-        // So is `featureCall`, which never streams: it comes whole.
-        skipping = !isStreamedPartKind(chunk.kind);
-        return skipping ? finish() : [...finish(), start(chunk.kind)];
-      case "textDelta": {
-        if (skipping) {
-          return [];
-        }
-        const started = open === undefined ? [start("text")] : [];
-        const index = open ?? count - 1;
-        return [
-          ...started,
-          { type: "textDelta", ...reply, index, text: chunk.text },
-        ];
-      }
-      case "partFinished":
-        skipping = false;
-        return finish();
-      case "featureCall": {
-        skipping = false;
-        const closed = finish();
-        const call = featureCallPartSchema.safeParse({
-          kind: "featureCall",
-          name: chunk.name,
-          args: chunk.args,
-        });
-        if (!call.success) {
-          // Skipped without a number, like a Part of an unknown kind.
-          return closed;
-        }
-        const index = count;
-        count += 1;
-        return [
-          ...closed,
-          {
-            type: "featureCalled",
-            ...reply,
-            index,
-            name: call.data.name,
-            args: call.data.args,
-          },
-        ];
-      }
-      default:
-        // A chunk this version does not know is skipped.
-        chunk satisfies never;
-        return [];
-    }
-  }
-
-  return { from, finish };
 }
 
 /**

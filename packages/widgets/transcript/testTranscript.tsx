@@ -23,6 +23,10 @@ export function thought(plain: string): Part {
   return { kind: "thinking", text: plain };
 }
 
+export function lookup(label: string, ok = true): Part {
+  return { kind: "lookup", label, ok, passages: [] };
+}
+
 export function fromUser(id: string, markdown: string): Message {
   return { id, role: "user", parts: [text(markdown)], createdAt };
 }
