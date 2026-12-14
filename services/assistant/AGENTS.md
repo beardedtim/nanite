@@ -24,6 +24,9 @@ No migration applied.
 Listening on http://127.0.0.1:8788
 ```
 
+With a key, the first line names the configured model instead:
+`Model: zai-org/GLM-5.3-Flash on Together AI`.
+
 SIGINT or SIGTERM stops the server, then the database pool, and exits 0 (`Stopping: received
 SIGTERM.`, `Stopped.`).
 
@@ -45,6 +48,21 @@ With no key, the Model is a fake that needs no network: it echoes the User's Mes
 and for `search for <query>` it says `Searching for “<query>”.` and calls the `search` tool, which
 the service turns into a `search:start` Feature Call. The key is never printed or logged.
 
+With a key, `chooseModel()` in `src/main.ts` picks the Together model
+(`src/model/togetherModel.ts`). It calls `TOGETHER_BASE_URL`'s chat completions with the `openai`
+package (dependency-cruiser's `openai-only-in-services` keeps that package in services), streaming,
+with the `search` tool, and **never retries** (`maxRetries: 0`): a failed call fails the Reply at
+once, and the User can send again. It streams `content` as text, joins tool-call fragments into whole
+calls, and ignores any other field (such as a model's reasoning). A failed call ends the Reply
+`failed` with one of these details, and the service logs the cause with the key taken out:
+
+| Together AI answers | `detail`                                 |
+| ------------------- | ---------------------------------------- |
+| 401                 | `Together AI refused the API key.`       |
+| 429                 | `Together AI is rate-limiting this key.` |
+| another non-2xx     | `Together AI answered <status>.`         |
+| nothing (network)   | `Together AI could not be reached.`      |
+
 `--dotenv <path>` reads another file instead of `services/assistant/.env`
 (`pnpm --filter @nanite/service-assistant start --dotenv <path>`). The tests use it, so they never
 read or write the real `.env`, which may hold your key.
@@ -54,5 +72,7 @@ read or write the real `.env`, which may hold your key.
 Before committing any change under `services/assistant/`, run `pnpm test:slow` with Docker running, in
 addition to `pnpm code-check`, and save its output with the rest of your evidence. The tests start
 their own database container (Testcontainers), so the dev database is not needed. They run at the HTTP
-seam, `createAssistant(...).request(...)`, on a fresh database per test, with the fake Model or a
-recording one from `test/support.ts`. No test asserts on what the service logs.
+seam, `createAssistant(...).request(...)`, on a fresh database per test, with the fake Model, a
+recording one from `test/support.ts`, or the Together model on the stand-in `fetch` in
+`test/togetherStandIn.ts`, which answers like Together's stream and never reaches the network. No
+test asserts on what the service logs.
