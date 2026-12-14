@@ -7,6 +7,7 @@ version: "3"
 
 vars:
   COMPOSE: docker compose -f services/api/compose.yaml
+  ASSISTANT_COMPOSE: docker compose -f services/assistant/compose.yaml
   LGTM: docker compose -f lgtm/compose.yaml
   # The dev stack's test user (services/api/keycloak/nanite-realm.json); not a real secret.
   TEST_USER: alice
@@ -94,19 +95,22 @@ tasks:
   # Docker services (Postgres on :9999, Keycloak on :8180)
 
   services:up:
-    desc: Start Postgres and Keycloak, and wait until both are healthy.
+    desc: Start the API's Postgres and Keycloak and the Assistant service's Postgres, and wait until all are healthy.
     cmds:
       - "{{.COMPOSE}} up -d --wait"
+      - "{{.ASSISTANT_COMPOSE}} up -d --wait"
 
   services:down:
-    desc: Stop Postgres and Keycloak. The dev database is kept.
+    desc: Stop the API's Postgres and Keycloak and the Assistant service's Postgres. The dev databases are kept.
     cmds:
       - "{{.COMPOSE}} down"
+      - "{{.ASSISTANT_COMPOSE}} down"
 
   services:status:
     desc: Show the services and their health.
     cmds:
       - "{{.COMPOSE}} ps"
+      - "{{.ASSISTANT_COMPOSE}} ps"
 
   services:logs:
     desc: Follow the services' logs. Name one after `--` (database or keycloak).

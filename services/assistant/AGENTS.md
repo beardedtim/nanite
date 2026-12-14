@@ -1,0 +1,58 @@
+# The Assistant service
+
+It stores each User's Conversations with the Assistant in its own Postgres, and answers
+`POST /v0/replies`: one Reply request in, the Reply's chunks out as NDJSON. Only the API calls it; the
+API checks the sign-in and sends the User's ID in the envelope, which this service trusts. That is why
+it listens on `127.0.0.1` only, and refuses any body that is not JSON (415).
+
+## Starting and stopping
+
+Start its database, then the service (`127.0.0.1:8788`, reloading on change):
+
+```sh
+task services:up        # the API's database and Keycloak, and this service's database (:9998)
+pnpm dev:assistant
+```
+
+`src/entry.ts` runs `start()` in `src/main.ts` under the lifecycle in `src/lifecycle.ts`, a copy of
+the API's (see `services/api/AGENTS.md`; keep the two alike). `start()` reads the config, prints the
+Model line, applies pending migrations from `migrations/` and serves:
+
+```
+Model: a fake that echoes (set TOGETHER_API_KEY in services/assistant/.env to use Together AI)
+No migration applied.
+Listening on http://127.0.0.1:8788
+```
+
+SIGINT or SIGTERM stops the server, then the database pool, and exits 0 (`Stopping: received
+SIGTERM.`, `Stopped.`).
+
+## `.env` and the key
+
+At start the service reads `services/assistant/.env`, if it exists (found from the source file, not
+the working directory). A variable already set in the environment wins over the file. Copy
+`.env.example` to start one; git ignores `.env`.
+
+| Variable            | Default                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `PORT`              | `8788`                                                  |
+| `DATABASE_URL`      | `postgres://postgres:postgres@localhost:9998/assistant` |
+| `TOGETHER_API_KEY`  | unset; empty counts as unset                            |
+| `TOGETHER_BASE_URL` | `https://api.together.ai/v1`                            |
+| `ASSISTANT_MODEL`   | `zai-org/GLM-5.3-Flash`                                 |
+
+With no key, the Model is a fake that needs no network: it echoes the User's Message word by word,
+and for `search for <query>` it says `Searching for “<query>”.` and calls the `search` tool, which
+the service turns into a `search:start` Feature Call. The key is never printed or logged.
+
+`--dotenv <path>` reads another file instead of `services/assistant/.env`
+(`pnpm --filter @nanite/service-assistant start --dotenv <path>`). The tests use it, so they never
+read or write the real `.env`, which may hold your key.
+
+## Slow tests
+
+Before committing any change under `services/assistant/`, run `pnpm test:slow` with Docker running, in
+addition to `pnpm code-check`, and save its output with the rest of your evidence. The tests start
+their own database container (Testcontainers), so the dev database is not needed. They run at the HTTP
+seam, `createAssistant(...).request(...)`, on a fresh database per test, with the fake Model or a
+recording one from `test/support.ts`. No test asserts on what the service logs.

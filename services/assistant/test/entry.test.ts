@@ -1,0 +1,177 @@
+// The service's real process entry, `tsx src/entry.ts`, run as `pnpm start`
+// runs it, against a test database. Every child reads a `.env` path that does
+// not exist, and gets only PATH and the variables given here, so a real
+// `services/assistant/.env` or TOGETHER_API_KEY never reaches it.
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Pool } from "pg";
+import { describe, expect, it, onTestFinished } from "vitest";
+import {
+  type Child,
+  type Environment,
+  linesOf,
+  runNode,
+  tsxCli,
+} from "./child";
+import { freshDatabaseUrl } from "./database";
+import { envelope, settled } from "./support";
+
+const fakeLine =
+  "Model: a fake that echoes (set TOGETHER_API_KEY in services/assistant/.env to use Together AI)";
+
+/** A `.env` path that does not exist. */
+const noEnvFile = join(tmpdir(), `no-such-folder-${randomUUID()}`, ".env");
+
+/** A port nothing is listening on, from the OS. */
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      probe.close(() => {
+        if (address === null || typeof address === "string") {
+          reject(new Error("The probe server has no port."));
+        } else {
+          resolve(address.port);
+        }
+      });
+    });
+  });
+}
+
+function runEntry(environment: Environment): Child {
+  return runNode([tsxCli, "src/entry.ts", "--dotenv", noEnvFile], environment);
+}
+
+/** Reads `response`'s body until it holds `text`. */
+async function readUntilText(response: Response, text: string): Promise<void> {
+  const reader = response.body
+    ?.pipeThrough(new TextDecoderStream())
+    .getReader();
+  const readOn = async (read: string): Promise<void> => {
+    if (read.includes(text)) {
+      return;
+    }
+    const chunk = await reader?.read();
+    if (chunk === undefined || chunk.done) {
+      throw new Error(`The body ended without ${text}: ${read}`);
+    }
+    await readOn(read + chunk.value);
+  };
+  await readOn("");
+}
+
+function poolOn(url: string): Pool {
+  const pool = new Pool({ connectionString: url });
+  onTestFinished(async () => {
+    await pool.end();
+  });
+  return pool;
+}
+
+describe("the service's entry", () => {
+  it("with no key starts on the fake, serves a Reply on 127.0.0.1, and on SIGTERM stops and exits 0", async () => {
+    const port = await freePort();
+    const service = runEntry([
+      ["DATABASE_URL", await freshDatabaseUrl()],
+      ["PORT", String(port)],
+    ]);
+    const listening = `Listening on http://127.0.0.1:${port}`;
+    await service.waitForLine(listening);
+
+    const response = await fetch(`http://127.0.0.1:${port}/v0/replies`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(envelope("hello there")),
+    });
+    const lines = (await response.text()).trim().split("\n");
+
+    expect(lines.at(0)).toBe('{"type":"started"}');
+    expect(lines.at(-1)).toBe('{"type":"finished"}');
+    service.signal("SIGTERM");
+    expect(await service.exited).toBe(0);
+    expect(linesOf(service.stdout())).toStrictEqual([
+      fakeLine,
+      "No migration applied.",
+      listening,
+      "Stopping: received SIGTERM.",
+      "Stopped.",
+    ]);
+  });
+
+  it("migrates an empty database at start", async () => {
+    const port = await freePort();
+    const url = await freshDatabaseUrl();
+    const pool = poolOn(url);
+    await pool.query(
+      "drop table retired_replies, messages, conversations, schema_migrations",
+    );
+    const service = runEntry([
+      ["DATABASE_URL", url],
+      ["PORT", String(port)],
+    ]);
+
+    await service.waitForLine(`Listening on http://127.0.0.1:${port}`);
+
+    expect(linesOf(service.stdout()).slice(0, 2)).toStrictEqual([
+      fakeLine,
+      "Applied migrations: 0001_conversations.sql.",
+    ]);
+  });
+
+  it("stores a Reply `stopped` when the client goes away mid-stream", async () => {
+    const port = await freePort();
+    const url = await freshDatabaseUrl();
+    const service = runEntry([
+      ["DATABASE_URL", url],
+      ["PORT", String(port)],
+    ]);
+    await service.waitForLine(`Listening on http://127.0.0.1:${port}`);
+    const request = envelope("one two three four five six seven eight");
+    const stop = new AbortController();
+    const response = await fetch(`http://127.0.0.1:${port}/v0/replies`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(request),
+      signal: stop.signal,
+    });
+    await readUntilText(response, '"textDelta"');
+
+    stop.abort();
+
+    const row = await settled(poolOn(url), request.replyId);
+    expect(row.outcome).toStrictEqual({ state: "stopped" });
+    expect(row.parts).toMatchObject([{ kind: "text" }]);
+  });
+
+  it("refuses to start with a bad PORT, and says why", async () => {
+    const service = runEntry([["PORT", "eighty"]]);
+
+    expect(await service.exited).toBe(1);
+    expect(service.stdout()).toBe("");
+    expect(service.stderr()).toContain(
+      "Failed to start: Error: The environment is not a valid config:",
+    );
+    expect(service.stderr()).toContain("PORT must be a port number (1–65535).");
+  });
+});
+
+describe("main.ts", () => {
+  it("does nothing when imported", async () => {
+    const importer = runNode(
+      [
+        "--import",
+        "tsx",
+        "--input-type=module",
+        "--eval",
+        'await import("./src/main.ts");',
+      ],
+      [["DATABASE_URL", "not-a-url"]],
+    );
+    expect(await importer.exited).toBe(0);
+    expect(importer.stdout()).toBe("");
+  });
+});
