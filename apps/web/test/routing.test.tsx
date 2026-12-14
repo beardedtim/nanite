@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderApp } from "./renderApp";
+import { homeHeading, renderApp } from "./renderApp";
 
 describe("opening a URL directly", () => {
   it.each([
-    { path: "/", heading: "Home" },
+    { path: "/", heading: homeHeading },
     { path: "/about", heading: "About" },
     { path: "/notes", heading: "Notes" },
     { path: "/notes/some-note", heading: "Notes" },

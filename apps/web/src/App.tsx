@@ -3,6 +3,7 @@ import type {
   AppearancePreferences,
   AssistantApi,
   Clock,
+  FeaturedPassages,
   IdGenerator,
   Identity,
   ManifestApi,
@@ -14,6 +15,7 @@ import { type BaseLocationHook, Router } from "wouter";
 import { AppRoutes } from "./routes";
 import { ColorSchemeStateProvider } from "./state/ColorSchemeStateProvider";
 import { ConversationsStateProvider } from "./state/ConversationsStateProvider";
+import { FeaturedPassageStateProvider } from "./state/FeaturedPassageStateProvider";
 import { ManifestStateProvider } from "./state/ManifestStateProvider";
 import { NotesStateProvider } from "./state/NotesStateProvider";
 import { QueryStateProvider } from "./state/QueryStateProvider";
@@ -33,6 +35,8 @@ export interface AppAdapters {
   readonly assistant: AssistantApi;
   /** Where Search finds Passages. */
   readonly search: SearchApi;
+  /** Chooses Home's featured passage. */
+  readonly featured: FeaturedPassages;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   /** Who the User is signed in as, and how they sign in and out. */
@@ -71,9 +75,11 @@ export function App({ location, adapters }: AppProps) {
               <NotesStateProvider adapters={adapters}>
                 <ConversationsStateProvider adapters={adapters}>
                   <SearchesStateProvider adapters={adapters}>
-                    <Router hook={location}>
-                      <AppRoutes />
-                    </Router>
+                    <FeaturedPassageStateProvider featured={adapters.featured}>
+                      <Router hook={location}>
+                        <AppRoutes />
+                      </Router>
+                    </FeaturedPassageStateProvider>
                   </SearchesStateProvider>
                 </ConversationsStateProvider>
               </NotesStateProvider>

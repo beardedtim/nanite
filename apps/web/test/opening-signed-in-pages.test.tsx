@@ -5,7 +5,7 @@ import {
 import type { Manifest } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import type { Locator } from "vitest/browser";
-import { renderApp, testUser } from "./renderApp";
+import { homeHeading, renderApp, testUser } from "./renderApp";
 
 const alice = { id: "user-alice", name: "alice" };
 const failedMessage =
@@ -148,7 +148,7 @@ describe("public pages", () => {
       const manifest = createInMemoryManifestApi({ holding: true });
       const { screen } = await renderApp({ path, manifest });
       const nav = screen.getByRole("navigation", { name: "Primary" });
-      const heading = path === "/" ? "Home" : "About";
+      const heading = path === "/" ? homeHeading : "About";
 
       await expect
         .element(screen.getByRole("heading", { level: 1, name: heading }))
@@ -169,7 +169,7 @@ describe("public pages", () => {
     const { screen, goTo } = await renderApp({ path: "/", manifest });
     const nav = screen.getByRole("navigation", { name: "Primary" });
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     await expect.poll(() => manifest.calls).toBe(1);
     // A signed-in page shows the same failure, so it has arrived.
@@ -179,7 +179,7 @@ describe("public pages", () => {
     goTo("/");
 
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     expect(linkNames(nav)()).toEqual(["Home", "About"]);
     await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();

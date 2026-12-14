@@ -11,6 +11,7 @@
 apps/web/src/state/colorSchemeStoreContext.ts lint/security/noSecrets
 .dependency-cruiser.mjs lint/security/noSecrets 2
 packages/adapters/http/test/globalSetup.ts lint/style/useErrorCause
+packages/adapters/memory/featuredPassages.ts lint/plugin/no-adapter-throw
 packages/adapters/memory/inMemoryNotesRepository.ts lint/plugin/no-adapter-throw
 packages/adapters/memory/scriptedAssistant.ts lint/plugin/no-adapter-throw
 packages/adapters/oidc/oidcIdentity.ts lint/style/useNamingConvention

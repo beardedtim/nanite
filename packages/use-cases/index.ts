@@ -122,6 +122,7 @@ export { loadMorePassages, moreFailedMessage } from "./search/loadMorePassages";
 export type { OpenPassageInput } from "./search/openPassage";
 export { openPassage, passageFailedMessage } from "./search/openPassage";
 export type {
+  FeaturedPassages,
   SearchApi,
   SearchError,
   SearchPorts,
