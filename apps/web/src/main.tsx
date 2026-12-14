@@ -4,7 +4,7 @@ import {
   createFeaturedPassages,
   createHttpAssistantApi,
   createHttpManifestApi,
-  createInMemorySearch,
+  createHttpSearchApi,
   createLocalStorageAppearance,
   createLocalStorageNotesRepository,
   createOidcAccessToken,
@@ -48,9 +48,12 @@ const adapters: AppAdapters = {
     baseUrl: apiBaseUrl,
     accessToken: createOidcAccessToken(signInManager),
   }),
-  // No real search service yet: this one searches a corpus held in the
-  // browser, slowly enough that "Searching…" can be seen.
-  search: createInMemorySearch({ delayMs: 400 }),
+  // Search goes through the API to Soren, the theology service, which the
+  // API reaches at SOREN_URL.
+  search: createHttpSearchApi({
+    baseUrl: apiBaseUrl,
+    accessToken: createOidcAccessToken(signInManager),
+  }),
   featured: createFeaturedPassages(),
   clock: systemClock,
   ids: randomIds,
