@@ -107,6 +107,9 @@ catalog:
   hono: 5.0.0
   "@hono/node-server": 2.1.11
 
+  # Together AI's OpenAI-compatible API (services only)
+  openai: 7.71.0
+
   # JWT and JWKS (services only)
   jose: 6.3.1
 

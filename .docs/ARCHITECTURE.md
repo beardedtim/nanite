@@ -517,6 +517,8 @@ defines what each event means.
     `react-markdown` or `remark-gfm` either.
   - `hono` and `@hono/*` may be imported only in services, not even in the contract tests. The
     contract tests reach the API through `createApi` from `@nanite/service-api`.
+  - `openai` may be imported only in services, not even in the contract tests, so a model
+    provider's key stays on the server (`openai-only-in-services`).
   - `postgres` may be imported only in services and the contract tests.
   - Testcontainers (`testcontainers`, `@testcontainers/*`) may be imported only in a service's slow
     tests (`services/*/test/**`, `services/*/vitest.config.ts`) and the contract tests.

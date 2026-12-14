@@ -16,6 +16,7 @@
   "dependencies": {
     "@hono/node-server": "catalog:",
     "hono": "catalog:",
+    "openai": "catalog:",
     "pg": "catalog:",
     "tsx": "catalog:",
     "zod": "catalog:"

@@ -6,11 +6,12 @@ import { inspect } from "node:util";
 import { type ServerType, serve } from "@hono/node-server";
 import { Pool } from "pg";
 import { createAssistant } from "./assistant";
-import { readConfig, withEnvFile } from "./config";
+import { type Config, readConfig, withEnvFile } from "./config";
 import type { Log } from "./loop";
 import { migrate } from "./migrate";
 import { createFakeModel } from "./model/fakeModel";
 import type { Model } from "./model/model";
+import { createTogetherModel } from "./model/togetherModel";
 
 // Only this machine can reach the service: it trusts the User ID it is sent
 // (the API sets it from a verified token).
@@ -29,12 +30,18 @@ const log: Log = (message, cause) => {
 };
 
 /**
- * The one place the Model is chosen. The fake serves when `TOGETHER_API_KEY`
- * is unset or empty. The Together AI model plugs in here for a key; until it
- * does, the fake serves then too.
+ * The one place the Model is chosen: Together AI when `TOGETHER_API_KEY` is
+ * set, and the fake, which needs no network, when it is unset or empty.
  */
-function chooseModel(): Model {
-  return createFakeModel();
+function chooseModel(config: Config): Model {
+  return config.togetherApiKey === undefined
+    ? createFakeModel()
+    : createTogetherModel({
+        apiKey: config.togetherApiKey,
+        baseUrl: config.togetherBaseUrl,
+        model: config.model,
+        log,
+      });
 }
 
 function listen(
@@ -89,7 +96,7 @@ export async function start(
   const config = readConfig(
     await withEnvFile(options.envFile ?? defaultEnvFile, process.env),
   );
-  const model = chooseModel();
+  const model = chooseModel(config);
   // `describe` never holds the key.
   say(`Model: ${model.describe}`);
 

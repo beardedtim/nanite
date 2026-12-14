@@ -28,4 +28,6 @@ services/api/src/migrate.ts lint/performance/noAwaitInLoops
 services/api/test/globalSetup.ts lint/style/useErrorCause
 services/api/test/notes.test.ts lint/style/useNamingConvention
 services/assistant/src/config.ts lint/security/noSecrets
+services/assistant/src/model/togetherModel.ts lint/style/useNamingConvention
+services/assistant/test/togetherStandIn.ts lint/style/useNamingConvention
 typecheck/no-node-globals.ts @ts-expect-error 2

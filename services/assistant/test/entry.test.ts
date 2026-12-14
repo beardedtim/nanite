@@ -1,8 +1,10 @@
 // The service's real process entry, `tsx src/entry.ts`, run as `pnpm start`
 // runs it, against a test database. Every child reads a `.env` path that does
-// not exist, and gets only PATH and the variables given here, so a real
-// `services/assistant/.env` or TOGETHER_API_KEY never reaches it.
+// not exist, or a temporary one the test writes, and gets only PATH and the
+// variables given here, so a real `services/assistant/.env` or
+// TOGETHER_API_KEY never reaches it.
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +22,8 @@ import { envelope, settled } from "./support";
 
 const fakeLine =
   "Model: a fake that echoes (set TOGETHER_API_KEY in services/assistant/.env to use Together AI)";
+
+const dummyKey = "tgp_v1_dummy-key-only-in-the-env-file";
 
 /** A `.env` path that does not exist. */
 const noEnvFile = join(tmpdir(), `no-such-folder-${randomUUID()}`, ".env");
@@ -145,6 +149,51 @@ describe("the service's entry", () => {
     const row = await settled(poolOn(url), request.replyId);
     expect(row.outcome).toStrictEqual({ state: "stopped" });
     expect(row.parts).toMatchObject([{ kind: "text" }]);
+  });
+
+  it("with a key only in the `.env` file it reads, starts on Together AI and never shows the key", async () => {
+    const port = await freePort();
+    // Nothing listens there, so the child never reaches the network.
+    const closedPort = await freePort();
+    const folder = await mkdtemp(join(tmpdir(), "assistant-env-"));
+    onTestFinished(async () => {
+      await rm(folder, { recursive: true, force: true });
+    });
+    const envFile = join(folder, ".env");
+    await writeFile(
+      envFile,
+      `TOGETHER_API_KEY=${dummyKey}\nTOGETHER_BASE_URL=http://127.0.0.1:${closedPort}/v1\n`,
+    );
+    const service = runNode(
+      [tsxCli, "src/entry.ts", "--dotenv", envFile],
+      [
+        ["DATABASE_URL", await freshDatabaseUrl()],
+        ["PORT", String(port)],
+      ],
+    );
+    const listening = `Listening on http://127.0.0.1:${port}`;
+    await service.waitForLine(listening);
+
+    const response = await fetch(`http://127.0.0.1:${port}/v0/replies`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(envelope("hello")),
+    });
+    const body = await response.text();
+    service.signal("SIGTERM");
+    await service.exited;
+
+    expect(linesOf(service.stdout())).toStrictEqual([
+      "Model: zai-org/GLM-5.3-Flash on Together AI",
+      "No migration applied.",
+      listening,
+      "Stopping: received SIGTERM.",
+      "Stopped.",
+    ]);
+    expect(body).toContain(
+      '{"type":"failed","error":{"kind":"unavailable","detail":"Together AI could not be reached."}}',
+    );
+    expect(`${service.stdout()}${body}`).not.toContain(dummyKey);
   });
 
   it("refuses to start with a bad PORT, and says why", async () => {

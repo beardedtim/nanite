@@ -250,6 +250,14 @@ export default {
       to: { path: thirdParty("hono|@hono/[^/]+") },
     },
     {
+      name: "openai-only-in-services",
+      comment:
+        "Calling a model provider belongs to services: the key stays on the server. Reach the Assistant through an adapter in @nanite/adapters.",
+      severity: "error",
+      from: { path: "^(apps|packages)/" },
+      to: { path: thirdParty("openai") },
+    },
+    {
       name: "postgres-only-in-services",
       comment:
         "Talking to Postgres belongs to services. Reach a service through an adapter in @nanite/adapters.",
