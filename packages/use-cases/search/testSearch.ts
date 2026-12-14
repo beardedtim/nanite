@@ -3,6 +3,7 @@ import { type SearchesState, searchesReducer } from "./searchesReducer";
 import type { SearchEvent } from "./events";
 import type { SearchApi, SearchError, SearchRequest } from "./ports";
 import type {
+  FacetOption,
   Passage,
   PassageSummary,
   SearchFacets,
@@ -55,6 +56,11 @@ function answering<Value>(
  * exported from the package: adapters ship their own fake.
  */
 
+/** A Facet option whose value is its label, uncounted unless `count` is given. */
+function option(value: string, count: number | null = null): FacetOption {
+  return { value, label: value, count };
+}
+
 export const searchId = "page";
 
 export function aPassage(overrides: Partial<Passage> = {}): Passage {
@@ -64,7 +70,7 @@ export function aPassage(overrides: Partial<Passage> = {}): Passage {
     author: "Athanasius",
     work: "Life of Antony",
     era: "Nicene and Post-Nicene (325–451)",
-    sect: "Desert monastic",
+    traditions: ["Desert monastic"],
     summary: "The monks' cells were like tabernacles filled with singing.",
     text: "Their cells were in the mountains, like tabernacles.",
     source: "NPNF2 vol. 4, Athanasius, Life of Antony, ch. 44",
@@ -79,9 +85,10 @@ export function aSummary(overrides: Partial<PassageSummary> = {}) {
 }
 
 export const facets: SearchFacets = {
-  authors: ["Athanasius", "Cassian"],
-  eras: ["Nicene and Post-Nicene (325–451)"],
-  sects: ["Desert monastic"],
+  types: [],
+  authors: [option("Athanasius", 1), option("Cassian", 1)],
+  eras: [option("Nicene and Post-Nicene (325–451)")],
+  traditions: [option("Desert monastic")],
 };
 
 export function aPage(overrides: Partial<SearchPage> = {}): SearchPage {
@@ -95,9 +102,10 @@ export function aPage(overrides: Partial<SearchPage> = {}): SearchPage {
 }
 
 export const desertFilters: SearchFilters = {
+  type: null,
   author: null,
   era: null,
-  sect: "Desert monastic",
+  tradition: "Desert monastic",
 };
 
 /** An `err` of each kind the port declares. */

@@ -38,7 +38,10 @@ describe("searching the Fathers", () => {
       .element(passage("The wall of faith"))
       .toHaveAccessibleDescription(tertullianOnPrayer);
     expect(search.requests).toEqual([
-      { query: "prayer", filters: { author: null, era: null, sect: null } },
+      {
+        query: "prayer",
+        filters: { type: null, author: null, era: null, tradition: null },
+      },
     ]);
   });
 
@@ -101,7 +104,7 @@ describe("searching the Fathers", () => {
       .toHaveDisplayValue("Any author");
     expect(search.requests.at(-1)).toEqual({
       query: "prayer",
-      filters: { author: null, era: null, sect: null },
+      filters: { type: null, author: null, era: null, tradition: null },
     });
   });
 

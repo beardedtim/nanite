@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { createApi } from "../src/api";
 import { assistantNeverCalled } from "./assistant";
 import { freshDatabase } from "./database";
+import { sorenNeverCalled } from "./soren";
 import { refuseEveryToken } from "./tokens";
 
 /** A lowercase UUIDv7, as `PUT` requires. */
@@ -40,6 +41,7 @@ export async function runningApi(): Promise<Running> {
     // The notes routes are public; a test that reached /v0 would get a 401.
     verifyToken: refuseEveryToken,
     assistant: assistantNeverCalled(),
+    soren: sorenNeverCalled(),
   });
   return { api, pool, logged };
 }

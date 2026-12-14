@@ -10,6 +10,7 @@ import { readConfig } from "./config";
 import type { Log } from "./log";
 import { migrate } from "./migrate";
 import type { Assistant } from "./replies/routes";
+import { sorenAt } from "./search/soren";
 
 function say(line: string): void {
   process.stdout.write(`${line}\n`);
@@ -98,6 +99,7 @@ export async function start(): Promise<RunningApi> {
       log,
       verifyToken,
       assistant: assistantAt(config.assistantUrl),
+      soren: sorenAt(config.sorenUrl),
     }).fetch,
     config.port,
   );

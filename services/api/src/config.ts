@@ -9,6 +9,8 @@ const defaultOidcIssuer = "http://localhost:8180/realms/nanite";
 const defaultOidcAudience = "nanite-api";
 // Where the Assistant service binds in development.
 const defaultAssistantUrl = "http://127.0.0.1:8788";
+// Where Soren's API binds (`task api` in its own repo).
+const defaultSorenUrl = "http://127.0.0.1:9900";
 const highestPort = 65_535;
 
 const portError = `PORT must be a port number (1–${highestPort}).`;
@@ -33,6 +35,9 @@ const configSchema = z.object({
   assistantUrl: z
     .url({ error: "ASSISTANT_URL must be a URL." })
     .default(defaultAssistantUrl),
+  sorenUrl: z
+    .url({ error: "SOREN_URL must be a URL." })
+    .default(defaultSorenUrl),
   // `true`/`false`, `1`/`0` and the like, in any case; an empty value is refused.
   telemetryEnabled: z
     .stringbool({ error: "OTEL_ENABLED must be true or false." })
@@ -50,6 +55,11 @@ export interface Config {
   readonly oidcAudience: string;
   /** The Assistant service's address; the replies route sends it each Reply request. */
   readonly assistantUrl: string;
+  /**
+   * Soren's address; the search routes call it. Its path is kept, so Soren may
+   * sit under a prefix (`https://example.org/soren`).
+   */
+  readonly sorenUrl: string;
   /** Whether `entry.ts` loads `telemetry.ts` before the app. Off unless `OTEL_ENABLED` is true. */
   readonly telemetryEnabled: boolean;
 }
@@ -62,6 +72,7 @@ export function readConfig(environment: NodeJS.ProcessEnv): Config {
     oidcIssuer: environment.OIDC_ISSUER,
     oidcAudience: environment.OIDC_AUDIENCE,
     assistantUrl: environment.ASSISTANT_URL,
+    sorenUrl: environment.SOREN_URL,
     telemetryEnabled: environment.OTEL_ENABLED,
   });
   if (!parsed.success) {

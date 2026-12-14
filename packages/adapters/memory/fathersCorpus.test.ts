@@ -3,11 +3,11 @@ import { fathersCorpus } from "./fathersCorpus";
 import { createInMemorySearch } from "./inMemorySearch";
 import { anyFilters, signal } from "./testPassages";
 
-// The corpus rules, from the plan: enough Passages, authors, sects and Desert
+// The corpus rules, from the plan: enough Passages, authors, traditions and Desert
 // Fathers to make the Filters worth having, and queries that show each state.
 const minPassages = 24;
 const minAuthors = 10;
-const minSects = 3;
+const minTraditions = 3;
 const minDesertPassages = 4;
 const pageSize = 10;
 const minPrayer = 3;
@@ -19,7 +19,7 @@ const eras = [
   "Nicene and Post-Nicene (325–451)",
 ];
 
-const sects = ["Latin", "Greek", "Syriac", "Desert monastic"];
+const traditions = ["Latin", "Greek", "Syriac", "Desert monastic"];
 
 /** How many Passages of the corpus the in-memory search finds for `query`. */
 async function matchesFor(query: string): Promise<number> {
@@ -54,11 +54,13 @@ describe("fathersCorpus", () => {
     expect([...new Set(seen)]).toStrictEqual(eras);
   });
 
-  it("uses at least three of the four sects, and no other", () => {
-    const used = new Set(fathersCorpus.map((passage) => passage.sect));
+  it("gives every Passage one tradition, using at least three of the four, and no other", () => {
+    const given = fathersCorpus.map((passage) => passage.traditions);
+    const used = new Set(given.flat());
 
-    expect(sects).toEqual(expect.arrayContaining([...used]));
-    expect(used.size).toBeGreaterThanOrEqual(minSects);
+    expect(given.every((each) => each.length === 1)).toBe(true);
+    expect(traditions).toEqual(expect.arrayContaining([...used]));
+    expect(used.size).toBeGreaterThanOrEqual(minTraditions);
   });
 
   it("holds at least 4 Passages from the Desert Fathers' writings", () => {
@@ -74,9 +76,9 @@ describe("fathersCorpus", () => {
     );
 
     expect(desert.length).toBeGreaterThanOrEqual(minDesertPassages);
-    expect(desert.every((passage) => passage.sect === "Desert monastic")).toBe(
-      true,
-    );
+    expect(
+      desert.every((passage) => passage.traditions.includes("Desert monastic")),
+    ).toBe(true);
   });
 
   it("names a source, a summary and text for every Passage", () => {

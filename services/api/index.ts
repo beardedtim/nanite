@@ -5,3 +5,4 @@ export { createApi } from "./src/api";
 export type { User, VerifyToken } from "./src/auth/verifyToken";
 export type { Log } from "./src/log";
 export { migrate } from "./src/migrate";
+export type { Soren } from "./src/search/soren";

@@ -109,9 +109,21 @@ Finding **Passages** in the corpus by words and **Filters**, on its own page or 
 _Avoid_: Lookup, query (for the feature)
 
 **Passage**:
-One excerpt of a writing in the corpus, with its title, author, work, era, sect, a short summary and its full text.
+One excerpt of a writing, a Bible passage or a footnote in the corpus, with its title, author, work, era, traditions, a short summary and its full text. Its era and **Traditions** are shown when known; a Bible verse has neither.
 _Avoid_: Document, result, hit, record
 
 **Filter**:
-A limit on a **Search** to one author, one era or one sect.
+A limit on a **Search** to one **Type**, one author, one era or one **Tradition**. Each Filter offers only the values that have matches, each with how many; a Filter with no values is hidden.
 _Avoid_: Facet (in UI copy), refinement
+
+**Type**:
+What kind of text a **Passage** is: Writings (CCEL: the Fathers and later Christian writers, through the 1930s) or Bible (Bible verses). A footnote belongs to the Type of the text it annotates. Passages from Soren's other sources (Sefaria, the pseudepigrapha) have no Type yet, and show only when no Type is chosen.
+_Avoid_: Source, kind, category
+
+**Tradition**:
+The religious tradition an author belongs to, as **Soren** names it (Early church, Protestant, Jewish…), with an optional family (Protestant (Anglican)). An author may have more than one.
+_Avoid_: Sect, denomination
+
+**Soren**:
+The separate theology service, in its own repo, that holds the corpus and its **Search**. nanite reaches it only from the API, over HTTP.
+_Avoid_: Corpus service, search backend, search engine

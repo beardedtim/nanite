@@ -3,10 +3,18 @@ import type { SearchPage, SearchRequest } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { fathersCorpus } from "./fathersCorpus";
 import { createInMemorySearch, type InMemorySearch } from "./inMemorySearch";
-import { anyFilters, breadCorpus, passage, signal, wine } from "./testPassages";
+import {
+  anyFilters,
+  breadCorpus,
+  ids,
+  passage,
+  signal,
+  wine,
+} from "./testPassages";
 
 const defaultPageSize = 10;
 
+/** The page `search` answers for `request`; throws when it fails. */
 async function page(
   search: InMemorySearch,
   request: SearchRequest,
@@ -28,8 +36,6 @@ async function pages(
     ? [found]
     : [found, ...(await pages(search, { ...request, cursor: found.next }))];
 }
-
-const ids = (found: SearchPage) => found.passages.map((each) => each.id);
 
 describe("createInMemorySearch", () => {
   describe("matching", () => {
@@ -96,58 +102,7 @@ describe("createInMemorySearch", () => {
         passages: [],
         total: 0,
         next: null,
-        facets: { authors: [], eras: [], sects: [] },
-      });
-    });
-  });
-
-  describe("filters", () => {
-    it.each([
-      ["author", { ...anyFilters, author: "Author B" }, ["wine"]],
-      ["era", { ...anyFilters, era: "Era 2" }, ["desert"]],
-      ["sect", { ...anyFilters, sect: "Sect 2" }, ["wine", "desert"]],
-      [
-        "every Filter at once",
-        { author: "Author C", era: "Era 2", sect: "Sect 2" },
-        ["desert"],
-      ],
-    ] as const)(
-      "limits the matches by %s, and counts only those",
-      async (_, filters, expected) => {
-        const search = createInMemorySearch({ passages: breadCorpus });
-
-        const found = await page(search, { query: "bread", filters });
-
-        expect(ids(found)).toStrictEqual(expected);
-        expect(found.total).toBe(expected.length);
-      },
-    );
-
-    it("matches a Filter's value exactly", async () => {
-      const search = createInMemorySearch({ passages: breadCorpus });
-
-      const found = await page(search, {
-        query: "bread",
-        filters: { ...anyFilters, author: "author b" },
-      });
-
-      expect(found.total).toBe(0);
-    });
-
-    it("lists facets from every match, ignoring the Filters, in corpus order", async () => {
-      const search = createInMemorySearch({
-        passages: [...breadCorpus, passage("other", { author: "Author D" })],
-      });
-
-      const found = await page(search, {
-        query: "bread",
-        filters: { author: "Author C", era: "Era 2", sect: "Sect 2" },
-      });
-
-      expect(found.facets).toStrictEqual({
-        authors: ["Author A", "Author B", "Author C"],
-        eras: ["Era 1", "Era 2"],
-        sects: ["Sect 1", "Sect 2"],
+        facets: { types: [], authors: [], eras: [], traditions: [] },
       });
     });
   });
@@ -238,12 +193,22 @@ describe("createInMemorySearch", () => {
         { query: "title", filters: anyFilters, cursor },
         signal(),
       );
-      const otherFilters = await search.search(
-        { ...request, filters: { ...anyFilters, era: "Era 1" }, cursor },
-        signal(),
+      const otherFilters = await Promise.all(
+        [
+          { era: "Era 1" },
+          { type: "writings" },
+          { tradition: "Tradition 1" },
+        ].map((changed) =>
+          search.search(
+            { ...request, filters: { ...anyFilters, ...changed }, cursor },
+            signal(),
+          ),
+        ),
       );
 
-      expect([otherQuery, otherFilters]).toMatchObject([
+      expect([otherQuery, ...otherFilters]).toMatchObject([
+        { ok: false, error: { kind: "rejected" } },
+        { ok: false, error: { kind: "rejected" } },
         { ok: false, error: { kind: "rejected" } },
         { ok: false, error: { kind: "rejected" } },
       ]);

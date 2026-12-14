@@ -28,7 +28,14 @@ function PassageView({
         {passage.title}
       </Heading>
       <Text color="fg.muted" fontSize="sm">
-        {passage.author} · {passage.work} · {passage.era} · {passage.sect}
+        {[
+          passage.author,
+          passage.work,
+          passage.era,
+          passage.traditions.join(", "),
+        ]
+          .filter((part) => part !== null && part !== "")
+          .join(" · ")}
       </Text>
       <Markdown source={passage.text} />
       <Text as="cite" color="fg.muted" fontSize="sm">
@@ -87,7 +94,7 @@ export interface PassagePanelProps {
 
 /**
  * The Passage the User opened from the results, in full: its title, author,
- * work, era and sect, its text and the translation it comes from. A region
+ * work, era and traditions, its text and the translation it comes from. A region
  * named by its title; until it opens, by "Passage". Close passage is always
  * there, whether it opens, fails or is gone.
  */

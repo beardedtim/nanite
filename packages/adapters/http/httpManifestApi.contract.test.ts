@@ -8,6 +8,7 @@ import {
   failingOnLog,
   offered,
   recording,
+  sorenNeverCalled,
 } from "./test/contract";
 import { freshDatabase } from "./test/database";
 import { routesOwnedBy } from "./test/routeOwners";
@@ -43,6 +44,7 @@ async function manifestOnTheApi(
       log: options.log ?? failingOnLog(),
       verifyToken: options.verifyToken ?? acceptTheKnownToken,
       assistant: assistantNeverCalled(),
+      soren: sorenNeverCalled(),
     }),
     offered,
     used,

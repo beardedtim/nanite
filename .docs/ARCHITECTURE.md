@@ -432,6 +432,12 @@ Server processes that run beside the apps. Recorded in
   request. Recorded in
   [ADR 0009](adr/0009-the-assistant-service-stores-each-conversation.md).
 
+The API also reaches **Soren** at `SOREN_URL`, for Search. Soren is not a nanite service: it is the
+separate theology service, in its own repo, that holds the corpus and its search. nanite does not
+build or start it, and only the API calls it. Recorded in
+[ADR 0010](adr/0010-search-reaches-soren-through-the-api.md); what nanite reads from it is in
+[`SOREN_CONTRACT.md`](SOREN_CONTRACT.md).
+
 **MAY**
 
 - Import Node built-ins (`node:*`), read `process`, and use any catalog entry that is not React or UI:
@@ -445,7 +451,8 @@ Server processes that run beside the apps. Recorded in
 - Take its dependencies (database client, logger, the services it calls) as arguments, and hold no
   state of its own between requests.
 - Reach another service only over HTTP, at a URL from its own config (the API reads the Assistant
-  service's from `ASSISTANT_URL`), never through a shared database or an import.
+  service's from `ASSISTANT_URL`, and Soren's from `SOREN_URL`), never through a shared database or
+  an import.
 - Be tested at its HTTP seam against a real database (see [`TESTING.md`](TESTING.md)).
 
 **MUST NOT**

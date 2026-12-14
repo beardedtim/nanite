@@ -1,6 +1,7 @@
 // Helpers for the tests of the replies route.
 import { Pool } from "pg";
 import { createApi } from "../src/api";
+import { sorenNeverCalled } from "./soren";
 import { signToken, verifier } from "./tokens";
 
 type Api = ReturnType<typeof createApi>;
@@ -25,6 +26,7 @@ export function apiWith(assistant: Assistant): Api {
     log: ignoreLog,
     verifyToken: verifier(),
     assistant,
+    soren: sorenNeverCalled(),
   });
 }
 

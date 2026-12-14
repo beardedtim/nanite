@@ -18,7 +18,7 @@ import type {
 import type { Pool } from "pg";
 import type { AccessTokenSource } from "../../shared/accessToken";
 import { createHttpAssistantApi } from "../httpAssistantApi";
-import { failingOnLog, offered, recording } from "./contract";
+import { failingOnLog, offered, recording, sorenNeverCalled } from "./contract";
 import { assistantTemplateDatabase, freshDatabase } from "./database";
 
 // What `httpAssistantApi.contract.test.ts` runs the Assistant adapter on: the
@@ -158,6 +158,7 @@ export async function assistantOnTheApi(
       // Hono's `request` is a method that may answer synchronously.
       assistant:
         options.assistant ?? (async (request) => assistantApp.request(request)),
+      soren: sorenNeverCalled(),
     }),
     offered,
     used,

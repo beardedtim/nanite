@@ -82,7 +82,9 @@ const PassageItem = memo(function PassageItemBody({
           fontSize="sm"
           id={detailsId}
         >
-          {passage.author} · {passage.work} · {passage.era}
+          {[passage.author, passage.work, passage.era]
+            .filter((part) => part !== null && part !== "")
+            .join(" · ")}
         </Text>
         <Text as="span" display="block" fontSize="sm" id={summaryId}>
           {passage.summary}
