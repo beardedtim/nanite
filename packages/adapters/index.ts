@@ -2,6 +2,8 @@ export type { HttpAssistantOptions } from "./http/httpAssistantApi";
 export { createHttpAssistantApi } from "./http/httpAssistantApi";
 export type { HttpManifestOptions } from "./http/httpManifestApi";
 export { createHttpManifestApi } from "./http/httpManifestApi";
+export type { HttpSearchApiOptions } from "./http/httpSearchApi";
+export { createHttpSearchApi } from "./http/httpSearchApi";
 export type { HttpNotesOptions } from "./http/httpNotesRepository";
 export { createHttpNotesRepository } from "./http/httpNotesRepository";
 export type {
