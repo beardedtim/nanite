@@ -38,6 +38,19 @@ export interface ConversationsStore {
   /** Archives the Conversation, which Stops any Reply in progress. */
   readonly archive: (id: string) => void;
   readonly unarchive: (id: string) => void;
+  /**
+   * The ID of the Conversation the Assistant screen shows, or `undefined`
+   * before its first Message. Drawn at most once per mount of this state, on
+   * the first send, so it outlives moving between pages, and a page load
+   * starts a new one.
+   */
+  readonly assistantConversationId: string | undefined;
+  /**
+   * Sends to the Assistant screen's Conversation, as `send` does, first
+   * drawing its ID through `ids` if it has none. Returns `false` when the
+   * Message is Refused, and when no ID can be drawn.
+   */
+  readonly sendToAssistant: (text: string) => boolean;
 }
 
 /**
@@ -51,6 +64,9 @@ export interface ConversationsStore {
  *   app Stops that Reply, and its presence refuses a second send
  *   synchronously, because `replyRequested` arrives later.
  * - Unmounting Stops every Reply in progress and cancels a pending frame.
+ * - The Assistant screen's Conversation ID is drawn on its first send, not on
+ *   mount, so nothing is drawn from `ids` until the User talks to the
+ *   Assistant. A ref holds it at once, so two quick sends share one ID.
  *
  * `adapters` are fixed for the lifetime of the component: the first ones are
  * kept and later ones ignored.
@@ -64,6 +80,10 @@ export function useConversationsState(
   const [controllers] = useState(() => new Map<string, AbortController>());
   // The frame that will copy `current` into `state`, while one is pending.
   const pendingFrame = useRef<number | null>(null);
+  const assistantId = useRef<string | undefined>(undefined);
+  const [assistantConversationId, setAssistantConversationId] = useState<
+    string | undefined
+  >(undefined);
 
   const fold = useCallback((event: ChatEvent) => {
     current.current = chatReducer(current.current, event);
@@ -103,6 +123,23 @@ export function useConversationsState(
       return true;
     },
     [controllers, fold, ports],
+  );
+
+  const sendToAssistant = useCallback(
+    (text: string): boolean => {
+      if (assistantId.current === undefined) {
+        try {
+          assistantId.current = ports.ids.next();
+        } catch {
+          // The ID port has no `Result`, so a throw is a bug. As in
+          // `prepareMessage`, the Message is Refused and the User keeps it.
+          return false;
+        }
+        setAssistantConversationId(assistantId.current);
+      }
+      return send(assistantId.current, text);
+    },
+    [ports, send],
   );
 
   const stop = useCallback(
@@ -151,7 +188,17 @@ export function useConversationsState(
       stop,
       archive,
       unarchive,
+      assistantConversationId,
+      sendToAssistant,
     }),
-    [state, send, stop, archive, unarchive],
+    [
+      state,
+      send,
+      stop,
+      archive,
+      unarchive,
+      assistantConversationId,
+      sendToAssistant,
+    ],
   );
 }

@@ -1,6 +1,7 @@
 import type { ReplyChunk } from "@nanite/use-cases";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createScriptedAssistant, type ScriptStep } from "./scriptedAssistant";
+import { hello } from "./testRequests";
 
 /**
  * A signal that records the abort listeners still attached to it, so a test
@@ -32,10 +33,10 @@ function recordingSignal() {
   return { controller, signal, attached };
 }
 
-/** Starts a Reply to nothing in particular and returns its iterator. */
+/** Starts a Reply to "Hello" and returns its iterator. */
 function start(steps: readonly ScriptStep[], signal: AbortSignal) {
   return createScriptedAssistant(() => steps)
-    .reply([], signal)
+    .reply(hello, signal)
     [Symbol.asyncIterator]();
 }
 

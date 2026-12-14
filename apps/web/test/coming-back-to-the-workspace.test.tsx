@@ -113,13 +113,13 @@ describe("closing and coming back to the Workspace", () => {
     const later = launchOnCue("prayer");
     let replies = 0;
     const assistant: AssistantApi = {
-      reply: (messages, signal) => {
+      reply: (request, signal) => {
         replies += 1;
         return replies === 1
           ? createScriptedAssistant(() => [
               { call: { name: "search:start", args: { query: "grace" } } },
-            ]).reply(messages, signal)
-          : later.assistant.reply(messages, signal);
+            ]).reply(request, signal)
+          : later.assistant.reply(request, signal);
       },
     };
     const { screen, message, workspace, box, send, goTo } = await openAssistant(

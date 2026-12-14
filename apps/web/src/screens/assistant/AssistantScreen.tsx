@@ -1,16 +1,17 @@
 import { Box, Flex, useBreakpointValue } from "@chakra-ui/react";
 import { PageHeading } from "@nanite/components";
 import { Chat, type ChatContract, ChatContext } from "@nanite/features";
-import { type FeatureCallPart, readSearchStart } from "@nanite/use-cases";
+import {
+  emptyConversation,
+  type FeatureCallPart,
+  readSearchStart,
+} from "@nanite/use-cases";
 import { useCallback, useId, useMemo } from "react";
 import { useConversationsStore } from "../../state/conversationsStoreContext";
 import { useWorkspace } from "./useWorkspace";
 import { useWorkspaceFocus } from "./useWorkspaceFocus";
 import { Workspace } from "./Workspace";
 import { WorkspaceTabs } from "./WorkspaceTabs";
-
-/** The Conversation the Assistant screen always shows. */
-const conversationId = "assistant";
 
 /**
  * What a Feature Call Part says in the Transcript: the Search it opened, or
@@ -21,38 +22,42 @@ function describeFeatureCall(part: FeatureCallPart): string | null {
   return start === undefined ? null : `Opened Search for “${start.query}”`;
 }
 
-/** The `assistant` Conversation as the Chat contract. */
+/** What the screen shows before its Conversation's first Message. */
+const notStarted = emptyConversation("");
+
+/** The Assistant screen's Conversation as the Chat contract. */
 function useAssistantChat() {
   const store = useConversationsStore();
-  const { messages, status, lifecycle } = store.conversation(conversationId);
-  const { send, stop } = store;
+  const { assistantConversationId: id, sendToAssistant, stop } = store;
+  const { messages, status, lifecycle } =
+    id === undefined ? notStarted : store.conversation(id);
 
-  const sendHere = useCallback(
-    (text: string) => send(conversationId, text),
-    [send],
-  );
-  const stopHere = useCallback(() => stop(conversationId), [stop]);
+  const stopHere = useCallback(() => {
+    if (id !== undefined) {
+      stop(id);
+    }
+  }, [id, stop]);
 
   const contract = useMemo<ChatContract>(
     () => ({
       messages,
       status,
       lifecycle,
-      send: sendHere,
+      send: sendToAssistant,
       stop: stopHere,
       describeFeatureCall,
     }),
-    [messages, status, lifecycle, sendHere, stopHere],
+    [messages, status, lifecycle, sendToAssistant, stopHere],
   );
   return contract;
 }
 
 /**
- * Talking to the Assistant. Turns the `assistant` Conversation into the Chat
- * contract, and carries out its `search:start` Feature Calls in the
- * Workspace. Chat fills the height it is given, so the screen grows to fill
- * the rest of the viewport below its heading and no further: the Messages
- * scroll and the Composer stays at the bottom.
+ * Talking to the Assistant. Turns the app's Assistant Conversation, new each
+ * page load, into the Chat contract, and carries out its `search:start`
+ * Feature Calls in the Workspace. Chat fills the height it is given, so the
+ * screen grows to fill the rest of the viewport below its heading and no
+ * further: the Messages scroll and the Composer stays at the bottom.
  *
  * - Each new Launch replaces the Workspace's Search and opens the Workspace.
  * - At `lg` and wider the Workspace sits beside the Chat. Below that, tabs
@@ -112,8 +117,10 @@ export function AssistantScreen() {
             {...focus.chatPanel}
           >
             <ChatContext value={contract}>
-              {/* Keyed by Conversation, so another one would open at its end. */}
-              <Chat key={conversationId} />
+              {/* Not keyed by Conversation: its ID is drawn on the first
+                  send, and a new key then would remount the Chat under the
+                  User. A page load is the only way to a new Conversation. */}
+              <Chat />
             </ChatContext>
           </Box>
           {shown === null ? null : (
