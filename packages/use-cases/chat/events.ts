@@ -1,5 +1,6 @@
 import type {
   FeatureCallPart,
+  LookupPart,
   StreamedPartKind,
   UserMessage,
 } from "./conversation";
@@ -57,6 +58,16 @@ export type ChatEvent =
       readonly index: number;
       readonly name: FeatureCallPart["name"];
       readonly args: FeatureCallPart["args"];
+    }
+  | {
+      /** A Lookup Part, whole: it needs no `partFinished`. */
+      readonly type: "lookedUp";
+      readonly conversationId: string;
+      readonly messageId: string;
+      readonly index: number;
+      readonly label: LookupPart["label"];
+      readonly ok: LookupPart["ok"];
+      readonly passages: LookupPart["passages"];
     }
   | {
       readonly type: "replyFinished";
