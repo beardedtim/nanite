@@ -13,6 +13,7 @@ import {
   json,
   knownToken,
   nextOffset,
+  passageIds,
   passageText,
   searchOnTheApi,
   sorenHit,
@@ -70,7 +71,13 @@ describe("httpSearchApi on the API", () => {
     const { soren, asked } = fakeSoren(() =>
       json(
         sorenSearch(
-          [sorenHit({ id: 7, [eraLabel]: null, [traditionLabels]: [] })],
+          [
+            sorenHit({
+              id: passageIds.verse,
+              [eraLabel]: null,
+              [traditionLabels]: [],
+            }),
+          ],
           { total: 11 },
         ),
       ),
@@ -87,7 +94,9 @@ describe("httpSearchApi on the API", () => {
       search.search({ query: "grace & peace", filters, cursor: "10" }, never()),
     ).resolves.toStrictEqual(
       ok({
-        passages: [{ ...confessions, id: "7", era: null, traditions: [] }],
+        passages: [
+          { ...confessions, id: passageIds.verse, era: null, traditions: [] },
+        ],
         total: 11,
         next: null,
         facets,
@@ -142,9 +151,11 @@ describe("httpSearchApi on the API", () => {
     await expect(search.search(grace, never())).resolves.toStrictEqual(
       unavailable("GET /v0/search failed with 502: Search is unavailable."),
     );
-    await expect(search.passage("4242", never())).resolves.toStrictEqual(
+    await expect(
+      search.passage(confessions.id, never()),
+    ).resolves.toStrictEqual(
       unavailable(
-        "GET /v0/passages/4242 failed with 502: Search is unavailable.",
+        `GET /v0/passages/${confessions.id} failed with 502: Search is unavailable.`,
       ),
     );
   });
@@ -164,9 +175,11 @@ describe("httpSearchApi on the API", () => {
     await expect(search.search(grace, never())).resolves.toStrictEqual(
       unavailable("GET /v0/search was not sent: there is no access token."),
     );
-    await expect(search.passage("4242", never())).resolves.toStrictEqual(
+    await expect(
+      search.passage(confessions.id, never()),
+    ).resolves.toStrictEqual(
       unavailable(
-        "GET /v0/passages/4242 was not sent: there is no access token.",
+        `GET /v0/passages/${confessions.id} was not sent: there is no access token.`,
       ),
     );
     expect(sent).toStrictEqual([]);
@@ -176,7 +189,9 @@ describe("httpSearchApi on the API", () => {
     const { soren, asked } = fakeSoren(() => json(sorenPassage()));
     const search = await searchOnTheApi(used, { soren });
 
-    await expect(search.passage("4242", never())).resolves.toStrictEqual(
+    await expect(
+      search.passage(confessions.id, never()),
+    ).resolves.toStrictEqual(
       ok({
         ...confessions,
         summary: passageText,
@@ -184,16 +199,18 @@ describe("httpSearchApi on the API", () => {
         source: "Confessions › Book I › Chapter 1",
       }),
     );
-    expect(asked).toStrictEqual([{ path: "/api/passages/4242", query: {} }]);
+    expect(asked).toStrictEqual([
+      { path: `/api/passages/${confessions.id}`, query: {} },
+    ]);
   });
 
   it("answers undefined for an ID with no Passage", async () => {
     const { soren } = fakeSoren(() => json({ detail: "Not found" }, notFound));
     const search = await searchOnTheApi(used, { soren });
 
-    await expect(search.passage("9999", never())).resolves.toStrictEqual(
-      ok(undefined),
-    );
+    await expect(
+      search.passage(passageIds.missing, never()),
+    ).resolves.toStrictEqual(ok(undefined));
   });
 
   it("escapes the ID, so it names one Passage and no other route", async () => {
@@ -257,9 +274,11 @@ describe("httpSearchApi with no API", () => {
     await expect(search.search(grace, never())).resolves.toStrictEqual(
       unavailable("GET /v0/search could not be sent: TypeError: fetch failed"),
     );
-    await expect(search.passage("4242", never())).resolves.toStrictEqual(
+    await expect(
+      search.passage(confessions.id, never()),
+    ).resolves.toStrictEqual(
       unavailable(
-        "GET /v0/passages/4242 could not be sent: TypeError: fetch failed",
+        `GET /v0/passages/${confessions.id} could not be sent: TypeError: fetch failed`,
       ),
     );
   });

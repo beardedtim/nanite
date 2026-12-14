@@ -16,9 +16,15 @@ on Soren's side shows up only in a manual run against the real Soren.
 - **Soren may change what it returns, not how.** nanite drops every key it does not read, so a
   field Soren adds never breaks it. A field nanite reads that is missing or of the wrong type fails
   the whole answer, and the User sees Search's error.
-- **IDs are integers.** A Passage's ID is Soren's row ID of the passage, sent to the browser as a
-  string of digits. `soren index` rebuilds them, so a re-index can change every ID. nanite stores no
-  ID, so this costs at most one "This passage is no longer available." in an open panel.
+- **IDs are UUIDs.** A Passage's ID is Soren's UUID for the passage (version 5, lowercase,
+  `ff51d0b4-42a3-5686-b955-ea77a043e2a3`), passed to the browser as it comes. Soren computes it from
+  the passage's source, document, place and text, so it survives a re-index and a fresh database
+  while those are unchanged. When the text or place changes, the passage gets a new UUID and the old
+  one answers 404, never another passage. Editing one CCEL paragraph can re-split the later passages
+  of its section, and a change to how Soren reads a source can reissue every ID it touches. nanite
+  stores no ID, so a changed one costs at most one "This passage is no longer available." in an
+  open panel. Soren gave out integer row IDs before its stable IDs; this nanite needs a Soren that
+  has them.
 - **No sign-in.** Soren checks nobody. The API checks the User's sign-in before it calls Soren, and
   sends Soren nothing about the User.
 - **Time limit.** Each call to Soren has 10 seconds to answer, status and body together. When the
@@ -86,7 +92,7 @@ These fields come on each hit and on a full passage. nanite reads only these:
 
 | Field              | Type            | What nanite does with it                                                                                |
 | ------------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `id`               | integer         | The Passage's ID, as a string.                                                                          |
+| `id`               | UUID string     | The Passage's ID, as it comes.                                                                          |
 | `kind`             | string          | `note` adds ` (footnote)` to the title.                                                                 |
 | `title`            | string          | The Passage's work; also its title when there is nothing better.                                        |
 | `label`            | string          | The Passage's title, when not empty.                                                                    |
@@ -116,8 +122,9 @@ went away first.
 
 ## `GET /api/passages/{id}`
 
-The API calls it for `GET /v0/passages/:id`, but only when the ID is 1 to 15 digits. Any other ID
-answers `{"passage": null}` without calling Soren, so nothing but a number ever reaches Soren's path.
+The API calls it for `GET /v0/passages/:id`, but only when the ID is a UUID (hyphenated, in either
+case; Soren reads both). Any other ID answers `{"passage": null}` without calling Soren, so nothing
+but hex digits and hyphens ever reaches Soren's path. Soren answers 422 to anything not a UUID.
 
 ### What nanite reads
 
@@ -127,7 +134,7 @@ A passage's place (above), plus:
 | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `text` | string | The Passage's full text, as Soren sends it (plain text, not escaped; shown as Markdown). Its first 200 code points are the summary. |
 
-nanite does not read `notes`, `previous_id`, `next_id` or `seq`.
+nanite does not read `notes`, `previous_id`, `next_id` (UUIDs, like `id`) or `seq`.
 
 ### Statuses
 
@@ -140,6 +147,9 @@ nanite does not read `notes`, `previous_id`, `next_id` or `seq`.
 | No answer: unreachable, or nothing within 10 seconds | 502 `{"error":"Search is unavailable."}` |
 
 ## Not used yet
+
+- `GET /api/sources` and `POST /api/search`: Soren's per-source search, with filters per source,
+  an opaque cursor and structured errors. nanite's Search Collections will move to them.
 
 - `GET /api/search/options` (every era and tradition): the search's own facets list the values that
   match.

@@ -73,12 +73,19 @@ export function json(body: unknown, status = ok): Response {
   return Response.json(body, { status });
 }
 
+/** Passage IDs as Soren gives them: UUIDs (version 5, lowercase). */
+export const passageIds = {
+  confessions: "ff51d0b4-42a3-5686-b955-ea77a043e2a3",
+  verse: "4d61930e-18b5-5c19-9f8a-53f8d837810b",
+  missing: "eb814fca-32f0-5204-8941-6fe23b2c607c",
+} as const;
+
 /** One hit of Soren's `GET /api/search`, unless `fields` change it. */
 export function sorenHit(
   fields: Readonly<Record<string, unknown>> = {},
 ): Record<string, unknown> {
   return {
-    id: 4242,
+    id: passageIds.confessions,
     kind: "text",
     title: "Confessions",
     label: "Chapter 1",
@@ -141,7 +148,7 @@ export const facets: SearchFacets = {
 
 /** The Passage the API makes of `sorenHit()`, as a search lists it. */
 export const confessions: PassageSummary = {
-  id: "4242",
+  id: passageIds.confessions,
   title: "Chapter 1",
   author: "Augustine of Hippo",
   work: "Confessions",

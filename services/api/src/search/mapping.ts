@@ -88,7 +88,7 @@ function titleOf(placed: SorenPlaced): string {
 
 function summarised(placed: SorenPlaced, summary: string): PassageSummary {
   return {
-    id: String(placed.id),
+    id: placed.id,
     title: titleOf(placed),
     author: placed.by,
     work: placed.title,

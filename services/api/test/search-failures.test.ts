@@ -44,7 +44,11 @@ describe("GET /v0/search: when Soren fails", () => {
     ["the body has no next_offset", () => json(withoutNextOffset)],
     ["the body has no facets", () => json(sorenSearch({ facets: null }))],
     [
-      "a hit's id is a string",
+      "a hit's id is a row number",
+      () => json(sorenSearch({ hits: [sorenHit({ id: 4242 })] })),
+    ],
+    [
+      "a hit's id is a string but not a UUID",
       () => json(sorenSearch({ hits: [sorenHit({ id: "4242" })] })),
     ],
     [

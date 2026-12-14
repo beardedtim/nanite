@@ -72,6 +72,15 @@ export function silentSoren(): Soren {
     });
 }
 
+/** Passage IDs as Soren gives them: UUIDs (version 5, lowercase). */
+export const passageIds = {
+  confessions: "ff51d0b4-42a3-5686-b955-ea77a043e2a3",
+  confessionsNext: "63e53c41-ad89-5955-8ca1-cdf761697889",
+  note: "a4cf15e0-1534-5b81-b97d-50c6550b1ae4",
+  verse: "4d61930e-18b5-5c19-9f8a-53f8d837810b",
+  missing: "eb814fca-32f0-5204-8941-6fe23b2c607c",
+} as const;
+
 /** A response with `body` as JSON. */
 export function json(body: unknown, status = ok): Response {
   return Response.json(body, { status });
@@ -82,7 +91,7 @@ export function sorenHit(
   fields: Readonly<Record<string, unknown>> = {},
 ): Record<string, unknown> {
   return {
-    id: 4242,
+    id: passageIds.confessions,
     source: "ccel",
     kind: "text",
     [externalId]: "augustine/confessions/1.1",
@@ -143,7 +152,7 @@ export function sorenPassage(
     text: "Great art thou, O Lord, and greatly to be praised; great is thy power, and of thy wisdom there is no number.",
     notes: [],
     [previousId]: null,
-    [nextId]: 4243,
+    [nextId]: passageIds.confessionsNext,
     ...fields,
   };
 }

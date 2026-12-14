@@ -26,8 +26,11 @@ export const searchQuerySchema = z.object({
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
 
-/** A Passage ID as Soren gives them: its integer row ID, as 1 to 15 digits. */
-export const passageIdSchema = z.string().regex(/^\d{1,15}$/u);
+/**
+ * A Passage ID as Soren gives them: a UUID, in either case. Soren keeps it while
+ * the passage's text and place are unchanged.
+ */
+export const passageIdSchema = z.uuid();
 
 /** One value a Filter can take: what Soren filters by, what the User reads, and how many match. */
 export interface FacetOption {

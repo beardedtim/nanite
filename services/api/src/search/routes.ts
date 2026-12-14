@@ -136,7 +136,7 @@ export function searchRoutes(dependencies: SearchDependencies): Hono<Authed> {
   });
 
   routes.get("/passages/:id", async (context) => {
-    // Anything but digits names no passage, and must not reach another path of Soren's.
+    // Anything but a UUID names no passage, and must not reach another path of Soren's.
     const id = passageIdSchema.safeParse(context.req.param("id"));
     if (!id.success) {
       return context.json({ passage: null }, ok);

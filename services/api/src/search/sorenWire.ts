@@ -24,8 +24,8 @@ const traditionFacetSchema = facetSchema.extend({
 
 /** Where a passage sits and who it is by: the fields a hit and a full passage share. */
 const placedSchema = z.object({
-  /** Soren's row ID for the passage, rebuilt by `soren index`. */
-  id: z.int(),
+  /** The passage's UUID, kept by `soren index` while its text and place are unchanged. */
+  id: z.uuid(),
   /** `text`, or `note` for a footnote. */
   kind: z.string(),
   /** The book. */

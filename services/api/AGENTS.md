@@ -51,8 +51,8 @@ its own repo and is not a nanite service. Two signed-in routes call it, in
   `GET /api/search` for one page of 10, with its facets. `q` is trimmed. `type` is `writings` or
   `bible`. An empty `type`, `author`, `era` or `tradition` is the same as not set. The `cursor` is
   the next page's offset, 1 to 6 digits.
-- `GET /v0/passages/:id` calls Soren's `GET /api/passages/{id}`. An `:id` that is not 1 to 15
-  digits answers `{"passage": null}` without calling Soren, as does Soren's 404.
+- `GET /v0/passages/:id` calls Soren's `GET /api/passages/{id}`. An `:id` that is not a UUID
+  answers `{"passage": null}` without calling Soren, as does Soren's 404.
 
 The API finds Soren at `SOREN_URL` (default `http://127.0.0.1:9900`, where Soren's `task api`
 listens; anything but a URL fails the config with `SOREN_URL must be a URL.`). Unlike

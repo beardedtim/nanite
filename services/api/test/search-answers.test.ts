@@ -3,6 +3,7 @@ import {
   apiOnSoren,
   get,
   json,
+  passageIds,
   recordingSoren,
   searchPath,
   sorenHit,
@@ -71,7 +72,7 @@ describe("GET /v0/search: what it answers", () => {
       body: {
         passages: [
           {
-            id: "4242",
+            id: passageIds.confessions,
             title: "Chapter 1",
             author: "Augustine of Hippo",
             work: "Confessions",
@@ -133,7 +134,7 @@ describe("GET /v0/search: what it answers", () => {
   it("names a Bible verse by its label, shows it by its collection, with no era or traditions", async () => {
     const passages = await passagesFor(
       sorenHit({
-        id: 9,
+        id: passageIds.verse,
         source: "biblegateway",
         title: "John",
         label: "John 3:16",
@@ -147,7 +148,7 @@ describe("GET /v0/search: what it answers", () => {
 
     expect(passages).toStrictEqual([
       {
-        id: "9",
+        id: passageIds.verse,
         title: "John 3:16",
         author: "Common English Bible",
         work: "John",
