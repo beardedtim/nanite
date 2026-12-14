@@ -1,4 +1,9 @@
-import type { AssistantApi, ReplyChunk, ReplyRequest } from "@nanite/use-cases";
+import type {
+  AssistantApi,
+  ReplyChunk,
+  ReplyRequest,
+  StreamedPartKind,
+} from "@nanite/use-cases";
 import { z } from "zod";
 
 /** The longest `setTimeout` delay; beyond it, a timer fires at once. */
@@ -8,6 +13,10 @@ const longestWaitMs = 2_147_483_647;
 const scriptStepSchema = z.union([
   z.strictObject({
     say: z.string(),
+    chunkSize: z.int().positive().optional(),
+  }),
+  z.strictObject({
+    think: z.string(),
     chunkSize: z.int().positive().optional(),
   }),
   z.strictObject({ start: z.literal(true) }),
@@ -26,13 +35,17 @@ const scriptStepSchema = z.union([
 
 /**
  * The script rules a single step can't check: `start` comes at most once, and
- * never after a `say` that sends text or a `call`.
+ * never after a `say` or `think` that sends text, or a `call`.
  */
 const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
   let started = false;
   let begun = false;
   for (const [index, step] of steps.entries()) {
-    if (("say" in step && step.say !== "") || "call" in step) {
+    if (
+      ("say" in step && step.say !== "") ||
+      ("think" in step && step.think !== "") ||
+      "call" in step
+    ) {
       begun = true;
     } else if ("start" in step) {
       if (started) {
@@ -45,7 +58,7 @@ const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
         context.addIssue({
           code: "custom",
           message:
-            "The Reply starts by itself when it first says something or calls a feature",
+            "The Reply starts by itself when it first says or thinks something, or calls a feature",
           path: [index],
         });
       }
@@ -53,12 +66,6 @@ const scriptSchema = z.array(scriptStepSchema).superRefine((steps, context) => {
     }
   }
 });
-
-/** The start of every word but the first: each word keeps its trailing space. */
-const wordStart = /(?<=\s)(?=\S)/u;
-
-/** The User's words that ask `searchOrEchoScript` to search, in any case. */
-const searchForPattern = /^search for\s+(?<query>.+)$/iu;
 
 /** Resolves after `ms`, or at once when `signal` aborts. Leaves nothing behind. */
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -119,10 +126,10 @@ function parseSteps(steps: readonly ScriptStep[]): ScriptStep[] {
   return parsed.data;
 }
 
-/** Whether the Reply has started, and whether a text Part is open. */
+/** Whether the Reply has started, and which kind of Part is open, if any. */
 interface Reply {
   started: boolean;
-  partOpen: boolean;
+  open: StreamedPartKind | undefined;
 }
 
 /** Sends `started`, unless the Reply has already started. */
@@ -133,29 +140,36 @@ function* startReply(reply: Reply): Generator<ReplyChunk, void> {
   }
 }
 
-function* say(
-  step: { readonly say: string; readonly chunkSize?: number | undefined },
+/**
+ * Streams `text` into a Part of `kind`: the open one when it is of that
+ * kind, else a new one, after closing any other.
+ */
+function* stream(
+  kind: StreamedPartKind,
+  text: string,
+  chunkSize: number | undefined,
   reply: Reply,
 ): Generator<ReplyChunk, void> {
-  for (const text of chunksOf(step.say, step.chunkSize)) {
+  for (const piece of chunksOf(text, chunkSize)) {
     yield* startReply(reply);
-    if (!reply.partOpen) {
-      reply.partOpen = true;
-      yield { type: "partStarted", kind: "text" };
+    if (reply.open !== kind) {
+      yield* finishPart(reply);
+      reply.open = kind;
+      yield { type: "partStarted", kind };
     }
-    yield { type: "textDelta", text };
+    yield { type: "textDelta", text: piece };
   }
 }
 
-/** Closes the open text Part, if there is one. */
+/** Closes the open Part, if there is one. */
 function* finishPart(reply: Reply): Generator<ReplyChunk, void> {
-  if (reply.partOpen) {
-    reply.partOpen = false;
+  if (reply.open !== undefined) {
+    reply.open = undefined;
     yield { type: "partFinished" };
   }
 }
 
-/** Sends the Feature Call whole, after closing the text Part before it. */
+/** Sends the Feature Call whole, after closing the Part before it. */
 function* call(
   step: {
     readonly call: {
@@ -181,7 +195,9 @@ async function* playStep(
   signal: AbortSignal,
 ): AsyncGenerator<ReplyChunk, boolean> {
   if ("say" in step) {
-    yield* say(step, reply);
+    yield* stream("text", step.say, step.chunkSize, reply);
+  } else if ("think" in step) {
+    yield* stream("thinking", step.think, step.chunkSize, reply);
   } else if ("start" in step) {
     yield* startReply(reply);
   } else if ("wait" in step) {
@@ -207,7 +223,7 @@ async function* playScript(
   steps: readonly ScriptStep[],
   signal: AbortSignal,
 ): AsyncGenerator<ReplyChunk, void> {
-  const reply: Reply = { started: false, partOpen: false };
+  const reply: Reply = { started: false, open: undefined };
   for (const step of parseSteps(steps)) {
     if (yield* playStep(step, reply, signal)) {
       return;
@@ -243,21 +259,15 @@ async function* play(
   }
 }
 
-/** The text of the User's new Message, its text Parts a paragraph apart. */
-function messageText(request: ReplyRequest): string {
-  return request.message.parts
-    .flatMap((part) => (part.kind === "text" ? [part.text] : []))
-    .join("\n\n");
-}
-
 /**
  * One step of a scripted Reply:
  *
  * - `say`: stream this Markdown text, `chunkSize` characters per delta (the
  *   whole text in one delta when left out). Empty text streams nothing.
+ * - `think`: stream this as the Assistant's Thinking, as `say` streams text.
  * - `start`: send `started`, saying the Assistant has accepted the request.
- *   At most once, and never after a `say` that sends text or a `call`. Left
- *   out, the Reply starts just before its first text or `call`, or just
+ *   At most once, and never after a `say` or `think` that sends text, or a
+ *   `call`. Left out, the Reply starts just before its first text or `call`, or just
  *   before `finished` when it does neither; so a `wait` or `hang` before then
  *   is the Assistant not having started yet.
  * - `wait`: pause for this many milliseconds (at most 2^31 - 1).
@@ -281,20 +291,21 @@ export type Script = (request: ReplyRequest) => readonly ScriptStep[];
  * finish.
  *
  * Every Reply starts with `started`: where the script's `start` step is, or
- * else just before the first text said or `call`, or just before `finished`
+ * else just before the first text said or thought, or `call`, or just before `finished`
  * when it does neither. A Reply that fails or is aborted first never starts.
  *
  * The `say`s in a Reply stream into one text Part, even with `wait`s between
- * them, so text said in pieces reads as one Markdown text, until a `call`
- * closes it. The Part starts with the first text said and finishes just
- * before the next `call` or `finished`; text said after a `call` starts a new
- * Part. A Reply that says nothing has no text Part.
+ * them, so text said in pieces reads as one Markdown text, until a `call` or
+ * a `think` closes it. The Part starts with the first text said and finishes
+ * just before the next `call`, `think` or `finished`; text said after one
+ * starts a new Part. A Reply that says nothing has no text Part. `think`s
+ * stream into Thinking Parts the same way, closed by a `say` or a `call`.
  *
  * Aborting `signal` ends the stream promptly, even during a `wait` or a
  * `hang`: it returns, with no `failed` chunk and no rejection, sends nothing
  * more, and clears its timer and listener. A `fail` leaves the Part open, as
  * a dropped connection would. An invalid script (a bad step, or a `start`
- * twice or after text or a `call`) is a bug in the caller: the stream rejects
+ * twice or after text, Thinking or a `call`) is a bug in the caller: the stream rejects
  * before anything is sent, unless `signal` has already aborted, when it just
  * ends.
  */
@@ -303,55 +314,3 @@ export function createScriptedAssistant(script: Script): AssistantApi {
     reply: (request, signal) => play(script(request), signal),
   };
 }
-
-/** The pause between words in `echoScript`. */
-export const echoWaitMs = 40;
-
-/**
- * The pause before `echoScript` starts its Reply, so the app shows the Reply
- * waiting. Shorter than the Composer's guard against an early Stop.
- */
-export const echoStartWaitMs = 300;
-
-/**
- * Echoes the User's new Message back word by word: waits `startWaitMs`,
- * starts the Reply, then says each word, waiting `waitMs` between words. Each
- * word keeps the whitespace after it, so the echo is exact.
- */
-export function echoScriptWith(waitMs: number, startWaitMs: number): Script {
-  return (request) => [
-    { wait: startWaitMs },
-    { start: true },
-    ...messageText(request)
-      .split(wordStart)
-      .flatMap((word, index): ScriptStep[] =>
-        index === 0 ? [{ say: word }] : [{ wait: waitMs }, { say: word }],
-      ),
-  ];
-}
-
-/**
- * Echoes the User's new Message back word by word, `echoWaitMs` apart, after
- * waiting `echoStartWaitMs` to start.
- */
-export const echoScript: Script = echoScriptWith(echoWaitMs, echoStartWaitMs);
-
-/**
- * Launches Search when the User's new Message, trimmed, is `search for
- * <query>` in any case: waits `echoStartWaitMs`, says `Searching for
- * “<query>”.` and calls `search:start` with `{ query }`. Any other Message is
- * echoed, as `echoScript` does.
- */
-export const searchOrEchoScript: Script = (request) => {
-  const query = searchForPattern.exec(messageText(request).trim())?.groups
-    ?.query;
-  if (query === undefined) {
-    return echoScript(request);
-  }
-  return [
-    { wait: echoStartWaitMs },
-    { say: `Searching for “${query}”.` },
-    // Adapters import only types from use-cases, so the name is written here.
-    { call: { name: "search:start", args: { query } } },
-  ];
-};

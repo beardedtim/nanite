@@ -45,11 +45,14 @@ export interface ModelInput {
 }
 
 /**
- * What a Model call streams: text as it comes, each tool call whole, then
- * `done`, or `failed` with a short cause that holds no secret.
+ * What a Model call streams: its reasoning and text as they come, each tool
+ * call whole, then `done`, or `failed` with a short cause that holds no
+ * secret.
  */
 export type ModelEvent =
   | { readonly type: "text"; readonly text: string }
+  /** The Model's reasoning, which the User sees as the Assistant's Thinking. */
+  | { readonly type: "reasoning"; readonly text: string }
   | {
       readonly type: "toolCall";
       readonly id: string;

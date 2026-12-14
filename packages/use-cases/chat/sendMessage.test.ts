@@ -174,6 +174,36 @@ describe("sendMessage", () => {
     ]);
   });
 
+  it("streams Thinking as its own Part, numbered with the text after it", async () => {
+    const { assistant } = saying(
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "Weighing it" },
+      { type: "partFinished" },
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: "Grace" },
+      { type: "partFinished" },
+      { type: "finished" },
+    );
+
+    const { events } = await drain(send(assistant));
+
+    expect(events).toStrictEqual([
+      ...requested,
+      ...started,
+      { type: "partStarted", ...reply, index: 0, kind: "thinking" },
+      { type: "textDelta", ...reply, index: 0, text: "Weighing it" },
+      { type: "partFinished", ...reply, index: 0 },
+      { type: "partStarted", ...reply, index: 1, kind: "text" },
+      { type: "textDelta", ...reply, index: 1, text: "Grace" },
+      { type: "partFinished", ...reply, index: 1 },
+      { type: "replyFinished", ...reply },
+    ]);
+    expect(folded(events).messages[1]?.parts).toStrictEqual([
+      { kind: "thinking", text: "Weighing it" },
+      { kind: "text", text: "Grace" },
+    ]);
+  });
+
   it("finishes an empty Reply with no Parts", async () => {
     const { assistant } = saying({ type: "finished" });
 

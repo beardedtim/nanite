@@ -62,6 +62,10 @@ _Avoid_: Rejected, blocked, invalid, dropped
 One piece of a **Message**, of a single kind such as text; a **Message** can hold several **Parts** of different kinds.
 _Avoid_: Block, chunk, segment, content
 
+**Thinking**:
+What the **Assistant** reasons before, or between, what it says, kept as **Parts** of its own kind. The **User** sees it apart from the **Reply**'s text: **Thinking** **Parts** next to each other form one group that opens while the **Assistant** is still at it and closes once it moves on, and the **User** can open or close it.
+_Avoid_: Reasoning (that is the model's word for it), thoughts, chain of thought
+
 **Reply**:
 The **Assistant**'s **Message** while it is being produced, from the moment it is requested until it finishes, is **Stopped** or fails. A **Reply** in progress is first **Waiting**, then **Streaming**.
 _Avoid_: Response, completion, generation, answer

@@ -1,8 +1,9 @@
 // The Model on Together AI's OpenAI-compatible chat completions API, through
-// the `openai` package. It streams text as it comes, and each tool call whole
-// at the end.
+// the `openai` package. It streams reasoning and text as they come, and each
+// tool call whole at the end.
 import { inspect } from "node:util";
 import { APIConnectionError, APIError, OpenAI } from "openai";
+import { z } from "zod";
 import type { Log } from "../loop";
 import type {
   Model,
@@ -53,6 +54,16 @@ function toMessage(message: ModelMessage): ChatCompletionMessageParam {
     })),
   };
 }
+
+/**
+ * The reasoning a chunk's delta may carry. The `openai` package does not type
+ * it: Together sends it as `reasoning`, and some providers as
+ * `reasoning_content`.
+ */
+const reasoningDeltaSchema = z.object({
+  reasoning: z.string().nullish(),
+  reasoning_content: z.string().nullish(),
+});
 
 /**
  * One request per call, never retried, so a failed call fails the Reply at
@@ -129,6 +140,15 @@ interface Fragments {
   arguments: string;
 }
 
+/** The reasoning in one chunk, or "" when it has none. */
+function reasoningIn(chunk: ChatCompletionChunk): string {
+  const delta = reasoningDeltaSchema.safeParse(chunk.choices[0]?.delta);
+  if (!delta.success) {
+    return "";
+  }
+  return delta.data.reasoning ?? delta.data.reasoning_content ?? "";
+}
+
 /** Adds one chunk's tool-call fragments to `calls`, by index. */
 function join(chunk: ChatCompletionChunk, calls: Map<number, Fragments>): void {
   for (const fragment of chunk.choices[0]?.delta.tool_calls ?? []) {
@@ -171,8 +191,12 @@ async function* complete(
       { signal },
     );
     for await (const chunk of stream) {
-      // Only `content` and `tool_calls` count; any other field, such as a
-      // model's reasoning, is ignored.
+      // Only reasoning, `content` and `tool_calls` count; any other field is
+      // ignored. A model reasons before it says what it concluded.
+      const reasoning = reasoningIn(chunk);
+      if (reasoning !== "") {
+        yield { type: "reasoning", text: reasoning };
+      }
       const text = chunk.choices[0]?.delta.content;
       if (typeof text === "string" && text !== "") {
         yield { type: "text", text };

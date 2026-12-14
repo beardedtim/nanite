@@ -20,6 +20,7 @@ function withConversation(
 function emptyPart(kind: StreamedPartKind): Part | undefined {
   switch (kind) {
     case "text":
+    case "thinking":
       return { kind, text: "" };
     default:
       kind satisfies never;
@@ -176,7 +177,9 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
         event,
         streaming((reply) => {
           const part = reply.parts[event.index];
-          return part?.kind === "text"
+          // A delta fills a streamed Part, text or Thinking; never a Feature
+          // Call, which comes whole.
+          return part?.kind === "text" || part?.kind === "thinking"
             ? {
                 ...reply,
                 parts: reply.parts.with(event.index, {

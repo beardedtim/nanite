@@ -16,6 +16,7 @@ const lineBreak = "\n";
  */
 const streamedPartKinds: Readonly<Record<StreamedPartKind, true>> = {
   text: true,
+  thinking: true,
 };
 
 function isStreamedPartKind(kind: string): kind is StreamedPartKind {

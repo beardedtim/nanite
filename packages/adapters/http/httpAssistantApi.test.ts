@@ -185,11 +185,23 @@ describe("httpAssistantApi", () => {
     ]);
   });
 
+  it("passes on a Thinking Part with its deltas", async () => {
+    const chunks = [
+      { type: "started" },
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "Weighing it" },
+      { type: "partFinished" },
+      { type: "finished" },
+    ];
+
+    await expect(replyFrom(ndjson(...chunks))).resolves.toStrictEqual(chunks);
+  });
+
   it("skips a Part of a kind this app does not know, with its deltas", async () => {
     const body = ndjson(
       { type: "started" },
-      { type: "partStarted", kind: "reasoning" },
-      { type: "textDelta", text: "Thinking…" },
+      { type: "partStarted", kind: "hologram" },
+      { type: "textDelta", text: "unseen" },
       { type: "partFinished" },
       { type: "partStarted", kind: "text" },
       { type: "textDelta", text: "Grace" },

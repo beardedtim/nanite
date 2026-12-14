@@ -9,6 +9,7 @@ import {
   type Outcome,
   type Part,
   type ReplyChunk,
+  type StreamedPartKind,
 } from "./wire";
 
 const ok = 200;
@@ -46,11 +47,11 @@ async function readJson(request: Request): Promise<unknown> {
 class Transcript {
   readonly parts: Part[] = [];
   outcome: Outcome | undefined;
-  #open: { kind: "text"; text: string } | undefined;
+  #open: { kind: StreamedPartKind; text: string } | undefined;
 
   add(chunk: ReplyChunk): void {
     if (chunk.type === "partStarted") {
-      this.#open = { kind: "text", text: "" };
+      this.#open = { kind: chunk.kind, text: "" };
       this.parts.push(this.#open);
     } else if (chunk.type === "textDelta" && this.#open !== undefined) {
       this.#open.text += chunk.text;

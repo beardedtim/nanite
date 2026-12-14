@@ -23,6 +23,7 @@ import {
   callStarts,
   chunk,
   modelId,
+  reasonsAs,
   streams,
   streamsThenWaits,
   together,
@@ -89,16 +90,51 @@ describe("the service on Together AI", () => {
     ]);
   });
 
-  it("streams `content` as text, and ignores any other delta field", async () => {
+  it("streams `reasoning` as a Thinking Part and `content` as text, and ignores any other delta field", async () => {
     const pool = await freshDatabase();
     const standIn = together(
       streams(
         chunk({ role: "assistant", reasoning: "The User says hello." }),
         chunk({ reasoning: " I should greet them." }),
         chunk({ content: "Hello" }),
-        chunk({ content: ", Alice.", reasoning: "Done." }),
+        chunk({ content: ", Alice.", mood: "cheerful" }),
         chunk({}),
       ),
+    );
+    const request = envelope("hello");
+
+    const response = await postReply(
+      assistantOn(pool, modelOn(standIn)),
+      request,
+    );
+
+    expect(await chunksOf(response)).toStrictEqual([
+      { type: "started" },
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "The User says hello." },
+      { type: "textDelta", text: " I should greet them." },
+      { type: "partFinished" },
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: "Hello" },
+      { type: "textDelta", text: ", Alice." },
+      { type: "partFinished" },
+      { type: "finished" },
+    ]);
+    expect(
+      (await stored(pool, request.conversationId))[1]?.parts,
+    ).toStrictEqual([
+      {
+        kind: "thinking",
+        text: "The User says hello. I should greet them.",
+      },
+      { kind: "text", text: "Hello, Alice." },
+    ]);
+  });
+
+  it("reads reasoning sent as `reasoning_content`, and a chunk's reasoning before its text", async () => {
+    const pool = await freshDatabase();
+    const standIn = together(
+      streams(reasonsAs("Greet them.", "Hello"), reasonsAs(null, "!")),
     );
 
     const response = await postReply(
@@ -108,9 +144,12 @@ describe("the service on Together AI", () => {
 
     expect(await chunksOf(response)).toStrictEqual([
       { type: "started" },
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "Greet them." },
+      { type: "partFinished" },
       { type: "partStarted", kind: "text" },
       { type: "textDelta", text: "Hello" },
-      { type: "textDelta", text: ", Alice." },
+      { type: "textDelta", text: "!" },
       { type: "partFinished" },
       { type: "finished" },
     ]);

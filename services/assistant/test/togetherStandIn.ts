@@ -45,6 +45,11 @@ export function chunk(delta: Record<string, unknown>): unknown {
   };
 }
 
+/** A chunk with `content`, and reasoning in the field some providers name `reasoning_content`. */
+export function reasonsAs(reasoning: string | null, content: string): unknown {
+  return chunk({ reasoning_content: reasoning, content });
+}
+
 /** The first fragment of the tool call at `index`: its ID and name, no arguments yet. */
 export function callStarts(index: number, id: string, name: string): unknown {
   return chunk({

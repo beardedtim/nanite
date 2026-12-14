@@ -132,6 +132,80 @@ describe("a Reply", () => {
     });
   });
 
+  it("streams the Model's reasoning as a Thinking Part, a new Part each time it turns to text and back", async () => {
+    const pool = await freshDatabase();
+    const { model } = recordingModel(() => [
+      { type: "reasoning", text: "First, " },
+      { type: "reasoning", text: "weigh it." },
+      { type: "text", text: "Grace." },
+      { type: "reasoning", text: "Then more." },
+      { type: "text", text: "Peace." },
+      { type: "done" },
+    ]);
+    const request = envelope("hello");
+
+    const response = await postReply(assistantOn(pool, model), request);
+
+    expect(await chunksOf(response)).toStrictEqual([
+      { type: "started" },
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "First, " },
+      { type: "textDelta", text: "weigh it." },
+      { type: "partFinished" },
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: "Grace." },
+      { type: "partFinished" },
+      { type: "partStarted", kind: "thinking" },
+      { type: "textDelta", text: "Then more." },
+      { type: "partFinished" },
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: "Peace." },
+      { type: "partFinished" },
+      { type: "finished" },
+    ]);
+    expect(
+      (await stored(pool, request.conversationId))[1]?.parts,
+    ).toStrictEqual([
+      { kind: "thinking", text: "First, weigh it." },
+      { kind: "text", text: "Grace." },
+      { kind: "thinking", text: "Then more." },
+      { kind: "text", text: "Peace." },
+    ]);
+  });
+
+  it("takes a previous Message holding Thinking, and the Model never reads the Thinking", async () => {
+    const pool = await freshDatabase();
+    const { model, inputs } = recordingModel(() => says("Here."));
+    const app = assistantOn(pool, model);
+    const first = envelope("hi");
+    const previous = assistantMessage(
+      first.replyId,
+      [
+        { kind: "thinking", text: "A private thought." },
+        { kind: "text", text: "Hello." },
+      ],
+      { state: "finished" },
+    );
+    await chunksOf(await postReply(app, first));
+
+    const response = await postReply(
+      app,
+      envelope("thanks", { conversationId: first.conversationId, previous }),
+    );
+    await chunksOf(response);
+
+    expect(response.status).toBe(ok);
+    expect(inputs[1]?.messages[1]).toStrictEqual({
+      role: "assistant",
+      text: "Hello.",
+      toolCalls: [],
+    });
+    expect((await stored(pool, first.conversationId))[1]?.parts).toStrictEqual([
+      { kind: "thinking", text: "A private thought." },
+      { kind: "text", text: "Hello." },
+    ]);
+  });
+
   it("a Model that fails ends the stream `failed` and the Reply is stored `failed`", async () => {
     const pool = await freshDatabase();
     const { model } = recordingModel(() => [
@@ -187,6 +261,24 @@ describe("a Reply", () => {
 });
 
 describe("the fake Model", () => {
+  it("for `think about <topic>`, thinks first, then says it did", async () => {
+    const pool = await freshDatabase();
+    const request = envelope("Think about grace");
+
+    await chunksOf(await postReply(assistantOn(pool), request));
+
+    expect((await stored(pool, request.conversationId))[1]).toMatchObject({
+      parts: [
+        {
+          kind: "thinking",
+          text: "The User asked me to think about “grace”, so I will say that I did.",
+        },
+        { kind: "text", text: "I thought about “grace”." },
+      ],
+      outcome: { state: "finished" },
+    });
+  });
+
   it("waits before it starts, and between words", async () => {
     const pool = await freshDatabase();
     const startWaitMs = 60;

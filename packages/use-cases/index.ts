@@ -30,6 +30,7 @@ export type {
   Role,
   StreamedPartKind,
   TextPart,
+  ThinkingPart,
   UserMessage,
 } from "./chat/conversation";
 export {

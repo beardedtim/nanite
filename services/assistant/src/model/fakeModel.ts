@@ -10,6 +10,9 @@ const wordStart = /(?<=\s)(?=\S)/u;
 /** The User's words that ask the fake to search, in any case. */
 const searchFor = /^search for\s+(?<query>.+)$/iu;
 
+/** The User's words that ask the fake to think first, in any case. */
+const thinkAbout = /^think about\s+(?<topic>.+)$/iu;
+
 const defaultStartWaitMs = 300;
 const defaultWordWaitMs = 40;
 
@@ -40,19 +43,52 @@ function latestUserText(input: ModelInput): string {
   );
 }
 
-async function* echo(
+/**
+ * Streams `words` one by one as events of `type`, `wordWaitMs` apart.
+ * Returns false when `signal` aborted before the last word.
+ */
+async function* wordByWord(
+  type: "text" | "reasoning",
   words: readonly string[],
   wordWaitMs: number,
   signal: AbortSignal,
-): AsyncGenerator<ModelEvent, void> {
+): AsyncGenerator<ModelEvent, boolean> {
   const [word, ...rest] = words;
   if (word === undefined) {
-    yield { type: "done" };
-    return;
+    return true;
   }
-  yield { type: "text", text: word };
-  if (rest.length === 0 || (await pause(wordWaitMs, signal))) {
-    yield* echo(rest, wordWaitMs, signal);
+  yield { type, text: word };
+  if (rest.length === 0) {
+    return true;
+  }
+  return (
+    (await pause(wordWaitMs, signal)) &&
+    (yield* wordByWord(type, rest, wordWaitMs, signal))
+  );
+}
+
+/** Reasons about `topic` word by word, then says it did. */
+async function* think(
+  topic: string,
+  wordWaitMs: number,
+  signal: AbortSignal,
+): AsyncGenerator<ModelEvent, void> {
+  const thought = `The User asked me to think about “${topic}”, so I will say that I did.`;
+  if (
+    (yield* wordByWord(
+      "reasoning",
+      thought.split(wordStart),
+      wordWaitMs,
+      signal,
+    )) &&
+    (yield* wordByWord(
+      "text",
+      `I thought about “${topic}”.`.split(wordStart),
+      wordWaitMs,
+      signal,
+    ))
+  ) {
+    yield { type: "done" };
   }
 }
 
@@ -70,9 +106,18 @@ async function* reply(
     return;
   }
   const text = latestUserText(input);
+  const topic = thinkAbout.exec(text.trim())?.groups?.topic;
+  if (topic !== undefined) {
+    yield* think(topic, waits.wordWaitMs, signal);
+    return;
+  }
   const query = searchFor.exec(text.trim())?.groups?.query;
   if (query === undefined) {
-    yield* echo(text.split(wordStart), waits.wordWaitMs, signal);
+    if (
+      yield* wordByWord("text", text.split(wordStart), waits.wordWaitMs, signal)
+    ) {
+      yield { type: "done" };
+    }
     return;
   }
   yield { type: "text", text: `Searching for “${query}”.` };
@@ -96,8 +141,9 @@ export interface FakeModelOptions {
  * A Model that needs no network, the default with no key. On the User's
  * latest text: `search for <query>` (any case, trimmed) says `Searching for
  * “<query>”.` and calls `search` with `{ query }`; once a tool result is in,
- * it is done with no text; anything else is echoed back word by word. An
- * abort ends it quietly.
+ * it is done with no text; `think about <topic>` reasons word by word that it
+ * was asked to, then says `I thought about “<topic>”.`; anything else is
+ * echoed back word by word. An abort ends it quietly.
  */
 export function createFakeModel(options: FakeModelOptions = {}): Model {
   const waits = {
