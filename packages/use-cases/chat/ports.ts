@@ -4,7 +4,8 @@ import type { Message, StreamedPartKind, UserMessage } from "./conversation";
  * What the Assistant streams back while it replies. `started` says the
  * Assistant has accepted the request; send it once, before any other chunk.
  * It is optional: the Reply starts on whichever chunk comes first. A Part
- * opens with `partStarted`, fills with deltas and closes with `partFinished`;
+ * opens with `partStarted`, fills with `textDelta`s and closes with
+ * `partFinished`; a `thinking` Part fills the same way as a `text` one;
  * a Feature Call arrives whole, as one `featureCall` chunk, and closes any
  * Part still open. The Reply ends with `finished`. An expected failure is a
  * final `failed` item, with nothing after it. A stream that ends without

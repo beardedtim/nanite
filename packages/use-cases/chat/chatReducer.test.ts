@@ -165,6 +165,24 @@ describe("chatReducer", () => {
       ]);
     });
 
+    it("fills a Thinking Part with its deltas, apart from the text after it", () => {
+      const state = fold(empty, [
+        { type: "partStarted", ...ids, index: 0, kind: "thinking" },
+        { type: "textDelta", ...ids, index: 0, text: "Weighing " },
+        { type: "textDelta", ...ids, index: 0, text: "the question" },
+        { type: "partFinished", ...ids, index: 0 },
+        { type: "partStarted", ...ids, index: 1, kind: "text" },
+        { type: "textDelta", ...ids, index: 1, text: "Grace" },
+      ]);
+
+      expect(
+        conversationIn(state, conversationId).messages[1]?.parts,
+      ).toStrictEqual([
+        { kind: "thinking", text: "Weighing the question" },
+        { kind: "text", text: "Grace" },
+      ]);
+    });
+
     it("changes nothing when a Part of a Streaming Reply finishes", () => {
       const before = stateWith();
 

@@ -1,13 +1,13 @@
 import type { ReplyChunk } from "@nanite/use-cases";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createScriptedAssistant,
   echoScript,
   echoScriptWith,
   echoStartWaitMs,
   echoWaitMs,
   searchOrEchoScript,
-} from "./scriptedAssistant";
+} from "./echoScript";
+import { createScriptedAssistant } from "./scriptedAssistant";
 import { asking, userSays } from "./testRequests";
 
 /** A Reply request whose previous Message says something else. */

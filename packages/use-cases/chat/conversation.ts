@@ -11,6 +11,7 @@ import { z } from "zod";
  */
 const streamedPartKinds: Readonly<Record<StreamedPartKind, true>> = {
   text: true,
+  thinking: true,
 };
 
 /**
@@ -18,6 +19,15 @@ const streamedPartKinds: Readonly<Record<StreamedPartKind, true>> = {
  * namespace names the feature, the verb what it should do.
  */
 const featureCallNamePattern = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
+
+/**
+ * A Part of the Assistant's Thinking: what it reasoned before, or between,
+ * what it says. Plain text, shown apart from the Reply's text and grouped
+ * with the Thinking next to it.
+ */
+const thinkingPartSchema = z
+  .object({ kind: z.literal("thinking"), text: z.string() })
+  .readonly();
 
 /** A Part of Markdown text. */
 export const textPartSchema = z
@@ -44,15 +54,20 @@ export const featureCallPartSchema = z
  */
 export const partSchema = z.discriminatedUnion("kind", [
   textPartSchema,
+  thinkingPartSchema,
   featureCallPartSchema,
 ]);
 
 export type TextPart = z.infer<typeof textPartSchema>;
+export type ThinkingPart = z.infer<typeof thinkingPartSchema>;
 export type FeatureCallPart = z.infer<typeof featureCallPartSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type PartKind = Part["kind"];
-/** The Part kinds that stream in: opened by `partStarted`, filled by deltas. */
-export type StreamedPartKind = TextPart["kind"];
+/**
+ * The Part kinds that stream in: opened by `partStarted`, filled by
+ * `textDelta`s.
+ */
+export type StreamedPartKind = TextPart["kind"] | ThinkingPart["kind"];
 
 /**
  * The two phases of a Reply in progress: Waiting for the Assistant to start,

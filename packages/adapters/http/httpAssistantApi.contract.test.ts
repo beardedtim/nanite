@@ -55,6 +55,35 @@ describe("httpAssistantApi on the API and the Assistant service", () => {
     expect(chunks.at(-1)).toStrictEqual({ type: "finished" });
   });
 
+  it("streams Thinking as its own Part, and continues after a Message holding it", async () => {
+    const { assistant } = await assistantOnTheApi(used);
+    const first = asking("think about grace");
+
+    const chunks = await replyTo(assistant, first);
+
+    expect(chunks.slice(0, 2)).toStrictEqual([
+      { type: "started" },
+      { type: "partStarted", kind: "thinking" },
+    ]);
+    const shown: Message = {
+      id: first.replyId,
+      role: "assistant",
+      parts: [
+        { kind: "thinking", text: "Weighing grace." },
+        { kind: "text", text: "I thought about it." },
+      ],
+      outcome: { state: "finished" },
+      createdAt,
+    };
+    const next = asking("and peace", {
+      conversationId: first.conversationId,
+      previous: shown,
+    });
+    await expect(replyTo(assistant, next)).resolves.toContainEqual({
+      type: "finished",
+    });
+  });
+
   it("continues a Conversation, sending the Message before the new one", async () => {
     const { assistant } = await assistantOnTheApi(used);
     const first = asking("Grace");

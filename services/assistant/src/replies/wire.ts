@@ -8,6 +8,7 @@ const featureCallName = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
 
 const partSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("text"), text: z.string() }),
+  z.object({ kind: z.literal("thinking"), text: z.string() }),
   z.object({
     kind: z.literal("featureCall"),
     name: z.string().regex(featureCallName),
@@ -69,11 +70,13 @@ export const envelopeSchema = z
 export type Envelope = z.infer<typeof envelopeSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
+/** The Part kinds that stream in: opened by `partStarted`, filled by `textDelta`s. */
+export type StreamedPartKind = "text" | "thinking";
 
 /** One NDJSON line of a Reply: the web app's `ReplyChunk`. */
 export type ReplyChunk =
   | { readonly type: "started" }
-  | { readonly type: "partStarted"; readonly kind: "text" }
+  | { readonly type: "partStarted"; readonly kind: StreamedPartKind }
   | { readonly type: "textDelta"; readonly text: string }
   | { readonly type: "partFinished" }
   | {

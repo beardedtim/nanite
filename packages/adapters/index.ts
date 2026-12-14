@@ -38,13 +38,13 @@ export type {
 export { createInMemorySearch } from "./memory/inMemorySearch";
 export type { Script, ScriptStep } from "./memory/scriptedAssistant";
 export {
-  createScriptedAssistant,
   echoScript,
   echoScriptWith,
   echoStartWaitMs,
   echoWaitMs,
   searchOrEchoScript,
-} from "./memory/scriptedAssistant";
+} from "./memory/echoScript";
+export { createScriptedAssistant } from "./memory/scriptedAssistant";
 export { createOidcAccessToken } from "./oidc/oidcAccessToken";
 export type {
   OidcIdentityOptions,

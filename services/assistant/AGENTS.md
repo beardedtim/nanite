@@ -50,14 +50,17 @@ the working directory). A variable already set in the environment wins over the 
 
 With no key, the Model is a fake that needs no network: it echoes the User's Message word by word,
 and for `search for <query>` it says `Searching for “<query>”.` and calls the `search` tool, which
-the service turns into a `search:start` Feature Call. The key is never printed or logged.
+the service turns into a `search:start` Feature Call. For `think about <topic>` it reasons word by
+word first, which the service streams as a Thinking Part, then says `I thought about “<topic>”.` The key is never printed or logged.
 
 With a key, `chooseModel()` in `src/main.ts` picks the Together model
 (`src/model/togetherModel.ts`). It calls `TOGETHER_BASE_URL`'s chat completions with the `openai`
 package (dependency-cruiser's `openai-only-in-services` keeps that package in services), streaming,
 with the `search` tool, and **never retries** (`maxRetries: 0`): a failed call fails the Reply at
-once, and the User can send again. It streams `content` as text, joins tool-call fragments into whole
-calls, and ignores any other field (such as a model's reasoning). A failed call ends the Reply
+once, and the User can send again. It streams the model's reasoning (`reasoning`, or `reasoning_content`) as Thinking
+Parts and `content` as text Parts, a new Part each time it turns from one to the other, joins
+tool-call fragments into whole calls, and ignores any other field. The Model never reads its own
+earlier Thinking back. A failed call ends the Reply
 `failed` with one of these details, and the service logs the cause with the key taken out:
 
 | Together AI answers | `detail`                                 |

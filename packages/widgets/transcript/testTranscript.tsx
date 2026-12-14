@@ -19,6 +19,10 @@ export function text(markdown: string): Part {
   return { kind: "text", text: markdown };
 }
 
+export function thought(plain: string): Part {
+  return { kind: "thinking", text: plain };
+}
+
 export function fromUser(id: string, markdown: string): Message {
   return { id, role: "user", parts: [text(markdown)], createdAt };
 }

@@ -1,5 +1,6 @@
 // The model loop: turns a Conversation into Model calls, and the Model's
-// events into Reply chunks. The one tool, `search`, becomes a `search:start`
+// events into Reply chunks: its reasoning into Thinking Parts, its text into
+// text Parts. The one tool, `search`, becomes a `search:start`
 // Feature Call.
 import { z } from "zod";
 import type {
@@ -10,7 +11,7 @@ import type {
   ModelTool,
   ModelToolCall,
 } from "./model/model";
-import type { Part, ReplyChunk } from "./replies/wire";
+import type { Part, ReplyChunk, StreamedPartKind } from "./replies/wire";
 import { systemPrompt } from "./systemPrompt";
 
 /** A Reply makes at most this many Model calls. */
@@ -53,16 +54,25 @@ interface ToolOutcome {
   readonly query?: string;
 }
 
-function asText(part: Part): string {
-  return part.kind === "text"
-    ? part.text
-    : `(Opened ${part.name} with ${JSON.stringify(part.args)})`;
+/** What the Model reads of a Part. It does not read its own earlier Thinking. */
+function asText(part: Part): string[] {
+  switch (part.kind) {
+    case "text":
+      return [part.text];
+    case "thinking":
+      return [];
+    case "featureCall":
+      return [`(Opened ${part.name} with ${JSON.stringify(part.args)})`];
+    default:
+      return part satisfies never;
+  }
 }
 
 /**
  * The Conversation as the Model reads it: every stored Message in order,
  * except the Reply being written and any Assistant Message with no Parts (an
  * empty trailing Assistant turn reads as prefill to OpenAI-style APIs).
+ * Thinking is left out: the Model reads only what was said and done.
  */
 function toModelMessages(
   history: readonly StoredMessage[],
@@ -75,7 +85,7 @@ function toModelMessages(
         !(message.role === "assistant" && message.parts.length === 0),
     )
     .map((message) => {
-      const text = message.parts.map(asText).join("\n\n");
+      const text = message.parts.flatMap(asText).join("\n\n");
       return message.role === "user"
         ? { role: "user", text }
         : { role: "assistant", text, toolCalls: [] };
@@ -114,10 +124,29 @@ interface Run {
   readonly log: Log;
 }
 
-/** The text and tool calls of one Model call, so far. */
+/**
+ * The text and tool calls of one Model call so far, and the kind of the Part
+ * it is streaming into, if any.
+ */
 interface Collected {
   text: string;
   readonly toolCalls: ModelToolCall[];
+  open: StreamedPartKind | undefined;
+}
+
+/** Opens a Part of `kind`, closing the one before it, unless one is open already. */
+function* opening(
+  kind: StreamedPartKind,
+  collected: Collected,
+): Generator<ReplyChunk, void> {
+  if (collected.open === kind) {
+    return;
+  }
+  if (collected.open !== undefined) {
+    yield { type: "partFinished" };
+  }
+  collected.open = kind;
+  yield { type: "partStarted", kind };
 }
 
 /**
@@ -144,25 +173,25 @@ function* onEvent(
       arguments: event.arguments,
     });
   } else if (event.text !== "") {
-    if (collected.text === "") {
-      yield { type: "partStarted", kind: "text" };
+    yield* opening(event.type === "text" ? "text" : "thinking", collected);
+    if (event.type === "text") {
+      collected.text += event.text;
     }
-    collected.text += event.text;
     yield { type: "textDelta", text: event.text };
   }
   return undefined;
 }
 
 /**
- * Streams one Model call's text as one text Part, and collects its tool
- * calls. It ends `over` when the Reply is over: the Model failed (a `failed`
+ * Streams one Model call's reasoning and text as Parts, a new one each time
+ * it turns from one to the other, and collects its tool calls. It ends `over` when the Reply is over: the Model failed (a `failed`
  * chunk has been sent) or the signal aborted (nothing more is sent).
  */
 async function* callModel(
   { model, signal, log }: Run,
   input: ModelInput,
 ): AsyncGenerator<ReplyChunk, CallEnd> {
-  const collected: Collected = { text: "", toolCalls: [] };
+  const collected: Collected = { text: "", toolCalls: [], open: undefined };
   try {
     for await (const event of model.complete(input, signal)) {
       const end = signal.aborted
@@ -186,10 +215,10 @@ async function* callModel(
   if (signal.aborted) {
     return { kind: "over" };
   }
-  if (collected.text !== "") {
+  if (collected.open !== undefined) {
     yield { type: "partFinished" };
   }
-  return { kind: "done", ...collected };
+  return { kind: "done", text: collected.text, toolCalls: collected.toolCalls };
 }
 
 /** Runs the Model calls of one Reply, from call number `count`. */
@@ -258,7 +287,7 @@ export interface ReplyLoop {
 }
 
 /**
- * The Reply's chunks after `started`: text Parts, Feature Calls, and then
+ * The Reply's chunks after `started`: Thinking and text Parts, Feature Calls, and then
  * `finished` or `failed`. After at most 4 Model calls it ends `finished`,
  * still sending any Feature Call the last call made. When `signal` aborts, it
  * ends with nothing more.
