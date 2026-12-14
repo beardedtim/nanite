@@ -182,7 +182,7 @@ describe("createInMemorySearch controls", () => {
       });
       const second = {
         query: " wine ",
-        filters: { ...anyFilters, sect: "Sect 2" },
+        filters: { ...anyFilters, tradition: "Tradition 2" },
         cursor: "in-memory-page-9",
       };
 
@@ -222,7 +222,7 @@ describe("createInMemorySearch controls", () => {
 
     // The types say readonly; a careless caller can still write.
     Object.assign(found.value.passages[0] ?? {}, { title: "changed" });
-    (found.value.facets.authors as string[]).length = 0;
+    (found.value.facets.authors as unknown[]).length = 0;
     Object.assign(opened.value, { text: "changed" });
     Object.assign(given[0] ?? {}, { author: "changed" });
 
@@ -233,7 +233,7 @@ describe("createInMemorySearch controls", () => {
       ok: true,
       value: {
         passages: [{ title: bread.title }],
-        facets: { authors: [bread.author] },
+        facets: { authors: [{ value: bread.author, label: bread.author }] },
       },
     });
   });

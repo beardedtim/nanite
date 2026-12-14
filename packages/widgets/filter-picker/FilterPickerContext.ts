@@ -5,7 +5,10 @@ import { createContext, use } from "react";
 export interface FilterPickerContract {
   /** The Filters the results were last searched with. */
   readonly filters: SearchFilters;
-  /** The values each Filter can take, in the order to list them. */
+  /**
+   * The values each Filter can take, in the order to list them. A Filter with
+   * none, and no value chosen, is not offered.
+   */
   readonly facets: SearchFacets;
   /** Searches again with `filters`, as soon as the User picks one. */
   readonly filter: (filters: SearchFilters) => void;

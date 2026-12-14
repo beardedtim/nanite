@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Search } from "./Search";
 import {
+  anyFilters,
   facets,
   loaded,
   renderSearch,
@@ -68,7 +69,7 @@ describe("Search", () => {
   it("keeps the Filters on screen while a Filter change reloads", async () => {
     const { screen } = await renderSearch(
       searchState({
-        filters: { author: "John Cassian", era: null, sect: null },
+        filters: { ...anyFilters, author: "John Cassian" },
         results: { state: "loading", facets },
       }),
     );
@@ -76,7 +77,7 @@ describe("Search", () => {
     await expect.element(screen.getByText("Searching…")).toBeVisible();
     await expect
       .element(screen.getByRole("combobox", { name: "Author" }))
-      .toHaveDisplayValue("John Cassian");
+      .toHaveDisplayValue("John Cassian · 1");
   });
 
   it("lists the results, and filters them", async () => {
@@ -87,11 +88,17 @@ describe("Search", () => {
       .toBeVisible();
     await expect.element(result).toHaveAttribute("aria-pressed", "false");
     await screen
-      .getByRole("combobox", { name: "Sect" })
+      .getByRole("combobox", { name: "Tradition" })
       .selectOptions("Desert");
+    await screen.getByRole("combobox", { name: "Type" }).selectOptions("Bible");
+    await screen
+      .getByRole("combobox", { name: "Author" })
+      .selectOptions("John Cassian · 1");
 
     expect(calls).toStrictEqual([
-      ["filter", { author: null, era: null, sect: "Desert" }],
+      ["filter", { ...anyFilters, tradition: "Desert" }],
+      ["filter", { ...anyFilters, type: "bible" }],
+      ["filter", { ...anyFilters, author: "John Cassian" }],
     ]);
   });
 
@@ -108,19 +115,29 @@ describe("Search", () => {
       .toBeVisible();
   });
 
-  it("says when nothing matches the query with these Filters", async () => {
-    const { screen } = await renderSearch(
-      searchState({
-        query: "zzzz",
-        filters: { author: null, era: "Nicene", sect: null },
-        results: loaded({ passages: [], total: 0 }),
-      }),
-    );
+  it.each([
+    ["type", { type: "bible" }],
+    ["author", { author: "John Cassian" }],
+    ["era", { era: "Nicene" }],
+    ["tradition", { tradition: "Desert" }],
+  ])(
+    "says when nothing matches the query with the %s Filter set",
+    async (_, set) => {
+      const { screen } = await renderSearch(
+        searchState({
+          query: "zzzz",
+          filters: { ...anyFilters, ...set },
+          results: loaded({ passages: [], total: 0 }),
+        }),
+      );
 
-    await expect
-      .element(screen.getByText("No passages match “zzzz” with these filters."))
-      .toBeVisible();
-  });
+      await expect
+        .element(
+          screen.getByText("No passages match “zzzz” with these filters."),
+        )
+        .toBeVisible();
+    },
+  );
 
   it("shows why a search failed, and tries again", async () => {
     const { calls, screen } = await renderSearch(

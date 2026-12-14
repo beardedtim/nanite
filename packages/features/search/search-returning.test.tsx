@@ -3,6 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FakeSearchParent } from "./FakeSearchParent";
 import {
+  anyFilters,
   passage,
   type SearchCall,
   searchState,
@@ -87,7 +88,7 @@ describe("Search, returning from a Passage", () => {
       ["close"],
       ["search", "grace"],
       ["close"],
-      ["filter", { author: null, era: "Nicene", sect: null }],
+      ["filter", { ...anyFilters, era: "Nicene" }],
     ]);
   });
 
@@ -108,7 +109,7 @@ describe("Search, returning from a Passage", () => {
 
     expect(calls).toStrictEqual([
       ["search", "grace"],
-      ["filter", { author: null, era: "Nicene", sect: null }],
+      ["filter", { ...anyFilters, era: "Nicene" }],
     ]);
   });
 });

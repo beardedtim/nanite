@@ -1,5 +1,6 @@
 import { err, ok, type Result } from "@nanite/lib";
 import type {
+  FacetOption,
   Passage,
   PassageSummary,
   SearchApi,
@@ -38,23 +39,30 @@ function matches(passage: Passage, wanted: readonly string[]): boolean {
   return wanted.every((word) => haystack.includes(word));
 }
 
+/** Its Passages carry no Type, so a set `type` Filter lets none through. */
 function passes(passage: Passage, filters: SearchFilters): boolean {
   return (
+    filters.type === null &&
     (filters.author === null || passage.author === filters.author) &&
     (filters.era === null || passage.era === filters.era) &&
-    (filters.sect === null || passage.sect === filters.sect)
+    (filters.tradition === null ||
+      passage.traditions.includes(filters.tradition))
   );
 }
 
-function distinct(values: readonly string[]): string[] {
-  return [...new Set(values)];
+/** Each distinct value once, in order, as a Facet option labelled with itself and uncounted. */
+function facetOptions(values: readonly (string | null)[]): FacetOption[] {
+  return [
+    ...new Set(values.filter((value): value is string => value !== null)),
+  ].map((value) => ({ value, label: value, count: null }));
 }
 
 function facetsOf(passages: readonly Passage[]): SearchFacets {
   return {
-    authors: distinct(passages.map((passage) => passage.author)),
-    eras: distinct(passages.map((passage) => passage.era)),
-    sects: distinct(passages.map((passage) => passage.sect)),
+    types: [],
+    authors: facetOptions(passages.map((passage) => passage.author)),
+    eras: facetOptions(passages.map((passage) => passage.era)),
+    traditions: facetOptions(passages.flatMap((passage) => passage.traditions)),
   };
 }
 
@@ -65,7 +73,7 @@ function summaryOf(passage: Passage): PassageSummary {
     author: passage.author,
     work: passage.work,
     era: passage.era,
-    sect: passage.sect,
+    traditions: [...passage.traditions],
     summary: passage.summary,
   };
 }
@@ -113,8 +121,13 @@ export interface InMemorySearch extends SearchApi {
  * - A Passage matches when every word of the trimmed query appears, in any
  *   case, in its title, author, work, summary or text. Matches keep corpus
  *   order; a blank query matches every Passage.
- * - Filters are exact. `total` counts the matches the Filters let through;
- *   `facets` list the values of every match, with the Filters ignored.
+ * - Filters are exact: the author and era Filters match a Passage's own, the
+ *   tradition Filter any one of its traditions. Its Passages carry no Type,
+ *   so a set `type` Filter matches none. `total` counts the matches the
+ *   Filters let through.
+ * - `facets` list the values of every match, with the Filters ignored, in
+ *   corpus order, each labelled with itself and uncounted. `types` is always
+ *   empty.
  * - `next` is an opaque cursor this instance made for this query and these
  *   Filters. Any other cursor is `rejected`: one it never made, or one it made
  *   for another query or other Filters.
@@ -183,9 +196,10 @@ export function createInMemorySearch(
     const { filters } = request;
     const key = JSON.stringify([
       wanted,
+      filters.type,
       filters.author,
       filters.era,
-      filters.sect,
+      filters.tradition,
     ]);
     let offset = 0;
     if (request.cursor !== undefined) {

@@ -17,7 +17,7 @@ const passage: Passage = {
   author: "John Cassian",
   work: "Conferences",
   era: "Nicene",
-  sect: "Desert",
+  traditions: ["Desert"],
   summary: "Prayer without ceasing.",
   text: "The mind should **cling** to this formula.\n\nA second paragraph.",
   source: "NPNF2 vol. 11, tr. Edgar C. S. Gibson",
@@ -76,6 +76,42 @@ describe("PassagePanel", () => {
     await region.getByRole("button", { name: "Close passage" }).click();
 
     expect(calls).toStrictEqual(["close"]);
+  });
+
+  it("leaves an unknown era and no traditions out of the details", async () => {
+    const { screen } = await renderPassagePanel({
+      state: "open",
+      passage: {
+        ...passage,
+        author: "Augustine",
+        work: "Confessions",
+        era: null,
+        traditions: [],
+      },
+    });
+
+    await expect
+      .element(screen.getByText("Augustine · Confessions", { exact: true }))
+      .toBeVisible();
+  });
+
+  it("lists several traditions as one part of the details", async () => {
+    const { screen } = await renderPassagePanel({
+      state: "open",
+      passage: {
+        ...passage,
+        traditions: ["Protestant (Anglican)", "Catholic"],
+      },
+    });
+
+    await expect
+      .element(
+        screen.getByText(
+          "John Cassian · Conferences · Nicene · Protestant (Anglican), Catholic",
+          { exact: true },
+        ),
+      )
+      .toBeVisible();
   });
 
   it("takes focus when a Passage opens", async () => {

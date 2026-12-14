@@ -1,5 +1,6 @@
 import { UiProvider } from "@nanite/components";
 import type {
+  FacetOption,
   Passage,
   PassageSummary,
   SearchFacets,
@@ -19,9 +20,14 @@ const second: PassageSummary = {
   author: "Augustine of Hippo",
   work: "On Grace and Free Will",
   era: "Nicene",
-  sect: "Latin",
+  traditions: ["Latin"],
   summary: "Grace and the will together.",
 };
+
+/** A Facet option whose value is its label, uncounted unless `count` is given. */
+function option(value: string, count: number | null = null): FacetOption {
+  return { value, label: value, count };
+}
 
 /** What the feature asked its parent to do, in order. */
 export type SearchCall =
@@ -34,9 +40,21 @@ export type SearchCall =
   | readonly ["close"];
 
 export const facets: SearchFacets = {
-  authors: ["John Cassian", "Augustine of Hippo"],
-  eras: ["Nicene"],
-  sects: ["Desert", "Latin"],
+  types: [
+    { value: "writings", label: "Writings", count: null },
+    { value: "bible", label: "Bible", count: null },
+  ],
+  authors: [option("John Cassian", 1), option("Augustine of Hippo", 1)],
+  eras: [option("Nicene")],
+  traditions: [option("Desert"), option("Latin")],
+};
+
+/** No Filter set. */
+export const anyFilters: SearchFilters = {
+  type: null,
+  author: null,
+  era: null,
+  tradition: null,
 };
 
 export const passage: Passage = {
@@ -45,7 +63,7 @@ export const passage: Passage = {
   author: "John Cassian",
   work: "Conferences",
   era: "Nicene",
-  sect: "Desert",
+  traditions: ["Desert"],
   summary: "Prayer without ceasing.",
   text: "The mind should *cling* to this formula.",
   source: "NPNF2 vol. 11, tr. Edgar C. S. Gibson",
@@ -70,7 +88,7 @@ export function loaded(
 export function searchState(overrides: Partial<SearchState> = {}): SearchState {
   return {
     query: "prayer",
-    filters: { author: null, era: null, sect: null },
+    filters: anyFilters,
     results: loaded(),
     passage: { state: "closed" },
     requests: { search: null, more: null, passage: null },

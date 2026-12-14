@@ -133,6 +133,7 @@ export type { SearchStart } from "./search/searchCalls";
 export { readSearchStart, searchStartName } from "./search/searchCalls";
 export { runSearch, searchFailedMessage } from "./search/runSearch";
 export type {
+  FacetOption,
   Passage,
   PassageSummary,
   SearchFacets,

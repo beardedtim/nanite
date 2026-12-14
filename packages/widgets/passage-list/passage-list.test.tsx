@@ -17,7 +17,7 @@ import {
 type ListCall =
   readonly ["open", string] | readonly ["retry"] | readonly ["loadMore"];
 
-const facets = { authors: [], eras: [], sects: [] };
+const facets = { types: [], authors: [], eras: [], traditions: [] };
 
 function summary(id: string, title: string): PassageSummary {
   return {
@@ -26,7 +26,7 @@ function summary(id: string, title: string): PassageSummary {
     author: "John Cassian",
     work: "Conferences",
     era: "Nicene",
-    sect: "Desert",
+    traditions: ["Desert"],
     summary: `What ${title} says.`,
   };
 }
@@ -127,6 +127,33 @@ describe("PassageList", () => {
     await screen.getByRole("button", { name: "On Discretion" }).click();
 
     expect(calls).toStrictEqual([["open", "p2"]]);
+  });
+
+  it("leaves an unknown era out of a Passage's details", async () => {
+    const { screen } = await renderPassageList({
+      results: loaded({
+        passages: [
+          {
+            ...summary("p3", "Late have I loved you"),
+            author: "Augustine",
+            work: "Confessions",
+            era: null,
+            traditions: [],
+          },
+        ],
+        total: 1,
+      }),
+    });
+
+    const item = screen.getByRole("listitem");
+    await expect
+      .element(item.getByText("Augustine · Confessions", { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Late have I loved you" }))
+      .toHaveAccessibleDescription(
+        "Augustine · Confessions What Late have I loved you says.",
+      );
   });
 
   it("marks the open Passage as pressed", async () => {
