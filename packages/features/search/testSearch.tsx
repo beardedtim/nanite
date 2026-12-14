@@ -1,69 +1,103 @@
 import { UiProvider } from "@nanite/components";
 import type {
+  Collection,
+  CollectionSearch,
   FacetOption,
+  FilterValue,
   Passage,
+  PassageRef,
   PassageSummary,
-  SearchFacets,
-  SearchFilters,
+  SearchOptions,
   SearchResults,
   SearchState,
 } from "@nanite/use-cases";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Search, type SearchProps } from "./Search";
-import { type SearchContract, SearchContext } from "./SearchContext";
+import { SearchContext, type SearchContract } from "./SearchContext";
 
 // Test support, not exported from the package.
 
-const second: PassageSummary = {
-  id: "p2",
-  title: "On Grace and Free Will",
-  author: "Augustine of Hippo",
-  work: "On Grace and Free Will",
-  era: "Nicene",
-  traditions: ["Latin"],
-  summary: "Grace and the will together.",
+/** The Fathers, with three choice Filters. */
+const writings: Collection = {
+  id: "ccel",
+  label: "Writings",
+  description: "The Fathers.",
+  filters: [
+    { kind: "choice", key: "author", label: "Author" },
+    { kind: "choice", key: "era", label: "Era" },
+    { kind: "choice", key: "tradition", label: "Tradition" },
+  ],
 };
+
+/** The Bible, with no Filters. */
+const bible: Collection = {
+  id: "bible",
+  label: "Bible",
+  description: "Scripture.",
+  filters: [],
+};
+
+/** Every Collection the fake parent offers. */
+const collections: readonly Collection[] = [writings, bible];
+
+/** Both Collections, unfiltered. */
+const both: readonly CollectionSearch[] = [
+  { collectionId: "ccel", filters: {} },
+  { collectionId: "bible", filters: {} },
+];
+
+/** The Filters drawer; Chakra portals it into document.body. */
+const filtersDrawer = page.getByRole("dialog", { name: "Filters" });
 
 /** A Facet option whose value is its label, uncounted unless `count` is given. */
 function option(value: string, count: number | null = null): FacetOption {
   return { value, label: value, count };
 }
 
+const second: PassageSummary = {
+  ref: { collectionId: "ccel", id: "p2" },
+  title: "On Grace and Free Will",
+  details: [
+    { label: "By", value: "Augustine of Hippo" },
+    { label: "Era", value: "Nicene" },
+  ],
+  summary: "Grace and the will together.",
+};
+
+/** A reference to a Passage in the Writings. */
+export function inWritings(id: string): PassageRef {
+  return { collectionId: "ccel", id };
+}
+
 /** What the feature asked its parent to do, in order. */
 export type SearchCall =
   | readonly ["search", string]
-  | readonly ["filter", SearchFilters]
+  | readonly ["add", string]
+  | readonly ["remove", string]
+  | readonly ["setFilter", string, string, FilterValue | null]
+  | readonly ["clearFilters"]
   | readonly ["retry"]
   | readonly ["loadMore"]
-  | readonly ["open", string]
+  | readonly ["open", PassageRef]
   | readonly ["retryPassage"]
   | readonly ["close"];
 
-export const facets: SearchFacets = {
-  types: [
-    { value: "writings", label: "Writings", count: null },
-    { value: "bible", label: "Bible", count: null },
-  ],
-  authors: [option("John Cassian", 1), option("Augustine of Hippo", 1)],
-  eras: [option("Nicene")],
-  traditions: [option("Desert"), option("Latin")],
-};
-
-/** No Filter set. */
-export const anyFilters: SearchFilters = {
-  type: null,
-  author: null,
-  era: null,
-  tradition: null,
+export const options: SearchOptions = {
+  ccel: {
+    author: [option("John Cassian", 1), option("Augustine of Hippo", 1)],
+    era: [option("Nicene")],
+    tradition: [option("Desert"), option("Latin")],
+  },
 };
 
 export const passage: Passage = {
-  id: "p1",
+  ref: inWritings("p1"),
   title: "On Unceasing Prayer",
-  author: "John Cassian",
-  work: "Conferences",
-  era: "Nicene",
-  traditions: ["Desert"],
+  details: [
+    { label: "By", value: "John Cassian" },
+    { label: "Work", value: "Conferences" },
+  ],
   summary: "Prayer without ceasing.",
   text: "The mind should *cling* to this formula.",
   source: "NPNF2 vol. 11, tr. Edgar C. S. Gibson",
@@ -77,7 +111,7 @@ export function loaded(
     state: "loaded",
     passages: [passage, second],
     total: 2,
-    facets,
+    options,
     next: null,
     more: { state: "idle" },
     ...overrides,
@@ -88,7 +122,7 @@ export function loaded(
 export function searchState(overrides: Partial<SearchState> = {}): SearchState {
   return {
     query: "prayer",
-    filters: anyFilters,
+    collections: both,
     results: loaded(),
     passage: { state: "closed" },
     requests: { search: null, more: null, passage: null },
@@ -104,10 +138,11 @@ export function searchWith(
   calls: SearchCall[],
   state: SearchState,
   props: SearchProps = { placement: "beside", headingLevel: 2 },
+  offered: readonly Collection[] = collections,
 ) {
   return (
     <UiProvider>
-      <SearchContext value={recordingContract(calls, state)}>
+      <SearchContext value={recordingContract(calls, state, {}, offered)}>
         <Search {...props} />
       </SearchContext>
     </UiProvider>
@@ -118,13 +153,14 @@ export function searchWith(
 export async function renderSearch(
   state: SearchState = searchState(),
   props?: SearchProps,
+  offered?: readonly Collection[],
 ) {
   const calls: SearchCall[] = [];
-  const screen = await render(searchWith(calls, state, props));
+  const screen = await render(searchWith(calls, state, props, offered));
   return {
     calls,
     screen,
-    box: screen.getByRole("textbox", { name: "Search the Fathers" }),
+    box: screen.getByRole("textbox", { name: "Search passages" }),
     searchButton: screen.getByRole("button", { name: "Search" }),
     result: screen.getByRole("button", { name: passage.title }),
     panel: screen.getByRole("region", { name: passage.title }),
@@ -132,21 +168,38 @@ export async function renderSearch(
 }
 
 /**
- * A fake parent's contract holding `state`. It records what Search asks it
- * to do into `calls`; `changes` lets a test make a call change the state.
+ * A fake parent's contract holding `state`, offering `offered`. It records
+ * what Search asks it to do into `calls`; `changes` lets a test make a call
+ * change the state. The chosen Collections are the state's, or every one
+ * offered before any search.
  */
 export function recordingContract(
   calls: SearchCall[],
   state: SearchState,
   changes: Partial<Pick<SearchContract, "open" | "close">> = {},
+  offered: readonly Collection[] = collections,
 ): SearchContract {
   return {
     state,
+    collections: offered,
+    chosen:
+      state.collections.length > 0
+        ? state.collections
+        : offered.map(({ id }) => ({ collectionId: id, filters: {} })),
     search: (query) => {
       calls.push(["search", query]);
     },
-    filter: (filters) => {
-      calls.push(["filter", filters]);
+    add: (collectionId) => {
+      calls.push(["add", collectionId]);
+    },
+    remove: (collectionId) => {
+      calls.push(["remove", collectionId]);
+    },
+    setFilter: (collectionId, key, value) => {
+      calls.push(["setFilter", collectionId, key, value]);
+    },
+    clearFilters: () => {
+      calls.push(["clearFilters"]);
     },
     retry: () => {
       calls.push(["retry"]);
@@ -154,9 +207,9 @@ export function recordingContract(
     loadMore: () => {
       calls.push(["loadMore"]);
     },
-    open: (passageId) => {
-      calls.push(["open", passageId]);
-      changes.open?.(passageId);
+    open: (ref) => {
+      calls.push(["open", ref]);
+      changes.open?.(ref);
     },
     retryPassage: () => {
       calls.push(["retryPassage"]);
@@ -167,3 +220,18 @@ export function recordingContract(
     },
   };
 }
+
+/** The Filters button's accessible name, with or without a count. */
+export const filtersButton = /^Filters/u;
+
+/** Opens the Filters drawer from `screen` and picks `choice` in the Filter `name`. */
+export async function chooseFilter(
+  screen: Awaited<ReturnType<typeof render>>,
+  name: string,
+  choice: string,
+) {
+  await screen.getByRole("button", { name: filtersButton }).click();
+  await filtersDrawer.getByRole("combobox", { name }).selectOptions(choice);
+}
+
+export { bible, writings };

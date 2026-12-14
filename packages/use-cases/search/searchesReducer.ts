@@ -1,24 +1,24 @@
 import type { SearchEvent } from "./events";
-import {
-  noFilters,
-  type Passage,
-  type PassageSummary,
-  type SearchFacets,
-  type SearchFilters,
+import type {
+  CollectionSearch,
+  Passage,
+  PassageRef,
+  PassageSummary,
+  SearchOptions,
 } from "./search";
 
 /** A Search not seen yet. */
 const idleSearch: SearchState = {
   query: "",
-  filters: noFilters,
+  collections: [],
   results: { state: "idle" },
   passage: { state: "closed" },
   requests: { search: null, more: null, passage: null },
 };
 
-/** The facets the Filters show while results are not loaded. */
-function keptFacets(results: SearchResults): SearchFacets | null {
-  return results.state === "idle" ? null : results.facets;
+/** The options the Filters show while results are not loaded. */
+function keptOptions(results: SearchResults): SearchOptions | null {
+  return results.state === "idle" ? null : results.options;
 }
 
 /**
@@ -72,19 +72,19 @@ export type MoreState =
   | { readonly state: "failed"; readonly message: string };
 
 /**
- * A Search's results. `loading` and `failed` keep the facets of the last
+ * A Search's results. `loading` and `failed` keep the options of the last
  * page loaded (`null` before any), so the Filters stay on screen while a new
  * search loads or after it fails.
  */
 export type SearchResults =
   | { readonly state: "idle" }
-  | { readonly state: "loading"; readonly facets: SearchFacets | null }
+  | { readonly state: "loading"; readonly options: SearchOptions | null }
   | {
       readonly state: "loaded";
       /** Every page loaded so far, in order. */
       readonly passages: readonly PassageSummary[];
       readonly total: number;
-      readonly facets: SearchFacets;
+      readonly options: SearchOptions;
       /** The cursor Load more passes on, or `null` when there are no more. */
       readonly next: string | null;
       readonly more: MoreState;
@@ -92,7 +92,7 @@ export type SearchResults =
   | {
       readonly state: "failed";
       readonly message: string;
-      readonly facets: SearchFacets | null;
+      readonly options: SearchOptions | null;
     };
 
 /**
@@ -101,10 +101,14 @@ export type SearchResults =
  */
 export type PassageState =
   | { readonly state: "closed" }
-  | { readonly state: "loading"; readonly id: string }
+  | { readonly state: "loading"; readonly ref: PassageRef }
   | { readonly state: "open"; readonly passage: Passage }
-  | { readonly state: "missing"; readonly id: string }
-  | { readonly state: "failed"; readonly id: string; readonly message: string };
+  | { readonly state: "missing"; readonly ref: PassageRef }
+  | {
+      readonly state: "failed";
+      readonly ref: PassageRef;
+      readonly message: string;
+    };
 
 /**
  * The latest request of each kind a Search started, or `null` before its
@@ -120,8 +124,8 @@ export interface SearchRequests {
 export interface SearchState {
   /** The query last searched for; `""` before any. */
   readonly query: string;
-  /** The Filters last searched with. */
-  readonly filters: SearchFilters;
+  /** The Collections, each with its Filters, last searched; none before any. */
+  readonly collections: readonly CollectionSearch[];
   readonly results: SearchResults;
   readonly passage: PassageState;
   readonly requests: SearchRequests;
@@ -146,7 +150,7 @@ export function searchIn(state: SearchesState, id: string): SearchState {
  *   more's page only while more is loading, so none lands on the results of
  *   a newer search; an open's outcome only while a Passage is opening, so
  *   none reopens a Passage the User has closed.
- * - `searchStarted` records the query and Filters.
+ * - `searchStarted` records the query and the Collections with their Filters.
  * - A new search leaves the open Passage alone.
  * - Closing a Passage that is already closed, or one of a Search it has not
  *   seen, leaves state alone.
@@ -162,8 +166,8 @@ export function searchesReducer(
       return changing(state, event.searchId, (search) => ({
         ...search,
         query: event.query,
-        filters: event.filters,
-        results: { state: "loading", facets: keptFacets(search.results) },
+        collections: event.collections,
+        results: { state: "loading", options: keptOptions(search.results) },
         requests: { ...search.requests, search: event.requestId },
       }));
     case "searchLoaded":
@@ -178,7 +182,7 @@ export function searchesReducer(
                   state: "loaded",
                   passages: event.page.passages,
                   total: event.page.total,
-                  facets: event.page.facets,
+                  options: event.page.options,
                   next: event.page.next,
                   more: { state: "idle" },
                 },
@@ -197,7 +201,7 @@ export function searchesReducer(
                 results: {
                   state: "failed",
                   message: event.message,
-                  facets: search.results.facets,
+                  options: search.results.options,
                 },
               }
             : undefined,
@@ -224,7 +228,7 @@ export function searchesReducer(
             ...results,
             passages: [...results.passages, ...event.page.passages],
             total: event.page.total,
-            facets: event.page.facets,
+            options: event.page.options,
             next: event.page.next,
             more: { state: "idle" },
           })),
@@ -246,7 +250,7 @@ export function searchesReducer(
     case "passageOpening":
       return changing(state, event.searchId, (search) => ({
         ...search,
-        passage: { state: "loading", id: event.passageId },
+        passage: { state: "loading", ref: event.ref },
         requests: { ...search.requests, passage: event.requestId },
       }));
     case "passageOpened":
@@ -266,7 +270,7 @@ export function searchesReducer(
         settling(
           "passage",
           event.requestId,
-          opening({ state: "missing", id: event.passageId }),
+          opening({ state: "missing", ref: event.ref }),
         ),
       );
     case "passageFailed":
@@ -278,7 +282,7 @@ export function searchesReducer(
           event.requestId,
           opening({
             state: "failed",
-            id: event.passageId,
+            ref: event.ref,
             message: event.message,
           }),
         ),

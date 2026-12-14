@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { closePassage } from "./closePassage";
 import { initialSearchesState, searchesReducer } from "./searchesReducer";
-import { aPage, aPassage, aSummary, fold, searchId } from "./testSearch";
+import {
+  antony,
+  aPage,
+  aPassage,
+  aSummary,
+  cassian,
+  fathers,
+  fold,
+  searchId,
+} from "./testSearch";
 import {
   firstPage,
   loaded,
@@ -32,7 +41,9 @@ describe("searchesReducer with stale requests", () => {
   });
 
   it("shows only the newer search's page when the older one answers last", () => {
-    const newer = aPage({ passages: [aSummary({ id: "newer" })] });
+    const newer = aPage({
+      passages: [aSummary({ ref: { collectionId: fathers, id: "newer" } })],
+    });
     const state = fold(searchingAgain, [
       { type: "searchLoaded", ...request("s-2"), page: newer },
       { type: "searchLoaded", ...request("s-1"), page: secondPage },
@@ -78,16 +89,13 @@ describe("searchesReducer with stale requests", () => {
       "opened",
       { type: "passageOpened", ...request("p-1"), passage: aPassage() },
     ],
-    [
-      "missing",
-      { type: "passageMissing", ...request("p-1"), passageId: "antony-44" },
-    ],
+    ["missing", { type: "passageMissing", ...request("p-1"), ref: antony }],
     [
       "failed",
       {
         type: "passageFailed",
         ...request("p-1"),
-        passageId: "antony-44",
+        ref: antony,
         message: "Late.",
       },
     ],
@@ -95,13 +103,13 @@ describe("searchesReducer with stale requests", () => {
     "ignores an older open's %s once a newer open has started",
     (_what, late) => {
       const state = fold(opening, [
-        { type: "passageOpening", ...request("p-2"), passageId: "cassian-1" },
+        { type: "passageOpening", ...request("p-2"), ref: cassian },
       ]);
 
       expect(searchesReducer(state, late)).toBe(state);
       expect(search(state).passage).toStrictEqual({
         state: "loading",
-        id: "cassian-1",
+        ref: cassian,
       });
     },
   );

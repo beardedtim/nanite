@@ -4,7 +4,8 @@ import { loadMorePassages, moreFailedMessage } from "./loadMorePassages";
 import {
   aPage,
   aSummary,
-  desertFilters,
+  cassian,
+  desertSearch,
   errors,
   fakeSearchApi,
   portsFor,
@@ -15,14 +16,14 @@ const input = {
   searchId,
   requestId: "r-2",
   query: "prayer",
-  filters: desertFilters,
+  collections: desertSearch,
   cursor: "cursor-1",
 };
 
 describe("loadMorePassages", () => {
   it("starts, then reports the next page and returns it", async () => {
     const page = aPage({
-      passages: [aSummary({ id: "cassian-1" })],
+      passages: [aSummary({ ref: cassian })],
       next: null,
     });
     const { api } = fakeSearchApi({ page });
@@ -48,7 +49,7 @@ describe("loadMorePassages", () => {
       {
         request: {
           query: "prayer",
-          filters: desertFilters,
+          collections: desertSearch,
           cursor: "cursor-1",
         },
         signal,

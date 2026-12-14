@@ -6,8 +6,9 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { createApi } from "../src/api";
 import type { VerifyToken } from "../src/auth/verifyToken";
 import { assistantNeverCalled } from "./assistant";
+import { collections } from "./collections";
 import type { Logged } from "./notes";
-import { sorenNeverCalled } from "./soren";
+import { fakeSoren } from "./soren";
 import {
   anHour,
   secondsFromNow,
@@ -44,7 +45,7 @@ function apiWith(verifyToken: VerifyToken = verifier()) {
     },
     verifyToken,
     assistant: assistantNeverCalled(),
-    soren: sorenNeverCalled(),
+    soren: fakeSoren().soren,
   });
   return { api, logged };
 }
@@ -89,11 +90,12 @@ async function unreachableKeySet(): Promise<URL> {
   return new URL(`http://127.0.0.1:${port}/protocol/openid-connect/certs`);
 }
 
-/** The Manifest every signed-in User gets, for a User named `name`. */
+/** The Manifest every signed-in User gets, for a User named `name`, with the fake Soren's Collections. */
 function manifestNaming(name: string) {
   return {
     user: { id: userId, name },
     sections: [{ id: "notes" }, { id: "assistant" }, { id: "search" }],
+    collections,
   };
 }
 

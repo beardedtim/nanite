@@ -1,74 +1,134 @@
 /**
- * One excerpt of a writing in the corpus, as a Search lists it: enough to
- * choose it, without its full text.
+ * Where a Passage is found: the Collection it belongs to, and its ID there.
+ * Both are opaque, URL-safe text, and the ID stays the same across re-indexes
+ * while the Passage is unchanged, so a reference can be kept.
+ */
+export interface PassageRef {
+  readonly collectionId: string;
+  readonly id: string;
+}
+
+/** One fact shown under a Passage's title: `{ label: "By", value: "Augustine" }`. */
+export interface PassageDetail {
+  readonly label: string;
+  readonly value: string;
+}
+
+/**
+ * One excerpt in a Collection, as a Search lists it: enough to choose it,
+ * without its full text.
  */
 export interface PassageSummary {
-  readonly id: string;
+  readonly ref: PassageRef;
   readonly title: string;
-  readonly author: string;
-  /** The writing the excerpt comes from. */
-  readonly work: string;
-  /** The era's label, or `null` when the search service does not know it. */
-  readonly era: string | null;
-  /** The names of the author's traditions (`["Protestant (Anglican)"]`); empty when unknown. */
-  readonly traditions: readonly string[];
   /** One or two sentences on what the Passage says. */
   readonly summary: string;
+  /** Shown in order under the title; what a Passage does not have is left out. */
+  readonly details: readonly PassageDetail[];
 }
 
 /** A Passage in full, as the passage panel shows it. */
 export interface Passage extends PassageSummary {
   /** The excerpt itself, as Markdown. */
   readonly text: string;
-  /** The translation it comes from, as text. */
+  /** Where it comes from, as text. */
   readonly source: string;
 }
 
-/**
- * The Filters on a Search: each limits it to one type, one author, one era or
- * one tradition, or is `null` for any. Each holds a Facet option's `value`.
- */
-export interface SearchFilters {
-  readonly type: string | null;
-  readonly author: string | null;
-  readonly era: string | null;
-  readonly tradition: string | null;
-}
-
-/** No Filter set: a Search over every type, author, era and tradition. */
-export const noFilters: SearchFilters = {
-  type: null,
-  author: null,
-  era: null,
-  tradition: null,
-};
-
-/** One value a Filter can take: what the search service filters by, and what the User reads. */
+/** One value a choice Filter can take: what the search filters by, and what the User reads. */
 export interface FacetOption {
   readonly value: string;
   readonly label: string;
-  /** How many Passages matching the query have it, or `null` when not counted. */
+  /** How many Passages matching the Search have it, or `null` when not counted. */
   readonly count: number | null;
+  /** The value this one sits under (a tradition's family), or absent. */
+  readonly parent?: string;
 }
 
 /**
- * The values each Filter can take: those of the Passages that match the
- * query, with the author, era and tradition Filters ignored, in the order the
- * search service gives them. A Filter with no values is not offered.
+ * A Filter a Collection offers, of a declared kind. `key` names it in a
+ * request and in a page's options; `description` is help text.
  */
-export interface SearchFacets {
-  readonly types: readonly FacetOption[];
-  readonly authors: readonly FacetOption[];
-  readonly eras: readonly FacetOption[];
-  readonly traditions: readonly FacetOption[];
+export type FilterDefinition =
+  | {
+      readonly kind: "choice";
+      readonly key: string;
+      readonly label: string;
+      readonly description?: string;
+      /** Every value, for a choice whose values do not depend on the query; else absent. */
+      readonly options?: readonly FacetOption[];
+    }
+  | {
+      readonly kind: "range";
+      readonly key: string;
+      readonly label: string;
+      readonly description?: string;
+      readonly min?: number;
+      readonly max?: number;
+      readonly step?: number;
+    }
+  | {
+      readonly kind: "text";
+      readonly key: string;
+      readonly label: string;
+      readonly description?: string;
+      readonly placeholder?: string;
+    };
+
+/** The kinds of Filter there are. */
+export type FilterKind = FilterDefinition["kind"];
+
+/** A body of Passages the User can search, with the Filters it offers. */
+export interface Collection {
+  /** Opaque to the app. */
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  /** In the order the Filters panel shows them; no repeated keys. */
+  readonly filters: readonly FilterDefinition[];
 }
 
-/** One page of a Search's matches. */
+/**
+ * The value a Filter is set to, with its kind. A range has at least one end,
+ * and `from` is never above `to`; a text value is trimmed and never blank.
+ */
+export type FilterValue =
+  | { readonly kind: "choice"; readonly value: string }
+  | {
+      readonly kind: "range";
+      readonly from: number | null;
+      readonly to: number | null;
+    }
+  | { readonly kind: "text"; readonly value: string };
+
+/** The Filters set on one Collection, by Filter key; a Filter not set is absent. */
+export type CollectionFilters = Readonly<Record<string, FilterValue>>;
+
+/** One Collection a Search covers, and its Filters. */
+export interface CollectionSearch {
+  readonly collectionId: string;
+  readonly filters: CollectionFilters;
+}
+
+/**
+ * The options of each choice Filter, by Collection ID and then by Filter key,
+ * in the order the search gives them. A missing entry means no options.
+ */
+export type SearchOptions = Readonly<
+  Record<string, Readonly<Record<string, readonly FacetOption[]>>>
+>;
+
+/** One page of a Search's matches, ranked across its Collections. */
 export interface SearchPage {
   readonly passages: readonly PassageSummary[];
   /** How many Passages match the query and Filters, on every page. */
   readonly total: number;
   /** An opaque cursor for the next page, or `null` when there are no more. */
   readonly next: string | null;
-  readonly facets: SearchFacets;
+  readonly options: SearchOptions;
+}
+
+/** Whether two references name the same Passage. */
+export function sameRef(a: PassageRef, b: PassageRef): boolean {
+  return a.collectionId === b.collectionId && a.id === b.id;
 }

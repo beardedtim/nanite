@@ -1,26 +1,53 @@
-import type { SearchFilters, SearchState } from "@nanite/use-cases";
+import type {
+  Collection,
+  CollectionSearch,
+  FilterValue,
+  PassageRef,
+  SearchState,
+} from "@nanite/use-cases";
 import { createContext, use } from "react";
 
 /**
- * What the Search feature needs from its parent: one Search's state, and the
- * ability to search, filter, page and open Passages in it. Search does not
- * know which Search it is, or which screen it is on.
+ * What the Search feature needs from its parent: one Search's state, the
+ * Collections it can cover, and the ability to search, choose Collections,
+ * filter, page and open Passages in it. Search does not know which Search it
+ * is, or which screen it is on.
  */
 export interface SearchContract {
   readonly state: SearchState;
+  /** Every Collection the User can search, in order; empty when search is unavailable. */
+  readonly collections: readonly Collection[];
   /**
-   * Searches for `query`, trimmed and never blank. A new query clears the
-   * Filters.
+   * The Collections the next search covers, each with its Filters: those
+   * last searched, or every Collection before the first search.
+   */
+  readonly chosen: readonly CollectionSearch[];
+  /**
+   * Searches the chosen Collections for `query`, trimmed and never blank. A
+   * new query clears the Filters and keeps the Collections.
    */
   readonly search: (query: string) => void;
-  /** Searches the same query again with `filters`. */
-  readonly filter: (filters: SearchFilters) => void;
-  /** Runs the last query and Filters again, after a failure. */
+  /** Adds a Collection, unfiltered, and searches again when there is a query. */
+  readonly add: (collectionId: string) => void;
+  /**
+   * Removes a Collection with its Filters, and searches again when there is a
+   * query. The last one chosen is never removed.
+   */
+  readonly remove: (collectionId: string) => void;
+  /** Sets one Filter, or clears it with `null`, and searches the same query again. */
+  readonly setFilter: (
+    collectionId: string,
+    key: string,
+    value: FilterValue | null,
+  ) => void;
+  /** Clears every Filter and searches the same query again. */
+  readonly clearFilters: () => void;
+  /** Runs the last query, Collections and Filters again, after a failure. */
   readonly retry: () => void;
   /** Loads the next page of results. */
   readonly loadMore: () => void;
-  /** Opens the Passage with this ID in the passage panel. */
-  readonly open: (passageId: string) => void;
+  /** Opens this Passage in the passage panel. */
+  readonly open: (ref: PassageRef) => void;
   /** Opens the same Passage again, after it failed to open. */
   readonly retryPassage: () => void;
   /** Closes the passage panel. */

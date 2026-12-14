@@ -1,6 +1,7 @@
 import { UiProvider } from "@nanite/components";
 import type {
   MoreState,
+  PassageRef,
   PassageSummary,
   SearchResults,
 } from "@nanite/use-cases";
@@ -9,25 +10,28 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PassageList } from "./PassageList";
 import {
-  type PassageListContract,
   PassageListContext,
+  type PassageListContract,
 } from "./PassageListContext";
 
 /** What the PassageList asked its parent to do, in order. */
 type ListCall =
-  readonly ["open", string] | readonly ["retry"] | readonly ["loadMore"];
+  readonly ["open", PassageRef] | readonly ["retry"] | readonly ["loadMore"];
 
-const facets = { types: [], authors: [], eras: [], traditions: [] };
+function ref(id: string, collectionId = "ccel"): PassageRef {
+  return { collectionId, id };
+}
 
 function summary(id: string, title: string): PassageSummary {
   return {
-    id,
+    ref: ref(id),
     title,
-    author: "John Cassian",
-    work: "Conferences",
-    era: "Nicene",
-    traditions: ["Desert"],
     summary: `What ${title} says.`,
+    details: [
+      { label: "By", value: "John Cassian" },
+      { label: "In", value: "Conferences" },
+      { label: "Era", value: "Nicene" },
+    ],
   };
 }
 
@@ -43,7 +47,7 @@ function loaded(
     state: "loaded",
     passages,
     total: 2,
-    facets,
+    options: {},
     next: null,
     more: { state: "idle" },
     ...overrides,
@@ -57,7 +61,8 @@ async function renderPassageList(overrides: Partial<PassageListContract>) {
     query: "prayer",
     filtered: false,
     results: loaded(),
-    openId: null,
+    collectionLabels: null,
+    openRef: null,
     returnTo: null,
     open: (id) => {
       calls.push(["open", id]);
@@ -97,7 +102,7 @@ describe("PassageList", () => {
 
   it("says it is searching while results load", async () => {
     const { screen } = await renderPassageList({
-      results: { state: "loading", facets: null },
+      results: { state: "loading", options: null },
     });
 
     await expect
@@ -105,7 +110,7 @@ describe("PassageList", () => {
       .toHaveTextContent("Searching…");
   });
 
-  it("shows each Passage as a button named by its title, with its author, work, era and summary", async () => {
+  it("shows each Passage as a button named by its title, with its details and summary", async () => {
     const { calls, screen } = await renderPassageList({});
 
     await expect
@@ -126,38 +131,33 @@ describe("PassageList", () => {
 
     await screen.getByRole("button", { name: "On Discretion" }).click();
 
-    expect(calls).toStrictEqual([["open", "p2"]]);
+    expect(calls).toStrictEqual([["open", ref("p2")]]);
   });
 
-  it("leaves an unknown era out of a Passage's details", async () => {
+  it("shows only the details a Passage has", async () => {
     const { screen } = await renderPassageList({
       results: loaded({
         passages: [
           {
-            ...summary("p3", "Late have I loved you"),
-            author: "Augustine",
-            work: "Confessions",
-            era: null,
-            traditions: [],
+            ...summary("p3", "In the beginning"),
+            details: [{ label: "Translation", value: "KJV" }],
           },
+          { ...summary("p4", "Untitled"), details: [] },
         ],
-        total: 1,
+        total: 2,
       }),
     });
 
-    const item = screen.getByRole("listitem");
     await expect
-      .element(item.getByText("Augustine · Confessions", { exact: true }))
-      .toBeVisible();
+      .element(screen.getByRole("button", { name: "In the beginning" }))
+      .toHaveAccessibleDescription("KJV What In the beginning says.");
     await expect
-      .element(screen.getByRole("button", { name: "Late have I loved you" }))
-      .toHaveAccessibleDescription(
-        "Augustine · Confessions What Late have I loved you says.",
-      );
+      .element(screen.getByRole("button", { name: "Untitled" }))
+      .toHaveAccessibleDescription("What Untitled says.");
   });
 
   it("marks the open Passage as pressed", async () => {
-    const { screen } = await renderPassageList({ openId: "p2" });
+    const { screen } = await renderPassageList({ openRef: ref("p2") });
 
     await expect
       .element(screen.getByRole("button", { name: "On Discretion" }))
@@ -196,7 +196,7 @@ describe("PassageList", () => {
       results: {
         state: "failed",
         message: "Could not search right now.",
-        facets: null,
+        options: null,
       },
     });
 
@@ -259,7 +259,7 @@ describe("PassageList", () => {
     );
     const { screen } = await renderPassageList({
       results: loaded({ passages: many, total: 30 }),
-      returnTo: "p25",
+      returnTo: ref("p25"),
     });
 
     const back = screen.getByRole("button", { name: "Passage 25" });

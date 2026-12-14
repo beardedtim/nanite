@@ -43,7 +43,7 @@ export function SearchBox() {
     <chakra.form onSubmit={handleSubmit} role="search">
       <Field.Root gap="2">
         <Field.Label color="fg.muted" fontSize="sm" fontWeight="semibold">
-          Search the Fathers
+          Search passages
         </Field.Label>
         <Flex gap="3" width="full">
           <Input

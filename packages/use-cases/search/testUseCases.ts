@@ -1,9 +1,9 @@
+import type { SearchEvent } from "./events";
 import { loadMorePassages, moreFailedMessage } from "./loadMorePassages";
 import { openPassage, passageFailedMessage } from "./openPassage";
-import type { SearchEvent } from "./events";
 import type { SearchPorts } from "./ports";
 import { runSearch, searchFailedMessage } from "./runSearch";
-import { desertFilters, searchId } from "./testSearch";
+import { antony, desertSearch, searchId } from "./testSearch";
 
 interface UseCase {
   readonly name: string;
@@ -24,7 +24,12 @@ export const everyUseCase: readonly UseCase[] = [
     name: "runSearch",
     start: (ports: SearchPorts) =>
       runSearch(
-        { searchId, requestId: "r-1", query: "prayer", filters: desertFilters },
+        {
+          searchId,
+          requestId: "r-1",
+          query: "prayer",
+          collections: desertSearch,
+        },
         ports,
       ),
     started: {
@@ -32,7 +37,7 @@ export const everyUseCase: readonly UseCase[] = [
       searchId,
       requestId: "r-1",
       query: "prayer",
-      filters: desertFilters,
+      collections: desertSearch,
     },
     failed: {
       type: "searchFailed",
@@ -49,7 +54,7 @@ export const everyUseCase: readonly UseCase[] = [
           searchId,
           requestId: "r-2",
           query: "prayer",
-          filters: desertFilters,
+          collections: desertSearch,
           cursor: "cursor-1",
         },
         ports,
@@ -65,21 +70,18 @@ export const everyUseCase: readonly UseCase[] = [
   {
     name: "openPassage",
     start: (ports: SearchPorts) =>
-      openPassage(
-        { searchId, requestId: "r-3", passageId: "antony-44" },
-        ports,
-      ),
+      openPassage({ searchId, requestId: "r-3", ref: antony }, ports),
     started: {
       type: "passageOpening",
       searchId,
       requestId: "r-3",
-      passageId: "antony-44",
+      ref: antony,
     },
     failed: {
       type: "passageFailed",
       searchId,
       requestId: "r-3",
-      passageId: "antony-44",
+      ref: antony,
       message: passageFailedMessage,
     },
   },

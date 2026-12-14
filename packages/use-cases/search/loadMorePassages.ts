@@ -5,20 +5,20 @@ import {
   reportingSearchFailures,
   whileActive,
 } from "./reportingSearchFailures";
-import type { SearchFilters, SearchPage } from "./search";
+import type { CollectionSearch, SearchPage } from "./search";
 
 async function* loadingMore(
   input: LoadMorePassagesInput,
   ports: SearchPorts,
 ): AsyncGenerator<SearchEvent, SearchPage | undefined> {
-  const { searchId, requestId, query, filters, cursor } = input;
+  const { searchId, requestId, query, collections, cursor } = input;
   yield { type: "moreStarted", searchId, requestId };
   // Aborted while the caller held the first event: no port call is made.
   if (ports.signal.aborted) {
     return undefined;
   }
   const page = await whileActive(
-    ports.search.search({ query, filters, cursor }, ports.signal),
+    ports.search.search({ query, collections, cursor }, ports.signal),
     ports.signal,
   );
   if (page === aborted || ports.signal.aborted) {
@@ -42,14 +42,14 @@ export const moreFailedMessage = "Could not load more passages.";
 
 /**
  * The next page of a loaded Search. The app passes the Search's own `query`
- * and `filters` from its state, and `cursor` from its loaded results' `next`.
+ * and `collections` from its state, and `cursor` from its loaded results' `next`.
  */
 export interface LoadMorePassagesInput {
   readonly searchId: string;
   /** New for each call; see `SearchEvent`. */
   readonly requestId: string;
   readonly query: string;
-  readonly filters: SearchFilters;
+  readonly collections: readonly CollectionSearch[];
   readonly cursor: string;
 }
 

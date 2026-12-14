@@ -1,5 +1,6 @@
-import type { Message } from "@nanite/use-cases";
+import { everyCollection, type Message } from "@nanite/use-cases";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useManifestStore } from "../../state/manifestStoreContext";
 import { useSearchesStore } from "../../state/searchesStoreContext";
 import { currentLaunch } from "./currentLaunch";
 import type { Tab } from "./tabs";
@@ -35,14 +36,16 @@ export function useWorkspace(messages: readonly Message[]): ShownWorkspace {
   const { launch, closeWorkspace } = searches;
   const workspace = searches.workspace();
 
+  // A Launch carries only a query, so it searches every Collection.
+  const collections = useManifestStore().state.manifest?.collections;
   const current = useMemo(() => currentLaunch(messages), [messages]);
   const currentKey = current?.key;
   const currentQuery = current?.query;
   useEffect(() => {
     if (currentKey !== undefined && currentQuery !== undefined) {
-      launch(currentKey, currentQuery);
+      launch(currentKey, currentQuery, everyCollection(collections ?? []));
     }
-  }, [currentKey, currentQuery, launch]);
+  }, [currentKey, currentQuery, collections, launch]);
 
   const [chosen, setChosen] = useState<Chosen>({
     launch: null,

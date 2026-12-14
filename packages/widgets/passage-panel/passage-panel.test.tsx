@@ -1,24 +1,28 @@
 import { UiProvider } from "@nanite/components";
-import type { Passage, PassageState } from "@nanite/use-cases";
+import type { Passage, PassageRef, PassageState } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { PassagePanel } from "./PassagePanel";
 import {
-  type PassagePanelContract,
   PassagePanelContext,
+  type PassagePanelContract,
 } from "./PassagePanelContext";
 
 /** What the PassagePanel asked its parent to do, in order. */
 type PanelCall = "retry" | "close";
 
+const ref: PassageRef = { collectionId: "ccel", id: "p1" };
+
 const passage: Passage = {
-  id: "p1",
+  ref,
   title: "On Unceasing Prayer",
-  author: "John Cassian",
-  work: "Conferences",
-  era: "Nicene",
-  traditions: ["Desert"],
   summary: "Prayer without ceasing.",
+  details: [
+    { label: "By", value: "John Cassian" },
+    { label: "In", value: "Conferences" },
+    { label: "Era", value: "Nicene" },
+    { label: "Tradition", value: "Desert" },
+  ],
   text: "The mind should **cling** to this formula.\n\nA second paragraph.",
   source: "NPNF2 vol. 11, tr. Edgar C. S. Gibson",
 };
@@ -27,10 +31,12 @@ const passage: Passage = {
 async function renderPassagePanel(
   state: PassageState,
   headingLevel: 2 | 3 = 2,
+  collectionLabel: string | null = null,
 ) {
   const calls: PanelCall[] = [];
   const contract: PassagePanelContract = {
     passage: state,
+    collectionLabel,
     retry: () => {
       calls.push("retry");
     },
@@ -78,36 +84,31 @@ describe("PassagePanel", () => {
     expect(calls).toStrictEqual(["close"]);
   });
 
-  it("leaves an unknown era and no traditions out of the details", async () => {
+  it("shows only the details the Passage has", async () => {
     const { screen } = await renderPassagePanel({
       state: "open",
       passage: {
         ...passage,
-        author: "Augustine",
-        work: "Confessions",
-        era: null,
-        traditions: [],
+        details: [{ label: "Translation", value: "KJV" }],
       },
     });
 
     await expect
-      .element(screen.getByText("Augustine · Confessions", { exact: true }))
+      .element(screen.getByText("KJV", { exact: true }))
       .toBeVisible();
   });
 
-  it("lists several traditions as one part of the details", async () => {
-    const { screen } = await renderPassagePanel({
-      state: "open",
-      passage: {
-        ...passage,
-        traditions: ["Protestant (Anglican)", "Catholic"],
-      },
-    });
+  it("names the Passage's Collection when the Search covers several", async () => {
+    const { screen } = await renderPassagePanel(
+      { state: "open", passage },
+      2,
+      "Writings",
+    );
 
     await expect
       .element(
         screen.getByText(
-          "John Cassian · Conferences · Nicene · Protestant (Anglican), Catholic",
+          "Writings · John Cassian · Conferences · Nicene · Desert",
           { exact: true },
         ),
       )
@@ -115,7 +116,7 @@ describe("PassagePanel", () => {
   });
 
   it("takes focus when a Passage opens", async () => {
-    const { screen } = await renderPassagePanel({ state: "loading", id: "p1" });
+    const { screen } = await renderPassagePanel({ state: "loading", ref });
 
     await expect
       .element(screen.getByRole("region", { name: "Passage" }))
@@ -141,7 +142,7 @@ describe("PassagePanel", () => {
   it("says it is opening the Passage, and can be closed", async () => {
     const { calls, screen } = await renderPassagePanel({
       state: "loading",
-      id: "p1",
+      ref,
     });
 
     const region = screen.getByRole("region", { name: "Passage" });
@@ -156,7 +157,7 @@ describe("PassagePanel", () => {
   it("says when the Passage is no longer there, and can be closed", async () => {
     const { calls, screen } = await renderPassagePanel({
       state: "missing",
-      id: "p1",
+      ref,
     });
 
     const region = screen.getByRole("region", { name: "Passage" });
@@ -171,7 +172,7 @@ describe("PassagePanel", () => {
   it("shows why the Passage did not open, tries again, and can be closed", async () => {
     const { calls, screen } = await renderPassagePanel({
       state: "failed",
-      id: "p1",
+      ref,
       message: "Could not open this passage.",
     });
 

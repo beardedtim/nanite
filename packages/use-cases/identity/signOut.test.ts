@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
-import { signOut } from "./signOut";
 import type { Identity } from "./ports";
+import { signOut } from "./signOut";
 import { aSignedInUser, fakeIdentity } from "./testPorts";
 
 describe("signOut", () => {

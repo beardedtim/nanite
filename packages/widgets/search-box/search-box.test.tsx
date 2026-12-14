@@ -29,7 +29,7 @@ async function renderSearchBox(query = "") {
   return {
     searched,
     screen,
-    box: landmark.getByRole("textbox", { name: "Search the Fathers" }),
+    box: landmark.getByRole("textbox", { name: "Search passages" }),
     searchButton: landmark.getByRole("button", { name: "Search" }),
   };
 }
@@ -75,7 +75,7 @@ describe("SearchBox", () => {
   it("takes up a new query from its parent, and keeps the draft otherwise", async () => {
     const searched: string[] = [];
     const screen = await render(searchBoxWith(searched, "grace"));
-    const box = screen.getByRole("textbox", { name: "Search the Fathers" });
+    const box = screen.getByRole("textbox", { name: "Search passages" });
 
     await box.fill("half-typed");
     await screen.rerender(searchBoxWith(searched, "grace"));

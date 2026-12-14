@@ -1,30 +1,25 @@
 import { describe, expect, it } from "vitest";
+import { apiOnSoren, fakeSoren, postSearch, searchBody } from "./soren";
 import {
-  apiOnSoren,
-  get,
   json,
   passageIds,
-  recordingSoren,
-  searchPath,
+  sorenCursor,
   sorenHit,
   sorenSearch,
-} from "./soren";
+} from "./sorenAnswers";
+
+const ok = 200;
 
 // Soren's field names that are not camelCase, kept out of the object literals.
-const nextOffset = "next_offset";
+const nextCursor = "next_cursor";
 const sectionPath = "section_path";
 const eraLabel = "era_label";
 const traditionLabels = "tradition_labels";
 
-const types = [
-  { value: "writings", label: "Writings", count: null },
-  { value: "bible", label: "Bible", count: null },
-];
-
-/** The status and body of `GET /v0/search?q=grace` when Soren answers `body`. */
+/** The status and body of a search of CCEL for "grace" when Soren answers `body`. */
 async function answerTo(body: unknown) {
-  const { soren } = recordingSoren(() => json(body));
-  const response = await get(apiOnSoren(soren), searchPath({ q: "grace" }));
+  const { soren } = fakeSoren({ search: () => json(body) });
+  const response = await postSearch(apiOnSoren(soren), searchBody());
   return { status: response.status, body: await response.json() };
 }
 
@@ -34,129 +29,127 @@ async function passagesFor(hit: Record<string, unknown>): Promise<unknown> {
   return (body as { passages?: unknown }).passages;
 }
 
-describe("GET /v0/search: what it answers", () => {
-  it("maps Soren's page to nanite's", async () => {
+describe("POST /v0/search: what it answers", () => {
+  it("maps Soren's page to nanite's, its facets to options by Collection and Filter", async () => {
+    const cursor = sorenCursor(10);
     const answer = await answerTo(
       sorenSearch({
         total: 123,
-        [nextOffset]: 10,
+        [nextCursor]: cursor,
+        hits: [
+          sorenHit(),
+          sorenHit({
+            id: passageIds.verse,
+            source: "bible",
+            title: "John",
+            label: "John 3:16",
+            [sectionPath]: ["John", "3"],
+            by: "New International Version",
+            [eraLabel]: null,
+            [traditionLabels]: [],
+            snippet: "For God so <b>loved</b> the world",
+          }),
+        ],
         facets: {
-          authors: [
-            { key: "augustine", name: "Augustine of Hippo", count: 12 },
-            { key: "luther", name: "Martin Luther", count: 3 },
-          ],
-          eras: [
-            { key: "300-600", name: "300–600", count: 12 },
-            { key: "1500-1700", name: "1500–1700", count: 4 },
-          ],
-          traditions: [
-            { key: "early", name: "Early church", count: 12 },
-            {
-              key: "protestant",
-              name: "Protestant",
-              count: 4,
-              families: [
-                { key: "anglican", name: "Anglican", count: 1 },
-                { key: "lutheran", name: "Lutheran", count: 3 },
-              ],
-            },
-            { key: "catholic", name: "Catholic", count: 2, families: [] },
-          ],
-          translations: [{ key: "CEB", name: "CEB", count: 9 }],
+          ccel: {
+            author: [
+              { key: "augustine", name: "Augustine of Hippo", count: 12 },
+            ],
+            tradition: [
+              { key: "protestant", name: "Protestant", count: 4 },
+              {
+                key: "anglican",
+                name: "Anglican",
+                count: 1,
+                parent: "protestant",
+              },
+            ],
+          },
+          bible: {
+            translation: [
+              { key: "NIV", name: "New International Version", count: 9 },
+            ],
+          },
         },
       }),
     );
 
     expect(answer).toStrictEqual({
-      status: 200,
+      status: ok,
       body: {
         passages: [
           {
-            id: passageIds.confessions,
+            ref: { collectionId: "ccel", id: passageIds.confessions },
             title: "Chapter 1",
-            author: "Augustine of Hippo",
-            work: "Confessions",
-            era: "300–600",
-            traditions: ["Early church"],
             summary: "Great art thou, O Lord, and greatly to be praised",
+            details: [
+              { label: "By", value: "Augustine of Hippo" },
+              { label: "Work", value: "Confessions" },
+              { label: "Era", value: "Nicene and Post-Nicene (325–451)" },
+              { label: "Tradition", value: "Early church" },
+            ],
+          },
+          {
+            ref: { collectionId: "bible", id: passageIds.verse },
+            title: "John 3:16",
+            summary: "For God so loved the world",
+            details: [
+              { label: "By", value: "New International Version" },
+              { label: "Work", value: "John" },
+            ],
           },
         ],
         total: 123,
-        next: "10",
-        facets: {
-          types,
-          authors: [
-            { value: "augustine", label: "Augustine of Hippo", count: 12 },
-            { value: "luther", label: "Martin Luther", count: 3 },
-          ],
-          eras: [
-            { value: "300-600", label: "300–600", count: 12 },
-            { value: "1500-1700", label: "1500–1700", count: 4 },
-          ],
-          traditions: [
-            { value: "early", label: "Early church", count: 12 },
-            { value: "protestant", label: "Protestant", count: 4 },
-            { value: "anglican", label: "Protestant (Anglican)", count: 1 },
-            { value: "lutheran", label: "Protestant (Lutheran)", count: 3 },
-            { value: "catholic", label: "Catholic", count: 2 },
-          ],
+        next: cursor,
+        options: {
+          ccel: {
+            author: [
+              { value: "augustine", label: "Augustine of Hippo", count: 12 },
+            ],
+            tradition: [
+              { value: "protestant", label: "Protestant", count: 4 },
+              {
+                value: "anglican",
+                label: "Anglican",
+                count: 1,
+                parent: "protestant",
+              },
+            ],
+          },
+          bible: {
+            translation: [
+              { value: "NIV", label: "New International Version", count: 9 },
+            ],
+          },
         },
       },
     });
   });
 
   it("answers next as null on the last page", async () => {
-    const { body } = await answerTo(sorenSearch({ [nextOffset]: null }));
+    const { body } = await answerTo(sorenSearch({ [nextCursor]: null }));
 
     expect(body).toMatchObject({ next: null });
   });
 
-  it("answers an empty page, with both types, when nothing matches", async () => {
+  it("answers an empty page, with each Filter's empty options, when nothing matches", async () => {
     const answer = await answerTo(
       sorenSearch({
         total: 0,
         hits: [],
-        facets: { authors: [], eras: [], traditions: [], translations: [] },
+        facets: { ccel: { author: [], era: [], tradition: [] } },
       }),
     );
 
     expect(answer).toStrictEqual({
-      status: 200,
+      status: ok,
       body: {
         passages: [],
         total: 0,
         next: null,
-        facets: { types, authors: [], eras: [], traditions: [] },
+        options: { ccel: { author: [], era: [], tradition: [] } },
       },
     });
-  });
-
-  it("names a Bible verse by its label, shows it by its collection, with no era or traditions", async () => {
-    const passages = await passagesFor(
-      sorenHit({
-        id: passageIds.verse,
-        source: "biblegateway",
-        title: "John",
-        label: "John 3:16",
-        [sectionPath]: ["John", "3"],
-        by: "Common English Bible",
-        [eraLabel]: null,
-        [traditionLabels]: [],
-        snippet: "For God so <b>loved</b> the world",
-      }),
-    );
-
-    expect(passages).toStrictEqual([
-      {
-        id: passageIds.verse,
-        title: "John 3:16",
-        author: "Common English Bible",
-        work: "John",
-        era: null,
-        traditions: [],
-        summary: "For God so loved the world",
-      },
-    ]);
   });
 
   it("names a passage with no label by the last part of where it sits", async () => {
@@ -201,7 +194,7 @@ describe("GET /v0/search: what it answers", () => {
     expect(passages).toMatchObject([{ summary: `"said" 'so' &lt; &unknown;` }]);
   });
 
-  it("keeps the several traditions of an author", async () => {
+  it("keeps the several traditions of an author in one detail", async () => {
     const passages = await passagesFor(
       sorenHit({
         [traditionLabels]: ["Protestant (Anglican, Brethren)", "Catholic"],
@@ -209,7 +202,25 @@ describe("GET /v0/search: what it answers", () => {
     );
 
     expect(passages).toMatchObject([
-      { traditions: ["Protestant (Anglican, Brethren)", "Catholic"] },
+      {
+        details: [
+          { label: "By" },
+          { label: "Work" },
+          { label: "Era" },
+          {
+            label: "Tradition",
+            value: "Protestant (Anglican, Brethren), Catholic",
+          },
+        ],
+      },
     ]);
+  });
+
+  it("leaves out an empty author and work", async () => {
+    const passages = await passagesFor(
+      sorenHit({ by: "", title: " ", [eraLabel]: null, [traditionLabels]: [] }),
+    );
+
+    expect(passages).toMatchObject([{ details: [] }]);
   });
 });

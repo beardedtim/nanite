@@ -1,34 +1,57 @@
 import { UiProvider } from "@nanite/components";
+import type { CollectionSearch } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Search } from "./Search";
 import {
-  anyFilters,
-  facets,
+  bible,
+  chooseFilter,
   loaded,
+  options,
   renderSearch,
   type SearchCall,
   searchState,
   searchWith,
+  writings,
 } from "./testSearch";
 
 // Opening a Passage has its own file: search-passages.
 
-const idleText =
-  "Search the writings of the Church Fathers and the Desert Fathers.";
+const idleText = "Search Writings and Bible.";
 
-const idle = searchState({ query: "", results: { state: "idle" } });
+const idle = searchState({
+  query: "",
+  collections: [],
+  results: { state: "idle" },
+});
+
+/** Both Collections, the Writings filtered to John Cassian. */
+const byCassian: readonly CollectionSearch[] = [
+  {
+    collectionId: "ccel",
+    filters: { author: { kind: "choice", value: "John Cassian" } },
+  },
+  { collectionId: "bible", filters: {} },
+];
 
 describe("Search", () => {
-  it("invites a search before the first, with no Filters or results", async () => {
+  it("invites a search of every Collection before the first, with no results", async () => {
     const { screen, box } = await renderSearch(idle);
 
     await expect.element(box).toHaveValue("");
     await expect.element(screen.getByText(idleText)).toBeVisible();
-    await expect
-      .element(screen.getByRole("combobox", { name: "Author" }))
-      .not.toBeInTheDocument();
     await expect.element(screen.getByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("says Search is unavailable when there are no Collections", async () => {
+    const { screen } = await renderSearch(idle, undefined, []);
+
+    await expect
+      .element(screen.getByText("Search is unavailable right now."))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Search passages" }))
+      .not.toBeInTheDocument();
   });
 
   it("searches for what the User typed, and ignores a blank search", async () => {
@@ -46,7 +69,7 @@ describe("Search", () => {
   it("shows the query last searched for, and takes up a new one", async () => {
     const calls: SearchCall[] = [];
     const screen = await render(searchWith(calls, searchState()));
-    const box = screen.getByRole("textbox", { name: "Search the Fathers" });
+    const box = screen.getByRole("textbox", { name: "Search passages" });
     await expect.element(box).toHaveValue("prayer");
 
     await screen.rerender(searchWith(calls, searchState({ query: "grace" })));
@@ -54,52 +77,79 @@ describe("Search", () => {
     await expect.element(box).toHaveValue("grace");
   });
 
-  it("says it is searching, without Filters before any results", async () => {
+  it("adds and removes Collections", async () => {
+    const { calls, screen } = await renderSearch(
+      searchState({ collections: [{ collectionId: "ccel", filters: {} }] }),
+    );
+    const picker = screen.getByRole("group", { name: "Collections" });
+
+    await picker.getByRole("button", { name: bible.label }).click();
+    await expect
+      .element(picker.getByRole("button", { name: writings.label }))
+      .toHaveAttribute("aria-pressed", "true");
+
+    expect(calls).toStrictEqual([["add", "bible"]]);
+  });
+
+  it("removes a Collection when several are chosen", async () => {
+    const { calls, screen } = await renderSearch();
+
+    await screen
+      .getByRole("group", { name: "Collections" })
+      .getByRole("button", { name: bible.label })
+      .click();
+
+    expect(calls).toStrictEqual([["remove", "bible"]]);
+  });
+
+  it("says it is searching", async () => {
     const { screen } = await renderSearch(
-      searchState({ results: { state: "loading", facets: null } }),
+      searchState({ results: { state: "loading", options: null } }),
     );
 
     await expect.element(screen.getByText("Searching…")).toBeVisible();
     await expect.element(screen.getByText(idleText)).not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("combobox", { name: "Author" }))
-      .not.toBeInTheDocument();
   });
 
-  it("keeps the Filters on screen while a Filter change reloads", async () => {
+  it("keeps the Filters in force on screen while a Filter change reloads", async () => {
     const { screen } = await renderSearch(
       searchState({
-        filters: { ...anyFilters, author: "John Cassian" },
-        results: { state: "loading", facets },
+        collections: byCassian,
+        results: { state: "loading", options },
       }),
     );
 
     await expect.element(screen.getByText("Searching…")).toBeVisible();
     await expect
-      .element(screen.getByRole("combobox", { name: "Author" }))
-      .toHaveDisplayValue("John Cassian · 1");
+      .element(screen.getByRole("button", { name: "Filters, 1 in force" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("list", { name: "Filters in force" }))
+      .toHaveTextContent("Writings · Author: John Cassian");
   });
 
-  it("lists the results, and filters them", async () => {
+  it("lists the results, and filters them by Collection", async () => {
     const { calls, screen, result } = await renderSearch();
 
     await expect
       .element(screen.getByText("Showing 2 of 2 passages"))
       .toBeVisible();
     await expect.element(result).toHaveAttribute("aria-pressed", "false");
-    await screen
-      .getByRole("combobox", { name: "Tradition" })
-      .selectOptions("Desert");
-    await screen.getByRole("combobox", { name: "Type" }).selectOptions("Bible");
-    await screen
-      .getByRole("combobox", { name: "Author" })
-      .selectOptions("John Cassian · 1");
+    await chooseFilter(screen, "Tradition", "Desert");
 
     expect(calls).toStrictEqual([
-      ["filter", { ...anyFilters, tradition: "Desert" }],
-      ["filter", { ...anyFilters, type: "bible" }],
-      ["filter", { ...anyFilters, author: "John Cassian" }],
+      ["setFilter", "ccel", "tradition", { kind: "choice", value: "Desert" }],
     ]);
+  });
+
+  it("clears every Filter at once", async () => {
+    const { calls, screen } = await renderSearch(
+      searchState({ collections: byCassian }),
+    );
+
+    await screen.getByRole("button", { name: "Clear filters" }).click();
+
+    expect(calls).toStrictEqual([["clearFilters"]]);
   });
 
   it("says when nothing matches the query", async () => {
@@ -115,29 +165,19 @@ describe("Search", () => {
       .toBeVisible();
   });
 
-  it.each([
-    ["type", { type: "bible" }],
-    ["author", { author: "John Cassian" }],
-    ["era", { era: "Nicene" }],
-    ["tradition", { tradition: "Desert" }],
-  ])(
-    "says when nothing matches the query with the %s Filter set",
-    async (_, set) => {
-      const { screen } = await renderSearch(
-        searchState({
-          query: "zzzz",
-          filters: { ...anyFilters, ...set },
-          results: loaded({ passages: [], total: 0 }),
-        }),
-      );
+  it("says when nothing matches the query with a Filter set", async () => {
+    const { screen } = await renderSearch(
+      searchState({
+        query: "zzzz",
+        collections: byCassian,
+        results: loaded({ passages: [], total: 0 }),
+      }),
+    );
 
-      await expect
-        .element(
-          screen.getByText("No passages match “zzzz” with these filters."),
-        )
-        .toBeVisible();
-    },
-  );
+    await expect
+      .element(screen.getByText("No passages match “zzzz” with these filters."))
+      .toBeVisible();
+  });
 
   it("shows why a search failed, and tries again", async () => {
     const { calls, screen } = await renderSearch(
@@ -145,7 +185,7 @@ describe("Search", () => {
         results: {
           state: "failed",
           message: "Could not search right now.",
-          facets: null,
+          options: null,
         },
       }),
     );

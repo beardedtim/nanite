@@ -95,6 +95,7 @@ describe("opening a signed-in page signed in", () => {
     const onlyAssistant: Manifest = {
       user: testUser,
       sections: ["assistant"],
+      collections: [],
     };
     const { screen, goTo } = await renderApp({
       path: "/",
@@ -123,6 +124,7 @@ describe("opening a signed-in page signed in", () => {
       manifest: {
         user: { id: alice.id, name: "Alice Liddell" },
         sections: ["notes", "assistant"],
+        collections: [],
       },
       holding: true,
     });

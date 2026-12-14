@@ -1,16 +1,18 @@
 import { err, ok, type Result } from "@nanite/lib";
 import type {
-  FacetOption,
-  Passage,
-  PassageSummary,
+  Collection,
   SearchApi,
   SearchError,
-  SearchFacets,
-  SearchFilters,
   SearchPage,
   SearchRequest,
 } from "@nanite/use-cases";
-import { fathersCorpus } from "./fathersCorpus";
+import { inMemoryCollections } from "./fathersCorpus";
+import {
+  declared,
+  type InMemoryCollection,
+  passageOf,
+} from "./inMemoryCollection";
+import { searchCollections, searchKey } from "./inMemoryQuery";
 
 const aborted = { kind: "unavailable", detail: "aborted" } as const;
 
@@ -18,64 +20,6 @@ const aborted = { kind: "unavailable", detail: "aborted" } as const;
 interface Cursor {
   readonly key: string;
   readonly offset: number;
-}
-
-const whitespace = /\s+/u;
-
-function words(query: string): string[] {
-  return query.trim().toLowerCase().split(whitespace).filter(Boolean);
-}
-
-function matches(passage: Passage, wanted: readonly string[]): boolean {
-  const haystack = [
-    passage.title,
-    passage.author,
-    passage.work,
-    passage.summary,
-    passage.text,
-  ]
-    .join("\n")
-    .toLowerCase();
-  return wanted.every((word) => haystack.includes(word));
-}
-
-/** Its Passages carry no Type, so a set `type` Filter lets none through. */
-function passes(passage: Passage, filters: SearchFilters): boolean {
-  return (
-    filters.type === null &&
-    (filters.author === null || passage.author === filters.author) &&
-    (filters.era === null || passage.era === filters.era) &&
-    (filters.tradition === null ||
-      passage.traditions.includes(filters.tradition))
-  );
-}
-
-/** Each distinct value once, in order, as a Facet option labelled with itself and uncounted. */
-function facetOptions(values: readonly (string | null)[]): FacetOption[] {
-  return [
-    ...new Set(values.filter((value): value is string => value !== null)),
-  ].map((value) => ({ value, label: value, count: null }));
-}
-
-function facetsOf(passages: readonly Passage[]): SearchFacets {
-  return {
-    types: [],
-    authors: facetOptions(passages.map((passage) => passage.author)),
-    eras: facetOptions(passages.map((passage) => passage.era)),
-    traditions: facetOptions(passages.flatMap((passage) => passage.traditions)),
-  };
-}
-
-function summaryOf(passage: Passage): PassageSummary {
-  return {
-    id: passage.id,
-    title: passage.title,
-    author: passage.author,
-    work: passage.work,
-    era: passage.era,
-    traditions: [...passage.traditions],
-    summary: passage.summary,
-  };
 }
 
 function failure(kind: SearchError["kind"]): SearchError {
@@ -86,8 +30,8 @@ function failure(kind: SearchError["kind"]): SearchError {
 }
 
 export interface InMemorySearchOptions {
-  /** The corpus to search, in the order results and facets keep. Default `fathersCorpus`. */
-  readonly passages?: readonly Passage[];
+  /** The Collections it serves, with their Passages. Default `inMemoryCollections`. */
+  readonly collections?: readonly InMemoryCollection[];
   /** How many Passages a page holds. Default 10. */
   readonly pageSize?: number;
   /** How long each call waits before answering, in milliseconds. Default 0. */
@@ -99,6 +43,8 @@ export interface InMemorySearchOptions {
 }
 
 export interface InMemorySearch extends SearchApi {
+  /** The Collections it serves, as a Manifest declares them, in order. */
+  readonly collections: readonly Collection[];
   /** Every request `search` has received, in order, held and failed ones included. */
   readonly requests: readonly SearchRequest[];
   /** Makes every call answer an `err` of `kind`, until `succeed()`. */
@@ -118,29 +64,37 @@ export interface InMemorySearch extends SearchApi {
  * A `SearchApi` kept in memory, for tests, `renderApp` and the app until a
  * real search service exists.
  *
+ * - A request names one or more of its Collections, each once, with Filters
+ *   each Collection declares, of their kind. Any other request is
+ *   `rejected`.
  * - A Passage matches when every word of the trimmed query appears, in any
- *   case, in its title, author, work, summary or text. Matches keep corpus
- *   order; a blank query matches every Passage.
- * - Filters are exact: the author and era Filters match a Passage's own, the
- *   tradition Filter any one of its traditions. Its Passages carry no Type,
- *   so a set `type` Filter matches none. `total` counts the matches the
- *   Filters let through.
- * - `facets` list the values of every match, with the Filters ignored, in
- *   corpus order, each labelled with itself and uncounted. `types` is always
- *   empty.
- * - `next` is an opaque cursor this instance made for this query and these
- *   Filters. Any other cursor is `rejected`: one it never made, or one it made
- *   for another query or other Filters.
+ *   case, in its title, author, work, summary or text; a blank query matches
+ *   every Passage. Its score is how many times the words appear. Matches
+ *   from every Collection are merged into one list, best score first, ties
+ *   in the request's Collection order and then corpus order.
+ * - Filters are as `InMemoryFilter` describes. `total` counts the matches
+ *   the Filters let through.
+ * - `options` has, for each Collection searched, each choice Filter's values
+ *   among the matches that every other Filter of that Collection lets
+ *   through, each labelled with itself and counted, in corpus order. A
+ *   tradition Filter lists each family before the traditions under it.
+ * - `next` is an opaque cursor this instance made for this query, these
+ *   Collections and these Filters. Any other cursor is `rejected`: one it
+ *   never made, or one it made for another Search.
  * - Each call answers after `delayMs`, and after `release()` while held: an
  *   `err` while failing (as things stand when it answers), else its result.
  *   When `signal` aborts, it answers `unavailable` with detail `aborted` at
  *   once, held or not. It never rejects.
+ * - `passage` answers `undefined` for a Collection it does not serve, or an
+ *   ID that Collection does not hold.
  * - Passages are copied in and out, so callers never share one.
  */
 export function createInMemorySearch(
   options: InMemorySearchOptions = {},
 ): InMemorySearch {
-  const corpus = structuredClone(options.passages ?? fathersCorpus);
+  const collections = structuredClone(
+    options.collections ?? inMemoryCollections,
+  );
   const pageSize = options.pageSize ?? 10;
   const delayMs = options.delayMs ?? 0;
   let { failing } = options;
@@ -192,43 +146,41 @@ export function createInMemorySearch(
   }
 
   function answer(request: SearchRequest): Result<SearchPage, SearchError> {
-    const wanted = words(request.query);
-    const { filters } = request;
-    const key = JSON.stringify([
-      wanted,
-      filters.type,
-      filters.author,
-      filters.era,
-      filters.tradition,
-    ]);
+    const found = searchCollections(request, collections);
+    if (!found.ok) {
+      return err({ kind: "rejected", reason: found.error });
+    }
+    const key = searchKey(request);
     let offset = 0;
     if (request.cursor !== undefined) {
       const cursor = cursors.get(request.cursor);
       if (cursor === undefined || cursor.key !== key) {
         return err({
           kind: "rejected",
-          reason: "not a cursor this search made for this query and Filters",
+          reason: "not a cursor this search made for this Search",
         });
       }
       ({ offset } = cursor);
     }
-    const matched = corpus.filter((passage) => matches(passage, wanted));
-    const filtered = matched.filter((passage) => passes(passage, filters));
+    const { hits, options: choices } = found.value;
     const end = offset + pageSize;
     let next: string | null = null;
-    if (end < filtered.length) {
+    if (end < hits.length) {
       next = `in-memory-page-${cursors.size + 1}`;
       cursors.set(next, { key, offset: end });
     }
     return ok({
-      passages: filtered.slice(offset, end).map(summaryOf),
-      total: filtered.length,
+      passages: hits.slice(offset, end),
+      total: hits.length,
       next,
-      facets: facetsOf(matched),
+      options: choices,
     });
   }
 
   return {
+    get collections() {
+      return collections.map(declared);
+    },
     get requests() {
       return structuredClone(requests);
     },
@@ -260,15 +212,20 @@ export function createInMemorySearch(
       }
       return answer(received);
     },
-    passage: async (id, signal) => {
+    passage: async (ref, signal) => {
       if (!(await ready(signal))) {
         return err(aborted);
       }
       if (failing !== undefined) {
         return err(failure(failing));
       }
-      const found = corpus.find((passage) => passage.id === id);
-      return ok(found === undefined ? undefined : structuredClone(found));
+      const collection = collections.find(({ id }) => id === ref.collectionId);
+      const found = collection?.passages.find(({ id }) => id === ref.id);
+      return ok(
+        collection === undefined || found === undefined
+          ? undefined
+          : passageOf(collection.id, found),
+      );
     },
   };
 }

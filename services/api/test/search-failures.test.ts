@@ -1,38 +1,57 @@
 import { describe, expect, it } from "vitest";
 import {
   apiOnSoren,
-  get,
-  json,
-  recordingSoren,
-  searchPath,
+  fakeSoren,
+  postSearch,
+  searchBody,
   silentSoren,
-  sorenHit,
-  sorenSearch,
 } from "./soren";
+import { json, sorenHit, sorenSearch } from "./sorenAnswers";
 
 const ok = 200;
+const badRequest = 400;
 const notFound = 404;
+const unprocessable = 422;
 const failed = 500;
 const badGateway = 502;
 const unavailable = 503;
 const shortTimeLimitMs = 50;
 
 // Soren's field name that is not camelCase, kept out of the object literals.
-const nextOffset = "next_offset";
+const nextCursor = "next_cursor";
 
 const searchUnavailable = { error: "Search is unavailable." };
 
-const { [nextOffset]: _next, ...withoutNextOffset } = sorenSearch();
+/** Not a cursor Soren made: base64 of "not-a-cursor". */
+const notSorenCursor = Buffer.from("not-a-cursor").toString("base64url");
 
-describe("GET /v0/search: when Soren fails", () => {
+const { [nextCursor]: _next, ...withoutNextCursor } = sorenSearch();
+
+describe("POST /v0/search: when Soren fails", () => {
   it.each<[string, () => Response | Promise<Response>]>([
     [
       "Soren cannot be reached",
       () => Promise.reject(new TypeError("fetch failed")),
     ],
     [
-      "Soren answers 503",
-      () => json({ detail: "search tables missing" }, unavailable),
+      "Soren answers 503 with FastAPI's detail",
+      () => json({ detail: "database unavailable" }, unavailable),
+    ],
+    [
+      "Soren answers 503 index_missing",
+      () =>
+        json(
+          { error: { code: "index_missing", message: "run soren index" } },
+          unavailable,
+        ),
+    ],
+    [
+      "Soren answers 422 with a code nanite does not know",
+      () => json({ error: { code: "too_slow", message: "no" } }, unprocessable),
+    ],
+    [
+      "Soren answers 422 with FastAPI's detail",
+      () => json({ detail: [{ msg: "bad" }] }, unprocessable),
     ],
     ["Soren answers 500", () => json({ detail: "boom" }, failed)],
     ["Soren answers 404", () => json({ detail: "Not Found" }, notFound)],
@@ -41,44 +60,44 @@ describe("GET /v0/search: when Soren fails", () => {
       "the body has no total",
       () => json({ ...sorenSearch(), total: undefined }),
     ],
-    ["the body has no next_offset", () => json(withoutNextOffset)],
-    ["the body has no facets", () => json(sorenSearch({ facets: null }))],
+    ["the body has no next_cursor", () => json(withoutNextCursor)],
+    ["the body's facets are null", () => json(sorenSearch({ facets: null }))],
     [
-      "a hit's id is a row number",
-      () => json(sorenSearch({ hits: [sorenHit({ id: 4242 })] })),
+      "a hit's id is not a UUID",
+      () => json(sorenSearch({ hits: [sorenHit({ id: "4242" })] })),
     ],
     [
-      "a hit's id is a string but not a UUID",
-      () => json(sorenSearch({ hits: [sorenHit({ id: "4242" })] })),
+      "a hit has no source",
+      () => json(sorenSearch({ hits: [sorenHit({ source: undefined })] })),
     ],
     [
       "a hit has no snippet",
       () => json(sorenSearch({ hits: [sorenHit({ snippet: undefined })] })),
     ],
     [
-      "a family has no count",
+      "a facet value has no count",
       () =>
         json(
           sorenSearch({
-            facets: {
-              authors: [],
-              eras: [],
-              traditions: [
-                {
-                  key: "protestant",
-                  name: "Protestant",
-                  count: 1,
-                  families: [{ key: "anglican", name: "Anglican" }],
-                },
-              ],
-            },
+            facets: { ccel: { author: [{ key: "augustine", name: "A" }] } },
           }),
         ),
     ],
   ])("answers 502 when %s", async (_case, answer) => {
-    const { soren } = recordingSoren(answer);
+    const { soren } = fakeSoren({ searchUnchecked: answer });
 
-    const response = await get(apiOnSoren(soren), searchPath({ q: "grace" }));
+    const response = await postSearch(apiOnSoren(soren), searchBody());
+
+    expect(response.status).toBe(badGateway);
+    expect(await response.json()).toStrictEqual(searchUnavailable);
+  });
+
+  it("answers 502 when Soren's sources have never been read", async () => {
+    const { soren } = fakeSoren({
+      sources: () => json({ detail: "down" }, unavailable),
+    });
+
+    const response = await postSearch(apiOnSoren(soren), searchBody());
 
     expect(response.status).toBe(badGateway);
     expect(await response.json()).toStrictEqual(searchUnavailable);
@@ -89,7 +108,7 @@ describe("GET /v0/search: when Soren fails", () => {
       sorenTimeLimitMs: shortTimeLimitMs,
     });
 
-    const response = await get(api, searchPath({ q: "grace" }));
+    const response = await postSearch(api, searchBody());
 
     expect(response.status).toBe(badGateway);
     expect(await response.json()).toStrictEqual(searchUnavailable);
@@ -97,18 +116,95 @@ describe("GET /v0/search: when Soren fails", () => {
 
   it("cancels its request to Soren when the time is up", async () => {
     const signals: AbortSignal[] = [];
+    const { soren } = fakeSoren({
+      searchUnchecked: () =>
+        new Promise<Response>(() => {
+          // Never settles.
+        }),
+    });
     const api = apiOnSoren(
       (request) => {
         signals.push(request.signal);
-        return new Promise<Response>(() => {
-          // Never settles.
-        });
+        return soren(request);
       },
       { sorenTimeLimitMs: shortTimeLimitMs },
     );
 
-    await get(api, searchPath({ q: "grace" }));
+    await postSearch(api, searchBody());
 
-    expect(signals.map((signal) => signal.aborted)).toStrictEqual([true]);
+    // The sources answered (their own time limit has passed since); the
+    // search was cancelled.
+    expect(signals).toHaveLength(2);
+    expect(signals.at(-1)?.aborted).toBe(true);
+  });
+});
+
+describe("POST /v0/search: Soren's refusals", () => {
+  it.each([
+    ["empty_query", "Type something to search for."],
+    ["unknown_source", "This search names a Collection there is none of."],
+    [
+      "unknown_filter",
+      "This search sets a Filter its Collection does not offer.",
+    ],
+    ["invalid_value", "This is not a valid search."],
+    ["invalid_cursor", "This search's cursor is not one the API made."],
+  ])(
+    "answers Soren's 422 %s with 400 and the API's own words",
+    async (code, error) => {
+      const { soren } = fakeSoren({
+        searchUnchecked: () =>
+          json({ error: { code, message: "Soren's words" } }, unprocessable),
+      });
+
+      const response = await postSearch(apiOnSoren(soren), searchBody());
+
+      expect(response.status).toBe(badRequest);
+      expect(await response.json()).toStrictEqual({ error });
+    },
+  );
+
+  it("answers 400 for a cursor Soren did not make, as Soren refuses it", async () => {
+    const { soren } = fakeSoren();
+
+    const response = await postSearch(
+      apiOnSoren(soren),
+      searchBody({ cursor: notSorenCursor }),
+    );
+
+    expect(response.status).toBe(badRequest);
+    expect(await response.json()).toStrictEqual({
+      error: "This search's cursor is not one the API made.",
+    });
+  });
+});
+
+describe("POST /v0/search: the client's signal", () => {
+  it("cancels its request to Soren when the client goes away", async () => {
+    const client = new AbortController();
+    const signals: AbortSignal[] = [];
+    const { soren } = fakeSoren({
+      searchUnchecked: () => {
+        client.abort();
+        return new Promise<Response>(() => {
+          // Never settles.
+        });
+      },
+    });
+    const api = apiOnSoren((request) => {
+      signals.push(request.signal);
+      return soren(request);
+    });
+
+    const response = await postSearch(api, searchBody(), {
+      signal: client.signal,
+    });
+
+    // The sources are read on their own signal; the search on the client's.
+    expect(signals.map((signal) => signal.aborted)).toStrictEqual([
+      false,
+      true,
+    ]);
+    expect(response.status).toBe(badGateway);
   });
 });

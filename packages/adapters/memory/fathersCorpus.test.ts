@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { fathersCorpus } from "./fathersCorpus";
+import { inMemoryCollections } from "./fathersCorpus";
 import { createInMemorySearch } from "./inMemorySearch";
-import { anyFilters, signal } from "./testPassages";
+import { signal } from "./testPassages";
+
+/** Every corpus Passage, in every Collection. */
+const fathersCorpus = inMemoryCollections.flatMap(
+  (collection) => collection.passages,
+);
 
 // The corpus rules, from the plan: enough Passages, authors, traditions and Desert
 // Fathers to make the Filters worth having, and queries that show each state.
@@ -11,6 +16,8 @@ const minTraditions = 3;
 const minDesertPassages = 4;
 const pageSize = 10;
 const minPrayer = 3;
+const firstYear = 1;
+const lastYear = 451;
 const schaffSource = /^(?<series>ANF|NPNF1|NPNF2) vol\. \d+, /u;
 
 const eras = [
@@ -24,7 +31,13 @@ const traditions = ["Latin", "Greek", "Syriac", "Desert monastic"];
 /** How many Passages of the corpus the in-memory search finds for `query`. */
 async function matchesFor(query: string): Promise<number> {
   const page = await createInMemorySearch().search(
-    { query, filters: anyFilters },
+    {
+      query,
+      collections: inMemoryCollections.map(({ id }) => ({
+        collectionId: id,
+        filters: {},
+      })),
+    },
     signal(),
   );
   if (!page.ok) {
@@ -63,22 +76,21 @@ describe("fathersCorpus", () => {
     expect(used.size).toBeGreaterThanOrEqual(minTraditions);
   });
 
-  it("holds at least 4 Passages from the Desert Fathers' writings", () => {
-    const desertWorks = [
-      "Life of Antony",
-      "Life of Paul the First Hermit",
-      "Life of Hilarion",
-      "Institutes",
-      "Conferences",
-    ];
-    const desert = fathersCorpus.filter((passage) =>
-      desertWorks.includes(passage.work),
-    );
+  it("holds at least 4 Passages from the Desert Fathers' writings, in their own Collection", () => {
+    const desert =
+      inMemoryCollections.find(({ id }) => id === "desert")?.passages ?? [];
 
     expect(desert.length).toBeGreaterThanOrEqual(minDesertPassages);
     expect(
       desert.every((passage) => passage.traditions.includes("Desert monastic")),
     ).toBe(true);
+  });
+
+  it("dates every Passage to a year within the eras", () => {
+    const years = fathersCorpus.map((passage) => passage.year ?? 0);
+
+    expect(Math.min(...years)).toBeGreaterThanOrEqual(firstYear);
+    expect(Math.max(...years)).toBeLessThanOrEqual(lastYear);
   });
 
   it("names a source, a summary and text for every Passage", () => {

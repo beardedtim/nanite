@@ -2,14 +2,15 @@ export { Account } from "./account/Account";
 export type { AccountContract, AccountStatus } from "./account/AccountContext";
 export { AccountContext, useAccount } from "./account/AccountContext";
 export { Chat } from "./chat/Chat";
+export type { ChatContract } from "./chat/ChatContext";
+export { ChatContext, useChat } from "./chat/ChatContext";
 export type { ColorSchemeContract } from "./color-scheme/ColorSchemeContext";
 export {
   ColorSchemeContext,
   useColorScheme,
 } from "./color-scheme/ColorSchemeContext";
 export { ColorSchemeToggle } from "./color-scheme/ColorSchemeToggle";
-export type { ChatContract } from "./chat/ChatContext";
-export { ChatContext, useChat } from "./chat/ChatContext";
+export { Navigation } from "./navigation/Navigation";
 export type {
   NavigationContract,
   NavigationLink,
@@ -18,7 +19,6 @@ export {
   NavigationContext,
   useNavigation,
 } from "./navigation/NavigationContext";
-export { Navigation } from "./navigation/Navigation";
 export type { NotesProps } from "./notes/Notes";
 export { Notes } from "./notes/Notes";
 export type {

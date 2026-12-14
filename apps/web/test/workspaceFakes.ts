@@ -37,7 +37,7 @@ export async function openAssistant(
     message,
     workspace,
     /** The Search box inside the Workspace. */
-    box: workspace.getByRole("textbox", { name: "Search the Fathers" }),
+    box: workspace.getByRole("textbox", { name: "Search passages" }),
     /** The Assistant's Replies, in order. */
     replies,
     /**

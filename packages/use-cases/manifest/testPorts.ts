@@ -11,6 +11,7 @@ export function aManifest(overrides: Partial<Manifest> = {}): Manifest {
   return {
     user: { id: "user-1", name: "Alice Liddell" },
     sections: ["notes", "assistant"],
+    collections: [],
     ...overrides,
   };
 }

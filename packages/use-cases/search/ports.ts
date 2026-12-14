@@ -1,5 +1,10 @@
 import type { Result } from "@nanite/lib";
-import type { Passage, SearchFilters, SearchPage } from "./search";
+import type {
+  CollectionSearch,
+  Passage,
+  PassageRef,
+  SearchPage,
+} from "./search";
 
 /**
  * Why a Search or a Passage could not be loaded. Plain data, told apart by
@@ -16,7 +21,8 @@ export type SearchError =
 
 export interface SearchRequest {
   readonly query: string;
-  readonly filters: SearchFilters;
+  /** One or more, each Collection once, each with its own Filters. */
+  readonly collections: readonly CollectionSearch[];
   /** From the previous page's `next`; left out for the first page. */
   readonly cursor?: string;
 }
@@ -30,9 +36,9 @@ export interface SearchApi {
     request: SearchRequest,
     signal: AbortSignal,
   ) => Promise<Result<SearchPage, SearchError>>;
-  /** `ok(undefined)` when no Passage has this ID. */
+  /** `ok(undefined)` when the Collection has no Passage with this ID. */
   readonly passage: (
-    id: string,
+    ref: PassageRef,
     signal: AbortSignal,
   ) => Promise<Result<Passage | undefined, SearchError>>;
 }

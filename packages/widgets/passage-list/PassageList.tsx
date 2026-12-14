@@ -1,13 +1,6 @@
 import { Alert, Button, chakra, List, Stack, Text } from "@chakra-ui/react";
-import type { MoreState, PassageSummary } from "@nanite/use-cases";
-import {
-  type MouseEvent,
-  memo,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-} from "react";
+import type { MoreState, PassageRef, PassageSummary } from "@nanite/use-cases";
+import { memo, useCallback, useEffect, useId, useRef } from "react";
 import { usePassageList } from "./PassageListContext";
 
 /** A failure the User can retry: its message, and Try again. */
@@ -29,19 +22,39 @@ function Failure({
   );
 }
 
+/** A reference as one string, to find its button by. */
+function refKey(ref: PassageRef): string {
+  return JSON.stringify([ref.collectionId, ref.id]);
+}
+
+/** Whether a reference names this Passage. */
+function isRef(ref: PassageRef | null, passage: PassageSummary): boolean {
+  return (
+    ref !== null &&
+    ref.collectionId === passage.ref.collectionId &&
+    ref.id === passage.ref.id
+  );
+}
+
 /**
  * One Passage in the results: a button named by its title, which opens it.
- * The author, work, era and summary describe it.
+ * Its Collection (when the Search covers several), its details and its
+ * summary describe it.
  */
 const PassageItem = memo(function PassageItemBody({
   passage,
+  collectionLabel,
   pressed,
   onOpen,
 }: {
   readonly passage: PassageSummary;
+  readonly collectionLabel: string | undefined;
   readonly pressed: boolean;
-  readonly onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
+  readonly onOpen: (ref: PassageRef) => void;
 }) {
+  const handleClick = useCallback(() => {
+    onOpen(passage.ref);
+  }, [onOpen, passage.ref]);
   const titleId = useId();
   const detailsId = useId();
   const summaryId = useId();
@@ -65,11 +78,11 @@ const PassageItem = memo(function PassageItemBody({
         color={pressed ? "sage.contrast" : undefined}
         cursor="pointer"
         display="block"
-        onClick={onOpen}
+        onClick={handleClick}
         padding="3"
         textAlign="start"
         type="button"
-        value={passage.id}
+        value={refKey(passage.ref)}
         width="full"
       >
         <Text as="span" display="block" fontWeight="semibold" id={titleId}>
@@ -82,8 +95,8 @@ const PassageItem = memo(function PassageItemBody({
           fontSize="sm"
           id={detailsId}
         >
-          {[passage.author, passage.work, passage.era]
-            .filter((part) => part !== null && part !== "")
+          {[collectionLabel, ...passage.details.map((detail) => detail.value)]
+            .filter((part) => part !== undefined && part !== "")
             .join(" · ")}
         </Text>
         <Text as="span" display="block" fontSize="sm" id={summaryId}>
@@ -126,31 +139,34 @@ function More({
  * failed, or that nothing matched. Shows nothing before the first search.
  */
 export function PassageList() {
-  const { query, filtered, results, openId, returnTo, open, retry, loadMore } =
-    usePassageList();
+  const {
+    query,
+    filtered,
+    results,
+    collectionLabels,
+    openRef,
+    returnTo,
+    open,
+    retry,
+    loadMore,
+  } = usePassageList();
   const listRef = useRef<HTMLUListElement>(null);
+  // A string, so a new but equal reference does not move focus again.
+  const returnKey = returnTo === null ? null : refKey(returnTo);
 
   // Back from a Passage: focus its button, in the middle of the view. Only
   // when `returnTo` changes or the list appears, so later changes to the
   // results (Load more) leave focus alone.
   useEffect(() => {
-    if (returnTo === null) {
+    if (returnKey === null) {
       return;
     }
     const button = listRef.current?.querySelector<HTMLButtonElement>(
-      `button[value="${CSS.escape(returnTo)}"]`,
+      `button[value="${CSS.escape(returnKey)}"]`,
     );
     button?.focus({ preventScroll: true });
     button?.scrollIntoView({ block: "center" });
-  }, [returnTo]);
-
-  // One handler for every row: each button carries its Passage's ID.
-  const handleOpen = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) => {
-      open(event.currentTarget.value);
-    },
-    [open],
-  );
+  }, [returnKey]);
 
   switch (results.state) {
     case "idle":
@@ -186,13 +202,20 @@ export function PassageList() {
         Showing {results.passages.length} of {results.total} passages
       </Text>
       {/* Safari drops list semantics when list-style is none; say it twice. */}
-      <List.Root gap="2" listStyleType="none" ref={listRef} role="list">
+      <List.Root
+        aria-label="Passages"
+        gap="2"
+        listStyleType="none"
+        ref={listRef}
+        role="list"
+      >
         {results.passages.map((passage) => (
           <PassageItem
-            key={passage.id}
-            onOpen={handleOpen}
+            collectionLabel={collectionLabels?.[passage.ref.collectionId]}
+            key={refKey(passage.ref)}
+            onOpen={open}
             passage={passage}
-            pressed={passage.id === openId}
+            pressed={isRef(openRef, passage)}
           />
         ))}
       </List.Root>

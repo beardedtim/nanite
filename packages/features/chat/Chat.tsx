@@ -1,12 +1,12 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import {
   Composer,
-  type ComposerContract,
   ComposerContext,
+  type ComposerContract,
   type ComposerState,
   Transcript,
-  type TranscriptContract,
   TranscriptContext,
+  type TranscriptContract,
 } from "@nanite/widgets";
 import { useCallback, useMemo } from "react";
 import { type ChatContract, useChat } from "./ChatContext";

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search, type SearchProps } from "./Search";
 import { SearchContext } from "./SearchContext";
 import {
+  inWritings,
   loaded,
   passage,
   recordingContract,
@@ -23,7 +24,7 @@ const longText = Array.from(
 function manyPassages(count: number): PassageSummary[] {
   return Array.from({ length: count }, (_, index) => ({
     ...passage,
-    id: `m${index + 1}`,
+    ref: inWritings(`m${index + 1}`),
     title: `Passage ${index + 1}`,
   }));
 }
@@ -52,8 +53,8 @@ export function FakeSearchParent({
           passage: shown,
         }),
         {
-          open: (passageId) => {
-            const summary = passages.find((each) => each.id === passageId);
+          open: (ref) => {
+            const summary = passages.find((each) => each.ref.id === ref.id);
             if (summary !== undefined) {
               setShown({
                 state: "open",

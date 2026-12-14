@@ -5,7 +5,15 @@ import {
   type SearchState,
   searchIn,
 } from "./searchesReducer";
-import { aPage, aSummary, desertFilters, fold, searchId } from "./testSearch";
+import {
+  antony,
+  aPage,
+  aSummary,
+  cassian,
+  desertSearch,
+  fold,
+  searchId,
+} from "./testSearch";
 
 /**
  * Searches in each state, made by folding the events that lead there, for the
@@ -18,12 +26,12 @@ export const started = (requestId: string, query = "prayer"): SearchEvent => ({
   type: "searchStarted",
   ...request(requestId),
   query,
-  filters: desertFilters,
+  collections: desertSearch,
 });
 
 export const firstPage = aPage();
 export const secondPage = aPage({
-  passages: [aSummary({ id: "cassian-1", title: "On ceaseless prayer" })],
+  passages: [aSummary({ ref: cassian, title: "On ceaseless prayer" })],
   total: 2,
   next: null,
 });
@@ -41,7 +49,7 @@ export const loadingMore = fold(loaded, [
 
 /** A Search opening Passage `antony-44` with request `p-1`. */
 export const opening = fold(initialSearchesState, [
-  { type: "passageOpening", ...request("p-1"), passageId: "antony-44" },
+  { type: "passageOpening", ...request("p-1"), ref: antony },
 ]);
 
 export function search(state: SearchesState): SearchState {

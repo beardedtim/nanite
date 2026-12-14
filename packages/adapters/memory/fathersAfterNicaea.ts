@@ -1,4 +1,4 @@
-import type { Passage } from "@nanite/use-cases";
+import type { CorpusPassage } from "./inMemoryCollection";
 
 const nicene = "Nicene and Post-Nicene (325–451)";
 
@@ -6,13 +6,14 @@ const nicene = "Nicene and Post-Nicene (325–451)";
  * The Passages of `fathersCorpus` written from the Council of Nicaea to that of
  * Chalcedon, apart from the Desert Fathers, in rough date order.
  */
-export const fathersAfterNicaea: readonly Passage[] = [
+export const fathersAfterNicaea: readonly CorpusPassage[] = [
   {
     id: "athanasius-made-man",
     title: "He was made man that we might be made God",
     author: "Athanasius",
     work: "On the Incarnation of the Word",
     era: nicene,
+    year: 335,
     traditions: ["Greek"],
     summary:
       "Athanasius sums up why the Word took a body. He shared our nature so that we might share his immortality and come to know the unseen Father.",
@@ -25,6 +26,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Aphrahat",
     work: "Demonstrations",
     era: nicene,
+    year: 337,
     traditions: ["Syriac"],
     summary:
       "Aphrahat compares faith to a house raised stone by stone. Its foundation is Christ, the true Stone, on whom all the rest is built.",
@@ -37,6 +39,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Ephrem the Syrian",
     work: "Hymns on the Nativity",
     era: nicene,
+    year: 360,
     traditions: ["Syriac"],
     summary:
       "Ephrem sings of Christ's birth in the depth of winter. When the nights are longest, the Day without end rises on the world.",
@@ -49,6 +52,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Cyril of Jerusalem",
     work: "Catechetical Lectures",
     era: nicene,
+    year: 350,
     traditions: ["Greek"],
     summary:
       "Cyril shows his catechumens that everyone already lives by faith. Farmers trust the harvest and sailors trust a plank of wood.",
@@ -61,6 +65,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Basil the Great",
     work: "Letters",
     era: nicene,
+    year: 358,
     traditions: ["Greek"],
     summary:
       "Writing to Gregory about the solitary life, Basil names Scripture as the surest guide to duty. Its lives of holy men are images to imitate.",
@@ -73,6 +78,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Gregory of Nazianzus",
     work: "Theological Orations",
     era: nicene,
+    year: 380,
     traditions: ["Greek"],
     summary:
       "Gregory goes further than the Greek philosophers on the limits of speech about God. God cannot be put into words, and still less fully grasped by the mind.",
@@ -86,6 +92,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "John Chrysostom",
     work: "Homilies on Matthew",
     era: nicene,
+    year: 390,
     traditions: ["Greek"],
     summary:
       "Chrysostom warns against adorning the church while neglecting the poor. The same Christ who is honoured at the altar goes cold and naked in the street.",
@@ -98,6 +105,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Augustine of Hippo",
     work: "Confessions",
     era: nicene,
+    year: 398,
     traditions: ["Latin"],
     summary:
       "Augustine opens his Confessions in praise of God. Made for God, the human heart finds no rest until it rests in him.",
@@ -110,6 +118,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Augustine of Hippo",
     work: "Confessions",
     era: nicene,
+    year: 398,
     traditions: ["Latin"],
     summary:
       "Augustine grieves the years he spent looking for beauty outside himself. All the while God was within him, waiting.",
@@ -122,6 +131,7 @@ export const fathersAfterNicaea: readonly Passage[] = [
     author: "Augustine of Hippo",
     work: "City of God",
     era: nicene,
+    year: 426,
     traditions: ["Latin"],
     summary:
       "Augustine divides humanity into two cities by what each loves most. One loves itself to the contempt of God, the other loves God to the contempt of self.",

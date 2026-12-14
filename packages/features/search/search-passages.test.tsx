@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import type { SearchProps } from "./Search";
 import {
+  filtersButton,
+  inWritings,
   passage,
   renderSearch,
   type SearchCall,
@@ -15,7 +17,7 @@ describe("Search, opening a Passage", () => {
 
     await result.click();
 
-    expect(calls).toStrictEqual([["open", "p1"]]);
+    expect(calls).toStrictEqual([["open", inWritings("p1")]]);
   });
 
   it("shows the open Passage beside the results, which stay in view", async () => {
@@ -61,7 +63,7 @@ describe("Search, opening a Passage", () => {
       .not.toBeInTheDocument();
     // The Search box and Filters stay.
     await expect
-      .element(screen.getByRole("combobox", { name: "Author" }))
+      .element(screen.getByRole("button", { name: filtersButton }))
       .toBeVisible();
 
     await panel.getByRole("button", { name: "Close passage" }).click();
@@ -76,7 +78,7 @@ describe("Search, opening a Passage", () => {
 
   it("hides the results over a Passage that is still opening", async () => {
     const { screen } = await renderSearch(
-      searchState({ passage: { state: "loading", id: "p1" } }),
+      searchState({ passage: { state: "loading", ref: inWritings("p1") } }),
       { placement: "over", headingLevel: 2 },
     );
 
@@ -89,7 +91,7 @@ describe("Search, opening a Passage", () => {
 
   it("shows a Passage that is gone", async () => {
     const { screen, result } = await renderSearch(
-      searchState({ passage: { state: "missing", id: "p1" } }),
+      searchState({ passage: { state: "missing", ref: inWritings("p1") } }),
     );
 
     await expect
@@ -103,7 +105,7 @@ describe("Search, opening a Passage", () => {
       searchState({
         passage: {
           state: "failed",
-          id: "p1",
+          ref: inWritings("p1"),
           message: "Could not open this passage.",
         },
       }),
