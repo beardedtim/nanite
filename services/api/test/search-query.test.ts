@@ -1,172 +1,146 @@
 import { describe, expect, it } from "vitest";
 import {
   apiOnSoren,
-  asked,
-  get,
-  json,
-  recordingSoren,
-  searchPath,
-  sorenNeverCalled,
-  sorenSearch,
+  fakeSoren,
+  postSearch,
+  type SorenCall,
+  searchBody,
+  searchCalls,
 } from "./soren";
+import { json, sorenCursor, sorenSources } from "./sorenAnswers";
 
-const badRequest = 400;
-const unauthorized = 401;
-const unprocessable = 422;
-const badGateway = 502;
+const ok = 200;
 
-// The longest cursor is 6 digits.
-const tooLongCursor = "1234567";
+// Soren's field name that is not camelCase, kept out of the object literals.
+const nextCursor = "next_cursor";
 
-const invalidSearch = { error: "This is not a valid search." };
-
-/** What Soren was asked for `GET {path}`. */
-async function sorenAskedFor(path: string) {
-  const { soren, received } = recordingSoren(() => json(sorenSearch()));
-  await get(apiOnSoren(soren), path);
-  return asked(received);
+/** What Soren was asked to search for `body`, and the status the API answered. */
+async function sorenAskedFor(
+  body: unknown,
+  answers: Parameters<typeof fakeSoren>[0] = {},
+): Promise<{ status: number; asked: SorenCall[] }> {
+  const { soren, calls } = fakeSoren(answers);
+  const response = await postSearch(apiOnSoren(soren), body);
+  return { status: response.status, asked: searchCalls(calls) };
 }
 
-describe("GET /v0/search: what Soren is asked", () => {
-  it("asks for the first page of 10 of everything, with only the words, when no Filter is set", async () => {
-    expect(await sorenAskedFor(searchPath({ q: "grace" }))).toStrictEqual([
-      {
-        path: "/api/search",
-        query: { q: "grace", source: "all", limit: "10", offset: "0" },
-      },
-    ]);
-  });
-
-  it("sends the words trimmed", async () => {
-    expect(
-      await sorenAskedFor(searchPath({ q: "  free grace " })),
-    ).toMatchObject([{ query: { q: "free grace" } }]);
-  });
-
-  it.each([
-    ["writings", "ccel"],
-    ["bible", "bible"],
-  ])("searches the source of type %s, %s", async (type, source) => {
-    expect(await sorenAskedFor(searchPath({ q: "grace", type }))).toMatchObject(
-      [{ query: { source } }],
-    );
-  });
-
-  it("starts at the offset the cursor holds", async () => {
-    expect(
-      await sorenAskedFor(searchPath({ q: "grace", cursor: "10" })),
-    ).toMatchObject([{ query: { offset: "10" } }]);
-  });
-
-  it("passes the author, era and tradition on when they are set", async () => {
-    const path = searchPath({
-      q: "grace",
-      type: "writings",
-      author: "augustine",
-      era: "300-600",
-      tradition: "anglican",
-      cursor: "20",
+/** A Soren whose CCEL also declares a range and a text Filter, as Soren's F will. */
+const withRangeAndText = {
+  sources: () => {
+    const { sources } = sorenSources();
+    return json({
+      sources: sources.map((source) =>
+        source.key === "ccel"
+          ? {
+              ...source,
+              filters: [
+                ...source.filters,
+                { key: "year", name: "Year", kind: "range" },
+                { key: "work", name: "Work", kind: "text" },
+              ],
+            }
+          : source,
+      ),
     });
+  },
+  // Soren checks no range or text value yet, so these skip its checks.
+  searchUnchecked: () =>
+    json({ total: 0, [nextCursor]: null, hits: [], facets: {} }),
+};
 
-    expect(await sorenAskedFor(path)).toStrictEqual([
-      {
-        path: "/api/search",
-        query: {
-          q: "grace",
-          source: "ccel",
-          limit: "10",
-          offset: "20",
-          author: "augustine",
-          era: "300-600",
-          tradition: "anglican",
+describe("POST /v0/search: what Soren is asked", () => {
+  it("asks for the first page of 10 of the chosen Collection, with the words trimmed", async () => {
+    expect(
+      await sorenAskedFor(searchBody({ query: "  free grace " })),
+    ).toStrictEqual({
+      status: ok,
+      asked: [
+        {
+          method: "POST",
+          path: "/api/search",
+          body: {
+            q: "free grace",
+            sources: [{ source: "ccel", filters: {} }],
+            limit: 10,
+          },
         },
-      },
-    ]);
-  });
-
-  it("leaves out a Filter that is empty", async () => {
-    const path = searchPath({
-      q: "grace",
-      type: "",
-      author: "",
-      era: "",
-      tradition: "",
-    });
-
-    expect(await sorenAskedFor(path)).toStrictEqual([
-      {
-        path: "/api/search",
-        query: { q: "grace", source: "all", limit: "10", offset: "0" },
-      },
-    ]);
-  });
-});
-
-describe("GET /v0/search: what it refuses", () => {
-  it("answers 401 without a token, and never reaches Soren", async () => {
-    const response = await get(
-      apiOnSoren(sorenNeverCalled()),
-      searchPath({ q: "grace" }),
-      { token: undefined },
-    );
-
-    expect(response.status).toBe(unauthorized);
-    expect(await response.json()).toStrictEqual({
-      error: "Sign in to use the API.",
+      ],
     });
   });
 
-  it.each<[string, Record<string, string>]>([
-    ["no words", {}],
-    ["empty words", { q: "" }],
-    ["blank words", { q: "   " }],
-    ["a type that is not writings or bible", { q: "grace", type: "verses" }],
-    ["a cursor that is not digits", { q: "grace", cursor: "x" }],
-    ["a negative cursor", { q: "grace", cursor: "-10" }],
-    ["a cursor of 7 digits", { q: "grace", cursor: tooLongCursor }],
-    ["an empty cursor", { q: "grace", cursor: "" }],
-  ])("answers 400 to %s, and never reaches Soren", async (_case, query) => {
-    const response = await get(
-      apiOnSoren(sorenNeverCalled()),
-      searchPath(query),
-    );
-
-    expect(response.status).toBe(badRequest);
-    expect(await response.json()).toStrictEqual(invalidSearch);
-  });
-
-  it("answers 400 when Soren refuses the search with 422", async () => {
-    const { soren } = recordingSoren(() =>
-      json({ detail: "unknown era: 1-2" }, unprocessable),
-    );
-
-    const response = await get(
-      apiOnSoren(soren),
-      searchPath({ q: "grace", era: "1-2" }),
-    );
-
-    expect(response.status).toBe(badRequest);
-    expect(await response.json()).toStrictEqual(invalidSearch);
-  });
-});
-
-describe("GET /v0/search: the client's signal", () => {
-  it("cancels its request to Soren when the client goes away", async () => {
-    const client = new AbortController();
-    const signals: AbortSignal[] = [];
-    const api = apiOnSoren((request) => {
-      signals.push(request.signal);
-      client.abort();
-      return new Promise<Response>(() => {
-        // Never settles.
-      });
+  it("asks for every chosen Collection, in order, each with its own Filters, without their kinds", async () => {
+    const body = searchBody({
+      collections: [
+        {
+          collectionId: "ccel",
+          filters: {
+            author: { kind: "choice", value: "augustine" },
+            tradition: { kind: "choice", value: "anglican" },
+          },
+        },
+        {
+          collectionId: "bible",
+          filters: { translation: { kind: "choice", value: "NIV" } },
+        },
+        { collectionId: "sefaria", filters: {} },
+      ],
     });
 
-    const response = await get(api, searchPath({ q: "grace" }), {
-      signal: client.signal,
+    expect(await sorenAskedFor(body)).toMatchObject({
+      status: ok,
+      asked: [
+        {
+          body: {
+            sources: [
+              {
+                source: "ccel",
+                filters: { author: "augustine", tradition: "anglican" },
+              },
+              { source: "bible", filters: { translation: "NIV" } },
+              { source: "sefaria", filters: {} },
+            ],
+          },
+        },
+      ],
+    });
+  });
+
+  it("passes the cursor on as it came", async () => {
+    const cursor = sorenCursor(10);
+
+    expect(await sorenAskedFor(searchBody({ cursor }))).toMatchObject({
+      status: ok,
+      asked: [{ body: { cursor } }],
+    });
+  });
+
+  it("sends a range as its ends, leaving out the one not set, and a text as its value", async () => {
+    const body = searchBody({
+      collections: [
+        {
+          collectionId: "ccel",
+          filters: {
+            year: { kind: "range", from: 354, to: null },
+            work: { kind: "text", value: " Confessions " },
+          },
+        },
+      ],
     });
 
-    expect(signals.map((signal) => signal.aborted)).toStrictEqual([true]);
-    expect(response.status).toBe(badGateway);
+    expect(await sorenAskedFor(body, withRangeAndText)).toMatchObject({
+      status: ok,
+      asked: [
+        {
+          body: {
+            sources: [
+              {
+                source: "ccel",
+                filters: { year: { from: 354 }, work: "Confessions" },
+              },
+            ],
+          },
+        },
+      ],
+    });
   });
 });

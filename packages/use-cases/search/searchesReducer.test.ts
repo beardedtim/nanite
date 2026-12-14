@@ -2,13 +2,20 @@ import { describe, expect, it } from "vitest";
 import { closePassage } from "./closePassage";
 import type { SearchEvent } from "./events";
 import { forgetSearch } from "./forgetSearch";
-import { noFilters } from "./search";
 import {
   initialSearchesState,
   searchesReducer,
   searchIn,
 } from "./searchesReducer";
-import { aPassage, desertFilters, facets, fold, searchId } from "./testSearch";
+import {
+  antony,
+  aPassage,
+  desertSearch,
+  fold,
+  pageOptions,
+  searchId,
+  unfilteredSearch,
+} from "./testSearch";
 import {
   firstPage,
   loaded,
@@ -24,7 +31,7 @@ describe("searchesReducer", () => {
   it("gives an idle Search, with no query, no Filters and nothing open, for an ID it has not seen", () => {
     expect(searchIn(initialSearchesState, "unseen")).toStrictEqual({
       query: "",
-      filters: noFilters,
+      collections: [],
       results: { state: "idle" },
       passage: { state: "closed" },
       requests: { search: null, more: null, passage: null },
@@ -37,8 +44,8 @@ describe("searchesReducer", () => {
 
       expect(search(state)).toMatchObject({
         query: "prayer",
-        filters: desertFilters,
-        results: { state: "loading", facets: null },
+        collections: desertSearch,
+        results: { state: "loading", options: null },
       });
     });
 
@@ -47,7 +54,7 @@ describe("searchesReducer", () => {
         state: "loaded",
         passages: firstPage.passages,
         total: firstPage.total,
-        facets: firstPage.facets,
+        options: firstPage.options,
         next: firstPage.next,
         more: { state: "idle" },
       });
@@ -62,11 +69,11 @@ describe("searchesReducer", () => {
       expect(search(state).results).toStrictEqual({
         state: "failed",
         message: "No luck.",
-        facets: null,
+        options: null,
       });
     });
 
-    it("keeps the last loaded page's facets while a new search loads, and after it fails", () => {
+    it("keeps the last loaded page's options while a new search loads, and after it fails", () => {
       const reloading = fold(loaded, [started("s-2", "grace")]);
       const failed = fold(reloading, [
         { type: "searchFailed", ...request("s-2"), message: "No luck." },
@@ -75,16 +82,16 @@ describe("searchesReducer", () => {
 
       expect(search(reloading).results).toStrictEqual({
         state: "loading",
-        facets,
+        options: pageOptions,
       });
       expect(search(failed).results).toStrictEqual({
         state: "failed",
         message: "No luck.",
-        facets,
+        options: pageOptions,
       });
       expect(search(retrying).results).toStrictEqual({
         state: "loading",
-        facets,
+        options: pageOptions,
       });
     });
 
@@ -95,7 +102,7 @@ describe("searchesReducer", () => {
           searchId: "launch:m-1:0",
           requestId: "s-9",
           query: "grace",
-          filters: noFilters,
+          collections: unfilteredSearch,
         },
       ]);
 
@@ -122,7 +129,7 @@ describe("searchesReducer", () => {
         state: "loaded",
         passages: [...firstPage.passages, ...secondPage.passages],
         total: 2,
-        facets,
+        options: pageOptions,
         next: null,
         more: { state: "idle" },
       });
@@ -154,7 +161,7 @@ describe("searchesReducer", () => {
     it("is loading, naming the Passage", () => {
       expect(search(opening).passage).toStrictEqual({
         state: "loading",
-        id: "antony-44",
+        ref: antony,
       });
     });
 
@@ -169,12 +176,12 @@ describe("searchesReducer", () => {
 
     it("is missing, naming the Passage, when no Passage has the ID", () => {
       const state = fold(opening, [
-        { type: "passageMissing", ...request("p-1"), passageId: "antony-44" },
+        { type: "passageMissing", ...request("p-1"), ref: antony },
       ]);
 
       expect(search(state).passage).toStrictEqual({
         state: "missing",
-        id: "antony-44",
+        ref: antony,
       });
     });
 
@@ -183,14 +190,14 @@ describe("searchesReducer", () => {
         {
           type: "passageFailed",
           ...request("p-1"),
-          passageId: "antony-44",
+          ref: antony,
           message: "Not now.",
         },
       ]);
 
       expect(search(state).passage).toStrictEqual({
         state: "failed",
-        id: "antony-44",
+        ref: antony,
         message: "Not now.",
       });
     });
@@ -236,7 +243,7 @@ describe("searchesReducer", () => {
           searchId: other,
           requestId: "s-9",
           query: "grace",
-          filters: noFilters,
+          collections: unfilteredSearch,
         },
       ]);
 

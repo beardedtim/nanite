@@ -5,20 +5,20 @@ import {
   reportingSearchFailures,
   whileActive,
 } from "./reportingSearchFailures";
-import type { Passage } from "./search";
+import type { Passage, PassageRef } from "./search";
 
 async function* opening(
   input: OpenPassageInput,
   ports: SearchPorts,
 ): AsyncGenerator<SearchEvent, Passage | undefined> {
-  const { searchId, requestId, passageId } = input;
-  yield { type: "passageOpening", searchId, requestId, passageId };
+  const { searchId, requestId, ref } = input;
+  yield { type: "passageOpening", searchId, requestId, ref };
   // Aborted while the caller held the first event: no port call is made.
   if (ports.signal.aborted) {
     return undefined;
   }
   const found = await whileActive(
-    ports.search.passage(passageId, ports.signal),
+    ports.search.passage(ref, ports.signal),
     ports.signal,
   );
   if (found === aborted || ports.signal.aborted) {
@@ -29,13 +29,13 @@ async function* opening(
       type: "passageFailed",
       searchId,
       requestId,
-      passageId,
+      ref,
       message: passageFailedMessage,
     };
     return undefined;
   }
   if (found.value === undefined) {
-    yield { type: "passageMissing", searchId, requestId, passageId };
+    yield { type: "passageMissing", searchId, requestId, ref };
     return undefined;
   }
   yield { type: "passageOpened", searchId, requestId, passage: found.value };
@@ -49,12 +49,12 @@ export interface OpenPassageInput {
   readonly searchId: string;
   /** New for each call; see `SearchEvent`. */
   readonly requestId: string;
-  readonly passageId: string;
+  readonly ref: PassageRef;
 }
 
 /**
  * Opens one Passage in full in the Search. Returns it, or `undefined` when no
- * Passage has this ID (`passageMissing`) or it cannot be loaded. Never throws:
+ * Passage has this reference (`passageMissing`) or it cannot be loaded. Never throws:
  * an `err` of any kind, or a bug, is reported as `passageFailed`, which names
  * the Passage so it can be tried again. Once `signal` aborts it ends with no
  * further events.
@@ -69,7 +69,7 @@ export async function* openPassage(
       type: "passageFailed",
       searchId: input.searchId,
       requestId: input.requestId,
-      passageId: input.passageId,
+      ref: input.ref,
       message: passageFailedMessage,
     },
     ports.signal,

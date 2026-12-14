@@ -1,19 +1,26 @@
 import { err, ok, type Result } from "@nanite/lib";
 import type {
+  Collection,
   Manifest,
   ManifestApi,
   ManifestError,
   SignedInUser,
 } from "@nanite/use-cases";
 import { everySectionId } from "../shared/sectionIds";
+import { inMemoryCollections } from "./fathersCorpus";
+import { declared } from "./inMemoryCollection";
 
 /** Whom the Manifest is for when the test names no one. */
 const testUser: SignedInUser = { id: "user-test", name: "test" };
 
-function manifestFor(user: SignedInUser): Manifest {
+function manifestFor(
+  user: SignedInUser,
+  collections: readonly Collection[],
+): Manifest {
   return {
     user: { id: user.id, name: user.name },
     sections: [...everySectionId],
+    collections: structuredClone(collections),
   };
 }
 
@@ -26,10 +33,17 @@ export interface InMemoryManifestOptions {
    */
   readonly currentUser?: () => SignedInUser | undefined;
   /**
-   * A fixed Manifest every `load` answers; it wins over `currentUser`. When
-   * neither is given, `load` answers a test User with every Section.
+   * A fixed Manifest every `load` answers; it wins over `currentUser` and
+   * `collections`. When neither is given, `load` answers a test User with
+   * every Section.
    */
   readonly manifest?: Manifest;
+  /**
+   * The Collections the Manifest lists, unless `manifest` is given. Default
+   * the in-memory search's own (`inMemoryCollections`); pass an
+   * `InMemorySearch`'s `collections` to list what it serves.
+   */
+  readonly collections?: readonly Collection[];
   /** Every `load` answers an `err` of this kind, until `succeed()`. */
   readonly failing?: ManifestError["kind"];
   /** Starts held, as if `hold()` were called first. */
@@ -54,8 +68,8 @@ export interface InMemoryManifestApi extends ManifestApi {
  * A `ManifestApi` kept in memory, for tests and `renderApp`. Each `load`
  * answers when it is released (at once, unless held by `holding` or
  * `hold()`): an `err` while `failing`, else the fixed `manifest`, else one
- * for `currentUser` with every Section, else one for a test User. Manifests
- * are copied in and out, so callers never share one.
+ * for `currentUser` with every Section and `collections`, else one for a
+ * test User. Manifests are copied in and out, so callers never share one.
  */
 export function createInMemoryManifestApi(
   options: InMemoryManifestOptions = {},
@@ -64,6 +78,9 @@ export function createInMemoryManifestApi(
     options.manifest === undefined
       ? undefined
       : structuredClone(options.manifest);
+  const collections = structuredClone(
+    options.collections ?? inMemoryCollections.map(declared),
+  );
   let { failing } = options;
   let holding = options.holding === true;
   let waiting: (() => void)[] = [];
@@ -80,12 +97,12 @@ export function createInMemoryManifestApi(
       return ok(structuredClone(fixed));
     }
     if (options.currentUser === undefined) {
-      return ok(manifestFor(testUser));
+      return ok(manifestFor(testUser, collections));
     }
     const user = options.currentUser();
     return user === undefined
       ? err({ kind: "unauthorized", detail: "No User is signed in." })
-      : ok(manifestFor(user));
+      : ok(manifestFor(user, collections));
   }
 
   return {

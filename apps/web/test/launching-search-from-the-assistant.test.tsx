@@ -3,9 +3,10 @@ import {
   createScriptedAssistant,
   searchOrEchoScript,
 } from "@nanite/adapters";
-import { noFilters } from "@nanite/use-cases";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import {
+  everyInMemoryCollection,
   matches,
   resetViewport,
   setViewport,
@@ -20,7 +21,7 @@ import {
   showingAll,
 } from "./workspaceFakes";
 
-const eraOfGrace = "Nicene and Post-Nicene (325–451)";
+const authorOfGrace = "John Cassian";
 
 describe("launching Search from the Assistant", () => {
   beforeEach(() => setViewport(wideViewport));
@@ -45,7 +46,7 @@ describe("launching Search from the Assistant", () => {
       .element(workspace.getByText(showingAll(matches.grace)))
       .toBeVisible();
     expect(search.requests).toStrictEqual([
-      { query: "grace", filters: noFilters },
+      { query: "grace", collections: everyInMemoryCollection },
     ]);
     // Beside: the Conversation ends before the Workspace starts.
     const chatBox = log.element().getBoundingClientRect();
@@ -61,26 +62,36 @@ describe("launching Search from the Assistant", () => {
     const { workspace, box, replies, send, search } = await openAssistant({
       assistant,
     });
-    const era = workspace.getByRole("combobox", { name: "Era" });
-
     await send("search for grace");
     await expect
       .element(workspace.getByText(showingAll(matches.grace)))
       .toBeVisible();
-    await era.selectOptions(eraOfGrace);
-    await expect.element(era).toHaveDisplayValue(eraOfGrace);
+    await workspace.getByRole("button", { name: "Filters" }).click();
+    // Both of grace's Passages are the Desert Fathers'. The value of an
+    // in-memory author is their name.
+    await page
+      .getByRole("dialog", { name: "Filters" })
+      .getByRole("region", { name: "Desert Fathers" })
+      .getByRole("combobox", { name: "Author" })
+      .selectOptions(authorOfGrace);
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .element(workspace.getByRole("button", { name: "Filters, 1 in force" }))
+      .toBeVisible();
     await send("search for prayer");
 
     await expect.element(box).toHaveValue("prayer");
     await expect
       .element(workspace.getByText(showingAll(matches.prayer)))
       .toBeVisible();
-    await expect.element(era).toHaveDisplayValue("Any era");
+    await expect
+      .element(workspace.getByRole("button", { name: "Filters" }))
+      .toBeVisible();
     await expect.element(replies.first()).toMatchTextContent(opened("grace"));
     await expect.element(replies.nth(1)).toMatchTextContent(opened("prayer"));
     expect(search.requests.at(-1)).toStrictEqual({
       query: "prayer",
-      filters: noFilters,
+      collections: everyInMemoryCollection,
     });
   });
 

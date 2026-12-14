@@ -5,6 +5,11 @@ import { useFeaturedPassageStore } from "../../state/featuredPassageStoreContext
 /** The passage picked for this page load, under a small label. */
 export function FeaturedPassage() {
   const { passage } = useFeaturedPassageStore();
+  // Who it is by and the work it comes from, as far as its details say.
+  const attribution = passage.details
+    .filter(({ label }) => label === "By" || label === "Work")
+    .map(({ value }) => value)
+    .join(", ");
   return (
     <Stack gap="4">
       <Text
@@ -17,7 +22,7 @@ export function FeaturedPassage() {
         From the library
       </Text>
       <Quotation
-        attribution={`${passage.author}, ${passage.work}`}
+        attribution={attribution}
         source={passage.source}
         text={passage.text}
       />

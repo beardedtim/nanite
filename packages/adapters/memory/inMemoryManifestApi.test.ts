@@ -1,13 +1,25 @@
 import { err, ok } from "@nanite/lib";
-import type { Manifest, SignedInUser } from "@nanite/use-cases";
+import type { Collection, Manifest, SignedInUser } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { createInMemoryManifestApi } from "./inMemoryManifestApi";
+import { createInMemorySearch } from "./inMemorySearch";
 
 const alice: SignedInUser = { id: "user-1", name: "alice" };
 
 const onlyTheAssistant: Manifest = {
   user: { id: "user-2", name: "Alice Liddell" },
   sections: ["assistant"],
+  collections: [],
+};
+
+/** The Collections the in-memory search serves by default. */
+const served = createInMemorySearch().collections;
+
+const verses: Collection = {
+  id: "verses",
+  label: "Verses",
+  description: "Some verses.",
+  filters: [{ kind: "text", key: "book", label: "Book" }],
 };
 
 /** Whether `promise` has settled once pending callbacks have run. */
@@ -21,15 +33,29 @@ async function settled(promise: Promise<unknown>): Promise<boolean> {
 }
 
 describe("createInMemoryManifestApi", () => {
-  it("answers a test User with every Section by default", async () => {
+  it("answers a test User with every Section and the in-memory search's Collections by default", async () => {
     const manifest = createInMemoryManifestApi();
 
     await expect(manifest.load()).resolves.toStrictEqual(
       ok({
         user: { id: "user-test", name: "test" },
         sections: ["notes", "assistant", "search"],
+        collections: served,
       }),
     );
+    expect(served.map(({ id, label }) => [id, label])).toStrictEqual([
+      ["fathers", "Church Fathers"],
+      ["desert", "Desert Fathers"],
+    ]);
+  });
+
+  it("lists the Collections it is given", async () => {
+    const manifest = createInMemoryManifestApi({ collections: [verses] });
+
+    await expect(manifest.load()).resolves.toMatchObject({
+      ok: true,
+      value: { collections: [verses] },
+    });
   });
 
   describe("with currentUser", () => {
@@ -37,7 +63,11 @@ describe("createInMemoryManifestApi", () => {
       const manifest = createInMemoryManifestApi({ currentUser: () => alice });
 
       await expect(manifest.load()).resolves.toStrictEqual(
-        ok({ user: alice, sections: ["notes", "assistant", "search"] }),
+        ok({
+          user: alice,
+          sections: ["notes", "assistant", "search"],
+          collections: served,
+        }),
       );
     });
 
@@ -52,7 +82,11 @@ describe("createInMemoryManifestApi", () => {
       );
       current = alice;
       await expect(manifest.load()).resolves.toStrictEqual(
-        ok({ user: alice, sections: ["notes", "assistant", "search"] }),
+        ok({
+          user: alice,
+          sections: ["notes", "assistant", "search"],
+          collections: served,
+        }),
       );
     });
 
@@ -175,6 +209,7 @@ describe("createInMemoryManifestApi", () => {
     (first.value.sections as SectionIdList).push("notes");
     (first.value.user as { name: string }).name = "changed";
     (given.sections as SectionIdList).length = 0;
+    (given.collections as Collection[]).push(verses);
 
     await expect(manifest.load()).resolves.toStrictEqual(ok(onlyTheAssistant));
   });

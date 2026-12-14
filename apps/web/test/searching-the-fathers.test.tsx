@@ -1,9 +1,15 @@
 import { createInMemorySearch } from "@nanite/adapters";
 import { describe, expect, it } from "vitest";
-import { augustineOnGod, idleText, matches, openSearch } from "./searchFakes";
+import {
+  augustineOnGod,
+  everyInMemoryCollection,
+  idleText,
+  matches,
+  openSearch,
+} from "./searchFakes";
 
 const tertullianOnPrayer =
-  /^Tertullian · On Prayer · Ante-Nicene \(c\. 150–325\) .+/u;
+  /^Church Fathers · Tertullian · On Prayer · Ante-Nicene \(c\. 150–325\) .+/u;
 
 describe("searching the Fathers", () => {
   it("shows what Search is for before the first search", async () => {
@@ -38,10 +44,7 @@ describe("searching the Fathers", () => {
       .element(passage("The wall of faith"))
       .toHaveAccessibleDescription(tertullianOnPrayer);
     expect(search.requests).toEqual([
-      {
-        query: "prayer",
-        filters: { type: null, author: null, era: null, tradition: null },
-      },
+      { query: "prayer", collections: everyInMemoryCollection },
     ]);
   });
 
@@ -55,56 +58,69 @@ describe("searching the Fathers", () => {
       .toBeVisible();
   });
 
-  it("narrows the Passages to one author, and widens them again", async () => {
-    const { screen, searchFor, results } = await openSearch();
+  it("narrows the Passages to one Collection and one author, and widens them again", async () => {
+    const { screen, searchFor, results, picker, chooseFilter, search } =
+      await openSearch();
     await searchFor("god");
     await expect
-      .element(screen.getByText("Showing 10 of 16 passages"))
+      .element(screen.getByText(`Showing 10 of ${matches.god} passages`))
       .toBeVisible();
 
-    await screen
-      .getByRole("combobox", { name: "Author" })
-      .selectOptions("Augustine of Hippo");
+    await picker.getByRole("button", { name: "Desert Fathers" }).click();
+    await chooseFilter("Church Fathers", "Author", "Augustine of Hippo");
 
     await expect
-      .element(screen.getByText("Showing 3 of 3 passages"))
+      .element(
+        screen.getByText(
+          `Showing ${augustineOnGod} of ${augustineOnGod} passages`,
+        ),
+      )
       .toBeVisible();
     const items = results.getByRole("listitem").elements();
     expect(items).toHaveLength(augustineOnGod);
     for (const item of items) {
       expect(item.textContent).toContain("Augustine of Hippo · ");
     }
+    expect(search.requests.at(-1)).toEqual({
+      query: "god",
+      collections: [
+        {
+          collectionId: "fathers",
+          filters: { author: { kind: "choice", value: "Augustine of Hippo" } },
+        },
+      ],
+    });
 
-    await screen
-      .getByRole("combobox", { name: "Author" })
-      .selectOptions("Any author");
+    await screen.getByRole("button", { name: "Clear filters" }).click();
+    await picker.getByRole("button", { name: "Desert Fathers" }).click();
 
     await expect
-      .element(screen.getByText("Showing 10 of 16 passages"))
+      .element(screen.getByText(`Showing 10 of ${matches.god} passages`))
       .toBeVisible();
   });
 
-  it("clears the Filters for a new query", async () => {
-    const { screen, searchFor, search } = await openSearch();
+  it("keeps the Collections and clears the Filters for a new query", async () => {
+    const { screen, searchFor, search, picker, chooseFilter } =
+      await openSearch();
     await searchFor("god");
-    await screen
-      .getByRole("combobox", { name: "Author" })
-      .selectOptions("Augustine of Hippo");
+    await picker.getByRole("button", { name: "Desert Fathers" }).click();
+    await chooseFilter("Church Fathers", "Author", "Augustine of Hippo");
     await expect
-      .element(screen.getByText("Showing 3 of 3 passages"))
+      .element(
+        screen.getByText(
+          `Showing ${augustineOnGod} of ${augustineOnGod} passages`,
+        ),
+      )
       .toBeVisible();
 
     await searchFor("prayer");
 
     await expect
-      .element(screen.getByText("Showing 5 of 5 passages"))
+      .element(screen.getByRole("button", { name: "Filters" }))
       .toBeVisible();
-    await expect
-      .element(screen.getByRole("combobox", { name: "Author" }))
-      .toHaveDisplayValue("Any author");
     expect(search.requests.at(-1)).toEqual({
       query: "prayer",
-      filters: { type: null, author: null, era: null, tradition: null },
+      collections: [{ collectionId: "fathers", filters: {} }],
     });
   });
 
@@ -124,10 +140,10 @@ describe("searching the Fathers", () => {
     // The first page stays, with the next appended after it.
     await expect
       .element(results.getByRole("listitem").first().getByRole("button"))
-      .toHaveAccessibleName("Love unites us to God");
+      .toHaveAccessibleName("The glory of God is a living man");
     await expect
       .element(results.getByRole("listitem").last().getByRole("button"))
-      .toHaveAccessibleName("Human pride and the grace of God");
+      .toHaveAccessibleName("Antony gives away his inheritance");
     await expect
       .element(screen.getByRole("button", { name: "Load more" }))
       .not.toBeInTheDocument();

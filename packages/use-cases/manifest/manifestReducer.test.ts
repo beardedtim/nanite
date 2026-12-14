@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ManifestEvent } from "./events";
 import {
   initialManifestState,
-  manifestReducer,
   type ManifestState,
+  manifestReducer,
 } from "./manifestReducer";
 import { aManifest } from "./testPorts";
 

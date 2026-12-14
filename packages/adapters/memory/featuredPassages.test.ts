@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createFeaturedPassages } from "./featuredPassages";
 import { fathersCorpus } from "./fathersCorpus";
+import { createFeaturedPassages } from "./featuredPassages";
 
 /** Just under 1, the most `random` may give. */
 const lastSlot = 0.999;
@@ -21,13 +21,19 @@ describe("createFeaturedPassages", () => {
   it("features the first Passage when random gives 0", () => {
     const featured = createFeaturedPassages({ random: () => 0 });
 
-    expect(featured.pick().id).toBe("tertullian-blood-is-seed");
+    expect(featured.pick().ref).toStrictEqual({
+      collectionId: "fathers",
+      id: "tertullian-blood-is-seed",
+    });
   });
 
   it("features the last Passage when random gives just under 1", () => {
     const featured = createFeaturedPassages({ random: () => lastSlot });
 
-    expect(featured.pick().id).toBe("jerome-paul-the-palm");
+    expect(featured.pick().ref).toStrictEqual({
+      collectionId: "desert",
+      id: "jerome-paul-the-palm",
+    });
   });
 
   it("gives each of the eight featured Passages, in order, one per slot", () => {
@@ -35,7 +41,7 @@ describe("createFeaturedPassages", () => {
       (_, slot) =>
         createFeaturedPassages({
           random: () => slot / featuredIds.length,
-        }).pick().id,
+        }).pick().ref.id,
     );
 
     expect(picked).toEqual(featuredIds);
@@ -47,7 +53,9 @@ describe("createFeaturedPassages", () => {
         random: () => slot / featuredIds.length,
       }).pick();
 
-      expect(picked).toBe(fathersCorpus.find((passage) => passage.id === id));
+      expect(picked).toBe(
+        fathersCorpus.find((passage) => passage.ref.id === id),
+      );
     });
   });
 });

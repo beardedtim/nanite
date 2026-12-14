@@ -1,4 +1,4 @@
-import type { SearchResults } from "@nanite/use-cases";
+import type { PassageRef, SearchResults } from "@nanite/use-cases";
 import { createContext, use } from "react";
 
 /** What the PassageList widget needs from its parent. */
@@ -8,16 +8,21 @@ export interface PassageListContract {
   /** Whether any Filter is set, so the empty state can say so. */
   readonly filtered: boolean;
   readonly results: SearchResults;
+  /**
+   * The label of each Collection the Search covers, by ID, when it covers
+   * more than one, so each Passage can say where it comes from; else `null`.
+   */
+  readonly collectionLabels: Readonly<Record<string, string>> | null;
   /** The Passage open (or opening) in the passage panel, or `null`. */
-  readonly openId: string | null;
+  readonly openRef: PassageRef | null;
   /**
    * The Passage the User has just closed, or `null`. Its button takes focus
    * and scrolls into view when this changes to it, and when the list appears
    * with it, so the User is back where they were in the results.
    */
-  readonly returnTo: string | null;
-  /** Opens the Passage with this ID in the passage panel. */
-  readonly open: (passageId: string) => void;
+  readonly returnTo: PassageRef | null;
+  /** Opens this Passage in the passage panel. */
+  readonly open: (ref: PassageRef) => void;
   /** Searches again for the same query and Filters, after a failure. */
   readonly retry: () => void;
   /** Loads the next page. Called only while the results have one. */

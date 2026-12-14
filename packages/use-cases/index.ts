@@ -112,8 +112,18 @@ export { initialNotesState, notesReducer } from "./notes/notesReducer";
 export type { NotesRepository, NotesStorageError } from "./notes/ports";
 export type { UpdateNoteInput } from "./notes/updateNote";
 export { updateNote } from "./notes/updateNote";
-export { closePassage } from "./search/closePassage";
 export type { ClosePassageInput } from "./search/closePassage";
+export { closePassage } from "./search/closePassage";
+export {
+  everyCollection,
+  filterCount,
+  fits,
+  fitting,
+  unfiltered,
+  withCollection,
+  withFilter,
+  withoutCollection,
+} from "./search/collections";
 export type { SearchEvent } from "./search/events";
 export type { ForgetSearchInput } from "./search/forgetSearch";
 export { forgetSearch } from "./search/forgetSearch";
@@ -129,18 +139,25 @@ export type {
   SearchRequest,
 } from "./search/ports";
 export type { RunSearchInput } from "./search/runSearch";
-export type { SearchStart } from "./search/searchCalls";
-export { readSearchStart, searchStartName } from "./search/searchCalls";
 export { runSearch, searchFailedMessage } from "./search/runSearch";
 export type {
+  Collection,
+  CollectionFilters,
+  CollectionSearch,
   FacetOption,
+  FilterDefinition,
+  FilterKind,
+  FilterValue,
   Passage,
+  PassageDetail,
+  PassageRef,
   PassageSummary,
-  SearchFacets,
-  SearchFilters,
+  SearchOptions,
   SearchPage,
 } from "./search/search";
-export { noFilters } from "./search/search";
+export { sameRef } from "./search/search";
+export type { SearchStart } from "./search/searchCalls";
+export { readSearchStart, searchStartName } from "./search/searchCalls";
 export type {
   MoreState,
   PassageState,

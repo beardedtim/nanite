@@ -8,10 +8,11 @@ import {
   failingOnLog,
   offered,
   recording,
-  sorenNeverCalled,
 } from "./test/contract";
 import { freshDatabase } from "./test/database";
 import { routesOwnedBy } from "./test/routeOwners";
+import { fakeSoren } from "./test/searchContract";
+import { collections } from "./test/sorenAnswers";
 
 /** The one token the API accepts here, and the User it belongs to. */
 const knownToken = "alice-access-token";
@@ -44,7 +45,7 @@ async function manifestOnTheApi(
       log: options.log ?? failingOnLog(),
       verifyToken: options.verifyToken ?? acceptTheKnownToken,
       assistant: assistantNeverCalled(),
-      soren: sorenNeverCalled(),
+      soren: fakeSoren().soren,
     }),
     offered,
     used,
@@ -73,7 +74,11 @@ describe("httpManifestApi on the API", () => {
     const manifest = await manifestOnTheApi();
 
     await expect(manifest.load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["notes", "assistant", "search"] }),
+      ok({
+        user: alice,
+        sections: ["notes", "assistant", "search"],
+        collections,
+      }),
     );
   });
 
@@ -85,7 +90,11 @@ describe("httpManifestApi on the API", () => {
     });
 
     await expect(manifest.load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["notes", "assistant", "search"] }),
+      ok({
+        user: alice,
+        sections: ["notes", "assistant", "search"],
+        collections,
+      }),
     );
     expect(sent).toStrictEqual(["http://api.test/v0/manifest"]);
   });
@@ -183,6 +192,7 @@ describe("httpManifestApi", () => {
     const body = JSON.stringify({
       user: { id: "user-1", name: "" },
       sections: [{ id: "notes" }],
+      collections: [],
     });
 
     await expect(manifestAnswering(body).load()).resolves.toStrictEqual(
@@ -203,11 +213,12 @@ describe("httpManifestApi", () => {
         { id: "assistant", badge: 3 },
         { id: "notes" },
       ],
+      collections: [],
       theme: "dark",
     });
 
     await expect(manifestAnswering(body).load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["assistant", "notes"] }),
+      ok({ user: alice, sections: ["assistant", "notes"], collections: [] }),
     );
   });
 
@@ -215,10 +226,11 @@ describe("httpManifestApi", () => {
     const body = JSON.stringify({
       user: alice,
       sections: [{ id: "assistant" }, { id: "notes" }, { id: "assistant" }],
+      collections: [],
     });
 
     await expect(manifestAnswering(body).load()).resolves.toStrictEqual(
-      ok({ user: alice, sections: ["assistant", "notes"] }),
+      ok({ user: alice, sections: ["assistant", "notes"], collections: [] }),
     );
   });
 });

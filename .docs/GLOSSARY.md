@@ -21,7 +21,7 @@ How a **User** ends their **Session**; the app forgets them even when the sign-i
 _Avoid_: Log out, logout
 
 **Manifest**:
-What the API tells the app about the signed-in **User**: their name, and the **Sections** they can open. It is loaded once each time a **User** becomes signed in, and dropped at **Sign out**. Signed-in pages wait for it.
+What the API tells the app about the signed-in **User**: their name, the **Sections** they can open, and the **Collections** Search can cover. It is loaded once each time a **User** becomes signed in, and dropped at **Sign out**. Signed-in pages wait for it.
 _Avoid_: Config, bootstrap, profile
 
 **Section**:
@@ -105,20 +105,20 @@ _Avoid_: Cancelled, aborted, interrupted
 ## Search
 
 **Search**:
-Finding **Passages** in the corpus by words and **Filters**, on its own page or brought into the **Workspace** by a **Feature Call**.
+Finding **Passages** by words in one or more **Collections**, each with its own **Filters**, on its own page or brought into the **Workspace** by a **Feature Call**. A new Search covers every Collection.
 _Avoid_: Lookup, query (for the feature)
 
 **Passage**:
-One excerpt of a writing, a Bible passage or a footnote in the corpus, with its title, author, work, era, traditions, a short summary and its full text. Its era and **Traditions** are shown when known; a Bible verse has neither.
+One excerpt of a writing, a Bible passage or a footnote in a **Collection**, with its title, a short summary, its details (who it is by, its work, era and **Traditions**, each shown only when known) and its full text. It is found by its Collection and its ID there, which stays the same while the Passage is unchanged.
 _Avoid_: Document, result, hit, record
 
-**Filter**:
-A limit on a **Search** to one **Type**, one author, one era or one **Tradition**. Each Filter offers only the values that have matches, each with how many; a Filter with no values is hidden.
-_Avoid_: Facet (in UI copy), refinement
+**Collection**:
+A body of **Passages** the **User** can search, such as the Christian Classics Ethereal Library or the Bible, with its label, a description and the **Filters** it offers. The **Manifest** lists them; the app draws whatever it lists. Each of **Soren**'s sources is one Collection.
+_Avoid_: Source (in the app), type, corpus, backend
 
-**Type**:
-What kind of text a **Passage** is: Writings (CCEL: the Fathers and later Christian writers, through the 1930s) or Bible (Bible verses). A footnote belongs to the Type of the text it annotates. Passages from Soren's other sources (Sefaria, the pseudepigrapha) have no Type yet, and show only when no Type is chosen.
-_Avoid_: Source, kind, category
+**Filter**:
+A limit on one **Collection** in a **Search**, of one of three kinds: a choice (one author, one era, one **Tradition**), a number range (years from and to) or free text. A choice offers the values that have matches, each with how many; a choice with no values is hidden. A choice applies at once; a range or text applies on Enter or Apply.
+_Avoid_: Facet (in UI copy), refinement
 
 **Tradition**:
 The religious tradition an author belongs to, as **Soren** names it (Early church, Protestant, Jewish…), with an optional family (Protestant (Anglican)). An author may have more than one.

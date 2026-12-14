@@ -2,7 +2,7 @@ import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Account } from "./Account";
-import { type AccountContract, AccountContext } from "./AccountContext";
+import { AccountContext, type AccountContract } from "./AccountContext";
 
 /**
  * A feature's contract is its whole world, so a fake contract is the right

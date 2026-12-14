@@ -1,9 +1,22 @@
+export { CollectionPicker } from "./collection-picker/CollectionPicker";
+export type { CollectionPickerContract } from "./collection-picker/CollectionPickerContext";
+export {
+  CollectionPickerContext,
+  useCollectionPicker,
+} from "./collection-picker/CollectionPickerContext";
 export { Composer } from "./composer/Composer";
 export type {
   ComposerContract,
   ComposerState,
 } from "./composer/ComposerContext";
 export { ComposerContext, useComposer } from "./composer/ComposerContext";
+export { FilterChips } from "./filter-panel/FilterChips";
+export { FilterPanel } from "./filter-panel/FilterPanel";
+export type { FilterPanelContract } from "./filter-panel/FilterPanelContext";
+export {
+  FilterPanelContext,
+  useFilterPanel,
+} from "./filter-panel/FilterPanelContext";
 export { NoteEditor } from "./note-editor/NoteEditor";
 export type {
   NoteDraft,
@@ -21,18 +34,6 @@ export type {
   NoteListItem,
 } from "./note-list/NoteListContext";
 export { NoteListContext, useNoteList } from "./note-list/NoteListContext";
-export { Transcript } from "./transcript/Transcript";
-export type { TranscriptContract } from "./transcript/TranscriptContext";
-export {
-  TranscriptContext,
-  useTranscript,
-} from "./transcript/TranscriptContext";
-export { FilterPicker } from "./filter-picker/FilterPicker";
-export type { FilterPickerContract } from "./filter-picker/FilterPickerContext";
-export {
-  FilterPickerContext,
-  useFilterPicker,
-} from "./filter-picker/FilterPickerContext";
 export { PassageList } from "./passage-list/PassageList";
 export type { PassageListContract } from "./passage-list/PassageListContext";
 export {
@@ -49,3 +50,9 @@ export {
 export { SearchBox } from "./search-box/SearchBox";
 export type { SearchBoxContract } from "./search-box/SearchBoxContext";
 export { SearchBoxContext, useSearchBox } from "./search-box/SearchBoxContext";
+export { Transcript } from "./transcript/Transcript";
+export type { TranscriptContract } from "./transcript/TranscriptContext";
+export {
+  TranscriptContext,
+  useTranscript,
+} from "./transcript/TranscriptContext";

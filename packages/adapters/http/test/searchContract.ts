@@ -4,7 +4,6 @@ import {
   type Log,
   type VerifyToken,
 } from "@nanite/service-api";
-import type { PassageSummary, SearchFacets } from "@nanite/use-cases";
 import type { AccessTokenSource } from "../../shared/accessToken";
 import { createHttpSearchApi } from "../httpSearchApi";
 import {
@@ -12,18 +11,25 @@ import {
   failingOnLog,
   offered,
   recording,
-  sorenNeverCalled,
 } from "./contract";
 import { freshDatabase } from "./database";
+import {
+  json,
+  sorenHit,
+  sorenPassage,
+  sorenSearch,
+  sorenSources,
+} from "./sorenAnswers";
 
 // What `httpSearchApi.contract.test.ts` runs the Search adapter on: the API,
 // in-process, with a stand-in Soren that answers in Soren's own shape
-// (Soren's `src/soren/api/search.py`), only the fields the API reads. Soren
+// (Soren's `src/soren/api/sources.py`), only the fields the API reads. Soren
 // cannot run in-process, so the API's `soren` is faked.
 
 type Soren = ApiDependencies["soren"];
+type Answer = Response | Promise<Response>;
 
-const ok = 200;
+const notFound = 404;
 
 const aliceToken = "alice-access-token";
 
@@ -32,32 +38,28 @@ const acceptTheKnownToken: VerifyToken = (token) =>
     token === aliceToken ? { id: "user-1", name: "alice" } : undefined,
   );
 
-// Soren's field names that are not camelCase, kept out of the object literals.
-const sectionPath = "section_path";
+/** The passage route's path, and the ID in it. */
+const passagePath = /^\/api\/passages\/(?<id>[^/]+)$/u;
 
-/** A request's path, and its query as an object. */
+/** A request's method, path (with its query) and JSON body. */
 interface Asked {
+  readonly method: string;
   readonly path: string;
-  readonly query: Record<string, string>;
+  readonly body: unknown;
 }
 
-function askedOf(url: string): Asked {
-  const { pathname, searchParams } = new URL(url);
-  return { path: pathname, query: Object.fromEntries(searchParams) };
+async function askedOf(request: Request): Promise<Asked> {
+  const { pathname, search } = new URL(request.url);
+  const text = await request.text();
+  return {
+    method: request.method,
+    path: `${pathname}${search}`,
+    body: text === "" ? undefined : JSON.parse(text),
+  };
 }
-
-export type { Asked };
 
 /** The one token the API accepts here. */
 export const knownToken = aliceToken;
-
-export const eraLabel = "era_label";
-export const traditionLabels = "tradition_labels";
-export const nextOffset = "next_offset";
-
-/** The text of `sorenPassage`, and so of the Passage the API makes of it. */
-export const passageText =
-  "Great art thou, O Lord, and greatly to be praised; great is thy power, and of thy wisdom there is no number.";
 
 export function tokenSource(token: string | undefined): AccessTokenSource {
   return () => Promise.resolve(token);
@@ -68,106 +70,54 @@ export function ignore(): void {
   // No test asserts on what a service logs.
 }
 
-/** A response with `body` as JSON. */
-export function json(body: unknown, status = ok): Response {
-  return Response.json(body, { status });
+/** The fake Soren's answers; each one left out is the default. */
+export interface FakeSorenAnswers {
+  /** `GET /api/sources`; `sorenSources()` by default. */
+  readonly sources?: () => Answer;
+  /** `POST /api/search`; `sorenSearch([sorenHit()])` by default. */
+  readonly search?: () => Answer;
+  /** `GET /api/passages/{id}`; `sorenPassage({ id })` by default. */
+  readonly passage?: (id: string) => Answer;
 }
-
-/** One hit of Soren's `GET /api/search`, unless `fields` change it. */
-export function sorenHit(
-  fields: Readonly<Record<string, unknown>> = {},
-): Record<string, unknown> {
-  return {
-    id: 4242,
-    kind: "text",
-    title: "Confessions",
-    label: "Chapter 1",
-    [sectionPath]: ["Book I", "Chapter 1"],
-    by: "Augustine of Hippo",
-    [eraLabel]: "300–600",
-    [traditionLabels]: ["Early church"],
-    where: "Confessions › Book I › Chapter 1",
-    snippet: "Great art thou, O Lord, and <b>greatly</b> to be praised",
-    ...fields,
-  };
-}
-
-/** Soren's answer to `GET /api/search`, with `hits` and a few facets. */
-export function sorenSearch(
-  hits: readonly Record<string, unknown>[],
-  fields: Readonly<Record<string, unknown>> = {},
-): Record<string, unknown> {
-  return {
-    total: hits.length,
-    [nextOffset]: null,
-    hits,
-    facets: {
-      authors: [{ key: "augustine", name: "Augustine of Hippo", count: 12 }],
-      eras: [{ key: "300-600", name: "300–600", count: 12 }],
-      traditions: [
-        {
-          key: "protestant",
-          name: "Protestant",
-          count: 3,
-          families: [{ key: "anglican", name: "Anglican", count: 2 }],
-        },
-      ],
-    },
-    ...fields,
-  };
-}
-
-/** Soren's answer to `GET /api/passages/{id}`, unless `fields` change it. */
-export function sorenPassage(
-  fields: Readonly<Record<string, unknown>> = {},
-): Record<string, unknown> {
-  const { snippet: _snippet, ...placed } = sorenHit();
-  return { ...placed, text: passageText, ...fields };
-}
-
-/** The facets the API makes of `sorenSearch`'s. */
-export const facets: SearchFacets = {
-  types: [
-    { value: "writings", label: "Writings", count: null },
-    { value: "bible", label: "Bible", count: null },
-  ],
-  authors: [{ value: "augustine", label: "Augustine of Hippo", count: 12 }],
-  eras: [{ value: "300-600", label: "300–600", count: 12 }],
-  traditions: [
-    { value: "protestant", label: "Protestant", count: 3 },
-    { value: "anglican", label: "Protestant (Anglican)", count: 2 },
-  ],
-};
-
-/** The Passage the API makes of `sorenHit()`, as a search lists it. */
-export const confessions: PassageSummary = {
-  id: "4242",
-  title: "Chapter 1",
-  author: "Augustine of Hippo",
-  work: "Confessions",
-  era: "300–600",
-  traditions: ["Early church"],
-  summary: "Great art thou, O Lord, and greatly to be praised",
-};
 
 /**
- * A stand-in Soren that answers each request with `answer()`, and records
- * each request's path and query in `asked`.
+ * A stand-in Soren that answers its three routes with `answers`, anything
+ * else with a 404, and records each request in `asked`.
  */
-export function fakeSoren(answer: () => Response | Promise<Response>): {
+export function fakeSoren(answers: FakeSorenAnswers = {}): {
   readonly soren: Soren;
   readonly asked: Asked[];
 } {
   const asked: Asked[] = [];
   const soren: Soren = async (request) => {
-    asked.push(askedOf(request.url));
-    return await answer();
+    const call = await askedOf(request);
+    asked.push(call);
+    const passageId = passagePath.exec(call.path)?.groups?.id;
+    if (call.method === "GET" && call.path === "/api/sources") {
+      return await (answers.sources ?? (() => json(sorenSources())))();
+    }
+    if (call.method === "POST" && call.path === "/api/search") {
+      return await (
+        answers.search ?? (() => json(sorenSearch([sorenHit()])))
+      )();
+    }
+    if (call.method === "GET" && passageId !== undefined) {
+      return await (answers.passage ?? ((id) => json(sorenPassage({ id }))))(
+        passageId,
+      );
+    }
+    return json({ detail: "Not Found" }, notFound);
   };
   return { soren, asked };
 }
 
+/** What Soren was asked apart from its sources. */
+export function searchesOf(asked: readonly Asked[]): Asked[] {
+  return asked.filter(({ path }) => path !== "/api/sources");
+}
+
 export interface SearchOnTheApiOptions {
-  /** Stands in for Soren; by default, any call fails the test. */
+  /** Stands in for Soren; `fakeSoren()` by default. */
   readonly soren?: Soren;
   /** The token the adapter sends; the known one by default. */
   readonly token?: string | undefined;
@@ -180,25 +130,27 @@ export interface SearchOnTheApiOptions {
 /** The Search adapter on the real API, in-process, recording its routes in `used`. */
 export async function searchOnTheApi(
   used: Set<string>,
-  options: SearchOnTheApiOptions = {},
+  onTheApi: SearchOnTheApiOptions = {},
 ) {
   const send = recording(
     createApi({
       pool: await freshDatabase(),
-      log: options.log ?? failingOnLog(),
+      log: onTheApi.log ?? failingOnLog(),
       verifyToken: acceptTheKnownToken,
       assistant: assistantNeverCalled(),
-      soren: options.soren ?? sorenNeverCalled(),
+      soren: onTheApi.soren ?? fakeSoren().soren,
     }),
     offered,
     used,
   );
   return createHttpSearchApi({
     baseUrl: "http://api.test",
-    accessToken: tokenSource("token" in options ? options.token : aliceToken),
-    fetch: (input, init) => {
-      options.sent?.push(askedOf(new Request(input, init).url));
-      return send(input, init);
+    accessToken: tokenSource("token" in onTheApi ? onTheApi.token : aliceToken),
+    fetch: async (input, init) => {
+      onTheApi.sent?.push(await askedOf(new Request(input, init)));
+      return await send(input, init);
     },
   });
 }
+
+export type { Asked };

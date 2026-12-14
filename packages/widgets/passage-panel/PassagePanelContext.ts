@@ -5,6 +5,11 @@ import { createContext, use } from "react";
 export interface PassagePanelContract {
   /** The Passage to show. The panel renders nothing while it is `closed`. */
   readonly passage: PassageState;
+  /**
+   * The label of the Collection the Passage comes from, when the Search
+   * covers more than one Collection; else `null`.
+   */
+  readonly collectionLabel: string | null;
   /** Opens the same Passage again, after it failed to open. */
   readonly retry: () => void;
   /** Closes the panel. */

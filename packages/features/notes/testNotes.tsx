@@ -3,8 +3,8 @@ import type { Note } from "@nanite/use-cases";
 import { Notes } from "./Notes";
 import {
   type NoteChanges,
-  type NotesContract,
   NotesContext,
+  type NotesContract,
 } from "./NotesContext";
 
 // Test support, not exported from the package.

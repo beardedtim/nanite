@@ -7,7 +7,7 @@ import type {
   UserMessage,
 } from "@nanite/use-cases";
 import { Chat } from "./Chat";
-import { type ChatContract, ChatContext } from "./ChatContext";
+import { ChatContext, type ChatContract } from "./ChatContext";
 
 // Test support, not exported from the package.
 

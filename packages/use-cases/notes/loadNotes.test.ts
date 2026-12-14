@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loadNotes } from "./loadNotes";
 import { drain } from "../system/testPorts";
+import { loadNotes } from "./loadNotes";
 import { aNote, fakeNotesRepository } from "./testPorts";
 
 describe("loadNotes", () => {

@@ -1,16 +1,17 @@
-import type { Passage } from "@nanite/use-cases";
+import type { CorpusPassage } from "./inMemoryCollection";
 
 const apostolic = "Apostolic Fathers (to c. 150)";
 const anteNicene = "Ante-Nicene (c. 150–325)";
 
 /** The Passages of `fathersCorpus` written before the Council of Nicaea, in date order. */
-export const fathersBeforeNicaea: readonly Passage[] = [
+export const fathersBeforeNicaea: readonly CorpusPassage[] = [
   {
     id: "clement-rome-love-unites",
     title: "Love unites us to God",
     author: "Clement of Rome",
     work: "First Epistle to the Corinthians",
     era: apostolic,
+    year: 96,
     traditions: ["Greek"],
     summary:
       "Clement praises love as the bond that joins the Church to God and to itself. Love, he says, makes no schisms and does everything in harmony.",
@@ -24,6 +25,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Ignatius of Antioch",
     work: "Epistle to the Romans",
     era: apostolic,
+    year: 107,
     traditions: ["Greek"],
     summary:
       "On his way to martyrdom, Ignatius begs the Roman Christians not to save him. He longs to be ground like wheat so that he may become the pure bread of Christ.",
@@ -36,6 +38,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Justin Martyr",
     work: "First Apology",
     era: anteNicene,
+    year: 155,
     traditions: ["Greek"],
     summary:
       "Justin describes to the emperor how Christians meet each Sunday. The apostles and prophets are read aloud, and the one presiding teaches from them.",
@@ -48,6 +51,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Irenaeus of Lyons",
     work: "Against Heresies",
     era: anteNicene,
+    year: 180,
     traditions: ["Greek"],
     summary:
       "Irenaeus holds that a human being fully alive shows God's glory. Life itself, for him, consists in seeing God as the Word reveals the Father.",
@@ -60,6 +64,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Clement of Alexandria",
     work: "Exhortation to the Heathen",
     era: anteNicene,
+    year: 195,
     traditions: ["Greek"],
     summary:
       "Clement urges the pagans of his day to listen to the Word who now speaks to them in person. The Word became man so that humans could learn how to become like God.",
@@ -73,6 +78,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Tertullian",
     work: "Apology",
     era: anteNicene,
+    year: 197,
     traditions: ["Latin"],
     summary:
       "Tertullian tells Rome's magistrates that persecution does not work. Every Christian put to death brings more people to the faith.",
@@ -85,6 +91,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Tertullian",
     work: "On Prayer",
     era: anteNicene,
+    year: 200,
     traditions: ["Latin"],
     summary:
       "Tertullian closes his treatise by calling prayer the Christian's armour. Believers keep watch with it by day and by night.",
@@ -97,6 +104,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Cyprian of Carthage",
     work: "On the Lord's Prayer",
     era: anteNicene,
+    year: 252,
     traditions: ["Latin"],
     summary:
       "Cyprian notes that Christ taught his disciples to say 'Our Father', not 'My Father'. Whoever prays asks on behalf of the whole people, who are one.",
@@ -109,6 +117,7 @@ export const fathersBeforeNicaea: readonly Passage[] = [
     author: "Cyprian of Carthage",
     work: "On the Unity of the Church",
     era: anteNicene,
+    year: 251,
     traditions: ["Latin"],
     summary:
       "Writing against a schism in Carthage, Cyprian insists there is one Church. Whoever leaves it cuts himself off from the promises made to her.",

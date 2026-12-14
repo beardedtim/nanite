@@ -3,8 +3,8 @@ import type { ColorScheme } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import {
-  type ColorSchemeContract,
   ColorSchemeContext,
+  type ColorSchemeContract,
 } from "./ColorSchemeContext";
 import { ColorSchemeToggle } from "./ColorSchemeToggle";
 

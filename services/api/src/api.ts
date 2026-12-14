@@ -36,11 +36,13 @@ export interface ApiDependencies {
   readonly soren: Soren;
   /** How long Soren has to answer before a search route answers 502; 10 seconds unless a test shortens it. */
   readonly sorenTimeLimitMs?: number;
+  /** The time now, in milliseconds, which the Collections cache reads; `Date.now` unless a test sets the clock. */
+  readonly now?: () => number;
 }
 
 /**
- * The API as a Hono app. It holds no state of its own between requests, so
- * any number of instances can serve the same database.
+ * The API as a Hono app. The only state it holds between requests is its cache
+ * of Soren's sources, so any number of instances can serve the same database.
  */
 export function createApi(dependencies: ApiDependencies): Hono {
   const app = new Hono();

@@ -3,8 +3,8 @@ import {
   NoteEditor,
   NoteEditorContext,
   NoteList,
-  type NoteListContract,
   NoteListContext,
+  type NoteListContract,
 } from "@nanite/widgets";
 import { type ReactNode, useMemo } from "react";
 import { useNotes } from "./NotesContext";

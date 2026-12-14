@@ -219,7 +219,7 @@ tasks:
           -d "$body" "http://localhost:8787/v0/conversations/c-$id/replies"
 
   api:search:
-    desc: "Search Soren through the running API as the test user and print the JSON: `task api:search -- grace`. Needs `task dev` and Soren on SOREN_URL."
+    desc: "Search every Collection through the running API as the test user and print the JSON: `task api:search -- grace`. Needs `task dev` and Soren on SOREN_URL."
     silent: true
     vars:
       # Another running API, such as a worktree's: `task api:search API_URL=http://localhost:8802 -- grace`.
@@ -228,8 +228,11 @@ tasks:
       - |
         set -- {{.CLI_ARGS}}
         if [ -z "$*" ]; then echo 'Give the words to search for after --: task api:search -- grace' >&2; exit 1; fi
-        q=$(jq -rn --arg q "$*" '$q | @uri')
-        curl -s -H "Authorization: Bearer $(task token)" "{{.API_URL}}/v0/search?q=$q"; echo
+        token=$(task token)
+        # Every Collection the Manifest lists, with no Filters, as the web app starts a Search.
+        body=$(curl -s -H "Authorization: Bearer $token" "{{.API_URL}}/v0/manifest" |
+          jq -c --arg q "$*" '{query: $q, collections: [.collections[] | {collectionId: .id, filters: {}}]}')
+        curl -s -H "Authorization: Bearer $token" -H 'content-type: application/json' -d "$body" "{{.API_URL}}/v0/search"; echo
 
   # Checks (CI runs each of these; `task check` runs them all)
 

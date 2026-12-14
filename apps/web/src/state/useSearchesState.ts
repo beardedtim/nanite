@@ -1,16 +1,16 @@
 import {
+  type CollectionSearch,
   closePassage,
   forgetSearch,
   type IdGenerator,
   initialSearchesState,
   loadMorePassages,
-  noFilters,
   openPassage,
+  type PassageRef,
   runSearch,
   type SearchApi,
   type SearchEvent,
   type SearchesState,
-  type SearchFilters,
   type SearchRequests,
   type SearchState,
   searchesReducer,
@@ -50,13 +50,17 @@ export interface SearchesAdapters {
 export interface SearchesStore {
   /** The Search with this ID; one not seen yet is idle, with nothing open. */
   readonly search: (id: string) => SearchState;
-  /** Searches for the first page of `query` with `filters`. */
-  readonly run: (id: string, query: string, filters: SearchFilters) => void;
+  /** Searches `collections`, each with its Filters, for the first page of `query`. */
+  readonly run: (
+    id: string,
+    query: string,
+    collections: readonly CollectionSearch[],
+  ) => void;
   /** Loads the next page, when the results have one. Also retries a failed Load more. */
   readonly loadMore: (id: string) => void;
-  /** Runs the last query and Filters again. */
+  /** Runs the last query and Collections, with their Filters, again. */
   readonly retry: (id: string) => void;
-  readonly open: (id: string, passageId: string) => void;
+  readonly open: (id: string, ref: PassageRef) => void;
   /** Opens again the Passage that failed to open. */
   readonly retryPassage: (id: string) => void;
   /** Closes the open Passage, and drops an open still in flight. */
@@ -64,12 +68,16 @@ export interface SearchesStore {
   /** The Workspace: which Launch it shows, and whether it is closed. */
   readonly workspace: () => WorkspaceState;
   /**
-   * Shows the Launch `key` in the Workspace, searching `query` with no
-   * Filters, and opens the Workspace. Does nothing when `key` is already the
+   * Shows the Launch `key` in the Workspace, searching `query` in
+   * `collections`, and opens the Workspace. Does nothing when `key` is already the
    * current Launch. Otherwise the previous Launch's Search is forgotten and
    * its requests aborted.
    */
-  readonly launch: (key: string, query: string) => void;
+  readonly launch: (
+    key: string,
+    query: string,
+    collections: readonly CollectionSearch[],
+  ) => void;
   /** Closes the Workspace until the next Launch. */
   readonly closeWorkspace: () => void;
 }
@@ -158,11 +166,11 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
   );
 
   const run = useCallback(
-    (id: string, query: string, filters: SearchFilters) => {
+    (id: string, query: string, collections: readonly CollectionSearch[]) => {
       abort(id, "more");
       start(id, "search", (requestId, signal) =>
         runSearch(
-          { searchId: id, requestId, query, filters },
+          { searchId: id, requestId, query, collections },
           { search: ports.search, signal },
         ),
       );
@@ -172,22 +180,22 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
 
   const retry = useCallback(
     (id: string) => {
-      const { query, filters } = searchIn(current.current, id);
-      run(id, query, filters);
+      const { query, collections } = searchIn(current.current, id);
+      run(id, query, collections);
     },
     [run],
   );
 
   const loadMore = useCallback(
     (id: string) => {
-      const { query, filters, results } = searchIn(current.current, id);
+      const { query, collections, results } = searchIn(current.current, id);
       if (results.state !== "loaded" || results.next === null) {
         return;
       }
       const cursor = results.next;
       start(id, "more", (requestId, signal) =>
         loadMorePassages(
-          { searchId: id, requestId, query, filters, cursor },
+          { searchId: id, requestId, query, collections, cursor },
           { search: ports.search, signal },
         ),
       );
@@ -196,10 +204,10 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
   );
 
   const open = useCallback(
-    (id: string, passageId: string) => {
+    (id: string, ref: PassageRef) => {
       start(id, "passage", (requestId, signal) =>
         openPassage(
-          { searchId: id, requestId, passageId },
+          { searchId: id, requestId, ref },
           { search: ports.search, signal },
         ),
       );
@@ -211,7 +219,7 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
     (id: string) => {
       const { passage } = searchIn(current.current, id);
       if (passage.state === "failed" || passage.state === "missing") {
-        open(id, passage.id);
+        open(id, passage.ref);
       }
     },
     [open],
@@ -233,7 +241,7 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
   }, []);
 
   const launch = useCallback(
-    (key: string, query: string) => {
+    (key: string, query: string, collections: readonly CollectionSearch[]) => {
       const previous = workspaceNow.current.launch;
       if (previous === key) {
         return;
@@ -241,7 +249,7 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
       if (previous !== null) {
         forget(launchSearchId(previous));
       }
-      run(launchSearchId(key), query, noFilters);
+      run(launchSearchId(key), query, collections);
       changeWorkspace({ launch: key, closed: false });
     },
     [forget, run, changeWorkspace],

@@ -3,9 +3,10 @@ import {
   createScriptedAssistant,
   searchOrEchoScript,
 } from "@nanite/adapters";
-import { type AssistantApi, noFilters } from "@nanite/use-cases";
+import type { AssistantApi } from "@nanite/use-cases";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  everyInMemoryCollection,
   matches,
   resetViewport,
   setViewport,
@@ -103,7 +104,7 @@ describe("closing and coming back to the Workspace", () => {
       .element(workspace.getByText(showingAll(matches.grace)))
       .toBeVisible();
     expect(search.requests).toStrictEqual([
-      { query: "grace", filters: noFilters },
+      { query: "grace", collections: everyInMemoryCollection },
     ]);
   });
 

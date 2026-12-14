@@ -3,7 +3,8 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FakeSearchParent } from "./FakeSearchParent";
 import {
-  anyFilters,
+  chooseFilter,
+  inWritings,
   passage,
   type SearchCall,
   searchState,
@@ -46,7 +47,7 @@ describe("Search, returning from a Passage", () => {
     const back = screen.getByRole("button", { name: "Passage 25" });
     await expect.element(back).toHaveFocus();
     await expect.element(back).toBeInViewport();
-    expect(calls).toStrictEqual([["open", "m25"], ["close"]]);
+    expect(calls).toStrictEqual([["open", inWritings("m25")], ["close"]]);
   });
 
   it("beside the results: a Passage opened far down is in view, and closing returns focus to it", async () => {
@@ -79,16 +80,16 @@ describe("Search, returning from a Passage", () => {
     );
 
     await screen
-      .getByRole("textbox", { name: "Search the Fathers" })
+      .getByRole("textbox", { name: "Search passages" })
       .fill("grace");
     await userEvent.keyboard("{Enter}");
-    await screen.getByRole("combobox", { name: "Era" }).selectOptions("Nicene");
+    await chooseFilter(screen, "Era", "Nicene");
 
     expect(calls).toStrictEqual([
       ["close"],
       ["search", "grace"],
       ["close"],
-      ["filter", { ...anyFilters, era: "Nicene" }],
+      ["setFilter", "ccel", "era", { kind: "choice", value: "Nicene" }],
     ]);
   });
 
@@ -102,14 +103,14 @@ describe("Search, returning from a Passage", () => {
     );
 
     await screen
-      .getByRole("textbox", { name: "Search the Fathers" })
+      .getByRole("textbox", { name: "Search passages" })
       .fill("grace");
     await userEvent.keyboard("{Enter}");
-    await screen.getByRole("combobox", { name: "Era" }).selectOptions("Nicene");
+    await chooseFilter(screen, "Era", "Nicene");
 
     expect(calls).toStrictEqual([
       ["search", "grace"],
-      ["filter", { ...anyFilters, era: "Nicene" }],
+      ["setFilter", "ccel", "era", { kind: "choice", value: "Nicene" }],
     ]);
   });
 });

@@ -15,10 +15,12 @@ import { usePassagePanel } from "./PassagePanelContext";
 /** The open Passage in full. */
 function PassageView({
   passage,
+  collectionLabel,
   headingId,
   headingLevel,
 }: {
   readonly passage: Passage;
+  readonly collectionLabel: string | null;
   readonly headingId: string;
   readonly headingLevel: 2 | 3;
 }) {
@@ -28,12 +30,7 @@ function PassageView({
         {passage.title}
       </Heading>
       <Text color="fg.muted" fontSize="sm">
-        {[
-          passage.author,
-          passage.work,
-          passage.era,
-          passage.traditions.join(", "),
-        ]
+        {[collectionLabel, ...passage.details.map((detail) => detail.value)]
           .filter((part) => part !== null && part !== "")
           .join(" · ")}
       </Text>
@@ -45,15 +42,21 @@ function PassageView({
   );
 }
 
-/** The ID of the Passage the panel shows, or `null` while closed. */
-function shownId(passage: PassageState): string | null {
+/**
+ * The Passage the panel shows, as one string, or `null` while closed. A
+ * string, so a new but equal reference does not take focus again.
+ */
+function shownKey(passage: PassageState): string | null {
   switch (passage.state) {
     case "closed":
       return null;
     case "open":
-      return passage.passage.id;
+      return JSON.stringify([
+        passage.passage.ref.collectionId,
+        passage.passage.ref.id,
+      ]);
     default:
-      return passage.id;
+      return JSON.stringify([passage.ref.collectionId, passage.ref.id]);
   }
 }
 
@@ -93,16 +96,17 @@ export interface PassagePanelProps {
 }
 
 /**
- * The Passage the User opened from the results, in full: its title, author,
- * work, era and traditions, its text and the translation it comes from. A region
+ * The Passage the User opened from the results, in full: its title, its
+ * Collection when the Search covers several, its details, its text and
+ * where it comes from. A region
  * named by its title; until it opens, by "Passage". Close passage is always
  * there, whether it opens, fails or is gone.
  */
 export function PassagePanel({ headingLevel }: PassagePanelProps) {
-  const { passage, retry, close } = usePassagePanel();
+  const { passage, collectionLabel, retry, close } = usePassagePanel();
   const headingId = useId();
   const regionRef = useRef<HTMLElement>(null);
-  const id = shownId(passage);
+  const id = shownKey(passage);
 
   // A Passage the User opens takes focus, so reading goes on in the panel,
   // and is scrolled to when its top is out of view.
@@ -148,6 +152,7 @@ export function PassagePanel({ headingLevel }: PassagePanelProps) {
         </Flex>
         {open ? (
           <PassageView
+            collectionLabel={collectionLabel}
             headingId={headingId}
             headingLevel={headingLevel}
             passage={passage.passage}

@@ -20,7 +20,7 @@ const featuredIds = [
 /** The featured Passages, resolved against the corpus once. */
 function featuredPassages(): readonly Passage[] {
   return featuredIds.map((id) => {
-    const passage = fathersCorpus.find((candidate) => candidate.id === id);
+    const passage = fathersCorpus.find((candidate) => candidate.ref.id === id);
     if (passage === undefined) {
       // biome-ignore lint/plugin/no-adapter-throw: the featured IDs and the corpus are both our own data, so a missing one is a bug in them, not a failure the world can cause.
       throw new Error(`Featured Passage "${id}" is not in the corpus.`);

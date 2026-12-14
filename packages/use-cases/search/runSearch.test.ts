@@ -2,22 +2,22 @@ import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
 import { runSearch, searchFailedMessage } from "./runSearch";
 import { searchIn } from "./searchesReducer";
-import { noFilters } from "./search";
 import {
   aPage,
-  desertFilters,
+  desertSearch,
   errors,
   fakeSearchApi,
   fold,
   portsFor,
   searchId,
+  unfilteredSearch,
 } from "./testSearch";
 
 const input = {
   searchId,
   requestId: "r-1",
   query: "prayer",
-  filters: desertFilters,
+  collections: desertSearch,
 };
 
 describe("runSearch", () => {
@@ -33,7 +33,7 @@ describe("runSearch", () => {
         searchId,
         requestId: "r-1",
         query: "prayer",
-        filters: desertFilters,
+        collections: desertSearch,
       },
       { type: "searchLoaded", searchId, requestId: "r-1", page },
     ]);
@@ -47,14 +47,14 @@ describe("runSearch", () => {
     await drain(runSearch(input, { search: api, signal }));
 
     expect(searched).toStrictEqual([
-      { request: { query: "prayer", filters: desertFilters }, signal },
+      { request: { query: "prayer", collections: desertSearch }, signal },
     ]);
   });
 
   it("records the query and Filters on the Search as it starts", async () => {
     const { api } = fakeSearchApi();
     const generator = runSearch(
-      { ...input, filters: noFilters },
+      { ...input, collections: unfilteredSearch },
       portsFor(api),
     );
 
@@ -66,7 +66,7 @@ describe("runSearch", () => {
 
     expect(search).toMatchObject({
       query: "prayer",
-      filters: noFilters,
+      collections: unfilteredSearch,
       results: { state: "loading" },
     });
   });

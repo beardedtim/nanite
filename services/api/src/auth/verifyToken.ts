@@ -1,4 +1,4 @@
-import { type JWTVerifyGetKey, errors, jwtVerify } from "jose";
+import { errors, type JWTVerifyGetKey, jwtVerify } from "jose";
 
 // The errors that say "this token is not valid". Every one of them is decided
 // by the token itself, so a client can always cause them. Every other error,

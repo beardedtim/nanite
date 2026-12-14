@@ -1,18 +1,21 @@
-// Soren's answers in nanite's words.
+// nanite's search in Soren's words, and Soren's answers in nanite's.
 import type {
   SorenFacet,
   SorenHit,
   SorenPassage,
   SorenPlaced,
+  SorenRefusalCode,
   SorenSearch,
-  SorenTraditionFacet,
 } from "./sorenWire";
 import type {
+  Collection,
   FacetOption,
+  FilterValue,
   Passage,
+  PassageRef,
   PassageSummary,
+  SearchBody,
   SearchPage,
-  SearchQuery,
 } from "./wire";
 
 /** How many Passages a page holds. */
@@ -23,14 +26,32 @@ const summaryLength = 200;
 
 const footnote = " (footnote)";
 
-// The Type Filter's values, and the Soren source each one searches.
-const sources = { writings: "ccel", bible: "bible" } as const;
+/** Why the API refuses a search, in its own words, for each way it can be wrong. */
+const refusals = {
+  invalid: "This is not a valid search.",
+  emptyQuery: "Type something to search for.",
+  unknownCollection: "This search names a Collection there is none of.",
+  repeatedCollection: "This search names a Collection more than once.",
+  unknownFilter: "This search sets a Filter its Collection does not offer.",
+  wrongKind: "This search sets a Filter to a value of the wrong kind.",
+  foreignCursor: "This search's cursor is not one the API made.",
+} as const;
 
-/** Always offered, without counts: Soren does not count by source. */
-const types: readonly FacetOption[] = [
-  { value: "writings", label: "Writings", count: null },
-  { value: "bible", label: "Bible", count: null },
-];
+// Soren's error codes, kept out of the object literals: they are not camelCase.
+const emptyQuery = "empty_query";
+const unknownSource = "unknown_source";
+const unknownFilter = "unknown_filter";
+const invalidValue = "invalid_value";
+const invalidCursor = "invalid_cursor";
+
+/** Soren's 422 codes, as the API's refusals. */
+const sorenRefusals: Readonly<Record<SorenRefusalCode, string>> = {
+  [emptyQuery]: refusals.emptyQuery,
+  [unknownSource]: refusals.unknownCollection,
+  [unknownFilter]: refusals.unknownFilter,
+  [invalidValue]: refusals.invalid,
+  [invalidCursor]: refusals.foreignCursor,
+};
 
 const named: Readonly<Record<string, string>> = {
   amp: "&",
@@ -38,7 +59,7 @@ const named: Readonly<Record<string, string>> = {
   gt: ">",
   quot: '"',
   apos: "'",
-  nbsp: "\u00a0",
+  nbsp: " ",
 };
 
 const entity = /&(?:#x(?<hex>[0-9a-f]+)|#(?<digits>\d+)|(?<name>[a-z]+));/giu;
@@ -86,55 +107,119 @@ function titleOf(placed: SorenPlaced): string {
   return placed.kind === "note" ? `${title}${footnote}` : title;
 }
 
-function summarised(placed: SorenPlaced, summary: string): PassageSummary {
-  return {
-    id: String(placed.id),
-    title: titleOf(placed),
-    author: placed.by,
-    work: placed.title,
-    era: placed.era_label,
-    traditions: placed.tradition_labels,
-    summary,
-  };
+/** Who, which book, which era and which traditions, leaving out what is empty. */
+function detailsOf(placed: SorenPlaced): PassageSummary["details"] {
+  const details: [string, string | null][] = [
+    ["By", placed.by],
+    ["Work", placed.title],
+    ["Era", placed.era_label],
+    ["Tradition", placed.tradition_labels.join(", ")],
+  ];
+  return details.flatMap(([label, value]) =>
+    value === null || value.trim() === "" ? [] : [{ label, value }],
+  );
+}
+
+function summarised(
+  placed: SorenPlaced,
+  ref: PassageRef,
+  summary: string,
+): PassageSummary {
+  return { ref, title: titleOf(placed), summary, details: detailsOf(placed) };
 }
 
 function option(facet: SorenFacet): FacetOption {
-  return { value: facet.key, label: facet.name, count: facet.count };
-}
-
-/** Each tradition, then each of its families, labelled as Soren labels a Passage's. */
-function traditionOptions(
-  traditions: readonly SorenTraditionFacet[],
-): FacetOption[] {
-  return traditions.flatMap((tradition) => [
-    option(tradition),
-    ...(tradition.families ?? []).map((family) => ({
-      value: family.key,
-      label: `${tradition.name} (${family.name})`,
-      count: family.count,
-    })),
-  ]);
+  return {
+    value: facet.key,
+    label: facet.name,
+    count: facet.count,
+    ...(facet.parent === undefined ? {} : { parent: facet.parent }),
+  };
 }
 
 function hitSummary(hit: SorenHit): PassageSummary {
-  return summarised(hit, plain(hit.snippet));
+  return summarised(
+    hit,
+    { collectionId: hit.source, id: hit.id },
+    plain(hit.snippet),
+  );
 }
 
-/** The path and query of Soren's `GET /api/search` for `query`. */
-export function sorenSearchPath(query: SearchQuery): string {
-  const parameters = new URLSearchParams({
-    q: query.q,
-    source: query.type === undefined ? "all" : sources[query.type],
-    limit: String(pageSize),
-    offset: query.cursor === undefined ? "0" : String(Number(query.cursor)),
-  });
-  for (const name of ["author", "era", "tradition"] as const) {
-    const value = query[name];
-    if (value !== undefined) {
-      parameters.set(name, value);
-    }
+/** A Filter value as Soren takes it: the value alone, a range as its ends. */
+function sorenValue(value: FilterValue): unknown {
+  switch (value.kind) {
+    case "choice":
+    case "text":
+      return value.value;
+    case "range":
+      return {
+        ...(value.from === null ? {} : { from: value.from }),
+        ...(value.to === null ? {} : { to: value.to }),
+      };
+    default:
+      return value satisfies never;
   }
-  return `/api/search?${parameters.toString()}`;
+}
+
+/** Why the API refuses a search, or what it asks Soren for. */
+export type SorenSearchRequest =
+  | { readonly refused: string }
+  | { readonly refused?: undefined; readonly body: unknown };
+
+/**
+ * The body of Soren's `POST /api/search` for `search`, or why the API refuses
+ * it: a Collection `collections` does not list, or lists twice, a Filter the
+ * Collection does not offer, or a value of another kind than the Filter's.
+ * Each value is sent without its kind; the cursor as it came.
+ */
+export function sorenSearchRequest(
+  search: SearchBody,
+  collections: readonly Collection[],
+): SorenSearchRequest {
+  const seen = new Set<string>();
+  const sources: { source: string; filters: Record<string, unknown> }[] = [];
+  for (const { collectionId, filters } of search.collections) {
+    const collection = collections.find(({ id }) => id === collectionId);
+    if (collection === undefined) {
+      return { refused: refusals.unknownCollection };
+    }
+    if (seen.has(collectionId)) {
+      return { refused: refusals.repeatedCollection };
+    }
+    seen.add(collectionId);
+    const sorenFilters: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(filters)) {
+      const definition = collection.filters.find(
+        (filter) => filter.key === key,
+      );
+      if (definition === undefined) {
+        return { refused: refusals.unknownFilter };
+      }
+      if (definition.kind !== value.kind) {
+        return { refused: refusals.wrongKind };
+      }
+      sorenFilters[key] = sorenValue(value);
+    }
+    sources.push({ source: collectionId, filters: sorenFilters });
+  }
+  return {
+    body: {
+      q: search.query,
+      sources,
+      limit: pageSize,
+      ...(search.cursor === undefined ? {} : { cursor: search.cursor }),
+    },
+  };
+}
+
+/** The API's refusals for a cursor it did not pass on, and for a body it cannot read. */
+export const { foreignCursor, invalid: invalidSearch } = refusals;
+
+/** The API's refusal for Soren's 422 with `code`, or `undefined` for a code it does not know. */
+export function refusalFor(code: string): string | undefined {
+  return Object.hasOwn(sorenRefusals, code)
+    ? sorenRefusals[code as SorenRefusalCode]
+    : undefined;
 }
 
 /** Soren's page as nanite's. */
@@ -142,21 +227,27 @@ export function searchPage(found: SorenSearch): SearchPage {
   return {
     passages: found.hits.map(hitSummary),
     total: found.total,
-    next: found.next_offset === null ? null : String(found.next_offset),
-    facets: {
-      types,
-      authors: found.facets.authors.map(option),
-      eras: found.facets.eras.map(option),
-      traditions: traditionOptions(found.facets.traditions),
-    },
+    next: found.next_cursor,
+    options: Object.fromEntries(
+      Object.entries(found.facets).map(([source, byFilter]) => [
+        source,
+        Object.fromEntries(
+          Object.entries(byFilter).map(([key, facets]) => [
+            key,
+            facets.map(option),
+          ]),
+        ),
+      ]),
+    ),
   };
 }
 
 /** Soren's passage as nanite's: its text as sent, its summary the text's start. */
-export function passage(found: SorenPassage): Passage {
+export function passage(found: SorenPassage, collectionId: string): Passage {
   return {
     ...summarised(
       found,
+      { collectionId, id: found.id },
       Array.from(found.text).slice(0, summaryLength).join(""),
     ),
     text: found.text,

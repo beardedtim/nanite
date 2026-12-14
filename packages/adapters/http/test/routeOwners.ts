@@ -14,8 +14,8 @@ export const routeOwners: Readonly<Record<string, RouteOwner>> = {
   "DELETE /notes/:id": "notes",
   "GET /v0/manifest": "manifest",
   "POST /v0/conversations/:conversationId/replies": "assistant",
-  "GET /v0/search": "search",
-  "GET /v0/passages/:id": "search",
+  "POST /v0/search": "search",
+  "GET /v0/collections/:collectionId/passages/:id": "search",
 };
 
 /** The routes `owner` uses, in the order the map lists them. */

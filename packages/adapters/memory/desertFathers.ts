@@ -1,4 +1,4 @@
-import type { Passage } from "@nanite/use-cases";
+import type { CorpusPassage } from "./inMemoryCollection";
 
 const nicene = "Nicene and Post-Nicene (325–451)";
 
@@ -6,13 +6,14 @@ const nicene = "Nicene and Post-Nicene (325–451)";
  * The Passages of `fathersCorpus` from the Desert Fathers' writings: the Life
  * of Antony, Jerome's Lives of Paul and Hilarion, and Cassian.
  */
-export const desertFathers: readonly Passage[] = [
+export const desertFathers: readonly CorpusPassage[] = [
   {
     id: "antony-sells-everything",
     title: "Antony gives away his inheritance",
     author: "Athanasius",
     work: "Life of Antony",
     era: nicene,
+    year: 360,
     traditions: ["Desert monastic"],
     summary:
       "The young Antony hears the Gospel of the rich man read in church and takes it as spoken to him. He gives his land to his neighbours and his money to the poor.",
@@ -25,6 +26,7 @@ export const desertFathers: readonly Passage[] = [
     author: "Athanasius",
     work: "Life of Antony",
     era: nicene,
+    year: 360,
     traditions: ["Desert monastic"],
     summary:
       "Antony tells the monks not to be daunted by the word virtue. Unlike the learning the Greeks travel abroad for, it needs only a willing heart.",
@@ -37,6 +39,7 @@ export const desertFathers: readonly Passage[] = [
     author: "Athanasius",
     work: "Life of Antony",
     era: nicene,
+    year: 360,
     traditions: ["Desert monastic"],
     summary:
       "After Antony's long discourse, his hearers take heart against the Evil One. Athanasius pictures the monks' mountain cells as full of psalms, fasting and harmony.",
@@ -49,6 +52,7 @@ export const desertFathers: readonly Passage[] = [
     author: "Jerome",
     work: "Life of Paul the First Hermit",
     era: nicene,
+    year: 376,
     traditions: ["Desert monastic"],
     summary:
       "Fleeing persecution, Paul finds a cave with a spring and a palm in the Egyptian desert. He takes it as God's gift and stays there in prayer for the rest of his life.",
@@ -61,6 +65,7 @@ export const desertFathers: readonly Passage[] = [
     author: "Jerome",
     work: "Life of Hilarion",
     era: nicene,
+    year: 390,
     traditions: ["Desert monastic"],
     summary:
       "The young Hilarion travels into the desert to see Antony and stays two months to learn from him. He studies Antony's prayer, humility and firmness.",
@@ -73,6 +78,7 @@ export const desertFathers: readonly Passage[] = [
     author: "John Cassian",
     work: "Institutes",
     era: nicene,
+    year: 420,
     traditions: ["Desert monastic"],
     summary:
       "Cassian describes accidie, the weariness of heart that attacks monks around noon. It is the sixth of the eight vices he teaches monks to fight.",
@@ -85,6 +91,7 @@ export const desertFathers: readonly Passage[] = [
     author: "John Cassian",
     work: "Conferences",
     era: nicene,
+    year: 426,
     traditions: ["Desert monastic"],
     summary:
       "Abba Isaac gives the monks a single verse of the Psalms for unceasing prayer. It fits every feeling and every assault the soul can meet.",
@@ -97,6 +104,7 @@ export const desertFathers: readonly Passage[] = [
     author: "John Cassian",
     work: "Conferences",
     era: nicene,
+    year: 426,
     traditions: ["Desert monastic"],
     summary:
       "Abba Chaeremon likens the monk to a farmer whose harvest depends on more than his own toil. No one should credit their own effort with what God's mercy gives.",

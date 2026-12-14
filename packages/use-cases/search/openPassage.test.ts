@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drain } from "../system/testPorts";
 import { openPassage, passageFailedMessage } from "./openPassage";
 import {
+  antony,
   aPassage,
   errors,
   fakeSearchApi,
@@ -9,12 +10,12 @@ import {
   searchId,
 } from "./testSearch";
 
-const input = { searchId, requestId: "r-3", passageId: "antony-44" };
+const input = { searchId, requestId: "r-3", ref: antony };
 const opening = {
   type: "passageOpening",
   searchId,
   requestId: "r-3",
-  passageId: "antony-44",
+  ref: antony,
 } as const;
 
 describe("openPassage", () => {
@@ -32,7 +33,7 @@ describe("openPassage", () => {
       { type: "passageOpened", searchId, requestId: "r-3", passage },
     ]);
     expect(result).toStrictEqual(passage);
-    expect(opened).toStrictEqual([{ id: "antony-44", signal }]);
+    expect(opened).toStrictEqual([{ ref: antony, signal }]);
   });
 
   it("reports passageMissing when no Passage has the ID", async () => {
@@ -46,7 +47,7 @@ describe("openPassage", () => {
         type: "passageMissing",
         searchId,
         requestId: "r-3",
-        passageId: "antony-44",
+        ref: antony,
       },
     ]);
     expect(result).toBeUndefined();
@@ -65,7 +66,7 @@ describe("openPassage", () => {
           type: "passageFailed",
           searchId,
           requestId: "r-3",
-          passageId: "antony-44",
+          ref: antony,
           message: "Could not open this passage.",
         },
       ]);

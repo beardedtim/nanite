@@ -1,15 +1,16 @@
 import { err, ok, type Result } from "@nanite/lib";
-import { type SearchesState, searchesReducer } from "./searchesReducer";
 import type { SearchEvent } from "./events";
 import type { SearchApi, SearchError, SearchRequest } from "./ports";
 import type {
+  CollectionSearch,
   FacetOption,
   Passage,
+  PassageRef,
   PassageSummary,
-  SearchFacets,
-  SearchFilters,
+  SearchOptions,
   SearchPage,
 } from "./search";
+import { type SearchesState, searchesReducer } from "./searchesReducer";
 
 /**
  * How the fake answers each call:
@@ -63,14 +64,23 @@ function option(value: string, count: number | null = null): FacetOption {
 
 export const searchId = "page";
 
+/** The Collection the fixtures' Passages come from. */
+export const fathers = "fathers";
+
+/** References to the fixtures' Passages. */
+export const antony: PassageRef = { collectionId: fathers, id: "antony-44" };
+export const cassian: PassageRef = { collectionId: fathers, id: "cassian-1" };
+
 export function aPassage(overrides: Partial<Passage> = {}): Passage {
   return {
-    id: "antony-44",
+    ref: antony,
     title: "The cells in the mountains",
-    author: "Athanasius",
-    work: "Life of Antony",
-    era: "Nicene and Post-Nicene (325–451)",
-    traditions: ["Desert monastic"],
+    details: [
+      { label: "By", value: "Athanasius" },
+      { label: "Work", value: "Life of Antony" },
+      { label: "Era", value: "Nicene and Post-Nicene (325–451)" },
+      { label: "Tradition", value: "Desert monastic" },
+    ],
     summary: "The monks' cells were like tabernacles filled with singing.",
     text: "Their cells were in the mountains, like tabernacles.",
     source: "NPNF2 vol. 4, Athanasius, Life of Antony, ch. 44",
@@ -84,11 +94,12 @@ export function aSummary(overrides: Partial<PassageSummary> = {}) {
   return summary;
 }
 
-export const facets: SearchFacets = {
-  types: [],
-  authors: [option("Athanasius", 1), option("Cassian", 1)],
-  eras: [option("Nicene and Post-Nicene (325–451)")],
-  traditions: [option("Desert monastic")],
+export const pageOptions: SearchOptions = {
+  [fathers]: {
+    author: [option("Athanasius", 1), option("Cassian", 1)],
+    era: [option("Nicene and Post-Nicene (325–451)")],
+    tradition: [option("Desert monastic")],
+  },
 };
 
 export function aPage(overrides: Partial<SearchPage> = {}): SearchPage {
@@ -96,17 +107,23 @@ export function aPage(overrides: Partial<SearchPage> = {}): SearchPage {
     passages: [aSummary()],
     total: 2,
     next: "cursor-1",
-    facets,
+    options: pageOptions,
     ...overrides,
   };
 }
 
-export const desertFilters: SearchFilters = {
-  type: null,
-  author: null,
-  era: null,
-  tradition: "Desert monastic",
-};
+/** The fixtures' Collection, with no Filters. */
+export const unfilteredSearch: readonly CollectionSearch[] = [
+  { collectionId: fathers, filters: {} },
+];
+
+/** The fixtures' Collection, filtered to one tradition. */
+export const desertSearch: readonly CollectionSearch[] = [
+  {
+    collectionId: fathers,
+    filters: { tradition: { kind: "choice", value: "Desert monastic" } },
+  },
+];
 
 /** An `err` of each kind the port declares. */
 export const errors: readonly (readonly [SearchError["kind"], SearchError])[] =
@@ -129,7 +146,7 @@ export function fakeSearchApi(
   } = {},
 ) {
   const searched: { request: SearchRequest; signal: AbortSignal }[] = [];
-  const opened: { id: string; signal: AbortSignal }[] = [];
+  const opened: { ref: PassageRef; signal: AbortSignal }[] = [];
   const answer = options.answer ?? "now";
   const failure =
     options.failing === undefined ? undefined : err(options.failing);
@@ -139,8 +156,8 @@ export function fakeSearchApi(
       searched.push({ request, signal });
       return answering(answer, failure ?? ok(options.page ?? aPage()), signal);
     },
-    passage: (id, signal) => {
-      opened.push({ id, signal });
+    passage: (ref, signal) => {
+      opened.push({ ref, signal });
       return answering(answer, failure ?? ok(passage), signal);
     },
   };

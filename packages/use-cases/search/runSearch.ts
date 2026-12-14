@@ -5,20 +5,20 @@ import {
   reportingSearchFailures,
   whileActive,
 } from "./reportingSearchFailures";
-import type { SearchFilters, SearchPage } from "./search";
+import type { CollectionSearch, SearchPage } from "./search";
 
 async function* searching(
   input: RunSearchInput,
   ports: SearchPorts,
 ): AsyncGenerator<SearchEvent, SearchPage | undefined> {
-  const { searchId, requestId, query, filters } = input;
-  yield { type: "searchStarted", searchId, requestId, query, filters };
+  const { searchId, requestId, query, collections } = input;
+  yield { type: "searchStarted", searchId, requestId, query, collections };
   // Aborted while the caller held the first event: no port call is made.
   if (ports.signal.aborted) {
     return undefined;
   }
   const page = await whileActive(
-    ports.search.search({ query, filters }, ports.signal),
+    ports.search.search({ query, collections }, ports.signal),
     ports.signal,
   );
   if (page === aborted || ports.signal.aborted) {
@@ -45,12 +45,13 @@ export interface RunSearchInput {
   /** New for each call; see `SearchEvent`. */
   readonly requestId: string;
   readonly query: string;
-  readonly filters: SearchFilters;
+  /** One or more, each Collection once. */
+  readonly collections: readonly CollectionSearch[];
 }
 
 /**
- * Searches for the first page of Passages matching `query` and `filters`.
- * `searchStarted` records both on the Search, so Load more and Try again can
+ * Searches `collections` for the first page of Passages matching `query`, each
+ * Collection with its own Filters. `searchStarted` records both on the Search, so Load more and Try again can
  * reuse them. Returns the page, or `undefined` when it cannot be loaded.
  * Never throws: an `err` of any kind, or a bug, is reported as `searchFailed`.
  * Once `signal` aborts it ends with no further events.

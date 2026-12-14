@@ -1,4 +1,9 @@
-import type { Passage, SearchFilters, SearchPage } from "./search";
+import type {
+  CollectionSearch,
+  Passage,
+  PassageRef,
+  SearchPage,
+} from "./search";
 
 /** What every event of one request carries. */
 interface Request {
@@ -21,19 +26,19 @@ export type SearchEvent =
   | (Request & {
       readonly type: "searchStarted";
       readonly query: string;
-      readonly filters: SearchFilters;
+      readonly collections: readonly CollectionSearch[];
     })
   | (Request & { readonly type: "searchLoaded"; readonly page: SearchPage })
   | (Request & { readonly type: "searchFailed"; readonly message: string })
   | (Request & { readonly type: "moreStarted" })
   | (Request & { readonly type: "moreLoaded"; readonly page: SearchPage })
   | (Request & { readonly type: "moreFailed"; readonly message: string })
-  | (Request & { readonly type: "passageOpening"; readonly passageId: string })
+  | (Request & { readonly type: "passageOpening"; readonly ref: PassageRef })
   | (Request & { readonly type: "passageOpened"; readonly passage: Passage })
-  | (Request & { readonly type: "passageMissing"; readonly passageId: string })
+  | (Request & { readonly type: "passageMissing"; readonly ref: PassageRef })
   | (Request & {
       readonly type: "passageFailed";
-      readonly passageId: string;
+      readonly ref: PassageRef;
       readonly message: string;
     })
   | { readonly type: "passageClosed"; readonly searchId: string }

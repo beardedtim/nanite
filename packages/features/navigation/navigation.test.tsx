@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Navigation } from "./Navigation";
 import {
-  type NavigationContract,
   NavigationContext,
+  type NavigationContract,
 } from "./NavigationContext";
 
 /**
