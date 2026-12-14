@@ -60,6 +60,7 @@ describe("readConfig", () => {
           ["TOGETHER_API_KEY", "dummy"],
           ["TOGETHER_BASE_URL", "http://127.0.0.1:9101/v1"],
           ["ASSISTANT_MODEL", "some/model"],
+          ["SOREN_MCP_URL", "http://127.0.0.1:8000/mcp"],
         ]),
       ),
     ).toStrictEqual({
@@ -68,6 +69,7 @@ describe("readConfig", () => {
       togetherApiKey: "dummy",
       togetherBaseUrl: "http://127.0.0.1:9101/v1",
       model: "some/model",
+      sorenMcpUrl: "http://127.0.0.1:8000/mcp",
     });
   });
 
@@ -75,6 +77,13 @@ describe("readConfig", () => {
     expect(
       readConfig(environment([["TOGETHER_API_KEY", ""]])).togetherApiKey,
     ).toBeUndefined();
+  });
+
+  it.each([
+    ["unset", []],
+    ["empty", [["SOREN_MCP_URL", ""]]],
+  ] as const)("has no library with SOREN_MCP_URL %s", (_case, variables) => {
+    expect(readConfig(environment(variables)).sorenMcpUrl).toBeUndefined();
   });
 
   it.each(["0", "65536", "8788.5", "http", ""])("refuses PORT=%j", (port) => {
@@ -87,7 +96,17 @@ describe("readConfig", () => {
     ["DATABASE_URL", "not a url", "DATABASE_URL must be a URL."],
     ["TOGETHER_BASE_URL", "together", "TOGETHER_BASE_URL must be a URL."],
     ["ASSISTANT_MODEL", "", "ASSISTANT_MODEL must not be empty."],
-  ])("refuses a bad %s", (name, value, message) => {
+    [
+      "SOREN_MCP_URL",
+      "not a url",
+      "SOREN_MCP_URL must be an http or https URL.",
+    ],
+    [
+      "SOREN_MCP_URL",
+      "ftp://soren.example/mcp",
+      "SOREN_MCP_URL must be an http or https URL.",
+    ],
+  ])("refuses a bad %s (%j)", (name, value, message) => {
     expect(() => readConfig(environment([[name, value]]))).toThrow(message);
   });
 

@@ -24,12 +24,14 @@ Model line, applies pending migrations from `migrations/` and serves:
 
 ```
 Model: a fake that echoes (set TOGETHER_API_KEY in services/assistant/.env to use Together AI)
+Library: none (set SOREN_MCP_URL in services/assistant/.env to use Soren's library)
 No migration applied.
 Listening on http://127.0.0.1:8788
 ```
 
 With a key, the first line names the configured model instead:
-`Model: zai-org/GLM-5.3-Flash on Together AI`.
+`Model: zai-org/GLM-5.3-Flash on Together AI`. With `SOREN_MCP_URL` set, the second names Soren's
+MCP server, without any user name or password: `Library: Soren at http://localhost:8000/mcp`.
 
 SIGINT or SIGTERM stops the server, then the database pool, and exits 0 (`Stopping: received
 SIGTERM.`, `Stopped.`).
@@ -47,6 +49,7 @@ the working directory). A variable already set in the environment wins over the 
 | `TOGETHER_API_KEY`  | unset; empty counts as unset                            |
 | `TOGETHER_BASE_URL` | `https://api.together.ai/v1`                            |
 | `ASSISTANT_MODEL`   | `zai-org/GLM-5.3-Flash`                                 |
+| `SOREN_MCP_URL`     | unset (no library); empty counts as unset; http(s) only |
 
 With no key, the Model is a fake that needs no network: it echoes the User's Message word by word,
 and for `search for <query>` it says `Searching for “<query>”.` and calls the `open_search` tool,
@@ -55,7 +58,11 @@ names that Collection too, as `{ query, collections: [{ collection }] }`, when t
 last “in” is one of the Collection IDs `open_search` takes in that Reply; otherwise the whole text
 is the query, so `search for faith in Christ` searches “faith in Christ”. For `think about <topic>`
 it reasons word by word first, which the service streams as a Thinking Part, then says `I thought
-about “<topic>”.` The key is never printed or logged.
+about “<topic>”.` For `look up <query>`, when the Reply offers the library's `search_passages`, it
+says `Looking up “<query>”.`, calls it with `{ query }`, and once the answer is in, cites the first
+hit: `The library has this: [<where>](passage:<id>).` (or `The library has nothing on “<query>”.`);
+with no library tools it says `I cannot look that up: the library cannot be reached now.` The key is
+never printed or logged.
 
 With a key, `chooseModel()` in `src/main.ts` picks the Together model
 (`src/model/togetherModel.ts`). It calls `TOGETHER_BASE_URL`'s chat completions with the `openai`
@@ -93,7 +100,8 @@ Each Reply builds its tools and prompt from them (`src/replies/routes.ts`):
   `ReplyTool` (`src/replyTool.ts`): what the Model is offered (`offer`), and `run(args, signal)`,
   which gives the result the Model reads and the chunks the call adds to the Reply. The loop
   (`src/loop.ts`) runs a call with the tool it names, and refuses a call to any other name or with
-  arguments that are not JSON. Today there is one tool, `open_search` (`src/openSearch.ts`).
+  arguments that are not JSON. The tools are `open_search` (`src/openSearch.ts`), then Soren's
+  library tools when the service has a library (see below).
 - `open_search` takes `{ query, collections?: [{ collection, filters?: { <key>: value } }] }`. Its
   JSON Schema lists the Collection IDs as an enum, and, per Collection, its Filters by key, each
   fixed choice's values as an enum; a choice or text value is a string, and a range
@@ -104,9 +112,63 @@ Each Reply builds its tools and prompt from them (`src/replies/routes.ts`):
   call gives `search:start { query, collections }`, each
   `{ collectionId, filters: { <key>: { kind, … } } }` in the web app's `CollectionSearch` shape;
   `collections` is left out when the Model named none. A Feature Call's `args` are any JSON object.
-- `systemPrompt({ collections })` in `src/systemPrompt.ts` gives the fixed lines, then
+- `systemPrompt({ collections, library })` in `src/systemPrompt.ts` gives the fixed lines, then
   `## Collections`: each Collection's label, ID and description, and under it each Filter's label,
-  key and kind, with a fixed choice's values.
+  key and kind, with a fixed choice's values; then `## The library` when the service has one.
+
+A Reply makes at most 8 Model calls; after the 8th it ends `finished`, still sending what that call's
+tools added.
+
+## The library: Soren over MCP
+
+With `SOREN_MCP_URL` set, `start()` builds `sorenLibrary({ url, log })` (`src/library/library.ts`)
+and passes it to `createAssistant` as `library`; left out, the Assistant has no library. It is an
+MCP client of Soren's MCP server, with `@modelcontextprotocol/sdk` over Streamable HTTP
+(dependency-cruiser's `mcp-sdk-only-in-services` keeps the SDK in services). Recorded in ADR 0012;
+the contract it reads is to live in `.docs/SOREN_MCP_CONTRACT.md`.
+
+- **The tools and `instructions` are cached per process**, read at most every 5 minutes by one read
+  that concurrent Replies share and that runs in the background (10-s limit). A good read replaces
+  the last; a failed one, or one listing none of the contract's tools, keeps the last good one, and
+  Soren is asked again 30 seconds later at the soonest. Each Reply calls `library.now(signal)`,
+  which never rejects: with a good read in hand it answers at once, even while a refresh runs; with
+  none yet it waits for the read at most 2 seconds (`firstReadWaitMs`), or until the Reply is
+  stopped, in which case the Model is never called.
+- **The Model is offered** `open_search`, then those of Soren's tools the contract names
+  (`search_passages`, `read_passage`, `find_authors`, `describe_corpus`, the list in
+  `src/library/sorenWire.ts`), with Soren's descriptions and `inputSchema`s as they are. Any other
+  tool Soren lists is not offered.
+- **The prompt** ends with `## The library`: Soren's `instructions` as they are (left out when Soren
+  sends none), then nanite's rules: read a Passage before you quote it, cite every Passage as
+  `[<where>](passage:<id>)` with IDs from your lookups only, and say so when the library has nothing.
+  With no good read yet, the Reply has no library tools, and the section says the library cannot be
+  reached now.
+- **Each call** (`src/library/libraryTools.ts`) opens its own MCP session and has 10 seconds; the
+  Reply's signal cancels it. A good answer, checked with the zod schemas in
+  `src/library/sorenWire.ts`, reads to the Model as Soren sent it (its structured content as JSON,
+  or else its text block), keys Soren added included; the labels use only the parsed fields. An `isError` answer reads as its `message`. Otherwise the Model
+  reads `That call failed: Soren's answer could not be read.` (an answer the schemas cannot read),
+  `That call failed: the library could not be reached.` or `That call failed: the library did not
+answer in time.` Arguments that are not a JSON object never reach Soren. None of these fails the
+  Reply.
+- **Each call adds one Lookup**: a `lookup` chunk `{ type, label, ok, passages: [{ collectionId,
+id, where }] }`, sent whole once the call returns, and stored with the Reply as a `lookup` Part
+  (an envelope's `previous` may hold them too). The service writes the label:
+
+  | Call              | `label`                                                          |
+  | ----------------- | ---------------------------------------------------------------- |
+  | `search_passages` | `Searched “grace” in Writings: 214 matches` (`1 match`)          |
+  | `read_passage`    | `Read Confessions › Book I › Chapter 1`                          |
+  | `find_authors`    | `Looked up authors named “augustin”`, or `Looked up authors`     |
+  | `describe_corpus` | `Looked at what the library holds`                               |
+  | a failure         | `Could not search the library`, with `ok: false` and no Passages |
+
+  A search names its sources by Collection label (`in Writings and Bible translations`), a source
+  key no Collection has by the key, and `in the library` when it named none. `passages` holds the
+  hits or the Passage read, and is empty for the others.
+
+- **A later Reply's Model reads a past Lookup** as one line, with its last 20 Passages at most:
+  `(Looked up: <label>. Passages: <where> = <id>; …)`, or `(Looked up: <label>.)` with none.
 
 ## Slow tests
 
@@ -117,3 +179,12 @@ seam, `createAssistant(...).request(...)`, on a fresh database per test, with th
 recording one from `test/support.ts`, or the Together model on the stand-in `fetch` in
 `test/togetherStandIn.ts`, which answers like Together's stream and never reaches the network. No
 test asserts on what the service logs.
+
+The library tests run against the fake Soren MCP server in `test/sorenMcp.ts`, built with the MCP
+SDK's own server from the contract: Soren's four tools and their schemas, its `instructions`, and its
+answers to the contract's examples, kept beside it in `test/sorenMcpCorpus.ts` (`fakeSorenPassages`
+names its Passages) and `test/sorenMcpAnswers.ts`. These three files are the only place the tests
+learn Soren's MCP shape. `startFakeSoren({ port? })` listens on 127.0.0.1 (any free port by
+default) and gives its `url`, the calls it received, `setDown`, `setAnswer` (to answer in its place)
+and `stop`; `test/library.ts` points the service at it. `task assistant:fake-soren` runs it on its
+own, on :8001, for trying the library by hand.

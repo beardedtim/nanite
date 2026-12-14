@@ -127,6 +127,11 @@ tasks:
     cmds:
       - "{{.ASSISTANT_COMPOSE}} logs -f database"
 
+  assistant:fake-soren:
+    desc: Run the fake Soren MCP server the Assistant service's tests use, on :8001 (or `-- --port <port>`). Point the service at it with SOREN_MCP_URL=http://127.0.0.1:8001/mcp.
+    cmds:
+      - pnpm --filter @nanite/service-assistant fake-soren {{.CLI_ARGS}}
+
   # Telemetry (Grafana on :3000, Alloy on :4317/:4318/:12347)
 
   lgtm:up:

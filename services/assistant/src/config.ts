@@ -12,6 +12,7 @@ const defaultModel = "zai-org/GLM-5.3-Flash";
 const highestPort = 65_535;
 
 const portError = `PORT must be a port number (1–${highestPort}).`;
+const sorenMcpUrlError = "SOREN_MCP_URL must be an http or https URL.";
 
 const configSchema = z.object({
   databaseUrl: z
@@ -35,6 +36,12 @@ const configSchema = z.object({
     .string({ error: "ASSISTANT_MODEL must be text." })
     .min(1, { error: "ASSISTANT_MODEL must not be empty." })
     .default(defaultModel),
+  // Empty counts as unset, so `.env.example`'s `SOREN_MCP_URL=` means no library.
+  sorenMcpUrl: z
+    .literal("")
+    .or(z.url({ protocol: /^https?$/u, error: sorenMcpUrlError }))
+    .optional()
+    .transform((url) => (url === "" ? undefined : url)),
 });
 
 function isMissingFile(error: unknown): boolean {
@@ -52,6 +59,8 @@ export interface Config {
   readonly togetherBaseUrl: string;
   /** The Together AI model ID. */
   readonly model: string;
+  /** Soren's MCP server; undefined when unset or empty, which leaves the Assistant with no library. */
+  readonly sorenMcpUrl: string | undefined;
 }
 
 /** Reads the config from the environment, or throws what is wrong with it. */
@@ -62,6 +71,7 @@ export function readConfig(environment: NodeJS.ProcessEnv): Config {
     togetherApiKey: environment.TOGETHER_API_KEY,
     togetherBaseUrl: environment.TOGETHER_BASE_URL,
     model: environment.ASSISTANT_MODEL,
+    sorenMcpUrl: environment.SOREN_MCP_URL,
   });
   if (!parsed.success) {
     throw new Error(

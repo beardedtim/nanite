@@ -10,6 +10,13 @@ const featureCallName = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
 /** Any JSON value. */
 type Json = z.infer<ReturnType<typeof z.json>>;
 
+/** A Passage a Lookup returned: its Collection, ID and place. */
+const lookupPassageSchema = z.object({
+  collectionId: z.string(),
+  id: z.string(),
+  where: z.string(),
+});
+
 const partSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("text"), text: z.string() }),
   z.object({ kind: z.literal("thinking"), text: z.string() }),
@@ -17,6 +24,13 @@ const partSchema = z.discriminatedUnion("kind", [
     kind: z.literal("featureCall"),
     name: z.string().regex(featureCallName),
     args: z.record(z.string(), z.json()),
+  }),
+  /** One search or read of the library, as the service labelled it. */
+  z.object({
+    kind: z.literal("lookup"),
+    label: z.string(),
+    ok: z.boolean(),
+    passages: z.array(lookupPassageSchema),
   }),
 ]);
 
@@ -79,6 +93,7 @@ export const envelopeSchema = z
 export type Envelope = z.infer<typeof envelopeSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
+export type LookupPassage = z.infer<typeof lookupPassageSchema>;
 /** The Part kinds that stream in: opened by `partStarted`, filled by `textDelta`s. */
 export type StreamedPartKind = "text" | "thinking";
 
@@ -93,6 +108,13 @@ export type ReplyChunk =
       readonly name: string;
       /** A JSON object the named call defines. */
       readonly args: Readonly<Record<string, Json>>;
+    }
+  /** One library call, whole, once it has returned: never streamed. */
+  | {
+      readonly type: "lookup";
+      readonly label: string;
+      readonly ok: boolean;
+      readonly passages: readonly LookupPassage[];
     }
   | { readonly type: "finished" }
   | { readonly type: "failed"; readonly error: ReplyError };

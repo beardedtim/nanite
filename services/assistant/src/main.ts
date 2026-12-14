@@ -7,6 +7,7 @@ import { type ServerType, serve } from "@hono/node-server";
 import { Pool } from "pg";
 import { createAssistant } from "./assistant";
 import { type Config, readConfig, withEnvFile } from "./config";
+import { sorenLibrary } from "./library/library";
 import type { Log } from "./loop";
 import { migrate } from "./migrate";
 import { createFakeModel } from "./model/fakeModel";
@@ -20,6 +21,17 @@ const hostname = "127.0.0.1";
 // Found from this file, not the working directory, so the service can start
 // from anywhere.
 const defaultEnvFile = join(import.meta.dirname, "..", ".env");
+
+/** `url` with any user name and password taken out, for printing. */
+function withoutUserinfo(url: string): string {
+  const shown = new URL(url);
+  if (shown.username === "" && shown.password === "") {
+    return url;
+  }
+  shown.username = "";
+  shown.password = "";
+  return shown.toString();
+}
 
 function say(line: string): void {
   process.stdout.write(`${line}\n`);
@@ -99,6 +111,15 @@ export async function start(
   const model = chooseModel(config);
   // `describe` never holds the key.
   say(`Model: ${model.describe}`);
+  const library =
+    config.sorenMcpUrl === undefined
+      ? undefined
+      : sorenLibrary({ url: config.sorenMcpUrl, log });
+  say(
+    config.sorenMcpUrl === undefined
+      ? "Library: none (set SOREN_MCP_URL in services/assistant/.env to use Soren's library)"
+      : `Library: Soren at ${withoutUserinfo(config.sorenMcpUrl)}`,
+  );
 
   // The pool connects on its first query.
   const pool = new Pool({ connectionString: config.databaseUrl });
@@ -110,7 +131,7 @@ export async function start(
   );
 
   const server = await listen(
-    createAssistant({ pool, model, log }).fetch,
+    createAssistant({ pool, model, library, log }).fetch,
     config.port,
   );
   return {
