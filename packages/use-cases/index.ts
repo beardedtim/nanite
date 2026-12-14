@@ -45,7 +45,12 @@ export {
   userMessageSchema,
 } from "./chat/conversation";
 export type { ChatEvent } from "./chat/events";
-export type { AssistantApi, AssistantError, ReplyChunk } from "./chat/ports";
+export type {
+  AssistantApi,
+  AssistantError,
+  ReplyChunk,
+  ReplyRequest,
+} from "./chat/ports";
 export type {
   PreparedMessage,
   PrepareMessageInput,

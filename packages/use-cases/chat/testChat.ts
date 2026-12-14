@@ -9,11 +9,10 @@ import {
   type AssistantMessage,
   type Conversation,
   emptyConversation,
-  type Message,
   type UserMessage,
 } from "./conversation";
 import type { ChatEvent } from "./events";
-import type { AssistantApi, ReplyChunk } from "./ports";
+import type { AssistantApi, ReplyChunk, ReplyRequest } from "./ports";
 import { prepareMessage } from "./prepareMessage";
 import { sendMessage } from "./sendMessage";
 
@@ -76,7 +75,7 @@ export function rejectOnAbort(signal: AbortSignal): Promise<never> {
 
 /**
  * An inline fake Assistant. `script` streams the chunks; `record.calls` holds
- * the Messages and signal of each call, and `record.closed` counts streams
+ * the Reply request and signal of each call, and `record.closed` counts streams
  * that were cleaned up.
  */
 export function fakeAssistant(
@@ -84,11 +83,11 @@ export function fakeAssistant(
     signal: AbortSignal,
   ) => AsyncIterable<ReplyChunk> | Iterable<ReplyChunk>,
 ) {
-  const calls: { messages: readonly Message[]; signal: AbortSignal }[] = [];
+  const calls: { request: ReplyRequest; signal: AbortSignal }[] = [];
   const record = { calls, closed: 0 };
   const assistant: AssistantApi = {
-    reply: (messages, signal) => {
-      calls.push({ messages, signal });
+    reply: (request, signal) => {
+      calls.push({ request, signal });
       return (async function* () {
         try {
           yield* script(signal);

@@ -176,7 +176,7 @@ describe("talking to the Assistant", () => {
     expect(screen.getByRole("alert").elements()).toHaveLength(1);
   });
 
-  it("gives the Assistant the whole Conversation, ending with the new Message", async () => {
+  it("asks the Assistant with a Reply request: the new Message and the one before it", async () => {
     const recording = recordingAssistant(
       createScriptedAssistant(() => [{ say: defaultReplyText }]),
     );
@@ -194,19 +194,22 @@ describe("talking to the Assistant", () => {
       .toMatchTextContent(defaultReplyText);
 
     const said = (text: string) => ({ parts: [{ kind: "text", text }] });
+    const [first, second] = recording.received;
     expect(recording.received).toHaveLength(2);
-    expect(recording.received[0]).toMatchObject([
-      { role: "user", ...said("First") },
-    ]);
-    expect(recording.received[1]).toMatchObject([
-      { role: "user", ...said("First") },
-      {
+    expect(first).toMatchObject({
+      message: { role: "user", ...said("First") },
+      previous: undefined,
+    });
+    expect(second).toMatchObject({
+      message: { role: "user", ...said("Second") },
+      previous: {
+        id: first?.replyId,
         role: "assistant",
         ...said(defaultReplyText),
         outcome: { state: "finished" },
       },
-      { role: "user", ...said("Second") },
-    ]);
+    });
+    expect(second?.conversationId).toBe(first?.conversationId);
   });
 
   it("keeps the User's text in the Composer when the Message cannot be sent", async () => {

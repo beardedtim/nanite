@@ -1,13 +1,7 @@
-import type { Message, ReplyChunk } from "@nanite/use-cases";
+import type { ReplyChunk, ReplyRequest } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { createScriptedAssistant, type Script } from "./scriptedAssistant";
-
-const hello: Message = {
-  id: "m-1",
-  role: "user",
-  parts: [{ kind: "text", text: "Hello" }],
-  createdAt: "2026-12-09T10:00:00.000Z",
-};
+import { hello } from "./testRequests";
 
 const scriptIsInvalid = /script is invalid/u;
 
@@ -17,7 +11,7 @@ async function play(script: Script, signal = new AbortController().signal) {
   let error: unknown;
   try {
     for await (const chunk of createScriptedAssistant(script).reply(
-      [hello],
+      hello,
       signal,
     )) {
       chunks.push(chunk);
@@ -92,15 +86,15 @@ describe("createScriptedAssistant", () => {
     });
   });
 
-  it("gives the script the Conversation it is replying to", async () => {
-    const seen: (readonly Message[])[] = [];
+  it("gives the script the Reply request it is answering", async () => {
+    const seen: ReplyRequest[] = [];
 
-    await play((messages) => {
-      seen.push(messages);
+    await play((request) => {
+      seen.push(request);
       return [];
     });
 
-    expect(seen).toStrictEqual([[hello]]);
+    expect(seen).toStrictEqual([hello]);
   });
 
   it("fails with the scripted detail after what it said before, then ends", async () => {
@@ -153,7 +147,7 @@ describe("createScriptedAssistant", () => {
     const controller = new AbortController();
     const stream = createScriptedAssistant(() => [
       { say: "abc", chunkSize: 1 },
-    ]).reply([hello], controller.signal);
+    ]).reply(hello, controller.signal);
     const iterator = stream[Symbol.asyncIterator]();
 
     await iterator.next();
@@ -177,7 +171,7 @@ describe("createScriptedAssistant", () => {
   it("neither finishes the Part nor the Reply once the signal aborts", async () => {
     const controller = new AbortController();
     const stream = createScriptedAssistant(() => [{ say: "Hi" }]).reply(
-      [hello],
+      hello,
       controller.signal,
     );
     const chunks: ReplyChunk[] = [];

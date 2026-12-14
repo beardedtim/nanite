@@ -1,4 +1,4 @@
-import type { Message, ReplyChunk } from "@nanite/use-cases";
+import type { ReplyChunk } from "@nanite/use-cases";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createScriptedAssistant,
@@ -8,24 +8,13 @@ import {
   echoWaitMs,
   searchOrEchoScript,
 } from "./scriptedAssistant";
+import { asking, userSays } from "./testRequests";
 
-const createdAt = "2026-12-09T10:00:00.000Z";
-
-function userSays(id: string, text: string): Message {
-  return { id, role: "user", parts: [{ kind: "text", text }], createdAt };
-}
-
-const conversation: Message[] = [
+/** A Reply request whose previous Message says something else. */
+const request = asking(
+  "Hello  **big**\nworld",
   userSays("m-1", "First question"),
-  {
-    id: "m-2",
-    role: "assistant",
-    parts: [{ kind: "text", text: "First answer" }],
-    createdAt,
-    outcome: { state: "finished" },
-  },
-  userSays("m-3", "Hello  **big**\nworld"),
-];
+);
 
 /** Whether `next` settles after fake time runs `ms - 1`, and after `ms`. */
 async function settlesAfter(
@@ -68,9 +57,9 @@ describe("echoScript", () => {
     vi.useRealTimers();
   });
 
-  it("streams the User's last Message back word by word", async () => {
+  it("streams the User's new Message back word by word, not the previous one", async () => {
     const reply = createScriptedAssistant(echoScriptWith(10, 10))
-      .reply(conversation, new AbortController().signal)
+      .reply(request, new AbortController().signal)
       [Symbol.asyncIterator]();
 
     const chunks = await pullAll(reply, 10);
@@ -88,7 +77,7 @@ describe("echoScript", () => {
 
   it("waits before it starts", async () => {
     const reply = createScriptedAssistant(echoScript)
-      .reply(conversation, new AbortController().signal)
+      .reply(request, new AbortController().signal)
       [Symbol.asyncIterator]();
 
     const next = reply.next();
@@ -105,7 +94,7 @@ describe("echoScript", () => {
 
   it("waits between words", async () => {
     const reply = createScriptedAssistant(echoScript)
-      .reply(conversation, new AbortController().signal)
+      .reply(request, new AbortController().signal)
       [Symbol.asyncIterator]();
     const first = reply.next();
     await vi.advanceTimersByTimeAsync(echoStartWaitMs);
@@ -138,7 +127,7 @@ describe("searchOrEchoScript", () => {
   function replyTo(text: string) {
     return createScriptedAssistant(searchOrEchoScript)
       .reply(
-        [...conversation, userSays("m-5", text)],
+        asking(text, userSays("m-1", "search for something else")),
         new AbortController().signal,
       )
       [Symbol.asyncIterator]();
@@ -184,7 +173,7 @@ describe("searchOrEchoScript", () => {
     const echoed = await pullAll(
       createScriptedAssistant(echoScript)
         .reply(
-          [...conversation, userSays("m-5", text)],
+          asking(text, userSays("m-1", "search for something else")),
           new AbortController().signal,
         )
         [Symbol.asyncIterator](),
