@@ -27,4 +27,5 @@ services/api/src/config.ts lint/security/noSecrets
 services/api/src/migrate.ts lint/performance/noAwaitInLoops
 services/api/test/globalSetup.ts lint/style/useErrorCause
 services/api/test/notes.test.ts lint/style/useNamingConvention
+services/assistant/src/config.ts lint/security/noSecrets
 typecheck/no-node-globals.ts @ts-expect-error 2

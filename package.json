@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "pnpm --filter @nanite/app-web dev",
     "dev:api": "pnpm --filter @nanite/service-api dev",
+    "dev:assistant": "pnpm --filter @nanite/service-assistant dev",
     "code-check": "pnpm check:fmt && pnpm check:lint && pnpm check:deps && pnpm check:types && pnpm check:actions && pnpm check:evidence && pnpm check:suppressions && pnpm check:unused && pnpm check:dupes && pnpm test:scripts && pnpm test",
     "check:fmt": "prettier --check .",
     "check:lint": "biome lint --error-on-warnings && node .biome/no-infos.mjs",

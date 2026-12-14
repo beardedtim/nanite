@@ -1,0 +1,65 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { PostgreSqlContainer } from "@testcontainers/postgresql";
+import { escapeIdentifier, Pool } from "pg";
+import type { TestProject } from "vitest/node";
+import { migrate } from "../src/migrate";
+import { databaseUrl, onServer, templateDatabase } from "./database";
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    /** The test server, connected to its default database. */
+    databaseUrl: string;
+  }
+}
+
+const image = "paradedb/paradedb:0.28.0-pg18";
+const dockerCheckMs = 15_000;
+
+// `docker info` honours DOCKER_HOST strictly. Testcontainers falls back to the
+// default socket, and fails with a stack trace instead of a reason.
+async function requireDocker(): Promise<void> {
+  const running = await promisify(execFile)("docker", ["info"], {
+    timeout: dockerCheckMs,
+  }).then(
+    () => true,
+    () => false,
+  );
+  if (!running) {
+    throw new Error(
+      "pnpm test:slow needs Docker running (the slow tests use a real ParadeDB database).",
+    );
+  }
+}
+
+/**
+ * Starts one ParadeDB container for the whole run and migrates a template
+ * database once. Each test then copies the template (see `database.ts`).
+ */
+export async function setup(
+  project: TestProject,
+): Promise<() => Promise<void>> {
+  await requireDocker();
+  const container = await new PostgreSqlContainer(image).start();
+  const serverUrl = container.getConnectionUri();
+
+  await onServer(
+    serverUrl,
+    `create database ${escapeIdentifier(templateDatabase)}`,
+  );
+  // `create database … template` refuses a template someone is connected to,
+  // so this client is closed before any test runs.
+  const template = new Pool({
+    connectionString: databaseUrl(serverUrl, templateDatabase),
+  });
+  try {
+    await migrate(template);
+  } finally {
+    await template.end();
+  }
+
+  project.provide("databaseUrl", serverUrl);
+  return async () => {
+    await container.stop();
+  };
+}

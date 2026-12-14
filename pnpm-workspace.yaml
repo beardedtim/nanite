@@ -5,6 +5,17 @@ saveExact: true
 # releases are found and pulled within days. For an urgent fix, add the package
 # to `minimumReleaseAgeExclude` in the same PR.
 minimumReleaseAge: 10080
+# These four are the catalog's own versions, already locked elsewhere in the
+# repo, all published on 2026-12-08. They are excluded so a new workspace
+# package can be locked before they turn 7 days old. The list names packages,
+# not versions, so it exempts every version of each: drop the whole list after
+# 2026-12-15 19:19 UTC, when the last of the four (dependency-cruiser) turns 7
+# days old.
+minimumReleaseAgeExclude:
+  - hono
+  - vite
+  - jose
+  - dependency-cruiser
 
 # Transitive dependencies must come from the registry, never a git repo or a
 # tarball URL, where a compromised package could slip in unreviewed code.
