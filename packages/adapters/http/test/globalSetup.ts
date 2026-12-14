@@ -1,13 +1,20 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { migrate } from "@nanite/service-api";
+import { migrate as migrateAssistant } from "@nanite/service-assistant";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { escapeIdentifier, Pool } from "pg";
 import type { TestProject } from "vitest/node";
-import { databaseUrl, onServer, templateDatabase } from "./database";
+import {
+  assistantTemplateDatabase,
+  databaseUrl,
+  onServer,
+  templateDatabase,
+} from "./database";
 
-// A copy of services/api/test/globalSetup.ts: a service exports nothing for
-// tests, so its database helpers are not shared.
+// Based on services/api/test/globalSetup.ts. The services export what the
+// contract tests run in-process (`migrate`, and the Assistant's app and fake
+// Model), but not their test helpers, so the database setup is copied here.
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -32,10 +39,28 @@ async function requireDocker(): Promise<void> {
   }
 }
 
+/** Creates the database `name` and applies `apply`'s migrations to it. */
+async function migrateTemplate(
+  serverUrl: string,
+  name: string,
+  apply: (pool: Pool) => Promise<unknown>,
+): Promise<void> {
+  await onServer(serverUrl, `create database ${escapeIdentifier(name)}`);
+  // `create database … template` refuses a template someone is connected to,
+  // so this client is closed before any test runs.
+  const template = new Pool({ connectionString: databaseUrl(serverUrl, name) });
+  try {
+    await apply(template);
+  } finally {
+    await template.end();
+  }
+}
+
 /**
  * Starts one ParadeDB container for the whole run and migrates a template
- * database once with the API's own migrations. Each test then copies the
- * template (see `database.ts`).
+ * database once for each service, the API and the Assistant service, with
+ * that service's own migrations. Each test then copies a template (see
+ * `database.ts`).
  */
 export async function setup(
   project: TestProject,
@@ -44,20 +69,8 @@ export async function setup(
   const container = await new PostgreSqlContainer(image).start();
   const serverUrl = container.getConnectionUri();
 
-  await onServer(
-    serverUrl,
-    `create database ${escapeIdentifier(templateDatabase)}`,
-  );
-  // `create database … template` refuses a template someone is connected to,
-  // so this client is closed before any test runs.
-  const template = new Pool({
-    connectionString: databaseUrl(serverUrl, templateDatabase),
-  });
-  try {
-    await migrate(template);
-  } finally {
-    await template.end();
-  }
+  await migrateTemplate(serverUrl, templateDatabase, migrate);
+  await migrateTemplate(serverUrl, assistantTemplateDatabase, migrateAssistant);
 
   project.provide("databaseUrl", serverUrl);
   return async () => {

@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@nanite/service-api": "workspace:*",
+    "@nanite/service-assistant": "workspace:*",
     "@nanite/use-cases": "workspace:*",
     "@testcontainers/postgresql": "catalog:",
     "@types/node": "catalog:",

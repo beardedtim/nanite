@@ -267,6 +267,9 @@ importers:
       '@nanite/service-api':
         specifier: workspace:*
         version: link:../../services/api
+      '@nanite/service-assistant':
+        specifier: workspace:*
+        version: link:../../services/assistant
       '@nanite/use-cases':
         specifier: workspace:*
         version: link:../use-cases
