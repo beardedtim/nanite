@@ -9,7 +9,9 @@ An arrow points from the layer that depends to the layer it depends on. A dashed
 `import type` only: the layer may name domain types but never call domain code. Every client layer
 may also import `lib`, and apps may import widgets and components directly; those edges are left
 out to keep the picture readable. The browser reaches only the API; the API reaches the Assistant
-service at `ASSISTANT_URL`.
+service at `ASSISTANT_URL`, and Soren, the separate theology service that Search reads, at
+`SOREN_URL`. Soren lives in its own repo and is not a nanite service
+([ADR 0010](adr/0010-search-reaches-soren-through-the-api.md)).
 
 ```mermaid
 flowchart TD
@@ -26,6 +28,10 @@ flowchart TD
         assistant["<b>services/assistant</b><br/>Conversations, model loop, Postgres"]
     end
 
+    subgraph outside["Outside nanite, its own repo"]
+        soren["<b>Soren</b><br/>the corpus and its search"]
+    end
+
     apps -->|"renders, provides contract"| features
     features -->|"renders, provides contract"| widgets
     widgets -->|composes| components
@@ -38,6 +44,7 @@ flowchart TD
 
     adapters ==>|HTTP| api
     api ==>|"HTTP, Reply requests"| assistant
+    api ==>|"HTTP, at SOREN_URL"| soren
 
     components --> lib
     usecases --> lib
