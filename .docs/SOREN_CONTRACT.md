@@ -23,8 +23,8 @@ on Soren's side shows up only in a manual run against the real Soren.
   one answers 404, never another passage. Editing one CCEL paragraph can re-split the later passages
   of its section, and a change to how Soren reads a source can reissue every ID it touches. nanite
   stores no ID, so a changed one costs at most one "This passage is no longer available." in an
-  open panel. Soren gave out integer row IDs before its stable IDs; this nanite needs a Soren that
-  has them.
+  open panel. Soren gave out integer row IDs before its stable IDs (Soren `7c9b02e`); this nanite
+  needs a Soren at that commit or later.
 - **No sign-in.** Soren checks nobody. The API checks the User's sign-in before it calls Soren, and
   sends Soren nothing about the User.
 - **Time limit.** Each call to Soren has 10 seconds to answer, status and body together. When the
