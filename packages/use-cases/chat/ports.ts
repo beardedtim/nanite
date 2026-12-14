@@ -1,4 +1,4 @@
-import type { Message, StreamedPartKind } from "./conversation";
+import type { Message, StreamedPartKind, UserMessage } from "./conversation";
 
 /**
  * What the Assistant streams back while it replies. `started` says the
@@ -35,9 +35,27 @@ export interface AssistantError {
 }
 
 /**
- * The Assistant service. Provider-neutral: it knows nothing of Conversations,
- * IDs or events. `messages` is the whole Conversation, ending with the User's
- * new Message.
+ * What the app sends the Assistant to ask for a Reply. The Assistant owns the
+ * Conversation's history, so the app sends only the User's new Message and
+ * the one before it, as the User saw it.
+ */
+export interface ReplyRequest {
+  readonly conversationId: string;
+  /** The ID the app drew for the Assistant's Message. */
+  readonly replyId: string;
+  /** The User's new Message. */
+  readonly message: UserMessage;
+  /**
+   * The Message before it, as the User saw it (a Stopped Reply keeps only
+   * what was shown); undefined in a new Conversation.
+   */
+  readonly previous: Message | undefined;
+}
+
+/**
+ * The Assistant service. It owns each Conversation's history, so the app
+ * asks for a Reply with a `ReplyRequest`, never the whole Conversation, and
+ * the Assistant streams the Reply back.
  *
  * An expected failure (the Assistant is down, the connection drops) is a
  * final `failed` chunk; the stream never rejects for one. When `signal`
@@ -47,7 +65,7 @@ export interface AssistantError {
  */
 export interface AssistantApi {
   readonly reply: (
-    messages: readonly Message[],
+    request: ReplyRequest,
     signal: AbortSignal,
   ) => AsyncIterable<ReplyChunk>;
 }

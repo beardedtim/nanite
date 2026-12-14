@@ -265,7 +265,8 @@ export interface SendMessagePorts {
  * Waiting, the Assistant fails or throws, or the stream ends empty) has no
  * `replyStarted`.
  *
- * The Assistant is given the whole Conversation, ending with the new Message.
+ * The Assistant is given a Reply request: the Conversation's ID, the Reply's
+ * Message ID, the new Message and the Message before it, as stored.
  * `prepareMessage` decides whether a Message may be sent; this does not check
  * it again.
  *
@@ -312,7 +313,12 @@ export async function* sendMessage(
     };
     if (!ports.signal.aborted) {
       const stream = ports.assistant.reply(
-        [...conversation.messages, message],
+        {
+          conversationId,
+          replyId: reply.messageId,
+          message,
+          previous: conversation.messages.at(-1),
+        },
         ports.signal,
       );
       const start = starting(reply);

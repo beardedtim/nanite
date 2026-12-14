@@ -1,17 +1,11 @@
-import type { Message, ReplyChunk } from "@nanite/use-cases";
+import type { ReplyChunk } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import {
   createScriptedAssistant,
   type Script,
   type ScriptStep,
 } from "./scriptedAssistant";
-
-const hello: Message = {
-  id: "m-1",
-  role: "user",
-  parts: [{ kind: "text", text: "Hello" }],
-  createdAt: "2026-12-09T10:00:00.000Z",
-};
+import { hello } from "./testRequests";
 
 const scriptIsInvalid = /script is invalid/u;
 
@@ -21,7 +15,7 @@ async function play(script: Script) {
   let error: unknown;
   try {
     for await (const chunk of createScriptedAssistant(script).reply(
-      [hello],
+      hello,
       new AbortController().signal,
     )) {
       chunks.push(chunk);

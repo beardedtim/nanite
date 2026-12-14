@@ -22,7 +22,7 @@ them through a port and an adapter.
 | widgets    | `@nanite/widgets`    | Components composed with internal state and a declared context.                           |
 | features   | `@nanite/features`   | Widgets and components grouped into a unit of value, providing their children's contexts. |
 | apps       | `apps/<name>`        | Inject the right context into the tree: auth, routing, state, wiring.                     |
-| services   | `services/<name>`    | Standalone server processes (the API). Reached over the network, never imported.          |
+| services   | `services/<name>`    | Standalone server processes (the API, the Assistant). Reached over HTTP, never imported.  |
 
 ## Import matrix
 
@@ -422,8 +422,15 @@ package.
 
 ### services — `services/<name>`
 
-Server processes that run beside the apps, such as the API (`services/api`), which serves notes from
-Postgres. Recorded in [ADR 0002](adr/0002-services-are-a-layer-beside-apps.md).
+Server processes that run beside the apps. Recorded in
+[ADR 0002](adr/0002-services-are-a-layer-beside-apps.md). There are two:
+
+- the API (`services/api`), which serves notes from Postgres, and is the one service the browser
+  calls. It checks the sign-in on every `/v0` route.
+- the Assistant service (`services/assistant`), which stores each User's Conversations in its own
+  Postgres and runs the model loop. Only the API calls it, adding the User's ID to each Reply
+  request. Recorded in
+  [ADR 0009](adr/0009-the-assistant-service-stores-each-conversation.md).
 
 **MAY**
 
@@ -435,8 +442,10 @@ Postgres. Recorded in [ADR 0002](adr/0002-services-are-a-layer-beside-apps.md).
 **MUST**
 
 - Stand alone: hold its own routes, wire schemas, storage and migrations.
-- Take its dependencies (database client, logger) as arguments, and hold no state of its own between
-  requests.
+- Take its dependencies (database client, logger, the services it calls) as arguments, and hold no
+  state of its own between requests.
+- Reach another service only over HTTP, at a URL from its own config (the API reads the Assistant
+  service's from `ASSISTANT_URL`), never through a shared database or an import.
 - Be tested at its HTTP seam against a real database (see [`TESTING.md`](TESTING.md)).
 
 **MUST NOT**
@@ -517,6 +526,8 @@ defines what each event means.
     `react-markdown` or `remark-gfm` either.
   - `hono` and `@hono/*` may be imported only in services, not even in the contract tests. The
     contract tests reach the API through `createApi` from `@nanite/service-api`.
+  - `openai` may be imported only in services, not even in the contract tests, so a model
+    provider's key stays on the server (`openai-only-in-services`).
   - `postgres` may be imported only in services and the contract tests.
   - Testcontainers (`testcontainers`, `@testcontainers/*`) may be imported only in a service's slow
     tests (`services/*/test/**`, `services/*/vitest.config.ts`) and the contract tests.

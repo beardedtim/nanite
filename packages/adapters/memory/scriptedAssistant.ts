@@ -1,4 +1,4 @@
-import type { AssistantApi, Message, ReplyChunk } from "@nanite/use-cases";
+import type { AssistantApi, ReplyChunk, ReplyRequest } from "@nanite/use-cases";
 import { z } from "zod";
 
 /** The longest `setTimeout` delay; beyond it, a timer fires at once. */
@@ -243,9 +243,9 @@ async function* play(
   }
 }
 
-function lastUserText(messages: readonly Message[]): string {
-  const last = messages.findLast((message) => message.role === "user");
-  return (last?.parts ?? [])
+/** The text of the User's new Message, its text Parts a paragraph apart. */
+function messageText(request: ReplyRequest): string {
+  return request.message.parts
     .flatMap((part) => (part.kind === "text" ? [part.text] : []))
     .join("\n\n");
 }
@@ -272,8 +272,8 @@ function lastUserText(messages: readonly Message[]): string {
  */
 export type ScriptStep = z.infer<typeof scriptStepSchema>;
 
-/** What the scripted Assistant does, given the Conversation so far. */
-export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
+/** What the scripted Assistant does, given the Reply request. */
+export type Script = (request: ReplyRequest) => readonly ScriptStep[];
 
 /**
  * A fake Assistant that plays a script instead of asking a model. The web
@@ -300,7 +300,7 @@ export type Script = (messages: readonly Message[]) => readonly ScriptStep[];
  */
 export function createScriptedAssistant(script: Script): AssistantApi {
   return {
-    reply: (messages, signal) => play(script(messages), signal),
+    reply: (request, signal) => play(script(request), signal),
   };
 }
 
@@ -314,15 +314,15 @@ export const echoWaitMs = 40;
 export const echoStartWaitMs = 300;
 
 /**
- * Echoes the User's last Message back word by word: waits `startWaitMs`,
+ * Echoes the User's new Message back word by word: waits `startWaitMs`,
  * starts the Reply, then says each word, waiting `waitMs` between words. Each
  * word keeps the whitespace after it, so the echo is exact.
  */
 export function echoScriptWith(waitMs: number, startWaitMs: number): Script {
-  return (messages) => [
+  return (request) => [
     { wait: startWaitMs },
     { start: true },
-    ...lastUserText(messages)
+    ...messageText(request)
       .split(wordStart)
       .flatMap((word, index): ScriptStep[] =>
         index === 0 ? [{ say: word }] : [{ wait: waitMs }, { say: word }],
@@ -331,22 +331,22 @@ export function echoScriptWith(waitMs: number, startWaitMs: number): Script {
 }
 
 /**
- * Echoes the User's last Message back word by word, `echoWaitMs` apart, after
+ * Echoes the User's new Message back word by word, `echoWaitMs` apart, after
  * waiting `echoStartWaitMs` to start.
  */
 export const echoScript: Script = echoScriptWith(echoWaitMs, echoStartWaitMs);
 
 /**
- * Launches Search when the User's last Message, trimmed, is `search for
+ * Launches Search when the User's new Message, trimmed, is `search for
  * <query>` in any case: waits `echoStartWaitMs`, says `Searching for
  * “<query>”.` and calls `search:start` with `{ query }`. Any other Message is
  * echoed, as `echoScript` does.
  */
-export const searchOrEchoScript: Script = (messages) => {
-  const query = searchForPattern.exec(lastUserText(messages).trim())?.groups
+export const searchOrEchoScript: Script = (request) => {
+  const query = searchForPattern.exec(messageText(request).trim())?.groups
     ?.query;
   if (query === undefined) {
-    return echoScript(messages);
+    return echoScript(request);
   }
   return [
     { wait: echoStartWaitMs },

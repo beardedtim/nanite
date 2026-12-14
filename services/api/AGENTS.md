@@ -25,6 +25,21 @@ lines say which: `Stopping: received SIGTERM.` and `Stopped.` on stdout, failure
 module, so telemetry can load first. Load anything else with `await import(...)`. `pnpm check:deps`
 enforces this (`entry-loads-the-app-late`).
 
+## The Assistant service
+
+`POST /v0/conversations/:conversationId/replies` checks the sign-in, adds the User's ID and passes
+the Reply request on to the Assistant service (`services/assistant`), then streams its NDJSON answer
+back untouched ([ADR 0009](../../.docs/adr/0009-the-assistant-service-stores-each-conversation.md)).
+The API finds the service at `ASSISTANT_URL` (default `http://127.0.0.1:8788`, where the service
+listens). Only its origin is used: the API keeps the request's path, so a path in `ASSISTANT_URL` is
+dropped.
+
+That route needs the Assistant service running. `task dev` starts it with the API and the web app
+(`task dev:assistant` on its own). When the service cannot be reached, the route answers 502
+`{"error":"The Assistant is unavailable."}` and logs the cause; every other route works without it.
+`task api:reply -- "hello there"` sends a Message through the running API as the test user and
+prints the Reply's NDJSON.
+
 ## Telemetry
 
 Telemetry is off unless `OTEL_ENABLED=true`. `task dev:otel` turns it on and sends to Alloy, which

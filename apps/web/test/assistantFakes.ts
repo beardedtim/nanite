@@ -1,4 +1,4 @@
-import type { AssistantApi, Message, ReplyChunk } from "@nanite/use-cases";
+import type { AssistantApi, ReplyChunk, ReplyRequest } from "@nanite/use-cases";
 
 // Test support for the Assistant journeys, not a test file.
 
@@ -73,13 +73,13 @@ export function startGatedAssistant(before: string, after: string) {
   };
 }
 
-/** Records the Messages each Reply is asked for, then lets `inner` reply. */
+/** Records the Reply request of each Reply, then lets `inner` reply. */
 export function recordingAssistant(inner: AssistantApi) {
-  const received: (readonly Message[])[] = [];
+  const received: ReplyRequest[] = [];
   const assistant: AssistantApi = {
-    reply: (messages, signal) => {
-      received.push(messages);
-      return inner.reply(messages, signal);
+    reply: (request, signal) => {
+      received.push(request);
+      return inner.reply(request, signal);
     },
   };
   return { assistant, received };

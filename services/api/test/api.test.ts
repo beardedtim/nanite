@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 import { createApi } from "../src/api";
+import { assistantNeverCalled } from "./assistant";
 import { refuseEveryToken } from "./tokens";
 
 const notFound = 404;
@@ -21,6 +22,7 @@ describe("the API", () => {
       pool: neverUsed,
       log: ignoreLog,
       verifyToken: refuseEveryToken,
+      assistant: assistantNeverCalled(),
     });
 
     const response = await api.request("/nowhere");

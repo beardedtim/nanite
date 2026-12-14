@@ -64,19 +64,38 @@ describe("sendMessage", () => {
     });
   });
 
-  it("gives the Assistant the whole Conversation, ending with the new Message, and the signal", async () => {
-    const earlier: Message[] = [
-      { ...sentMessage, id: "old-1", parts: [{ kind: "text", text: "Hi" }] },
-      {
-        id: "old-2",
-        role: "assistant",
-        parts: [{ kind: "text", text: "Hello!" }],
-        createdAt: fixedNow,
-        outcome: { state: "finished" },
-      },
-    ];
+  it("asks for the Reply with a Reply request and the signal, with no previous Message in a new Conversation", async () => {
     const { assistant, record } = saying({ type: "finished" });
     const controller = new AbortController();
+
+    await drain(send(assistant, { signal: controller.signal }));
+
+    expect(record.calls).toStrictEqual([
+      {
+        request: {
+          conversationId,
+          replyId: "m-2",
+          message: sentMessage,
+          previous: undefined,
+        },
+        signal: controller.signal,
+      },
+    ]);
+  });
+
+  it("sends the last Message of the Conversation as the previous one, not the whole history", async () => {
+    const answer: Message = {
+      id: "old-2",
+      role: "assistant",
+      parts: [{ kind: "text", text: "Hello!" }],
+      createdAt: fixedNow,
+      outcome: { state: "finished" },
+    };
+    const earlier: Message[] = [
+      { ...sentMessage, id: "old-1", parts: [{ kind: "text", text: "Hi" }] },
+      answer,
+    ];
+    const { assistant, record } = saying({ type: "finished" });
 
     await drain(
       send(assistant, {
@@ -84,12 +103,55 @@ describe("sendMessage", () => {
           ...emptyConversation(conversationId),
           messages: earlier,
         },
-        signal: controller.signal,
       }),
     );
 
-    expect(record.calls).toStrictEqual([
-      { messages: [...earlier, sentMessage], signal: controller.signal },
+    expect(record.calls.map((call) => call.request)).toStrictEqual([
+      {
+        conversationId,
+        replyId: "m-2",
+        message: sentMessage,
+        previous: answer,
+      },
+    ]);
+  });
+
+  it("sends a Stopped Reply as the previous Message as it is stored, with only what was shown", async () => {
+    const stopped: Message = {
+      id: "old-2",
+      role: "assistant",
+      parts: [{ kind: "text", text: "Half an ans" }],
+      createdAt: fixedNow,
+      outcome: { state: "stopped" },
+    };
+    const { assistant, record } = saying({ type: "finished" });
+
+    await drain(
+      send(assistant, {
+        conversation: {
+          ...emptyConversation(conversationId),
+          messages: [{ ...sentMessage, id: "old-1" }, stopped],
+        },
+      }),
+    );
+
+    expect(record.calls[0]?.request.previous).toStrictEqual(stopped);
+  });
+
+  it("gives the Reply the ID it sent as replyId", async () => {
+    const { assistant, record } = saying(
+      { type: "partStarted", kind: "text" },
+      { type: "textDelta", text: "Hi" },
+      { type: "finished" },
+    );
+
+    const { events } = await drain(send(assistant));
+
+    const replyId = record.calls[0]?.request.replyId;
+    expect(replyId).toBe(reply.messageId);
+    expect(folded(events).messages.map((message) => message.id)).toStrictEqual([
+      sentMessage.id,
+      replyId,
     ]);
   });
 

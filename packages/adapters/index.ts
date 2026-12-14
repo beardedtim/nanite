@@ -1,3 +1,5 @@
+export type { HttpAssistantOptions } from "./http/httpAssistantApi";
+export { createHttpAssistantApi } from "./http/httpAssistantApi";
 export type { HttpManifestOptions } from "./http/httpManifestApi";
 export { createHttpManifestApi } from "./http/httpManifestApi";
 export type { HttpNotesOptions } from "./http/httpNotesRepository";

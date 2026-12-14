@@ -1,6 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/instrument-sans";
 import {
+  createHttpAssistantApi,
   createHttpManifestApi,
   createInMemorySearch,
   createLocalStorageAppearance,
@@ -8,9 +9,7 @@ import {
   createOidcAccessToken,
   createOidcIdentity,
   createOidcManager,
-  createScriptedAssistant,
   randomIds,
-  searchOrEchoScript,
   systemAppearance,
   systemClock,
 } from "@nanite/adapters";
@@ -43,9 +42,11 @@ const identity = createOidcIdentity(signInManager);
 
 const adapters: AppAdapters = {
   notes: createLocalStorageNotesRepository(),
-  // No real Assistant service yet: this one echoes the User's Message, and
-  // launches Search in the Workspace for `search for <query>`.
-  assistant: createScriptedAssistant(searchOrEchoScript),
+  // The Assistant service (services/assistant), reached through the API.
+  assistant: createHttpAssistantApi({
+    baseUrl: apiBaseUrl,
+    accessToken: createOidcAccessToken(signInManager),
+  }),
   // No real search service yet: this one searches a corpus held in the
   // browser, slowly enough that "Searching…" can be seen.
   search: createInMemorySearch({ delayMs: 400 }),

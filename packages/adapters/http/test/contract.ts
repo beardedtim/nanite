@@ -1,4 +1,9 @@
-import { createApi, type Log, type VerifyToken } from "@nanite/service-api";
+import {
+  type ApiDependencies,
+  createApi,
+  type Log,
+  type VerifyToken,
+} from "@nanite/service-api";
 import { Pool } from "pg";
 import { onTestFinished } from "vitest";
 
@@ -18,6 +23,9 @@ function ignore(): void {
 }
 
 const refuseEveryToken: VerifyToken = () => Promise.resolve(undefined);
+
+const noAssistant: ApiDependencies["assistant"] = () =>
+  Promise.reject(new Error("The route table's API serves no request."));
 
 /** Every route the API offers, as "METHOD /path/:param". */
 function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
@@ -51,6 +59,7 @@ export const offered: ReadonlySet<string> = offeredRoutes(
     pool: new Pool({ connectionString: neverUsedUrl }),
     log: ignore,
     verifyToken: refuseEveryToken,
+    assistant: noAssistant,
   }).routes,
 );
 
@@ -105,5 +114,23 @@ export function failingOnLog(): Log {
   });
   return (_message, cause) => {
     causes.push(cause);
+  };
+}
+
+/**
+ * An `assistant` for a contract test that must never reach the Assistant
+ * service. A call fails the test when it ends, naming the request. (The API
+ * turns a rejected call into a 502, so rejecting alone could pass unnoticed.)
+ */
+export function assistantNeverCalled(): ApiDependencies["assistant"] {
+  const calls: string[] = [];
+  onTestFinished(() => {
+    if (calls.length > 0) {
+      throw new Error(`the API reached the Assistant: ${calls.join(", ")}`);
+    }
+  });
+  return (request) => {
+    calls.push(`${request.method} ${request.url}`);
+    return Promise.reject(new Error("This test never reaches the Assistant."));
   };
 }

@@ -4,10 +4,12 @@ import { inspect } from "node:util";
 import { type ServerType, serve } from "@hono/node-server";
 import { createRemoteJWKSet } from "jose";
 import { Pool } from "pg";
-import { createApi, type Log } from "./api";
+import { createApi } from "./api";
 import { createJwtVerifier } from "./auth/verifyToken";
 import { readConfig } from "./config";
+import type { Log } from "./log";
 import { migrate } from "./migrate";
+import type { Assistant } from "./replies/routes";
 
 function say(line: string): void {
   process.stdout.write(`${line}\n`);
@@ -16,6 +18,16 @@ function say(line: string): void {
 const log: Log = (message, cause) => {
   process.stderr.write(`${message}: ${inspect(cause)}\n`);
 };
+
+/** Sends each request to the Assistant service at `baseUrl`, keeping its path. */
+function assistantAt(baseUrl: string): Assistant {
+  return (request) => {
+    const { pathname, search } = new URL(request.url);
+    return fetch(
+      new Request(new URL(`${pathname}${search}`, baseUrl), request),
+    );
+  };
+}
 
 function listen(
   fetch: ReturnType<typeof createApi>["fetch"],
@@ -81,7 +93,12 @@ export async function start(): Promise<RunningApi> {
   );
 
   const server = await listen(
-    createApi({ pool, log, verifyToken }).fetch,
+    createApi({
+      pool,
+      log,
+      verifyToken,
+      assistant: assistantAt(config.assistantUrl),
+    }).fetch,
     config.port,
   );
   return {
