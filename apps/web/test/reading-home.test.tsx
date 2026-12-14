@@ -10,6 +10,8 @@ import { homeHeading, renderApp } from "./renderApp";
 
 /** Just under 1: `createFeaturedPassages` then picks its last Passage. */
 const lastSlot = 0.999;
+/** What Home's `<h1>` said before it had content: it must be gone. */
+const oldHomeHeading = "Home";
 const tertullian = /Tertullian, Apology/u;
 const jerome = /Jerome, Life of Paul the First Hermit/u;
 
@@ -33,7 +35,7 @@ describe("reading Home", () => {
       .element(screen.getByRole("heading", { level: 1, name: homeHeading }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .element(screen.getByRole("heading", { level: 1, name: oldHomeHeading }))
       .not.toBeInTheDocument();
   });
 

@@ -47,11 +47,12 @@ tar -xJf .verification/feat-home-and-about/evidence.tar.xz -C .verification/feat
    Library** and **ProductWard** are underlined links that open in a new tab.
    (evidence: `about-390-light.png`, `about-390-dark.png`, `about-1280-light.png`,
    `about-1280-dark.png`)
-9. Run `node .verification/feat-home-and-about/browser-check.mjs` while `task dev` runs.
+9. Run `OUT_DIR=$(mktemp -d) node .verification/feat-home-and-about/browser-check.mjs` while
+   `task dev` runs.
    **Expect:** 12 `PASS` lines and `ALL PASS`: every sentence of the plan's copy is on both pages,
    the passage sits beside the opening at 1280 and below it at 390 in both schemes, and the call to
-   action is the only element on Home with the hard shadow, signed out and signed in. It rewrites
-   the screenshots. (evidence: `browser-check.log` in the archive)
+   action is the only element on Home with the hard shadow, signed out and signed in. Its
+   screenshots go to the temporary folder, so the committed ones stay untouched. (evidence: `browser-check.log` in the archive)
 10. Run `.verification/feat-home-and-about/red-tests.sh` (no dev server needed).
     **Expect:** 14 sections, each `Result: RED` and `restore: identical`; exit 0.
     (evidence: `red-tests.md` in the archive)
