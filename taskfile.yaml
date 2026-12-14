@@ -44,7 +44,7 @@ tasks:
   # Running the app
 
   dev:
-    desc: Start the Postgres databases and Keycloak if needed, then the API (:8787), the Assistant service (:8788) and the web app (:5173) together. Ctrl-C stops all three.
+    desc: Start the Postgres databases and Keycloak if needed, then the API (:8787), the Assistant service (:8788) and the web app (:5173) together. Ctrl-C stops all three. Search needs Soren running at SOREN_URL (default :9900).
     cmds:
       - task: services:up
       - task: dev:all
@@ -217,6 +217,19 @@ tasks:
           '{replyId: "r-\($id)", message: {id: "m-\($id)", role: "user", parts: [{kind: "text", text: $text}], createdAt: $at}, previous: null}')
         curl -sN -X POST -H "Authorization: Bearer $(task token)" -H 'content-type: application/json' \
           -d "$body" "http://localhost:8787/v0/conversations/c-$id/replies"
+
+  api:search:
+    desc: "Search Soren through the running API as the test user and print the JSON: `task api:search -- grace`. Needs `task dev` and Soren on SOREN_URL."
+    silent: true
+    vars:
+      # Another running API, such as a worktree's: `task api:search API_URL=http://localhost:8802 -- grace`.
+      API_URL: '{{.API_URL | default "http://localhost:8787"}}'
+    cmds:
+      - |
+        set -- {{.CLI_ARGS}}
+        if [ -z "$*" ]; then echo 'Give the words to search for after --: task api:search -- grace' >&2; exit 1; fi
+        q=$(jq -rn --arg q "$*" '$q | @uri')
+        curl -s -H "Authorization: Bearer $(task token)" "{{.API_URL}}/v0/search?q=$q"; echo
 
   # Checks (CI runs each of these; `task check` runs them all)
 

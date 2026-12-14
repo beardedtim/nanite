@@ -4,6 +4,8 @@ import type { VerifyToken } from "../auth/verifyToken";
 import type { Log } from "../log";
 import { manifestFor } from "../manifest/manifest";
 import { type Assistant, repliesRoutes } from "../replies/routes";
+import { searchRoutes } from "../search/routes";
+import type { Soren } from "../search/soren";
 
 const ok = 200;
 
@@ -11,6 +13,9 @@ const ok = 200;
 export interface V0Dependencies {
   readonly verifyToken: VerifyToken;
   readonly assistant: Assistant;
+  readonly soren: Soren;
+  /** How long Soren has to answer; 10 seconds unless a test shortens it. */
+  readonly sorenTimeLimitMs?: number;
   readonly log: Log;
 }
 
@@ -23,6 +28,7 @@ export function v0Routes(dependencies: V0Dependencies): Hono<Authed> {
   );
 
   routes.route("/", repliesRoutes(dependencies));
+  routes.route("/", searchRoutes(dependencies));
 
   return routes;
 }

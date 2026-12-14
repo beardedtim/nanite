@@ -8,6 +8,7 @@ import {
   failingOnLog,
   offered,
   recording,
+  sorenNeverCalled,
 } from "./test/contract";
 import { freshDatabase } from "./test/database";
 import { routesOwnedBy } from "./test/routeOwners";
@@ -24,6 +25,7 @@ describeNotesRepository("httpNotesRepository", async () => {
     log: failingOnLog(),
     verifyToken: refuseEveryToken,
     assistant: assistantNeverCalled(),
+    soren: sorenNeverCalled(),
   });
   return createHttpNotesRepository({
     baseUrl: "http://api.test",
@@ -42,6 +44,7 @@ describe("httpNotesRepository", () => {
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
           assistant: assistantNeverCalled(),
+          soren: sorenNeverCalled(),
         }),
         offered,
         used,
@@ -66,6 +69,7 @@ describe("httpNotesRepository", () => {
           log: (message) => logged.push(message),
           verifyToken: refuseEveryToken,
           assistant: assistantNeverCalled(),
+          soren: sorenNeverCalled(),
         }),
         offered,
         used,
@@ -141,6 +145,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
             log: failingOnLog(),
             verifyToken: refuseEveryToken,
             assistant: assistantNeverCalled(),
+            soren: sorenNeverCalled(),
           }),
           offered,
           used,
@@ -163,6 +168,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
           assistant: assistantNeverCalled(),
+          soren: sorenNeverCalled(),
         }),
         offered,
         used,
