@@ -3,7 +3,12 @@ import { createApi, type VerifyToken } from "@nanite/service-api";
 import { describe, expect, it } from "vitest";
 import { aNote, describeNotesRepository } from "../shared/notesRepositorySuite";
 import { createHttpNotesRepository } from "./httpNotesRepository";
-import { failingOnLog, offered, recording } from "./test/contract";
+import {
+  assistantNeverCalled,
+  failingOnLog,
+  offered,
+  recording,
+} from "./test/contract";
 import { freshDatabase } from "./test/database";
 import { routesOwnedBy } from "./test/routeOwners";
 
@@ -18,6 +23,7 @@ describeNotesRepository("httpNotesRepository", async () => {
     pool: await freshDatabase(),
     log: failingOnLog(),
     verifyToken: refuseEveryToken,
+    assistant: assistantNeverCalled(),
   });
   return createHttpNotesRepository({
     baseUrl: "http://api.test",
@@ -35,6 +41,7 @@ describe("httpNotesRepository", () => {
           pool: await freshDatabase(),
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
+          assistant: assistantNeverCalled(),
         }),
         offered,
         used,
@@ -58,6 +65,7 @@ describe("httpNotesRepository", () => {
           pool,
           log: (message) => logged.push(message),
           verifyToken: refuseEveryToken,
+          assistant: assistantNeverCalled(),
         }),
         offered,
         used,
@@ -132,6 +140,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
             pool: await freshDatabase(),
             log: failingOnLog(),
             verifyToken: refuseEveryToken,
+            assistant: assistantNeverCalled(),
           }),
           offered,
           used,
@@ -153,6 +162,7 @@ describe("httpNotesRepository with the IDs . and ..", () => {
           pool: await freshDatabase(),
           log: failingOnLog(),
           verifyToken: refuseEveryToken,
+          assistant: assistantNeverCalled(),
         }),
         offered,
         used,

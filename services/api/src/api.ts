@@ -3,7 +3,9 @@ import { type Context, Hono } from "hono";
 import { routePath } from "hono/route";
 import type { Pool } from "pg";
 import type { VerifyToken } from "./auth/verifyToken";
+import type { Log } from "./log";
 import { notesRoutes } from "./notes/routes";
+import type { Assistant } from "./replies/routes";
 import { v0Routes } from "./v0/routes";
 
 const notFound = 404;
@@ -21,15 +23,14 @@ function spanName(context: Context): string {
   return `${context.req.method} ${route(context)}`;
 }
 
-/** Where the API reports a failure the client only sees as a 500. */
-export type Log = (message: string, cause: unknown) => void;
-
 export interface ApiDependencies {
   /** The database every request reads and writes. */
   readonly pool: Pool;
   readonly log: Log;
   /** Checks the access token of every request under `/v0`. */
   readonly verifyToken: VerifyToken;
+  /** Reaches the Assistant service: sends it a request and resolves with its response. */
+  readonly assistant: Assistant;
 }
 
 /**
@@ -54,6 +55,6 @@ export function createApi(dependencies: ApiDependencies): Hono {
     }),
   );
   app.route("/notes", notesRoutes(dependencies.pool));
-  app.route("/v0", v0Routes(dependencies.verifyToken));
+  app.route("/v0", v0Routes(dependencies));
   return app;
 }
