@@ -1,11 +1,12 @@
 // Helpers for the tests of the replies route.
 import { Pool } from "pg";
 import { createApi } from "../src/api";
-import { sorenNeverCalled } from "./soren";
+import { fakeSoren } from "./soren";
 import { signToken, verifier } from "./tokens";
 
 type Api = ReturnType<typeof createApi>;
 type Assistant = Parameters<typeof createApi>[0]["assistant"];
+type Soren = Parameters<typeof createApi>[0]["soren"];
 
 const ok = 200;
 
@@ -19,14 +20,27 @@ function ignoreLog(): void {
   // No test reads what the API logs.
 }
 
-/** The API, accepting the tests' tokens, on the stand-in Assistant `assistant`. */
-export function apiWith(assistant: Assistant): Api {
+/**
+ * The API, accepting the tests' tokens, on the stand-in Assistant
+ * `assistant`, and a stand-in Soren (by default, the fake whose sources are
+ * `collections`).
+ */
+export function apiWith(
+  assistant: Assistant,
+  options: {
+    readonly soren?: Soren;
+    readonly sorenTimeLimitMs?: number;
+  } = {},
+): Api {
   return createApi({
     pool: neverUsed,
     log: ignoreLog,
     verifyToken: verifier(),
     assistant,
-    soren: sorenNeverCalled(),
+    soren: options.soren ?? fakeSoren().soren,
+    ...(options.sorenTimeLimitMs === undefined
+      ? {}
+      : { sorenTimeLimitMs: options.sorenTimeLimitMs }),
   });
 }
 

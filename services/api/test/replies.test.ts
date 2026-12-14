@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assistantNeverCalled } from "./assistant";
+import { collections } from "./collections";
 import {
   apiWith,
   finished,
@@ -85,8 +86,14 @@ describe("POST /v0/conversations/:conversationId/replies", () => {
 
     await post(
       apiWith(assistant),
-      // A User ID in the body is not the User's: only the token says who it is.
-      JSON.stringify({ ...replyRequest, previous, userId: "someone-else" }),
+      // A User ID in the body is not the User's: only the token says who it
+      // is. Nor are Collections in it what Search can open.
+      JSON.stringify({
+        ...replyRequest,
+        previous,
+        userId: "someone-else",
+        collections: [],
+      }),
       {
         // A name unlike the `sub`, so the User's name cannot pass for their ID.
         token: await signToken({ claims: { [username]: "ada" } }),
@@ -105,6 +112,7 @@ describe("POST /v0/conversations/:conversationId/replies", () => {
           replyId: "reply-1",
           message,
           previous,
+          collections,
         },
         signal: expect.any(AbortSignal),
       },
@@ -119,7 +127,7 @@ describe("POST /v0/conversations/:conversationId/replies", () => {
     await post(apiWith(assistant), JSON.stringify(replyRequest));
 
     expect(received.map((request) => request.body)).toStrictEqual([
-      { userId, conversationId: "c1", ...replyRequest },
+      { userId, conversationId: "c1", ...replyRequest, collections },
     ]);
   });
 });

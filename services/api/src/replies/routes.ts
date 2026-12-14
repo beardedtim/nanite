@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Authed } from "../auth/authedRoutes";
 import type { Log } from "../log";
+import type { Collection } from "../search/wire";
 import { type Envelope, replyRequestSchema } from "./wire";
 
 const badRequest = 400;
@@ -41,12 +42,18 @@ export type Assistant = (request: Request) => Promise<Response>;
 /** What the replies route needs. */
 export interface RepliesDependencies {
   readonly assistant: Assistant;
+  /**
+   * The Collections Search can open, as the Manifest lists them, from the
+   * same cache. Waits on Soren no longer than the Manifest does.
+   */
+  readonly collections: () => Promise<readonly Collection[]>;
   readonly log: Log;
 }
 
 /**
  * `POST /conversations/:conversationId/replies`: asks the Assistant service
- * for a Reply on the signed-in User's behalf, and streams its answer back.
+ * for a Reply on the signed-in User's behalf, with the Collections Search can
+ * open, and streams its answer back.
  */
 export function repliesRoutes(dependencies: RepliesDependencies): Hono<Authed> {
   const routes = new Hono<Authed>();
@@ -67,6 +74,7 @@ export function repliesRoutes(dependencies: RepliesDependencies): Hono<Authed> {
       ...request.data,
       userId: context.get("user").id,
       conversationId: context.req.param("conversationId"),
+      collections: await dependencies.collections(),
     };
     // The client's signal: when it goes away, so does the request upstream.
     const { signal } = context.req.raw;

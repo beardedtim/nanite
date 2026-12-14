@@ -64,6 +64,8 @@ export interface Envelope {
   readonly replyId: string;
   readonly message: UserMessage;
   readonly previous: unknown;
+  /** The Collections the API sends; left out, as an older API does, unless set. */
+  readonly collections?: unknown;
 }
 
 /** A Reply request from alice, saying `text`, in a new Conversation unless `overrides` say otherwise. */

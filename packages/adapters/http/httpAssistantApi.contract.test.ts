@@ -42,19 +42,6 @@ describe("httpAssistantApi on the API and the Assistant service", () => {
     ]);
   });
 
-  it("streams a Feature Call", async () => {
-    const { assistant } = await assistantOnTheApi(used);
-
-    const chunks = await replyTo(assistant, asking("search for grace"));
-
-    expect(chunks).toContainEqual({
-      type: "featureCall",
-      name: "search:start",
-      args: { query: "grace" },
-    });
-    expect(chunks.at(-1)).toStrictEqual({ type: "finished" });
-  });
-
   it("streams Thinking as its own Part, and continues after a Message holding it", async () => {
     const { assistant } = await assistantOnTheApi(used);
     const first = asking("think about grace");

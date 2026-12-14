@@ -49,7 +49,7 @@ function modelOn(standIn: ReturnType<typeof together>) {
 }
 
 describe("the service on Together AI", () => {
-  it("sends Together the key, the model, a streamed request and the search tool", async () => {
+  it("sends Together the key, the model, a streamed request and the open_search tool", async () => {
     const pool = await freshDatabase();
     const standIn = together(streams(chunk({ content: "Hi" })));
 
@@ -73,8 +73,8 @@ describe("the service on Together AI", () => {
         {
           type: "function",
           function: {
-            name: "search",
-            description: "Open Search for the User with a query",
+            name: "open_search",
+            description: expect.stringContaining("Open Search for the User"),
             parameters: {
               type: "object",
               properties: { query: { type: "string" } },
@@ -155,12 +155,12 @@ describe("the service on Together AI", () => {
     ]);
   });
 
-  it("joins a tool call's fragments into one `search` call, and tells Together Search is open", async () => {
+  it("joins a tool call's fragments into one `open_search` call, and tells Together Search is open", async () => {
     const pool = await freshDatabase();
     const standIn = together(
       streams(
         chunk({ role: "assistant", content: "Let me look." }),
-        callStarts(0, "call_1", "search"),
+        callStarts(0, "call_1", "open_search"),
         callContinues(0, '{"qu'),
         callContinues(0, 'ery":"grace'),
         callContinues(0, '"}'),
@@ -190,7 +190,7 @@ describe("the service on Together AI", () => {
       { role: "user", content: "find grace" },
       assistantCalled("Let me look.", {
         id: "call_1",
-        name: "search",
+        name: "open_search",
         args: '{"query":"grace"}',
       }),
       toolResult("call_1", "Search is open for the User with that query."),
