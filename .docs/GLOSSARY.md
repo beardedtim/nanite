@@ -95,7 +95,7 @@ A **Part** of the **Assistant**'s **Message** asking the app to bring one of its
 _Avoid_: Client tool, action, command, intent
 
 **Launch**:
-A **Feature Call** that only brings a feature into the **Workspace**; nothing goes back to the **Assistant**.
+A **Feature Call** that only brings a feature into the **Workspace**; nothing goes back to the **Assistant**. Search's Launch, `search:start`, carries a query and may name **Collections**, each with its **Filters**; with none it covers every **Collection**.
 _Avoid_: Open, fire-and-forget, trigger
 
 **Workspace**:

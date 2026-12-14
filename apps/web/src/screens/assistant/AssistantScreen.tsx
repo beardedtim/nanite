@@ -2,28 +2,24 @@ import { Box, Flex, useBreakpointValue } from "@chakra-ui/react";
 import { PageHeading } from "@nanite/components";
 import { Chat, type ChatContract, ChatContext } from "@nanite/features";
 import {
+  type Collection,
   emptyConversation,
   type FeatureCallPart,
   readSearchStart,
 } from "@nanite/use-cases";
 import { useCallback, useId, useMemo } from "react";
 import { useConversationsStore } from "../../state/conversationsStoreContext";
+import { useManifestStore } from "../../state/manifestStoreContext";
+import { describeLaunch } from "./describeLaunch";
 import { useWorkspace } from "./useWorkspace";
 import { useWorkspaceFocus } from "./useWorkspaceFocus";
 import { Workspace } from "./Workspace";
 import { WorkspaceTabs } from "./WorkspaceTabs";
 
-/**
- * What a Feature Call Part says in the Transcript: the Search it opened, or
- * `null` (Not available here) for any call this screen cannot carry out.
- */
-function describeFeatureCall(part: FeatureCallPart): string | null {
-  const start = readSearchStart(part);
-  return start === undefined ? null : `Opened Search for “${start.query}”`;
-}
-
 /** What the screen shows before its Conversation's first Message. */
 const notStarted = emptyConversation("");
+
+const noCollections: readonly Collection[] = [];
 
 /** The Assistant screen's Conversation as the Chat contract. */
 function useAssistantChat() {
@@ -38,6 +34,18 @@ function useAssistantChat() {
     }
   }, [id, stop]);
 
+  // What a Feature Call Part says in the Transcript: the Search it opened,
+  // or `null` (Not available here) for any call this screen cannot carry out.
+  const collections =
+    useManifestStore().state.manifest?.collections ?? noCollections;
+  const describeFeatureCall = useCallback(
+    (part: FeatureCallPart): string | null => {
+      const start = readSearchStart(part);
+      return start === undefined ? null : describeLaunch(start, collections);
+    },
+    [collections],
+  );
+
   const contract = useMemo<ChatContract>(
     () => ({
       messages,
@@ -47,7 +55,14 @@ function useAssistantChat() {
       stop: stopHere,
       describeFeatureCall,
     }),
-    [messages, status, lifecycle, sendToAssistant, stopHere],
+    [
+      messages,
+      status,
+      lifecycle,
+      sendToAssistant,
+      stopHere,
+      describeFeatureCall,
+    ],
   );
   return contract;
 }

@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import type { Pool } from "pg";
 import { type Log, replyLoop, type StoredMessage } from "../loop";
 import type { Model } from "../model/model";
+import { systemPrompt } from "../systemPrompt";
+import { replyTools } from "../tools";
 import { acceptReply, finishReply } from "./store";
 import {
   type Envelope,
@@ -101,6 +103,8 @@ async function runReply({
   try {
     for await (const chunk of replyLoop({
       model,
+      systemPrompt: systemPrompt({ collections: envelope.collections }),
+      tools: replyTools({ collections: envelope.collections }),
       history,
       replyId: envelope.replyId,
       signal,

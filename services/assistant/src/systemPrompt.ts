@@ -1,8 +1,64 @@
-/** What the Model is told before every Conversation. */
-export const systemPrompt = [
-  "You are the Assistant in nanite, a research tool for Christian writings, from the Church Fathers and the Desert Fathers to the Wesleyan and Azusa Street era (up to about 1930).",
+// What the Model is told before every Conversation, built per Reply: fixed
+// lines, then the Collections Search can open, with their Filters.
+import type { Collection, FilterDefinition } from "./collections";
+
+/** The lines every Reply's prompt starts with. */
+const fixedLines = [
+  "You are the Assistant in nanite, a research tool for Christian writings and the texts around them, such as the Church Fathers, the Desert Fathers, later Christian writers and Bible translations. The Collections below are what its library holds.",
   "Help the User study those writings: explain what an author taught, compare authors, and point to where they wrote it.",
   "Answer in Markdown.",
-  "When the User wants to find or read passages, call the `search` tool with a short query. It opens Search for the User beside this Conversation; you do not see its results.",
+  "When the User wants to find or read passages, call the `open_search` tool with a short query. It opens Search for the User beside this Conversation; you do not see its results. To narrow it, name Collections by ID in `collections`, each with Filters by key, as listed below. Leave `collections` out to search every Collection.",
   "Never invent a quotation or a citation. When you are unsure what an author wrote, say so.",
-].join("\n\n");
+];
+
+const noCollections =
+  "None can be named now: Search's Collections are unavailable. Call `open_search` with only a `query`.";
+
+/** One Filter as a line: its label, key, kind and what it takes. */
+function filterLine(filter: FilterDefinition): string {
+  const about =
+    filter.description === undefined ? "" : `: ${filter.description}`;
+  switch (filter.kind) {
+    case "choice": {
+      const values =
+        filter.options === undefined
+          ? "a choice"
+          : `one of ${filter.options.map((option) => `\`${option.value}\` (${option.label})`).join(", ")}`;
+      return `  - ${filter.label} (\`${filter.key}\`, ${values})${about}`;
+    }
+    case "range": {
+      const ends = [
+        filter.min === undefined ? "" : ` from ${filter.min}`,
+        filter.max === undefined ? "" : ` to ${filter.max}`,
+      ].join("");
+      return `  - ${filter.label} (\`${filter.key}\`, a range${ends}, as \`{ "from", "to" }\`)${about}`;
+    }
+    case "text":
+      return `  - ${filter.label} (\`${filter.key}\`, text)${about}`;
+    default:
+      return filter satisfies never;
+  }
+}
+
+/** One Collection, and its Filters under it. */
+function collectionLines(collection: Collection): string[] {
+  return [
+    `- ${collection.label} (\`${collection.id}\`): ${collection.description}`,
+    ...collection.filters.map(filterLine),
+  ];
+}
+
+/** What a Reply's prompt is built from. */
+export interface PromptInput {
+  /** The Collections Search can open, as the API sent them. */
+  readonly collections: readonly Collection[];
+}
+
+/** The system prompt of one Reply. */
+export function systemPrompt({ collections }: PromptInput): string {
+  const listing =
+    collections.length === 0
+      ? noCollections
+      : collections.flatMap(collectionLines).join("\n");
+  return [...fixedLines, `## Collections\n\n${listing}`].join("\n\n");
+}

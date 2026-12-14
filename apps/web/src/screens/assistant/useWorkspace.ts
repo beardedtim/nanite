@@ -1,4 +1,4 @@
-import { everyCollection, type Message } from "@nanite/use-cases";
+import { fittingOrEvery, type Message } from "@nanite/use-cases";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useManifestStore } from "../../state/manifestStoreContext";
 import { useSearchesStore } from "../../state/searchesStoreContext";
@@ -27,7 +27,8 @@ export interface ShownWorkspace {
  *
  * - The current Launch is handed to the store whenever it changes, so one
  *   that arrived while the User was on another page is taken up on return.
- *   The store ignores a Launch it already holds.
+ *   The store ignores a Launch it already holds, so handing it the same one
+ *   again as the Conversation streams on changes nothing.
  * - A tab choice holds only for the Launch it was made on: a new Launch, or
  *   coming back to the page, selects Search.
  */
@@ -36,16 +37,19 @@ export function useWorkspace(messages: readonly Message[]): ShownWorkspace {
   const { launch, closeWorkspace } = searches;
   const workspace = searches.workspace();
 
-  // A Launch carries only a query, so it searches every Collection.
+  // A Launch searches the Collections it names that the Manifest still
+  // lists, with only the Filters they declare; with none, every Collection.
   const collections = useManifestStore().state.manifest?.collections;
   const current = useMemo(() => currentLaunch(messages), [messages]);
-  const currentKey = current?.key;
-  const currentQuery = current?.query;
   useEffect(() => {
-    if (currentKey !== undefined && currentQuery !== undefined) {
-      launch(currentKey, currentQuery, everyCollection(collections ?? []));
+    if (current !== undefined) {
+      launch(
+        current.key,
+        current.query,
+        fittingOrEvery(current.collections, collections ?? []),
+      );
     }
-  }, [currentKey, currentQuery, collections, launch]);
+  }, [current, collections, launch]);
 
   const [chosen, setChosen] = useState<Chosen>({
     launch: null,

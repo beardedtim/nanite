@@ -80,6 +80,18 @@ export function fitting(
   return kept;
 }
 
+/**
+ * The chosen Collections as `fitting` keeps them, or every Collection, unfiltered,
+ * when none were chosen or none fit: where an Assistant's Launch starts. Pure.
+ */
+export function fittingOrEvery(
+  chosen: readonly CollectionSearch[] | undefined,
+  collections: readonly Collection[],
+): readonly CollectionSearch[] {
+  const kept = fitting(chosen ?? [], collections);
+  return kept.length === 0 ? everyCollection(collections) : kept;
+}
+
 /** The same Collections with no Filters: what a new query searches. */
 export function unfiltered(
   chosen: readonly CollectionSearch[],

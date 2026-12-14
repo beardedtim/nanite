@@ -2,9 +2,13 @@
 // service streams back. The Message shapes are the JSON of the web app's Chat
 // model; a service imports no @nanite/* package, so they are written out here.
 import { z } from "zod";
+import { collectionsSchema } from "../collections";
 
 /** `<namespace>:<verb>`, such as `search:start`. */
 const featureCallName = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
+
+/** Any JSON value. */
+type Json = z.infer<ReturnType<typeof z.json>>;
 
 const partSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("text"), text: z.string() }),
@@ -63,6 +67,11 @@ export const envelopeSchema = z
     previous: z
       .discriminatedUnion("role", [userMessageSchema, assistantMessageSchema])
       .nullable(),
+    /**
+     * What Search can open, as the Manifest lists it. Left out (an older
+     * API) it reads as none.
+     */
+    collections: collectionsSchema,
   })
   // The User's Message and the Reply are two Messages, so two IDs.
   .refine((envelope) => envelope.replyId !== envelope.message.id);
@@ -82,7 +91,8 @@ export type ReplyChunk =
   | {
       readonly type: "featureCall";
       readonly name: string;
-      readonly args: Readonly<Record<string, string>>;
+      /** A JSON object the named call defines. */
+      readonly args: Readonly<Record<string, Json>>;
     }
   | { readonly type: "finished" }
   | { readonly type: "failed"; readonly error: ReplyError };

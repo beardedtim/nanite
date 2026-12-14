@@ -120,6 +120,7 @@ export {
   filterCount,
   fits,
   fitting,
+  fittingOrEvery,
   unfiltered,
   withCollection,
   withFilter,

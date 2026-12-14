@@ -100,7 +100,9 @@ describe("a Reply", () => {
       { role: "user", text: "Who wrote on it?" },
     ]);
     expect(inputs[1]?.systemPrompt).toContain("Church Fathers");
-    expect(inputs[1]?.tools.map((tool) => tool.name)).toStrictEqual(["search"]);
+    expect(inputs[1]?.tools.map((tool) => tool.name)).toStrictEqual([
+      "open_search",
+    ]);
   });
 
   it("a Feature Call Part is read back as a line of text in the Assistant's Message", async () => {

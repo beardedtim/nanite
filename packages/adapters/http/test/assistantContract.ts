@@ -18,11 +18,14 @@ import type {
 import type { Pool } from "pg";
 import type { AccessTokenSource } from "../../shared/accessToken";
 import { createHttpAssistantApi } from "../httpAssistantApi";
-import { failingOnLog, offered, recording, sorenNeverCalled } from "./contract";
+import { failingOnLog, offered, recording } from "./contract";
 import { assistantTemplateDatabase, freshDatabase } from "./database";
+import { fakeSoren } from "./searchContract";
 
 // What `httpAssistantApi.contract.test.ts` runs the Assistant adapter on: the
 // API, in-process, whose `assistant` is the Assistant service, in-process too.
+// The API sends the Collections it reads from its stand-in Soren with each
+// Reply request.
 
 const alice = "alice-access-token";
 const bob = "bob-access-token";
@@ -138,7 +141,8 @@ export interface AssistantOnTheApiOptions {
 /**
  * The Assistant adapter on the real API, in-process, recording its routes in
  * `used`. The API's `assistant` is the Assistant service, in-process too, with
- * the fake Model. Each service has its own fresh database.
+ * the fake Model, and its `soren` a stand-in whose sources are
+ * `sorenAnswers.ts`'s `collections`. Each service has its own fresh database.
  */
 export async function assistantOnTheApi(
   used: Set<string>,
@@ -158,7 +162,8 @@ export async function assistantOnTheApi(
       // Hono's `request` is a method that may answer synchronously.
       assistant:
         options.assistant ?? (async (request) => assistantApp.request(request)),
-      soren: sorenNeverCalled(),
+      // Its sources are the Collections the API sends the Assistant service.
+      soren: fakeSoren().soren,
     }),
     offered,
     used,
