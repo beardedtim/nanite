@@ -2,6 +2,7 @@
 import type { Hono } from "hono";
 import type { Pool } from "pg";
 import { createApi } from "../src/api";
+import { assistantNeverCalled } from "./assistant";
 import { freshDatabase } from "./database";
 import { refuseEveryToken } from "./tokens";
 
@@ -38,6 +39,7 @@ export async function runningApi(): Promise<Running> {
     },
     // The notes routes are public; a test that reached /v0 would get a 401.
     verifyToken: refuseEveryToken,
+    assistant: assistantNeverCalled(),
   });
   return { api, pool, logged };
 }

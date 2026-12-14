@@ -7,6 +7,8 @@ const defaultPort = 8787;
 // The realm in `compose.yaml`'s Keycloak, and the audience its tokens carry.
 const defaultOidcIssuer = "http://localhost:8180/realms/nanite";
 const defaultOidcAudience = "nanite-api";
+// Where the Assistant service binds in development.
+const defaultAssistantUrl = "http://127.0.0.1:8788";
 const highestPort = 65_535;
 
 const portError = `PORT must be a port number (1–${highestPort}).`;
@@ -28,6 +30,9 @@ const configSchema = z.object({
     .string({ error: "OIDC_AUDIENCE must be text." })
     .min(1, { error: "OIDC_AUDIENCE must not be empty." })
     .default(defaultOidcAudience),
+  assistantUrl: z
+    .url({ error: "ASSISTANT_URL must be a URL." })
+    .default(defaultAssistantUrl),
   // `true`/`false`, `1`/`0` and the like, in any case; an empty value is refused.
   telemetryEnabled: z
     .stringbool({ error: "OTEL_ENABLED must be true or false." })
@@ -43,6 +48,8 @@ export interface Config {
   readonly oidcIssuer: string;
   /** The `aud` the access tokens the API accepts must carry. */
   readonly oidcAudience: string;
+  /** The Assistant service's address; the replies route sends it each Reply request. */
+  readonly assistantUrl: string;
   /** Whether `entry.ts` loads `telemetry.ts` before the app. Off unless `OTEL_ENABLED` is true. */
   readonly telemetryEnabled: boolean;
 }
@@ -54,6 +61,7 @@ export function readConfig(environment: NodeJS.ProcessEnv): Config {
     port: environment.PORT,
     oidcIssuer: environment.OIDC_ISSUER,
     oidcAudience: environment.OIDC_AUDIENCE,
+    assistantUrl: environment.ASSISTANT_URL,
     telemetryEnabled: environment.OTEL_ENABLED,
   });
   if (!parsed.success) {

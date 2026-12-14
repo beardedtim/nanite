@@ -5,6 +5,7 @@ import { Pool } from "pg";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createApi } from "../src/api";
 import type { VerifyToken } from "../src/auth/verifyToken";
+import { assistantNeverCalled } from "./assistant";
 import type { Logged } from "./notes";
 import {
   anHour,
@@ -41,6 +42,7 @@ function apiWith(verifyToken: VerifyToken = verifier()) {
       logged.push({ message, cause });
     },
     verifyToken,
+    assistant: assistantNeverCalled(),
   });
   return { api, logged };
 }

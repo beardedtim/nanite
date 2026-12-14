@@ -3,7 +3,12 @@ import { createApi, type Log, type VerifyToken } from "@nanite/service-api";
 import { describe, expect, it } from "vitest";
 import type { AccessTokenSource } from "../shared/accessToken";
 import { createHttpManifestApi } from "./httpManifestApi";
-import { failingOnLog, offered, recording } from "./test/contract";
+import {
+  assistantNeverCalled,
+  failingOnLog,
+  offered,
+  recording,
+} from "./test/contract";
 import { freshDatabase } from "./test/database";
 import { routesOwnedBy } from "./test/routeOwners";
 
@@ -37,6 +42,7 @@ async function manifestOnTheApi(
       pool: await freshDatabase(),
       log: options.log ?? failingOnLog(),
       verifyToken: options.verifyToken ?? acceptTheKnownToken,
+      assistant: assistantNeverCalled(),
     }),
     offered,
     used,
