@@ -4,7 +4,7 @@
 // `routes.contract.test.ts` checks that this map and the API's routes agree.
 
 /** A client adapter with a contract test, by the name its file starts with. */
-export type RouteOwner = "notes" | "manifest" | "assistant";
+export type RouteOwner = "notes" | "manifest" | "assistant" | "search";
 
 /** Each route the API offers, as "METHOD /path/:param", and its owner. */
 export const routeOwners: Readonly<Record<string, RouteOwner>> = {
@@ -14,6 +14,8 @@ export const routeOwners: Readonly<Record<string, RouteOwner>> = {
   "DELETE /notes/:id": "notes",
   "GET /v0/manifest": "manifest",
   "POST /v0/conversations/:conversationId/replies": "assistant",
+  "GET /v0/search": "search",
+  "GET /v0/passages/:id": "search",
 };
 
 /** The routes `owner` uses, in the order the map lists them. */

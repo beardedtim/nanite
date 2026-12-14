@@ -7,6 +7,7 @@ import { createApi } from "../src/api";
 import type { VerifyToken } from "../src/auth/verifyToken";
 import { assistantNeverCalled } from "./assistant";
 import type { Logged } from "./notes";
+import { sorenNeverCalled } from "./soren";
 import {
   anHour,
   secondsFromNow,
@@ -43,6 +44,7 @@ function apiWith(verifyToken: VerifyToken = verifier()) {
     },
     verifyToken,
     assistant: assistantNeverCalled(),
+    soren: sorenNeverCalled(),
   });
   return { api, logged };
 }

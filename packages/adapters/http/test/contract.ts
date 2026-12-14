@@ -27,6 +27,9 @@ const refuseEveryToken: VerifyToken = () => Promise.resolve(undefined);
 const noAssistant: ApiDependencies["assistant"] = () =>
   Promise.reject(new Error("The route table's API serves no request."));
 
+const noSoren: ApiDependencies["soren"] = () =>
+  Promise.reject(new Error("The route table's API serves no request."));
+
 /** Every route the API offers, as "METHOD /path/:param". */
 function offeredRoutes(routes: Api["routes"]): ReadonlySet<string> {
   // `ALL` entries are middleware, not routes. A Set, because middleware
@@ -60,6 +63,7 @@ export const offered: ReadonlySet<string> = offeredRoutes(
     log: ignore,
     verifyToken: refuseEveryToken,
     assistant: noAssistant,
+    soren: noSoren,
   }).routes,
 );
 
@@ -132,5 +136,23 @@ export function assistantNeverCalled(): ApiDependencies["assistant"] {
   return (request) => {
     calls.push(`${request.method} ${request.url}`);
     return Promise.reject(new Error("This test never reaches the Assistant."));
+  };
+}
+
+/**
+ * A `soren` for a contract test that must never reach Soren. A call fails the
+ * test when it ends, naming the request. (The API turns a rejected call into
+ * a 502, so rejecting alone could pass unnoticed.)
+ */
+export function sorenNeverCalled(): ApiDependencies["soren"] {
+  const calls: string[] = [];
+  onTestFinished(() => {
+    if (calls.length > 0) {
+      throw new Error(`the API reached Soren: ${calls.join(", ")}`);
+    }
+  });
+  return (request) => {
+    calls.push(`${request.method} ${request.url}`);
+    return Promise.reject(new Error("This test never reaches Soren."));
   };
 }

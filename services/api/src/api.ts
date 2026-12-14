@@ -6,6 +6,7 @@ import type { VerifyToken } from "./auth/verifyToken";
 import type { Log } from "./log";
 import { notesRoutes } from "./notes/routes";
 import type { Assistant } from "./replies/routes";
+import type { Soren } from "./search/soren";
 import { v0Routes } from "./v0/routes";
 
 const notFound = 404;
@@ -31,6 +32,10 @@ export interface ApiDependencies {
   readonly verifyToken: VerifyToken;
   /** Reaches the Assistant service: sends it a request and resolves with its response. */
   readonly assistant: Assistant;
+  /** Reaches Soren, which the search routes ask: sends it a request and resolves with its response. */
+  readonly soren: Soren;
+  /** How long Soren has to answer before a search route answers 502; 10 seconds unless a test shortens it. */
+  readonly sorenTimeLimitMs?: number;
 }
 
 /**
