@@ -96,11 +96,12 @@ export interface PassagePanelProps {
 }
 
 /**
- * The Passage the User opened from the results, in full: its title, its
- * Collection when the Search covers several, its details, its text and
- * where it comes from. A region
- * named by its title; until it opens, by "Passage". Close passage is always
- * there, whether it opens, fails or is gone.
+ * One Passage in full: one the User opened from a Search's results, or one
+ * shown on its own, such as a citation. It shows its title, its Collection
+ * when the parent gives one (a Search covering several), its details, its
+ * text and where it comes from. A region named by its title; until it opens,
+ * by "Passage". Close passage is always there, whether it opens, fails or is
+ * gone.
  */
 export function PassagePanel({ headingLevel }: PassagePanelProps) {
   const { passage, collectionLabel, retry, close } = usePassagePanel();

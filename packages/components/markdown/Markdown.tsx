@@ -1,9 +1,20 @@
 import { Box, chakra, Link } from "@chakra-ui/react";
-import { type ComponentProps, memo, useId, useMemo } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  memo,
+  use,
+  useId,
+  useMemo,
+} from "react";
+import { AnswerLink, type MarkdownLinks } from "./AnswerLink";
+import { linkUnderline } from "./linkUnderline";
 import ReactMarkdown, {
   type Components,
+  defaultUrlTransform,
   type ExtraProps,
   type Options,
+  type UrlTransform,
 } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -71,29 +82,39 @@ const markdownCss = {
  * this tab (even one of the app's own) would lose the app's state. Only
  * in-page links (`#…`, such as footnotes) stay in this tab. Other
  * attributes (a title, a footnote's id and label) pass through.
+ *
+ * With `links`, a href it answers for is an `AnswerLink` instead: it runs
+ * the answer's `activate` and stays in this tab. A href that only
+ * `links` lets through (such as `passage:`) and that it does not answer for
+ * is shown as plain text.
  */
 function MarkdownLink({
   href,
   node: _node,
   children,
+  links,
   ...rest
-}: ComponentProps<"a"> & ExtraProps) {
+}: ComponentProps<"a"> &
+  ExtraProps & { readonly links?: MarkdownLinks | undefined }) {
   if (href === undefined || href === "") {
+    return <span>{children}</span>;
+  }
+  const action = links?.(href);
+  if (action !== undefined) {
+    return (
+      <AnswerLink action={action} href={href}>
+        {children}
+      </AnswerLink>
+    );
+  }
+  if (defaultUrlTransform(href) === "") {
     return <span>{children}</span>;
   }
   const external = href.startsWith("#")
     ? {}
     : { rel: "noopener noreferrer", target: "_blank" };
   return (
-    <Link
-      textDecoration="underline"
-      textDecorationColor="sage.fg"
-      textDecorationThickness="2px"
-      textUnderlineOffset="3px"
-      {...rest}
-      {...external}
-      href={href}
-    >
+    <Link {...linkUnderline} {...rest} {...external} href={href}>
       {children}
     </Link>
   );
@@ -175,6 +196,40 @@ const components: Components = {
   th: MarkdownColumnHeader,
 };
 
+/** The scheme only `links` may answer for; unsafe to leave as a link. */
+const passageScheme = "passage:";
+
+/** The default transform, keeping `passage:` hrefs for `links` to answer. */
+const keepingPassageLinks: UrlTransform = (url, key) =>
+  key === "href" && url.startsWith(passageScheme)
+    ? url
+    : defaultUrlTransform(url);
+
+/**
+ * The `links` of the Markdown being rendered. Private to this file: it lets
+ * a new `links` reach the links in the text without changing their
+ * component, so they are updated in place and keep focus.
+ */
+const MarkdownLinksContext = createContext<MarkdownLinks | undefined>(
+  undefined,
+);
+
+/** A link from the source, answered by the `links` around it. */
+function AnsweredLink(props: ComponentProps<"a"> & ExtraProps) {
+  return <MarkdownLink {...props} links={use(MarkdownLinksContext)} />;
+}
+
+/** The components and URL transform for a text with `links`. */
+const withLinks: Pick<Options, "components" | "urlTransform"> = {
+  components: { ...components, a: AnsweredLink },
+  urlTransform: keepingPassageLinks,
+};
+
+/** The components and URL transform for a text without `links`. */
+const withoutLinks: Pick<Options, "components" | "urlTransform"> = {
+  components,
+};
+
 export interface MarkdownProps {
   /** The Markdown to show. GitHub Flavored Markdown is supported. */
   source: string;
@@ -183,6 +238,14 @@ export interface MarkdownProps {
    * changes nothing else: partial Markdown is rendered as it stands.
    */
   streaming?: boolean;
+  /**
+   * Handles links in the app instead of a new tab: a href it answers stays a
+   * link in the text, but following it runs `activate`. It is also what lets
+   * `passage:` links through; with no `links`, they are plain text. A new
+   * `links` may come with each render (as new citations resolve): the links
+   * already shown are updated in place, and keep focus.
+   */
+  links?: MarkdownLinks;
 }
 
 /**
@@ -193,6 +256,7 @@ export interface MarkdownProps {
 export const Markdown = memo(function MarkdownBody({
   source,
   streaming = false,
+  links,
 }: MarkdownProps) {
   // Unique per instance, so ids inside one text never clash with another's.
   const prefix = `${useId()}-`;
@@ -205,15 +269,18 @@ export const Markdown = memo(function MarkdownBody({
     }),
     [prefix],
   );
+  const linking = links === undefined ? withoutLinks : withLinks;
   return (
     <Box css={markdownCss}>
-      <ReactMarkdown
-        components={components}
-        remarkPlugins={remarkPlugins}
-        {...idOptions}
-      >
-        {source}
-      </ReactMarkdown>
+      <MarkdownLinksContext value={links}>
+        <ReactMarkdown
+          remarkPlugins={remarkPlugins}
+          {...idOptions}
+          {...linking}
+        >
+          {source}
+        </ReactMarkdown>
+      </MarkdownLinksContext>
       {streaming ? (
         <Box
           animation="pulse"
