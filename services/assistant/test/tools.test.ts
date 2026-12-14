@@ -1,6 +1,6 @@
 // The `open_search` tool with a query alone: a valid call becomes a
 // `search:start` Feature Call and the Model reads that Search is open; a bad
-// call is refused; a Reply makes at most 4 Model calls. Its Collections and
+// call is refused; a Reply makes at most 8 Model calls. Its Collections and
 // Filters are in `open-search.test.ts`.
 import { describe, expect, it } from "vitest";
 import type { ModelEvent } from "../src/model/model";
@@ -16,7 +16,7 @@ import {
   stored,
 } from "./support";
 
-const maxModelCalls = 4;
+const maxModelCalls = 8;
 const searchOpened = "Search is open for the User with that query.";
 
 function featureCalls(chunks: readonly unknown[]): unknown[] {
@@ -149,7 +149,7 @@ describe("the open_search tool", () => {
     },
   );
 
-  it("a Model that keeps calling tools stops after 4 calls, still sends the 4th call's Feature Call, and ends `finished`", async () => {
+  it("a Model that keeps calling tools stops after 8 calls, still sends the 8th call's Feature Call, and ends `finished`", async () => {
     const pool = await freshDatabase();
     const { model, inputs } = recordingModel((_input, call) =>
       calls("open_search", JSON.stringify({ query: `q${call + 1}` })),
@@ -161,7 +161,7 @@ describe("the open_search tool", () => {
 
     expect(inputs).toHaveLength(maxModelCalls);
     expect(featureCalls(chunks)).toStrictEqual(
-      ["q1", "q2", "q3", "q4"].map((query) => ({
+      ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"].map((query) => ({
         type: "featureCall",
         name: "search:start",
         args: { query },

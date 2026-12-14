@@ -1,6 +1,8 @@
 // What the Model is told before every Conversation, built per Reply: fixed
-// lines, then the Collections Search can open, with their Filters.
+// lines, then the Collections Search can open, with their Filters, then the
+// library, when the service has one.
 import type { Collection, FilterDefinition } from "./collections";
+import type { LibraryNow } from "./library/library";
 
 /** The lines every Reply's prompt starts with. */
 const fixedLines = [
@@ -13,6 +15,23 @@ const fixedLines = [
 
 const noCollections =
   "None can be named now: Search's Collections are unavailable. Call `open_search` with only a `query`.";
+
+/** The link scheme of a citation, which the web app opens as the Passage. */
+const passageScheme = "passage";
+
+/** How the Model writes a citation: a Markdown link to the Passage's ID. */
+const citation = `\`[<where>](${passageScheme}:<id>)\``;
+
+/** nanite's rules for the library, after Soren's own description of it. */
+const libraryRules = [
+  "How to use the library:",
+  "- Read a Passage with `read_passage` before you quote it.",
+  `- Cite every Passage you quote or rely on as ${citation}, using only IDs from your lookups.`,
+  "- When the library has nothing on the question, say so.",
+].join("\n");
+
+const libraryUnreachable =
+  "The library cannot be reached now, so you cannot search or read it in this Reply. When the User needs it, say so.";
 
 /** One Filter as a line: its label, key, kind and what it takes. */
 function filterLine(filter: FilterDefinition): string {
@@ -48,17 +67,35 @@ function collectionLines(collection: Collection): string[] {
   ];
 }
 
+/** The `## The library` section: Soren's `instructions` as they are, then nanite's rules. */
+function librarySection(library: LibraryNow): string {
+  const body =
+    library.kind === "unreachable"
+      ? [libraryUnreachable]
+      : [
+          ...(library.instructions === undefined ? [] : [library.instructions]),
+          libraryRules,
+        ];
+  return ["## The library", ...body].join("\n\n");
+}
+
 /** What a Reply's prompt is built from. */
 export interface PromptInput {
   /** The Collections Search can open, as the API sent them. */
   readonly collections: readonly Collection[];
+  /** The library as this Reply found it; undefined when the service has none. */
+  readonly library: LibraryNow | undefined;
 }
 
 /** The system prompt of one Reply. */
-export function systemPrompt({ collections }: PromptInput): string {
+export function systemPrompt({ collections, library }: PromptInput): string {
   const listing =
     collections.length === 0
       ? noCollections
       : collections.flatMap(collectionLines).join("\n");
-  return [...fixedLines, `## Collections\n\n${listing}`].join("\n\n");
+  return [
+    ...fixedLines,
+    `## Collections\n\n${listing}`,
+    ...(library === undefined ? [] : [librarySection(library)]),
+  ].join("\n\n");
 }

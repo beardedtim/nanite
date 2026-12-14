@@ -1,7 +1,8 @@
 // The model loop: turns a Conversation into Model calls, and the Model's
 // events into Reply chunks: its reasoning into Thinking Parts, its text into
 // text Parts. Each tool call runs one of the Reply's tools, which may add
-// chunks of its own, such as `open_search`'s `search:start` Feature Call.
+// chunks of its own, such as `open_search`'s `search:start` Feature Call or a
+// library tool's Lookup.
 import type {
   Model,
   ModelEvent,
@@ -13,7 +14,10 @@ import type { Part, ReplyChunk, StreamedPartKind } from "./replies/wire";
 import type { ReplyTool, ToolOutcome } from "./replyTool";
 
 /** A Reply makes at most this many Model calls. */
-const maxModelCalls = 4;
+const maxModelCalls = 8;
+
+/** The Model reads at most this many of a past Lookup's Passages, the last ones. */
+const pastLookupPassages = 20;
 
 const unreachable = "The model could not be reached.";
 
@@ -26,6 +30,19 @@ type CallEnd =
     }
   | { readonly kind: "over" };
 
+/**
+ * A past Lookup as one line, with the Passages it returned, so a follow-up
+ * can cite or read one again without searching again.
+ */
+function lookupLine(part: Extract<Part, { kind: "lookup" }>): string {
+  const passages = part.passages
+    .slice(-pastLookupPassages)
+    .map(({ where, id }) => `${where} = ${id}`);
+  return passages.length === 0
+    ? `(Looked up: ${part.label}.)`
+    : `(Looked up: ${part.label}. Passages: ${passages.join("; ")})`;
+}
+
 /** What the Model reads of a Part. It does not read its own earlier Thinking. */
 function asText(part: Part): string[] {
   switch (part.kind) {
@@ -35,6 +52,8 @@ function asText(part: Part): string[] {
       return [];
     case "featureCall":
       return [`(Opened ${part.name} with ${JSON.stringify(part.args)})`];
+    case "lookup":
+      return [lookupLine(part)];
     default:
       return part satisfies never;
   }
@@ -279,9 +298,9 @@ export interface ReplyLoop {
 }
 
 /**
- * The Reply's chunks after `started`: Thinking and text Parts, Feature Calls, and then
- * `finished` or `failed`. After at most 4 Model calls it ends `finished`,
- * still sending any Feature Call the last call made. When `signal` aborts, it
+ * The Reply's chunks after `started`: Thinking and text Parts, Feature Calls,
+ * Lookups, and then `finished` or `failed`. After at most 8 Model calls it
+ * ends `finished`, still sending any Feature Call or Lookup the last call made. When `signal` aborts, it
  * ends with nothing more.
  */
 export function replyLoop({

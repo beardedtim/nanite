@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Model, ModelEvent, ModelInput } from "./model";
+import { searchAnswerSchema } from "../library/sorenWire";
+import type { Model, ModelEvent, ModelInput, ModelMessage } from "./model";
 
 /** The startup line's text for the fake. */
 const fakeDescription =
@@ -26,6 +27,14 @@ const offeredIdsSchema = z.object({
     }),
   }),
 });
+
+/** The User's words that ask the fake to look in the library, in any case. */
+const lookUp = /^look up\s+(?<query>.+)$/iu;
+
+/** The library tool the fake searches with. */
+const searchPassages = "search_passages";
+
+const noLibrary = "I cannot look that up: the library cannot be reached now.";
 
 /** The User's words that ask the fake to think first, in any case. */
 const thinkAbout = /^think about\s+(?<topic>.+)$/iu;
@@ -135,13 +144,71 @@ function searchOf(
     : { query: asked };
 }
 
+/** What the fake says once its `search_passages` call answered: the first hit, cited. */
+function foundIn(query: string, result: string): string {
+  let answer: unknown;
+  try {
+    answer = JSON.parse(result);
+  } catch {
+    return `I could not look up “${query}”. ${result}`;
+  }
+  const searched = searchAnswerSchema.safeParse(answer);
+  if (!searched.success) {
+    return `I could not look up “${query}”. ${result}`;
+  }
+  const [hit] = searched.data.hits;
+  return hit === undefined
+    ? `The library has nothing on “${query}”.`
+    : `The library has this: [${hit.where}](passage:${hit.id}).`;
+}
+
+/** Whether `result` answers a `search_passages` call the fake made in this Reply. */
+function answersSearch(
+  input: ModelInput,
+  result: Extract<ModelMessage, { role: "tool" }>,
+): boolean {
+  return input.messages.some(
+    (message) =>
+      message.role === "assistant" &&
+      message.toolCalls.some(
+        (call) => call.id === result.toolCallId && call.name === searchPassages,
+      ),
+  );
+}
+
+/** Looks `query` up with `search_passages`, or says the library cannot be reached when it is not offered. */
+function* lookingUp(
+  query: string,
+  input: ModelInput,
+): Generator<ModelEvent, void> {
+  if (!input.tools.some(({ name }) => name === searchPassages)) {
+    yield { type: "text", text: noLibrary };
+    yield { type: "done" };
+    return;
+  }
+  yield { type: "text", text: `Looking up “${query}”.` };
+  yield {
+    type: "toolCall",
+    id: "fake-look-up",
+    name: searchPassages,
+    arguments: JSON.stringify({ query }),
+  };
+  yield { type: "done" };
+}
+
 async function* reply(
   input: ModelInput,
   waits: Required<FakeModelOptions>,
   signal: AbortSignal,
 ): AsyncGenerator<ModelEvent, void> {
-  // A tool result is in: the search is open, and there is nothing to add.
-  if (input.messages.at(-1)?.role === "tool") {
+  const last = input.messages.at(-1);
+  if (last?.role === "tool") {
+    // A search of the library answered: cite what it found. Any other tool
+    // result (Search is open) needs nothing added.
+    const query = lookUp.exec(latestUserText(input).trim())?.groups?.query;
+    if (query !== undefined && answersSearch(input, last)) {
+      yield { type: "text", text: foundIn(query, last.text) };
+    }
     yield { type: "done" };
     return;
   }
@@ -152,6 +219,11 @@ async function* reply(
   const topic = thinkAbout.exec(text.trim())?.groups?.topic;
   if (topic !== undefined) {
     yield* think(topic, waits.wordWaitMs, signal);
+    return;
+  }
+  const lookingFor = lookUp.exec(text.trim())?.groups?.query;
+  if (lookingFor !== undefined) {
+    yield* lookingUp(lookingFor, input);
     return;
   }
   const asked = searchFor.exec(text.trim())?.groups?.query;
@@ -193,8 +265,13 @@ export interface FakeModelOptions {
  * in this Reply, calls it with that Collection too, as
  * `{ query, collections: [{ collection }] }`; once a tool result is in,
  * it is done with no text; `think about <topic>` reasons word by word that it
- * was asked to, then says `I thought about “<topic>”.`; anything else is
- * echoed back word by word. An abort ends it quietly.
+ * was asked to, then says `I thought about “<topic>”.`; `look up <query>`,
+ * when the library's `search_passages` is offered, says `Looking up
+ * “<query>”.` and calls it with `{ query }`, then cites the first hit as
+ * `The library has this: [<where>](passage:<id>).` (or says the library has
+ * nothing, or that the search failed); without it, it says the library cannot
+ * be reached. Anything else is echoed back word by word. An abort ends it
+ * quietly.
  */
 export function createFakeModel(options: FakeModelOptions = {}): Model {
   const waits = {

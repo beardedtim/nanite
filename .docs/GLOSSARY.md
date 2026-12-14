@@ -133,5 +133,5 @@ The religious tradition an author belongs to, as **Soren** names it (Early churc
 _Avoid_: Sect, denomination
 
 **Soren**:
-The separate theology service, in its own repo, that holds the corpus and its **Search**. nanite reaches it only from the API, over HTTP.
+The separate theology service, in its own repo, that holds the corpus and its **Search**. nanite reaches it from two services: the API, over HTTP, for **Search**, and the **Assistant** service, over MCP, for the **Assistant**'s **Lookups**.
 _Avoid_: Corpus service, search backend, search engine
