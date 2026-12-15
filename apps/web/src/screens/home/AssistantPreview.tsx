@@ -1,6 +1,20 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
+import type { FeatureCallSummary } from "@nanite/features";
+import { FeatureCallCard } from "@nanite/widgets";
 import type { ReactNode } from "react";
 import { PreviewCard } from "./PreviewCard";
+
+/** The Search the drawn Reply opened, as the Transcript's card says it. */
+const restlessHeart: FeatureCallSummary = {
+  title: "Opened Search",
+  details: [{ label: "Query", value: "“restless heart”" }],
+  groups: [
+    {
+      heading: "Christian Classics Ethereal Library",
+      details: [{ label: "Author", value: "Augustine" }],
+    },
+  ],
+};
 
 /** A Message, labelled with who wrote it. */
 function Said({
@@ -39,10 +53,8 @@ export function AssistantPreview() {
           In the first chapter of his Confessions. I've opened a search so you
           can read it.
         </Said>
-        {/* The Transcript's colour and size for a Feature Call line. */}
-        <Text color="fg.muted" fontSize="sm">
-          Opened Search for “restless heart”
-        </Text>
+        {/* The Transcript's own card for a Search the Assistant opened. */}
+        <FeatureCallCard summary={restlessHeart} />
       </Stack>
     </Stack>
   );
