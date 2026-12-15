@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Navigation } from "./Navigation";
 import {
+  type NavigationActions,
+  NavigationActionsContext,
   NavigationContext,
   type NavigationContract,
 } from "./NavigationContext";
@@ -19,19 +21,29 @@ function fakeNavigation(overrides: Partial<NavigationContract> = {}) {
       { href: "/about", label: "About" },
     ],
     currentPath: "/",
+    ...overrides,
+  };
+  const actions: NavigationActions = {
     navigate: (to) => {
       navigatedTo.push(to);
     },
-    ...overrides,
   };
-  return { contract, navigatedTo };
+  return { contract, actions, navigatedTo };
 }
 
-async function renderNavigation(contract: NavigationContract) {
+async function renderNavigation({
+  contract,
+  actions,
+}: {
+  readonly contract: NavigationContract;
+  readonly actions: NavigationActions;
+}) {
   const screen = await render(
     <UiProvider>
       <NavigationContext value={contract}>
-        <Navigation />
+        <NavigationActionsContext value={actions}>
+          <Navigation />
+        </NavigationActionsContext>
       </NavigationContext>
     </UiProvider>,
   );
@@ -40,8 +52,8 @@ async function renderNavigation(contract: NavigationContract) {
 
 describe("Navigation", () => {
   it("shows a link for every destination it is given", async () => {
-    const { contract } = fakeNavigation();
-    const nav = await renderNavigation(contract);
+    const navigation = fakeNavigation();
+    const nav = await renderNavigation(navigation);
 
     await expect
       .element(nav.getByRole("link", { name: "Home" }))
@@ -52,8 +64,8 @@ describe("Navigation", () => {
   });
 
   it("marks the current page", async () => {
-    const { contract } = fakeNavigation({ currentPath: "/about" });
-    const nav = await renderNavigation(contract);
+    const navigation = fakeNavigation({ currentPath: "/about" });
+    const nav = await renderNavigation(navigation);
 
     await expect
       .element(nav.getByRole("link", { name: "About" }))
@@ -64,14 +76,14 @@ describe("Navigation", () => {
   });
 
   it("marks the section of a page below it as current", async () => {
-    const { contract } = fakeNavigation({
+    const navigation = fakeNavigation({
       links: [
         { href: "/", label: "Home" },
         { href: "/notes", label: "Notes" },
       ],
       currentPath: "/notes/abc",
     });
-    const nav = await renderNavigation(contract);
+    const nav = await renderNavigation(navigation);
 
     await expect
       .element(nav.getByRole("link", { name: "Notes" }))
@@ -82,11 +94,11 @@ describe("Navigation", () => {
   });
 
   it("does not mark a link whose path only starts the same", async () => {
-    const { contract } = fakeNavigation({
+    const navigation = fakeNavigation({
       links: [{ href: "/notes", label: "Notes" }],
       currentPath: "/notesbook",
     });
-    const nav = await renderNavigation(contract);
+    const nav = await renderNavigation(navigation);
 
     await expect
       .element(nav.getByRole("link", { name: "Notes" }))
@@ -94,8 +106,8 @@ describe("Navigation", () => {
   });
 
   it("asks its parent to navigate instead of reloading the page", async () => {
-    const { contract, navigatedTo } = fakeNavigation();
-    const nav = await renderNavigation(contract);
+    const { navigatedTo, ...navigation } = fakeNavigation();
+    const nav = await renderNavigation(navigation);
 
     await nav.getByRole("link", { name: "About" }).click();
 
