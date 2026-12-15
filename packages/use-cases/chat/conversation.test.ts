@@ -55,8 +55,58 @@ describe("conversationSchema", () => {
     expect(conversationSchema.parse(withCall)).toStrictEqual(withCall);
   });
 
+  it("accepts an Assistant Message with Lookup Parts, one failed", () => {
+    const withLookups = {
+      ...conversation,
+      messages: [
+        {
+          ...conversation.messages[1],
+          parts: [
+            {
+              kind: "lookup",
+              label: "Read Confessions › Book I › Chapter 1",
+              ok: true,
+              passages: [
+                {
+                  collectionId: "writings",
+                  id: "0b6e2f1c-6f43-4a3c-9a55-1f1d2b0c9e01",
+                  where: "Confessions › Book I › Chapter 1",
+                },
+              ],
+            },
+            {
+              kind: "lookup",
+              label: "Could not search the library",
+              ok: false,
+              passages: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(conversationSchema.parse(withLookups)).toStrictEqual(withLookups);
+  });
+
   it.each([
     ["a Part of an unknown kind", { kind: "hologram" }],
+    [
+      "a Lookup without passages",
+      { kind: "lookup", label: "Looked at what the library holds", ok: true },
+    ],
+    [
+      "a Lookup whose ok is not a boolean",
+      { kind: "lookup", label: "Searched", ok: "yes", passages: [] },
+    ],
+    [
+      "a Lookup with a Passage missing where it sits",
+      {
+        kind: "lookup",
+        label: "Searched",
+        ok: true,
+        passages: [{ collectionId: "writings", id: "p-1" }],
+      },
+    ],
     ["a text Part without text", { kind: "text" }],
     [
       "a Feature Call with a name that is not namespace:verb",

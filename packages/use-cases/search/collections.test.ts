@@ -4,6 +4,7 @@ import {
   filterCount,
   fits,
   fitting,
+  fittingOrEvery,
   unfiltered,
   withCollection,
   withFilter,
@@ -145,6 +146,29 @@ describe("fitting", () => {
     ];
 
     expect(fitting(repeated, collections)).toStrictEqual(filtered);
+  });
+});
+
+describe("fittingOrEvery", () => {
+  it("keeps the chosen Collections that fit, with their Filters", () => {
+    expect(fittingOrEvery(filtered, collections)).toStrictEqual(filtered);
+  });
+
+  it("chooses every Collection when none were chosen", () => {
+    expect(fittingOrEvery(undefined, collections)).toStrictEqual(
+      everyCollection(collections),
+    );
+    expect(fittingOrEvery([], collections)).toStrictEqual(
+      everyCollection(collections),
+    );
+  });
+
+  it("chooses every Collection when none of those chosen is listed", () => {
+    const stale = [{ collectionId: "gone", filters: {} }];
+
+    expect(fittingOrEvery(stale, collections)).toStrictEqual(
+      everyCollection(collections),
+    );
   });
 });
 

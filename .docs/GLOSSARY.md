@@ -90,16 +90,24 @@ _Avoid_: Function, command, skill
 A **Part** of the **Assistant**'s **Message** recording one use of a **Tool**, from when it starts to its result.
 _Avoid_: Function call, invocation
 
+**Lookup**:
+The kind of **Tool Call** in which the **Assistant** searches or reads the library through **Soren**. It arrives whole, once its **Tool** has returned, with one line the **Assistant** service writes to say what it did (`Searched “grace” in Writings: 214 matches`), whether it failed, and the **Passages** it returned. The **User** sees **Lookups** next to each other as one group in the Transcript, which opens while the **Assistant** is still looking and closes once it moves on, as **Thinking** does.
+_Avoid_: Search (that is the **User**'s), tool result, retrieval
+
+**Citation**:
+A link in a **Reply**, written `[<place>](passage:<id>)`, to a **Passage** a **Lookup** in the same **Conversation** returned. It is live only for a **Passage** a **Lookup** returned, in a **Collection** the app's Search lists. Activating it opens the **Passage** in the **Workspace**: in the **Launch**'s Search when the **Workspace** shows one, and otherwise on its own, when closing it closes the **Workspace**. Any other `passage:` link shows as plain text, so the **Assistant** cannot make one up, and none is offered that could not open.
+_Avoid_: Reference, source link, footnote
+
 **Feature Call**:
 A **Part** of the **Assistant**'s **Message** asking the app to bring one of its features into the **Workspace** with given inputs, such as opening Search with a suggested query. It has a **name** of the form `<namespace>:<verb>`, such as `search:start`, where the namespace names the feature and the verb what it should do, and **args**, a JSON object the named call defines.
 _Avoid_: Client tool, action, command, intent
 
 **Launch**:
-A **Feature Call** that only brings a feature into the **Workspace**; nothing goes back to the **Assistant**.
+A **Feature Call** that only brings a feature into the **Workspace**; nothing goes back to the **Assistant**. Search's Launch, `search:start`, carries a query and may name **Collections**, each with its **Filters**; with none it covers every **Collection**.
 _Avoid_: Open, fire-and-forget, trigger
 
 **Workspace**:
-The area beside a **Chat**, or a tab beside it on a narrow screen, where **Feature Calls** bring features in for the **User** to work with.
+The area beside a **Chat**, or a tab beside it on a narrow screen, where **Feature Calls** bring features in for the **User** to work with, and **Citations** open their **Passages**. On a narrow screen its tab says what it shows: Search, or the place of a **Passage** shown on its own.
 _Avoid_: Canvas, panel, sidebar
 
 **Stopped**:
@@ -110,7 +118,7 @@ _Avoid_: Cancelled, aborted, interrupted
 
 **Search**:
 Finding **Passages** by words in one or more **Collections**, each with its own **Filters**, on its own page or brought into the **Workspace** by a **Feature Call**. A new Search covers every Collection.
-_Avoid_: Lookup, query (for the feature)
+_Avoid_: Query (for the feature); a lookup (a **Lookup** is the **Assistant**'s, not the **User**'s Search)
 
 **Passage**:
 One excerpt of a writing, a Bible passage or a footnote in a **Collection**, with its title, a short summary, its details (who it is by, its work, era and **Traditions**, each shown only when known) and its full text. It is found by its Collection and its ID there, which stays the same while the Passage is unchanged.
@@ -129,5 +137,5 @@ The religious tradition an author belongs to, as **Soren** names it (Early churc
 _Avoid_: Sect, denomination
 
 **Soren**:
-The separate theology service, in its own repo, that holds the corpus and its **Search**. nanite reaches it only from the API, over HTTP.
+The separate theology service, in its own repo, that holds the corpus and its **Search**. nanite reaches it from two services: the API, over HTTP, for **Search**, and the **Assistant** service, over MCP, for the **Assistant**'s **Lookups**.
 _Avoid_: Corpus service, search backend, search engine

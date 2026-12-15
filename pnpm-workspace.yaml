@@ -110,6 +110,9 @@ catalog:
   # Together AI's OpenAI-compatible API (services only)
   openai: 7.71.0
 
+  # MCP client of Soren's library tools; its server half builds the fake Soren in tests (services only)
+  "@modelcontextprotocol/sdk": 1.32.2
+
   # JWT and JWKS (services only)
   jose: 6.3.1
 

@@ -10,11 +10,14 @@
   "scripts": {
     "dev": "tsx watch src/entry.ts",
     "start": "tsx src/entry.ts",
+    "fake-soren": "tsx test/sorenMcpServe.ts",
+    "soren-check": "tsx src/sorenCheckMain.ts",
     "check:types": "tsc --noEmit -p tsconfig.json",
     "test:slow": "vitest run"
   },
   "dependencies": {
     "@hono/node-server": "catalog:",
+    "@modelcontextprotocol/sdk": "catalog:",
     "hono": "catalog:",
     "openai": "catalog:",
     "pg": "catalog:",

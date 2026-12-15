@@ -1,30 +1,36 @@
 import { Box, Button, Flex, Heading } from "@chakra-ui/react";
-import { Search, SearchContext } from "@nanite/features";
-import { launchSearchId } from "../../state/useSearchesState";
+import {
+  Passage,
+  type PassageContract,
+  PassageContext,
+  Search,
+  SearchContext,
+} from "@nanite/features";
+import { useCallback, useMemo } from "react";
+import { useSearchesStore } from "../../state/searchesStoreContext";
 import { useSearchContract } from "../../state/useSearchContract";
+import {
+  citationSearchId,
+  launchSearchId,
+  type WorkspaceShown,
+} from "../../state/useWorkspaceState";
 
-interface WorkspaceProps {
-  /** The key of the Launch whose Search the Workspace shows. */
-  readonly launch: string;
+interface ShownProps {
   readonly onClose: () => void;
 }
 
 /**
- * The Workspace beside the Chat: the Search the current Launch started, under
- * a heading, with a button to close it until the next Launch. An open Passage
- * always takes the results' place here, since the Workspace is never wide.
- * It scrolls on its own, so the Chat beside it stays put.
+ * The Search a Launch started, under a heading, with a button to close the
+ * Workspace until the next Launch or Citation. An open Passage always takes
+ * the results' place here, since the Workspace is never wide.
  */
-export function Workspace({ launch, onClose }: WorkspaceProps) {
+function LaunchSearch({
+  launch,
+  onClose,
+}: ShownProps & { readonly launch: string }) {
   const contract = useSearchContract(launchSearchId(launch));
   return (
-    <Box
-      aria-label="Workspace"
-      as="section"
-      height="full"
-      overflowY="auto"
-      paddingInlineEnd="1"
-    >
+    <>
       <Flex align="center" gap="4" justify="space-between" marginBottom="4">
         <Heading as="h2" size="xl">
           Search
@@ -36,6 +42,57 @@ export function Workspace({ launch, onClose }: WorkspaceProps) {
       <SearchContext value={contract}>
         <Search headingLevel={3} placement="over" />
       </SearchContext>
+    </>
+  );
+}
+
+/**
+ * A Passage a Citation named, on its own: nothing stays behind it, so closing
+ * it closes the Workspace.
+ */
+function CitedPassage({ onClose }: ShownProps) {
+  const store = useSearchesStore();
+  const { passage } = store.search(citationSearchId);
+  const { retryPassage } = store;
+  const retry = useCallback(
+    () => retryPassage(citationSearchId),
+    [retryPassage],
+  );
+  const contract = useMemo<PassageContract>(
+    () => ({ passage, retry, close: onClose }),
+    [passage, retry, onClose],
+  );
+  return (
+    <PassageContext value={contract}>
+      <Passage headingLevel={2} />
+    </PassageContext>
+  );
+}
+
+interface WorkspaceProps extends ShownProps {
+  /** What the Workspace shows. */
+  readonly shown: WorkspaceShown;
+}
+
+/**
+ * The Workspace beside the Chat: the Search the current Launch started, or a
+ * Passage a Citation named, on its own. It scrolls on its own, so the Chat
+ * beside it stays put.
+ */
+export function Workspace({ shown, onClose }: WorkspaceProps) {
+  return (
+    <Box
+      aria-label="Workspace"
+      as="section"
+      height="full"
+      overflowY="auto"
+      paddingInlineEnd="1"
+    >
+      {shown.kind === "search" ? (
+        <LaunchSearch launch={shown.launch} onClose={onClose} />
+      ) : (
+        <CitedPassage onClose={onClose} />
+      )}
     </Box>
   );
 }

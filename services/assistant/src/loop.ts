@@ -1,42 +1,22 @@
 // The model loop: turns a Conversation into Model calls, and the Model's
 // events into Reply chunks: its reasoning into Thinking Parts, its text into
-// text Parts. The one tool, `search`, becomes a `search:start`
-// Feature Call.
-import { z } from "zod";
+// text Parts. Each tool call runs one of the Reply's tools, which may add
+// chunks of its own, such as `open_search`'s `search:start` Feature Call or a
+// library tool's Lookup.
 import type {
   Model,
   ModelEvent,
   ModelInput,
   ModelMessage,
-  ModelTool,
   ModelToolCall,
 } from "./model/model";
-import type { Part, ReplyChunk, StreamedPartKind } from "./replies/wire";
-import { systemPrompt } from "./systemPrompt";
+import { type StoredMessage, toModelMessages } from "./history";
+import type { ReplyChunk, StreamedPartKind } from "./replies/wire";
+import type { ReplyTool, ToolOutcome } from "./replyTool";
 
 /** A Reply makes at most this many Model calls. */
-const maxModelCalls = 4;
+const maxModelCalls = 8;
 
-const searchTool: ModelTool = {
-  name: "search",
-  description: "Open Search for the User with a query",
-  parameters: {
-    type: "object",
-    properties: {
-      query: {
-        type: "string",
-        minLength: 1,
-        description: "What to search for",
-      },
-    },
-    required: ["query"],
-    additionalProperties: false,
-  },
-};
-
-const searchArgumentsSchema = z.object({ query: z.string().trim().min(1) });
-
-const searchOpened = "Search is open for the User with that query.";
 const unreachable = "The model could not be reached.";
 
 /** How one Model call ended. */
@@ -48,56 +28,18 @@ type CallEnd =
     }
   | { readonly kind: "over" };
 
-/** What running one tool call gives: the result the Model reads, and the Feature Call it makes, if any. */
-interface ToolOutcome {
-  readonly result: string;
-  readonly query?: string;
-}
-
-/** What the Model reads of a Part. It does not read its own earlier Thinking. */
-function asText(part: Part): string[] {
-  switch (part.kind) {
-    case "text":
-      return [part.text];
-    case "thinking":
-      return [];
-    case "featureCall":
-      return [`(Opened ${part.name} with ${JSON.stringify(part.args)})`];
-    default:
-      return part satisfies never;
-  }
-}
-
-/**
- * The Conversation as the Model reads it: every stored Message in order,
- * except the Reply being written and any Assistant Message with no Parts (an
- * empty trailing Assistant turn reads as prefill to OpenAI-style APIs).
- * Thinking is left out: the Model reads only what was said and done.
- */
-function toModelMessages(
-  history: readonly StoredMessage[],
-  replyId: string,
-): ModelMessage[] {
-  return history
-    .filter(
-      (message) =>
-        message.id !== replyId &&
-        !(message.role === "assistant" && message.parts.length === 0),
-    )
-    .map((message) => {
-      const text = message.parts.flatMap(asText).join("\n\n");
-      return message.role === "user"
-        ? { role: "user", text }
-        : { role: "assistant", text, toolCalls: [] };
-    });
-}
-
 function refused(reason: string): ToolOutcome {
-  return { result: `That call was refused: ${reason}` };
+  return { result: `That call was refused: ${reason}`, chunks: [] };
 }
 
-function runTool(call: ModelToolCall): ToolOutcome {
-  if (call.name !== searchTool.name) {
+/** Runs one tool call with the tool it names, or refuses it. */
+async function runTool(
+  call: ModelToolCall,
+  tools: readonly ReplyTool[],
+  signal: AbortSignal,
+): Promise<ToolOutcome> {
+  const tool = tools.find((each) => each.offer.name === call.name);
+  if (tool === undefined) {
     return refused(`there is no tool named ${JSON.stringify(call.name)}.`);
   }
   let args: unknown;
@@ -106,10 +48,7 @@ function runTool(call: ModelToolCall): ToolOutcome {
   } catch {
     return refused("its arguments are not JSON.");
   }
-  const parsed = searchArgumentsSchema.safeParse(args);
-  return parsed.success
-    ? { result: searchOpened, query: parsed.data.query }
-    : refused("`search` needs a non-empty `query`.");
+  return await tool.run(args, signal);
 }
 
 /** A `failed` chunk with a short `detail` that holds no secret. */
@@ -120,6 +59,8 @@ function failed(detail: string): ReplyChunk {
 /** What every Model call of one Reply shares. */
 interface Run {
   readonly model: Model;
+  /** The tools the Model is offered, and runs. */
+  readonly tools: readonly ReplyTool[];
   readonly signal: AbortSignal;
   readonly log: Log;
 }
@@ -221,6 +162,29 @@ async function* callModel(
   return { kind: "done", text: collected.text, toolCalls: collected.toolCalls };
 }
 
+/**
+ * Runs `calls` in order, each with the tool it names, sending the chunks it
+ * adds and collecting the result the Model reads in `results`. Returns false
+ * when the signal aborted: nothing more is sent.
+ */
+async function* runCalls(
+  run: Run,
+  calls: readonly ModelToolCall[],
+  results: ModelMessage[],
+): AsyncGenerator<ReplyChunk, boolean> {
+  const [call, ...rest] = calls;
+  if (call === undefined) {
+    return true;
+  }
+  const outcome = await runTool(call, run.tools, run.signal);
+  if (run.signal.aborted) {
+    return false;
+  }
+  yield* outcome.chunks;
+  results.push({ role: "tool", toolCallId: call.id, text: outcome.result });
+  return yield* runCalls(run, rest, results);
+}
+
 /** Runs the Model calls of one Reply, from call number `count`. */
 async function* turn(
   run: Run,
@@ -232,20 +196,8 @@ async function* turn(
     return;
   }
   const results: ModelMessage[] = [];
-  for (const toolCall of end.toolCalls) {
-    const outcome = runTool(toolCall);
-    if (outcome.query !== undefined) {
-      yield {
-        type: "featureCall",
-        name: "search:start",
-        args: { query: outcome.query },
-      };
-    }
-    results.push({
-      role: "tool",
-      toolCallId: toolCall.id,
-      text: outcome.result,
-    });
+  if (!(yield* runCalls(run, end.toolCalls, results))) {
+    return;
   }
   if (results.length === 0 || count >= maxModelCalls) {
     yield { type: "finished" };
@@ -268,15 +220,12 @@ async function* turn(
 /** Where the service reports a failure the client only sees as `failed`. */
 export type Log = (message: string, cause: unknown) => void;
 
-/** A stored Message, as the loop reads it. */
-export interface StoredMessage {
-  readonly id: string;
-  readonly role: "user" | "assistant";
-  readonly parts: readonly Part[];
-}
-
 export interface ReplyLoop {
   readonly model: Model;
+  /** What the Model is told before the Conversation. */
+  readonly systemPrompt: string;
+  /** The tools the Model is offered in this Reply. */
+  readonly tools: readonly ReplyTool[];
   /** Every stored Message of the Conversation, in order, the Reply's own row included. */
   readonly history: readonly StoredMessage[];
   /** The ID of the Assistant's Message being written. */
@@ -287,24 +236,26 @@ export interface ReplyLoop {
 }
 
 /**
- * The Reply's chunks after `started`: Thinking and text Parts, Feature Calls, and then
- * `finished` or `failed`. After at most 4 Model calls it ends `finished`,
- * still sending any Feature Call the last call made. When `signal` aborts, it
+ * The Reply's chunks after `started`: Thinking and text Parts, Feature Calls,
+ * Lookups, and then `finished` or `failed`. After at most 8 Model calls it
+ * ends `finished`, still sending any Feature Call or Lookup the last call made. When `signal` aborts, it
  * ends with nothing more.
  */
 export function replyLoop({
   model,
+  systemPrompt,
+  tools,
   history,
   replyId,
   signal,
   log,
 }: ReplyLoop): AsyncGenerator<ReplyChunk, void> {
   return turn(
-    { model, signal, log },
+    { model, tools, signal, log },
     {
       systemPrompt,
-      messages: toModelMessages(history, replyId),
-      tools: [searchTool],
+      messages: toModelMessages(history, replyId, tools),
+      tools: tools.map((tool) => tool.offer),
     },
     1,
   );

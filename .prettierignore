@@ -8,6 +8,9 @@ skills-lock.json
 # Verification evidence (logs, recording scripts, reviews) is not code.
 .verification/
 
+# Local and not the project's: Prettier leaves it alone.
+.metrics/
+
 # ignore this entirely
 .claude/
 

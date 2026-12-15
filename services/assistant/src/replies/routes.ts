@@ -1,7 +1,11 @@
 import { Hono } from "hono";
 import type { Pool } from "pg";
-import { type Log, replyLoop, type StoredMessage } from "../loop";
+import type { Library } from "../library/library";
+import type { StoredMessage } from "../history";
+import { type Log, replyLoop } from "../loop";
 import type { Model } from "../model/model";
+import { systemPrompt } from "../systemPrompt";
+import { replyTools } from "../tools";
 import { acceptReply, finishReply } from "./store";
 import {
   type Envelope,
@@ -64,6 +68,14 @@ class Transcript {
         name: chunk.name,
         args: chunk.args,
       });
+    } else if (chunk.type === "lookup") {
+      this.#open = undefined;
+      this.parts.push({
+        kind: "lookup",
+        label: chunk.label,
+        ok: chunk.ok,
+        passages: [...chunk.passages],
+      });
     } else if (chunk.type === "finished") {
       this.outcome = { state: "finished" };
     } else if (chunk.type === "failed") {
@@ -75,6 +87,7 @@ class Transcript {
 interface ReplyRun {
   readonly pool: Pool;
   readonly model: Model;
+  readonly library: Library | undefined;
   readonly log: Log;
   readonly envelope: Envelope;
   readonly history: readonly StoredMessage[];
@@ -90,6 +103,7 @@ interface ReplyRun {
 async function runReply({
   pool,
   model,
+  library,
   log,
   envelope,
   history,
@@ -99,13 +113,23 @@ async function runReply({
   const transcript = new Transcript();
   send({ type: "started" });
   try {
-    for await (const chunk of replyLoop({
-      model,
-      history,
-      replyId: envelope.replyId,
-      signal,
-      log,
-    })) {
+    // Never rejects, and waits for Soren briefly at most: a library that
+    // cannot be read now is one the Reply goes on without.
+    const libraryNow = await library?.now(signal);
+    const { collections } = envelope;
+    // Stopped while it waited: the Model is never called.
+    const chunks = signal.aborted
+      ? []
+      : replyLoop({
+          model,
+          systemPrompt: systemPrompt({ collections, library: libraryNow }),
+          tools: replyTools({ collections, library: libraryNow }),
+          history,
+          replyId: envelope.replyId,
+          signal,
+          log,
+        });
+    for await (const chunk of chunks) {
       if (signal.aborted) {
         break;
       }
@@ -178,11 +202,18 @@ function ndjson(
 export interface RepliesDependencies {
   readonly pool: Pool;
   readonly model: Model;
+  /** Soren's library; undefined when the service has none. */
+  readonly library?: Library | undefined;
   readonly log: Log;
 }
 
 /** `POST /`: one Reply request in, the Reply's chunks out as NDJSON. */
-export function repliesRoutes({ pool, model, log }: RepliesDependencies): Hono {
+export function repliesRoutes({
+  pool,
+  model,
+  library,
+  log,
+}: RepliesDependencies): Hono {
   const routes = new Hono();
 
   routes.post("/", async (context) => {
@@ -209,6 +240,7 @@ export function repliesRoutes({ pool, model, log }: RepliesDependencies): Hono {
           {
             pool,
             model,
+            library,
             log,
             envelope: envelope.data,
             history: accepted.history,

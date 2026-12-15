@@ -10,6 +10,7 @@ export {
   archiveConversation,
   unarchiveConversation,
 } from "./chat/archiveConversation";
+export { citedAmong, lookedUpPassages } from "./chat/citations";
 export type { ChatState } from "./chat/chatReducer";
 export {
   chatReducer,
@@ -22,6 +23,8 @@ export type {
   ConversationLifecycle,
   ConversationStatus,
   FeatureCallPart,
+  LookupPart,
+  LookupPassage,
   Message,
   Part,
   PartKind,
@@ -38,6 +41,7 @@ export {
   conversationSchema,
   emptyConversation,
   featureCallPartSchema,
+  lookupPartSchema,
   messageSchema,
   partSchema,
   replyOutcomeSchema,
@@ -120,6 +124,7 @@ export {
   filterCount,
   fits,
   fitting,
+  fittingOrEvery,
   unfiltered,
   withCollection,
   withFilter,

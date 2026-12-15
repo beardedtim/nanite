@@ -2,9 +2,20 @@
 // service streams back. The Message shapes are the JSON of the web app's Chat
 // model; a service imports no @nanite/* package, so they are written out here.
 import { z } from "zod";
+import { collectionsSchema } from "../collections";
 
 /** `<namespace>:<verb>`, such as `search:start`. */
 const featureCallName = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/u;
+
+/** Any JSON value. */
+type Json = z.infer<ReturnType<typeof z.json>>;
+
+/** A Passage a Lookup returned: its Collection, ID and place. */
+const lookupPassageSchema = z.object({
+  collectionId: z.string(),
+  id: z.string(),
+  where: z.string(),
+});
 
 const partSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("text"), text: z.string() }),
@@ -13,6 +24,13 @@ const partSchema = z.discriminatedUnion("kind", [
     kind: z.literal("featureCall"),
     name: z.string().regex(featureCallName),
     args: z.record(z.string(), z.json()),
+  }),
+  /** One search or read of the library, as the service labelled it. */
+  z.object({
+    kind: z.literal("lookup"),
+    label: z.string(),
+    ok: z.boolean(),
+    passages: z.array(lookupPassageSchema),
   }),
 ]);
 
@@ -63,6 +81,11 @@ export const envelopeSchema = z
     previous: z
       .discriminatedUnion("role", [userMessageSchema, assistantMessageSchema])
       .nullable(),
+    /**
+     * What Search can open, as the Manifest lists it. Left out (an older
+     * API) it reads as none.
+     */
+    collections: collectionsSchema,
   })
   // The User's Message and the Reply are two Messages, so two IDs.
   .refine((envelope) => envelope.replyId !== envelope.message.id);
@@ -70,6 +93,7 @@ export const envelopeSchema = z
 export type Envelope = z.infer<typeof envelopeSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
+export type LookupPassage = z.infer<typeof lookupPassageSchema>;
 /** The Part kinds that stream in: opened by `partStarted`, filled by `textDelta`s. */
 export type StreamedPartKind = "text" | "thinking";
 
@@ -82,7 +106,15 @@ export type ReplyChunk =
   | {
       readonly type: "featureCall";
       readonly name: string;
-      readonly args: Readonly<Record<string, string>>;
+      /** A JSON object the named call defines. */
+      readonly args: Readonly<Record<string, Json>>;
+    }
+  /** One library call, whole, once it has returned: never streamed. */
+  | {
+      readonly type: "lookup";
+      readonly label: string;
+      readonly ok: boolean;
+      readonly passages: readonly LookupPassage[];
     }
   | { readonly type: "finished" }
   | { readonly type: "failed"; readonly error: ReplyError };

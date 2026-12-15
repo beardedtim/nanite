@@ -1,10 +1,19 @@
-import { type Message, readSearchStart } from "@nanite/use-cases";
+import {
+  type CollectionSearch,
+  type Message,
+  readSearchStart,
+} from "@nanite/use-cases";
 
 /** A `search:start` Feature Call the Workspace can carry out. */
 export interface Launch {
   /** `<messageId>:<index>`: which Part of which Message asked for it. */
   readonly key: string;
   readonly query: string;
+  /**
+   * The Collections it names, each with its Filters, not yet checked against
+   * the Manifest; absent when it names none, to search every Collection.
+   */
+  readonly collections?: readonly CollectionSearch[];
 }
 
 /**
@@ -20,7 +29,7 @@ export function currentLaunch(
       const start =
         part.kind === "featureCall" ? readSearchStart(part) : undefined;
       if (start !== undefined) {
-        return { key: `${message.id}:${index}`, query: start.query };
+        return { key: `${message.id}:${index}`, ...start };
       }
     }
   }

@@ -2,7 +2,12 @@ export { Account } from "./account/Account";
 export type { AccountContract, AccountStatus } from "./account/AccountContext";
 export { AccountContext, useAccount } from "./account/AccountContext";
 export { Chat } from "./chat/Chat";
-export type { ChatContract } from "./chat/ChatContext";
+export type {
+  ChatContract,
+  FeatureCallDetail,
+  FeatureCallGroup,
+  FeatureCallSummary,
+} from "./chat/ChatContext";
 export { ChatContext, useChat } from "./chat/ChatContext";
 export type { ColorSchemeContract } from "./color-scheme/ColorSchemeContext";
 export {
@@ -27,6 +32,10 @@ export type {
   NotesListEntry,
 } from "./notes/NotesContext";
 export { NotesContext, useNotes } from "./notes/NotesContext";
+export type { PassageProps } from "./passage/Passage";
+export { Passage } from "./passage/Passage";
+export type { PassageContract } from "./passage/PassageContext";
+export { PassageContext, usePassage } from "./passage/PassageContext";
 export type { SearchProps } from "./search/Search";
 export { Search } from "./search/Search";
 export type { SearchContract } from "./search/SearchContext";

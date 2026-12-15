@@ -30,6 +30,10 @@ enforces this (`entry-loads-the-app-late`).
 `POST /v0/conversations/:conversationId/replies` checks the sign-in, adds the User's ID and passes
 the Reply request on to the Assistant service (`services/assistant`), then streams its NDJSON answer
 back untouched ([ADR 0009](../../.docs/adr/0009-the-assistant-service-stores-each-conversation.md)).
+The envelope also carries `collections`: the Manifest's Collections, exactly as `GET /v0/manifest`
+lists them and from the same cache (see Soren below), so the Assistant knows what Search can open.
+Like the Manifest, the route waits on Soren for at most 2 seconds and then sends what it has, which
+is `[]` until Soren has been read once; Soren being down never fails a Reply.
 The API finds the service at `ASSISTANT_URL` (default `http://127.0.0.1:8788`, where the service
 listens). Only its origin is used: the API keeps the request's path, so a path in `ASSISTANT_URL` is
 dropped.
@@ -47,6 +51,7 @@ search ([ADR 0010](../../.docs/adr/0010-search-reaches-soren-through-the-api.md)
 its own repo and is not a nanite service. The code is in `src/search/`.
 
 Each of Soren's sources (`GET /api/sources`) is a **Collection**: `GET /v0/manifest` lists them,
+and so does each Reply request's envelope,
 with their Filters, in Soren's words (`src/search/collections.ts`). The API keeps the list in
 memory for 5 minutes; a failed read keeps the last good list and is retried after 30 seconds at the
 soonest. Until Soren has been read once, the Manifest lists no Collections (it never fails for
@@ -85,9 +90,10 @@ The routes answer:
   cause with the message `Search is unavailable`, unless the client went away first. The limit is
   not set by env; `createApi`'s `sorenTimeLimitMs` exists for tests.
 
-Every other route works without Soren. [`SOREN_CONTRACT.md`](../../.docs/SOREN_CONTRACT.md) lists
-each Soren parameter and field the routes use. Read it before you change `src/search/sorenWire.ts`
-or `src/search/mapping.ts`, and update it when you do.
+Every other route works without Soren; the replies route sends no Collections without it.
+[`SOREN_CONTRACT.md`](../../.docs/SOREN_CONTRACT.md) lists each Soren parameter and field the
+routes use. Read it before you change `src/search/sorenWire.ts` or `src/search/mapping.ts`, and
+update it when you do.
 
 `task dev` does not start Soren. To search locally, start it from Soren's repo, migrated and
 indexed. Soren's `task api` binds `0.0.0.0`, so it is visible on your LAN, and Soren has no

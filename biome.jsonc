@@ -8,7 +8,8 @@
   "files": {
     "ignoreUnknown": true,
     // Verification evidence (logs, recording scripts, reviews) is not code.
-    "includes": ["**", "!**/.verification"],
+    // .metrics/ is local and not the project's: Biome leaves it alone.
+    "includes": ["**", "!**/.verification", "!.metrics"],
   },
   // Prettier formats and Biome lints, so the two never disagree.
   "formatter": {

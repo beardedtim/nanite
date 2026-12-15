@@ -7,6 +7,7 @@ import { type Assistant, repliesRoutes } from "../replies/routes";
 import { collectionsCache } from "../search/collections";
 import { searchRoutes } from "../search/routes";
 import type { Soren } from "../search/soren";
+import type { Collection } from "../search/wire";
 
 const ok = 200;
 
@@ -14,8 +15,9 @@ const ok = 200;
 const defaultSorenTimeLimitMs = 10_000;
 
 /**
- * The longest the Manifest waits for Soren's sources before it answers with
- * the Collections it has (none, before Soren is first reached).
+ * The longest the Manifest, or a Reply request, waits for Soren's sources
+ * before it goes on with the Collections it has (none, before Soren is first
+ * reached).
  */
 const manifestWaitMs = 2000;
 
@@ -50,19 +52,24 @@ export function v0Routes(dependencies: V0Dependencies): Hono<Authed> {
     now: dependencies.now ?? Date.now,
   });
 
-  routes.get("/manifest", async (context) => {
-    // Soren being slow or down never holds the Manifest up for long, nor fails it.
+  // Soren being slow or down never holds the Manifest or a Reply up for
+  // long, nor fails it: they go on with the Collections there are.
+  const collectionsNow = async (): Promise<readonly Collection[]> => {
     await Promise.race([
       collections.current(),
       delay(Math.min(manifestWaitMs, sorenTimeLimitMs)),
     ]);
-    return context.json(
-      manifestFor(context.get("user"), collections.last() ?? []),
-      ok,
-    );
-  });
+    return collections.last() ?? [];
+  };
 
-  routes.route("/", repliesRoutes(dependencies));
+  routes.get("/manifest", async (context) =>
+    context.json(manifestFor(context.get("user"), await collectionsNow()), ok),
+  );
+
+  routes.route(
+    "/",
+    repliesRoutes({ ...dependencies, collections: collectionsNow }),
+  );
   routes.route(
     "/",
     searchRoutes({ ...dependencies, sorenTimeLimitMs, collections }),

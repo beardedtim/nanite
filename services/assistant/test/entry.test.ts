@@ -18,10 +18,17 @@ import {
   tsxCli,
 } from "./child";
 import { freshDatabaseUrl } from "./database";
+import { fakeSoren } from "./library";
 import { envelope, settled } from "./support";
 
 const fakeLine =
   "Model: a fake that echoes (set TOGETHER_API_KEY in services/assistant/.env to use Together AI)";
+
+const noLibraryLine =
+  "Library: none (set SOREN_MCP_URL in services/assistant/.env to use Soren's library)";
+
+/** A password in SOREN_MCP_URL, which the Library line never shows. */
+const password = "not-for-the-log";
 
 const dummyKey = "tgp_v1_dummy-key-only-in-the-env-file";
 
@@ -99,6 +106,7 @@ describe("the service's entry", () => {
     expect(await service.exited).toBe(0);
     expect(linesOf(service.stdout())).toStrictEqual([
       fakeLine,
+      noLibraryLine,
       "No migration applied.",
       listening,
       "Stopping: received SIGTERM.",
@@ -120,9 +128,11 @@ describe("the service's entry", () => {
 
     await service.waitForLine(`Listening on http://127.0.0.1:${port}`);
 
-    expect(linesOf(service.stdout()).slice(0, 2)).toStrictEqual([
+    expect(linesOf(service.stdout())).toStrictEqual([
       fakeLine,
+      noLibraryLine,
       "Applied migrations: 0001_conversations.sql.",
+      `Listening on http://127.0.0.1:${port}`,
     ]);
   });
 
@@ -185,6 +195,7 @@ describe("the service's entry", () => {
 
     expect(linesOf(service.stdout())).toStrictEqual([
       "Model: zai-org/GLM-5.3-Flash on Together AI",
+      noLibraryLine,
       "No migration applied.",
       listening,
       "Stopping: received SIGTERM.",
@@ -194,6 +205,52 @@ describe("the service's entry", () => {
       '{"type":"failed","error":{"kind":"unavailable","detail":"Together AI could not be reached."}}',
     );
     expect(`${service.stdout()}${body}`).not.toContain(dummyKey);
+  });
+
+  it.each([
+    ["set", (url: string) => url, (url: string) => `Library: Soren at ${url}`],
+    ["empty", () => "", () => noLibraryLine],
+    [
+      "with a user name and password",
+      (url: string) => url.replace("http://", `http://someone:${password}@`),
+      (url: string) => `Library: Soren at ${url}`,
+    ],
+  ])(
+    "with SOREN_MCP_URL %s, says which library it uses after the Model line, and a Reply finishes",
+    async (_case, value, line) => {
+      const port = await freePort();
+      const soren = await fakeSoren();
+      const service = runEntry([
+        ["DATABASE_URL", await freshDatabaseUrl()],
+        ["PORT", String(port)],
+        ["SOREN_MCP_URL", value(soren.url)],
+      ]);
+      await service.waitForLine(`Listening on http://127.0.0.1:${port}`);
+
+      const response = await fetch(`http://127.0.0.1:${port}/v0/replies`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(envelope("look up grace")),
+      });
+      const lines = (await response.text()).trim().split("\n");
+
+      expect(linesOf(service.stdout()).slice(0, 2)).toStrictEqual([
+        fakeLine,
+        line(soren.url),
+      ]);
+      expect(lines.at(-1)).toBe('{"type":"finished"}');
+      expect(service.stdout()).not.toContain(password);
+    },
+  );
+
+  it("refuses to start with a SOREN_MCP_URL that is not an http URL, and says why", async () => {
+    const service = runEntry([["SOREN_MCP_URL", "soren:8000"]]);
+
+    expect(await service.exited).toBe(1);
+    expect(service.stdout()).toBe("");
+    expect(service.stderr()).toContain(
+      "SOREN_MCP_URL must be an http or https URL.",
+    );
   });
 
   it("refuses to start with a bad PORT, and says why", async () => {

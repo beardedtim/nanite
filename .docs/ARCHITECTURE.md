@@ -434,9 +434,15 @@ Server processes that run beside the apps. Recorded in
 
 The API also reaches **Soren** at `SOREN_URL`, for Search. Soren is not a nanite service: it is the
 separate theology service, in its own repo, that holds the corpus and its search. nanite does not
-build or start it, and only the API calls it. Recorded in
+build or start it. Recorded in
 [ADR 0010](adr/0010-search-reaches-soren-through-the-api.md); what nanite reads from it is in
 [`SOREN_CONTRACT.md`](SOREN_CONTRACT.md).
+
+The Assistant service reaches Soren too, over MCP: it is an MCP client of Soren's MCP server at
+`SOREN_MCP_URL`, whose tools let the Assistant search and read the library. With `SOREN_MCP_URL`
+unset, the Assistant has no library. Recorded in
+[ADR 0012](adr/0012-the-assistant-reads-the-library-through-sorens-mcp-server.md); the contract it
+reads is [`SOREN_MCP_CONTRACT.md`](SOREN_MCP_CONTRACT.md).
 
 **MAY**
 
@@ -451,8 +457,8 @@ build or start it, and only the API calls it. Recorded in
 - Take its dependencies (database client, logger, the services it calls) as arguments, and hold no
   state of its own between requests.
 - Reach another service only over HTTP, at a URL from its own config (the API reads the Assistant
-  service's from `ASSISTANT_URL`, and Soren's from `SOREN_URL`), never through a shared database or
-  an import.
+  service's from `ASSISTANT_URL`, and Soren's from `SOREN_URL`; the Assistant service reads Soren's
+  MCP server's from `SOREN_MCP_URL`), never through a shared database or an import.
 - Be tested at its HTTP seam against a real database (see [`TESTING.md`](TESTING.md)).
 
 **MUST NOT**
@@ -535,6 +541,8 @@ defines what each event means.
     contract tests reach the API through `createApi` from `@nanite/service-api`.
   - `openai` may be imported only in services, not even in the contract tests, so a model
     provider's key stays on the server (`openai-only-in-services`).
+  - `@modelcontextprotocol/*` (the MCP SDK) may be imported only in services, not even in the
+    contract tests: the Assistant service is the one MCP client (`mcp-sdk-only-in-services`).
   - `postgres` may be imported only in services and the contract tests.
   - Testcontainers (`testcontainers`, `@testcontainers/*`) may be imported only in a service's slow
     tests (`services/*/test/**`, `services/*/vitest.config.ts`) and the contract tests.

@@ -100,36 +100,9 @@ describe("a Reply", () => {
       { role: "user", text: "Who wrote on it?" },
     ]);
     expect(inputs[1]?.systemPrompt).toContain("Church Fathers");
-    expect(inputs[1]?.tools.map((tool) => tool.name)).toStrictEqual(["search"]);
-  });
-
-  it("a Feature Call Part is read back as a line of text in the Assistant's Message", async () => {
-    const pool = await freshDatabase();
-    const { model, inputs } = recordingModel(() => says("Here."));
-    const app = assistantOn(pool, model);
-    const first = envelope("hi");
-    const previous = assistantMessage(
-      first.replyId,
-      [
-        { kind: "text", text: "Opening Search." },
-        { kind: "featureCall", name: "search:start", args: { query: "grace" } },
-      ],
-      { state: "finished" },
-    );
-    await chunksOf(await postReply(app, first));
-
-    await chunksOf(
-      await postReply(
-        app,
-        envelope("thanks", { conversationId: first.conversationId, previous }),
-      ),
-    );
-
-    expect(inputs[1]?.messages[1]).toStrictEqual({
-      role: "assistant",
-      text: 'Opening Search.\n\n(Opened search:start with {"query":"grace"})',
-      toolCalls: [],
-    });
+    expect(inputs[1]?.tools.map((tool) => tool.name)).toStrictEqual([
+      "open_search",
+    ]);
   });
 
   it("streams the Model's reasoning as a Thinking Part, a new Part each time it turns to text and back", async () => {

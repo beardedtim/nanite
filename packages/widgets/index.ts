@@ -50,8 +50,14 @@ export {
 export { SearchBox } from "./search-box/SearchBox";
 export type { SearchBoxContract } from "./search-box/SearchBoxContext";
 export { SearchBoxContext, useSearchBox } from "./search-box/SearchBoxContext";
+export { FeatureCallCard } from "./transcript/FeatureCallCard";
 export { Transcript } from "./transcript/Transcript";
-export type { TranscriptContract } from "./transcript/TranscriptContext";
+export type {
+  FeatureCallDetail,
+  FeatureCallGroup,
+  FeatureCallSummary,
+  TranscriptContract,
+} from "./transcript/TranscriptContext";
 export {
   TranscriptContext,
   useTranscript,

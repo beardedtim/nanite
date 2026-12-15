@@ -11,7 +11,11 @@ through the API to a fake Soren:
   known token, and the fake Soren whose sources become the Manifest's Collections.
 - `http/httpAssistantApi.contract.test.ts`: the Assistant adapter, on the API whose `assistant` is
   the Assistant service (`services/assistant`) in-process with its fake Model, each service on its
-  own database.
+  own database, and whose `soren` is the Search tests' fake, whose sources the API sends with each
+  Reply request. `http/httpAssistantApiFeatureCalls.contract.test.ts` streams Feature Calls the
+  same way, their args as nested JSON, and `http/httpAssistantApiLibrary.contract.test.ts` streams
+  Lookups and a Citation from the Assistant service's library on the fake Soren MCP server
+  (`startFakeSoren` and `sorenLibrary`, from the service's `index.ts`).
 - `http/httpSearchApi.contract.test.ts` and `http/httpSearchApiFailures.contract.test.ts`: the
   Search adapter, on the API whose `soren` is a fake that answers in Soren's shape
   (`http/test/searchContract.ts`, `http/test/sorenAnswers.ts`), since Soren cannot run in-process

@@ -18,27 +18,10 @@ import {
 } from "@nanite/use-cases";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { drain } from "./drain";
+import { useWorkspaceState, type WorkspaceStore } from "./useWorkspaceState";
 
 /** A kind of request a Search makes: a first page, more, or a Passage. */
 type RequestKind = keyof SearchRequests;
-
-const initialWorkspace: WorkspaceState = { launch: null, closed: false };
-
-/**
- * The Workspace beside the Assistant's Chat: the current Launch, by its key,
- * and whether the User closed it. Its Search is `launchSearchId(launch)`.
- */
-interface WorkspaceState {
-  /** The key of the Launch the Workspace shows, or `null` before the first. */
-  readonly launch: string | null;
-  /** Whether the User closed the Workspace; the next Launch opens it again. */
-  readonly closed: boolean;
-}
-
-/** The ID of the Search a Launch with this key starts. */
-export function launchSearchId(key: string): string {
-  return `launch:${key}`;
-}
 
 /** The adapters the Search use-cases run on. */
 export interface SearchesAdapters {
@@ -47,7 +30,7 @@ export interface SearchesAdapters {
 }
 
 /** The app's Searches: what the reducer holds, and how to change them. */
-export interface SearchesStore {
+export interface SearchesStore extends WorkspaceStore {
   /** The Search with this ID; one not seen yet is idle, with nothing open. */
   readonly search: (id: string) => SearchState;
   /** Searches `collections`, each with its Filters, for the first page of `query`. */
@@ -65,21 +48,6 @@ export interface SearchesStore {
   readonly retryPassage: (id: string) => void;
   /** Closes the open Passage, and drops an open still in flight. */
   readonly close: (id: string) => void;
-  /** The Workspace: which Launch it shows, and whether it is closed. */
-  readonly workspace: () => WorkspaceState;
-  /**
-   * Shows the Launch `key` in the Workspace, searching `query` in
-   * `collections`, and opens the Workspace. Does nothing when `key` is already the
-   * current Launch. Otherwise the previous Launch's Search is forgotten and
-   * its requests aborted.
-   */
-  readonly launch: (
-    key: string,
-    query: string,
-    collections: readonly CollectionSearch[],
-  ) => void;
-  /** Closes the Workspace until the next Launch. */
-  readonly closeWorkspace: () => void;
 }
 
 /**
@@ -92,8 +60,8 @@ export interface SearchesStore {
  *   aborts the older of its kind; a new search also aborts a Load more of the
  *   results it replaces. Each call draws a new `requestId`, and the reducer
  *   applies only the latest's outcome.
- * - The Workspace holds one Launch's Search at a time; a new Launch forgets
- *   the one before, aborting its requests.
+ * - The Workspace (`useWorkspaceState`) shows one Launch's Search, or one
+ *   cited Passage alone, at a time.
  * - Unmounting aborts every request and cancels a pending frame.
  *
  * `adapters` are fixed for the lifetime of the component: the first ones are
@@ -233,31 +201,11 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
     [fold, abort],
   );
 
-  const workspaceNow = useRef<WorkspaceState>(initialWorkspace);
-  const [workspace, setWorkspace] = useState<WorkspaceState>(initialWorkspace);
-  const changeWorkspace = useCallback((next: WorkspaceState) => {
-    workspaceNow.current = next;
-    setWorkspace(next);
-  }, []);
-
-  const launch = useCallback(
-    (key: string, query: string, collections: readonly CollectionSearch[]) => {
-      const previous = workspaceNow.current.launch;
-      if (previous === key) {
-        return;
-      }
-      if (previous !== null) {
-        forget(launchSearchId(previous));
-      }
-      run(launchSearchId(key), query, collections);
-      changeWorkspace({ launch: key, closed: false });
-    },
-    [forget, run, changeWorkspace],
-  );
-
-  const closeWorkspace = useCallback(() => {
-    changeWorkspace({ ...workspaceNow.current, closed: true });
-  }, [changeWorkspace]);
+  const workspace = useWorkspaceState({
+    run,
+    open,
+    forget,
+  });
 
   // StrictMode runs this cleanup once on mount, before any request, so it
   // aborts nothing then. Clearing the marker lets the next fold schedule a
@@ -286,21 +234,8 @@ export function useSearchesState(adapters: SearchesAdapters): SearchesStore {
       open,
       retryPassage,
       close,
-      workspace: () => workspace,
-      launch,
-      closeWorkspace,
+      ...workspace,
     }),
-    [
-      state,
-      run,
-      loadMore,
-      retry,
-      open,
-      retryPassage,
-      close,
-      workspace,
-      launch,
-      closeWorkspace,
-    ],
+    [state, run, loadMore, retry, open, retryPassage, close, workspace],
   );
 }

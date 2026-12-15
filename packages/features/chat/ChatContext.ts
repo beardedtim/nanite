@@ -2,9 +2,18 @@ import type {
   ConversationLifecycle,
   ConversationStatus,
   FeatureCallPart,
+  LookupPassage,
   Message,
 } from "@nanite/use-cases";
+import type { FeatureCallSummary } from "@nanite/widgets";
 import { createContext, use } from "react";
+
+/** A Feature Call's card, as the Transcript shows it. */
+export type {
+  FeatureCallDetail,
+  FeatureCallGroup,
+  FeatureCallSummary,
+} from "@nanite/widgets";
 
 /**
  * What the Chat feature needs from its parent: one Conversation, and the
@@ -29,11 +38,21 @@ export interface ChatContract {
   /** Stops the Reply in progress. Called only while `"replying"`. */
   readonly stop: () => void;
   /**
-   * What a Feature Call Part did, in one short line, such as `Opened Search
-   * for “grace”`; `null` when this screen does not handle it, and Chat says
-   * "Not available here".
+   * What a Feature Call Part did, as its card shows it: `Opened Search`, with
+   * its query and its Collections; `null` when this screen does not handle
+   * it, and Chat says "Not available here".
    */
-  readonly describeFeatureCall: (part: FeatureCallPart) => string | null;
+  readonly describeFeatureCall: (
+    part: FeatureCallPart,
+  ) => FeatureCallSummary | null;
+  /**
+   * The Passage a Citation, a `passage:<id>` link in a Reply, names: one a
+   * Lookup in the Conversation returned. `undefined` when none did, and Chat
+   * shows the link's text alone.
+   */
+  readonly resolveCitation: (id: string) => LookupPassage | undefined;
+  /** Opens a Passage a Citation names, as `resolveCitation` gave it. */
+  readonly openCitation: (passage: LookupPassage) => void;
 }
 
 export const ChatContext = createContext<ChatContract | null>(null);

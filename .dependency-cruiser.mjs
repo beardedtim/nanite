@@ -258,6 +258,14 @@ export default {
       to: { path: thirdParty("openai") },
     },
     {
+      name: "mcp-sdk-only-in-services",
+      comment:
+        "MCP clients and servers belong to services: the Assistant service reads Soren's library over MCP. Reach the Assistant through an adapter in @nanite/adapters.",
+      severity: "error",
+      from: { path: "^(apps|packages)/" },
+      to: { path: thirdParty("@modelcontextprotocol/[^/]+") },
+    },
+    {
       name: "postgres-only-in-services",
       comment:
         "Talking to Postgres belongs to services. Reach a service through an adapter in @nanite/adapters.",

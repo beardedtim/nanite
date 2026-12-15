@@ -29,6 +29,14 @@ const thinkingPartSchema = z
   .object({ kind: z.literal("thinking"), text: z.string() })
   .readonly();
 
+/**
+ * A Passage a Lookup returned: its Collection, its ID there, and where it
+ * sits in its work, such as `Confessions › Book I › Chapter 1`.
+ */
+const lookupPassageSchema = z
+  .object({ collectionId: z.string(), id: z.string(), where: z.string() })
+  .readonly();
+
 /** A Part of Markdown text. */
 export const textPartSchema = z
   .object({ kind: z.literal("text"), text: z.string() })
@@ -49,18 +57,37 @@ export const featureCallPartSchema = z
   .readonly();
 
 /**
- * One piece of a Message. A union on `kind` so new kinds (Tool Calls) slot
- * in; every switch on `kind` must stay exhaustive.
+ * A Lookup: a Tool Call in which the Assistant searched or read the library.
+ * The Assistant service writes `label`, one line saying what it did, such as
+ * `Searched “grace” in Writings: 214 matches`; the app only shows it. `ok` is
+ * false when the Lookup failed. `passages` holds what it returned, and is
+ * empty for a Lookup that returns none. It arrives whole, never streamed.
+ */
+export const lookupPartSchema = z
+  .object({
+    kind: z.literal("lookup"),
+    label: z.string(),
+    ok: z.boolean(),
+    passages: z.array(lookupPassageSchema).readonly(),
+  })
+  .readonly();
+
+/**
+ * One piece of a Message. A union on `kind` so new kinds slot in; every
+ * switch on `kind` must stay exhaustive.
  */
 export const partSchema = z.discriminatedUnion("kind", [
   textPartSchema,
   thinkingPartSchema,
   featureCallPartSchema,
+  lookupPartSchema,
 ]);
 
 export type TextPart = z.infer<typeof textPartSchema>;
 export type ThinkingPart = z.infer<typeof thinkingPartSchema>;
 export type FeatureCallPart = z.infer<typeof featureCallPartSchema>;
+export type LookupPassage = z.infer<typeof lookupPassageSchema>;
+export type LookupPart = z.infer<typeof lookupPartSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type PartKind = Part["kind"];
 /**
@@ -142,7 +169,7 @@ export function emptyConversation(id: string): Conversation {
 
 /**
  * Whether `kind` is a Part kind this version knows to stream in (it may come
- * off the wire). A Feature Call is a Part, but it never streams.
+ * off the wire). A Feature Call or a Lookup is a Part, but it never streams.
  */
 export function isStreamedPartKind(kind: string): kind is StreamedPartKind {
   return Object.hasOwn(streamedPartKinds, kind);

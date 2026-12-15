@@ -1,4 +1,9 @@
-import type { Message, StreamedPartKind, UserMessage } from "./conversation";
+import type {
+  LookupPart,
+  Message,
+  StreamedPartKind,
+  UserMessage,
+} from "./conversation";
 
 /**
  * What the Assistant streams back while it replies. `started` says the
@@ -6,10 +11,11 @@ import type { Message, StreamedPartKind, UserMessage } from "./conversation";
  * It is optional: the Reply starts on whichever chunk comes first. A Part
  * opens with `partStarted`, fills with `textDelta`s and closes with
  * `partFinished`; a `thinking` Part fills the same way as a `text` one;
- * a Feature Call arrives whole, as one `featureCall` chunk, and closes any
- * Part still open. The Reply ends with `finished`. An expected failure is a
- * final `failed` item, with nothing after it. A stream that ends without
- * `finished` or `failed` was cut off.
+ * a Feature Call arrives whole, as one `featureCall` chunk, and so does a
+ * Lookup, as one `lookup` chunk once its Tool Call has returned; either
+ * closes any Part still open. The Reply ends with `finished`. An expected
+ * failure is a final `failed` item, with nothing after it. A stream that ends
+ * without `finished` or `failed` was cut off.
  */
 export type ReplyChunk =
   | { readonly type: "started" }
@@ -22,6 +28,15 @@ export type ReplyChunk =
       readonly name: string;
       /** A JSON object the named call defines. */
       readonly args: Readonly<Record<string, unknown>>;
+    }
+  | {
+      readonly type: "lookup";
+      /** What the Lookup did, in one line the Assistant service writes. */
+      readonly label: LookupPart["label"];
+      /** False when the Lookup failed. */
+      readonly ok: LookupPart["ok"];
+      /** The Passages it returned; empty when it returned none. */
+      readonly passages: LookupPart["passages"];
     }
   | { readonly type: "finished" }
   | { readonly type: "failed"; readonly error: AssistantError };
