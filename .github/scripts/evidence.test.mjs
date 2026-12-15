@@ -16,6 +16,7 @@ const PACK = join(ROOT, "scripts/pack-evidence.sh");
 const LINE = /\r?\n/u;
 const NESTED_PAGE = /feat-x\/step-1\/blast-radius\.html: not packed/u;
 const LOOSE_REPORT = /feat-x\/report\.json: not packed/u;
+const LOOSE_NOTES = /\.verification\/notes\.md: not in an evidence folder/u;
 // The fixture repo is configured on its own; nothing from the shell running the tests.
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
 
@@ -51,6 +52,18 @@ describe("check-evidence", () => {
     ]);
     assert.equal(run.stderr, "");
     assert.equal(run.status, 0);
+  });
+
+  it("allows the .gitkeep that keeps an empty .verification/ in the repo", () => {
+    const run = check([".verification/.gitkeep"]);
+    assert.equal(run.stderr, "");
+    assert.equal(run.status, 0);
+  });
+
+  it("fails on any other file directly in .verification/", () => {
+    const run = check([".verification/notes.md"]);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, LOOSE_NOTES);
   });
 
   it("fails on the blast radius page below the top, and on a loose report.json", () => {

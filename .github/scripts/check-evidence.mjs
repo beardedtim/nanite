@@ -5,7 +5,8 @@
 // in the folder, plus its top-level MANUAL_TEST_STEPS.md, blast-radius.html (the page the
 // blast-radius skill writes) and evidence.tar.xz. Everything else (logs, reports, reviews,
 // scripts, the blast-radius skill's facts.json and report.json) belongs in that archive, which
-// `scripts/pack-evidence.sh` makes. It reads the files git tracks or has staged, so evidence still
+// `scripts/pack-evidence.sh` makes. The one file allowed directly in .verification/ is the .gitkeep
+// that keeps the folder in the repo when no evidence is committed. It reads the files git tracks or has staged, so evidence still
 // being written is not checked until it is added.
 //
 // Usage: node .github/scripts/check-evidence.mjs
@@ -16,6 +17,7 @@ import process from "node:process";
 const VISUAL = /\.(?:png|jpe?g|gif|webp|svg|avif|webm|mp4|mov|cast)$/iu;
 const KEPT_AT_TOP = new Set(["MANUAL_TEST_STEPS.md", "blast-radius.html", "evidence.tar.xz"]);
 const ROOT = ".verification/";
+const KEEP = `${ROOT}.gitkeep`;
 
 const tracked = execFileSync("git", ["ls-files", "-z", "--", ROOT], {
   encoding: "utf8",
@@ -24,6 +26,9 @@ const tracked = execFileSync("git", ["ls-files", "-z", "--", ROOT], {
   .filter((path) => path !== "");
 
 const allowed = (path) => {
+  if (path === KEEP) {
+    return true;
+  }
   const [folder, ...rest] = path.slice(ROOT.length).split("/");
   if (folder === "" || rest.length === 0) {
     // A file directly in .verification/, outside any folder.
