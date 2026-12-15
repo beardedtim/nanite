@@ -3,6 +3,7 @@
 // Lookup each call adds to the Reply.
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "./database";
+import { at } from "./openSearch";
 import {
   assistantWithLibrary,
   callOnce,
@@ -26,11 +27,21 @@ import {
   says,
 } from "./support";
 
+/** `schema` as the Model is offered it: with no `pattern` anywhere. */
+function withoutPatterns(schema: unknown): unknown {
+  return JSON.parse(
+    JSON.stringify(schema, (key, value: unknown) =>
+      key === "pattern" ? undefined : value,
+    ),
+  );
+}
+
 /** The link scheme of a citation. */
 const passageScheme = "passage";
 
 const libraryRules = [
   "How to use the library:",
+  "- To answer a question, search and read the library yourself with its tools. Call `open_search` only when the User wants to browse passages themselves.",
   "- Read a Passage with `read_passage` before you quote it.",
   `- Cite every Passage you quote or rely on as \`[<where>](${passageScheme}:<id>)\`, using only IDs from your lookups.`,
   "- When the library has nothing on the question, say so.",
@@ -43,6 +54,9 @@ const everyTool = 5;
 
 const unreachableLine =
   "The library cannot be reached now, so you cannot search or read it in this Reply. When the User needs it, say so.";
+
+const noLibraryLine =
+  "There is no library to search or read in this Reply. Answer from what you know, and say that you could not check it in the library. Never write that you searched or opened anything you did not call a tool for.";
 
 const unreadable = "That call failed: Soren's answer could not be read.";
 
@@ -57,7 +71,7 @@ async function hello(url: string) {
 }
 
 describe("with no library", () => {
-  it("offers the Model `open_search` only, and its prompt has no library section", async () => {
+  it("offers the Model `open_search` only, and its prompt says it has no library to read", async () => {
     const pool = await freshDatabase();
     const { model, inputs } = recordingModel(() => says("Hello."));
 
@@ -66,13 +80,32 @@ describe("with no library", () => {
     );
 
     expect(offeredNames(inputs[0])).toStrictEqual(["open_search"]);
-    expect(inputs[0]?.systemPrompt).not.toContain("## The library");
+    expect(
+      inputs[0]?.systemPrompt.endsWith(
+        `\n\n## The library\n\n${noLibraryLine}`,
+      ),
+    ).toBe(true);
     expect(chunks.at(-1)).toStrictEqual({ type: "finished" });
   });
 });
 
 describe("the library's tools and prompt", () => {
-  it("offers `open_search` and Soren's four tools, with Soren's own descriptions and schemas, and not a fifth tool", async () => {
+  it("offers no `pattern` at any depth: Together reads one as the whole string, so `\\S` allowed one character", async () => {
+    const soren = await fakeSoren();
+
+    const { inputs } = await hello(soren.url);
+
+    const search = inputs[0]?.tools.find(
+      ({ name }) => name === "search_passages",
+    );
+    expect(JSON.stringify(inputs[0]?.tools)).not.toContain('"pattern"');
+    expect(at(search?.parameters, "properties", "query")).toStrictEqual({
+      type: "string",
+      minLength: 1,
+    });
+  });
+
+  it("offers `open_search` and Soren's four tools, with Soren's own descriptions and schemas less their patterns, and not a fifth tool", async () => {
     const soren = await fakeSoren({ extraTool: true });
 
     const { inputs } = await hello(soren.url);
@@ -81,7 +114,7 @@ describe("the library's tools and prompt", () => {
       fakeSorenTools.map((tool) => ({
         name: tool.name,
         description: tool.description,
-        parameters: tool.inputSchema,
+        parameters: withoutPatterns(tool.inputSchema),
       })),
     );
     expect(offeredNames(inputs[0])).toStrictEqual([

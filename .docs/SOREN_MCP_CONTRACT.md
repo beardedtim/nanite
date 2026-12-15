@@ -63,7 +63,10 @@ it says the corpus is not indexed yet, and the tools answer `unavailable`.
 
 Every tool:
 
-- declares an `inputSchema` (JSON Schema) and an `outputSchema`;
+- declares an `inputSchema` (JSON Schema) and an `outputSchema`. nanite offers the `inputSchema` to
+  the Model without any `pattern`: Together decodes a call against the schema and reads a pattern as
+  the whole string, so `"pattern": "\\S"` (not blank) let the Model write only one character. Soren
+  still checks each call against its own schema;
 - answers success as `structuredContent` (the object below) **and** the same object as JSON in one
   `text` content block;
 - answers failure as `isError: true` with one `text` content block holding the JSON of

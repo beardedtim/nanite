@@ -10,14 +10,12 @@ import type {
   ModelMessage,
   ModelToolCall,
 } from "./model/model";
-import type { Part, ReplyChunk, StreamedPartKind } from "./replies/wire";
+import { type StoredMessage, toModelMessages } from "./history";
+import type { ReplyChunk, StreamedPartKind } from "./replies/wire";
 import type { ReplyTool, ToolOutcome } from "./replyTool";
 
 /** A Reply makes at most this many Model calls. */
 const maxModelCalls = 8;
-
-/** The Model reads at most this many of a past Lookup's Passages, the last ones. */
-const pastLookupPassages = 20;
 
 const unreachable = "The model could not be reached.";
 
@@ -29,59 +27,6 @@ type CallEnd =
       readonly toolCalls: readonly ModelToolCall[];
     }
   | { readonly kind: "over" };
-
-/**
- * A past Lookup as one line, with the Passages it returned, so a follow-up
- * can cite or read one again without searching again.
- */
-function lookupLine(part: Extract<Part, { kind: "lookup" }>): string {
-  const passages = part.passages
-    .slice(-pastLookupPassages)
-    .map(({ where, id }) => `${where} = ${id}`);
-  return passages.length === 0
-    ? `(Looked up: ${part.label}.)`
-    : `(Looked up: ${part.label}. Passages: ${passages.join("; ")})`;
-}
-
-/** What the Model reads of a Part. It does not read its own earlier Thinking. */
-function asText(part: Part): string[] {
-  switch (part.kind) {
-    case "text":
-      return [part.text];
-    case "thinking":
-      return [];
-    case "featureCall":
-      return [`(Opened ${part.name} with ${JSON.stringify(part.args)})`];
-    case "lookup":
-      return [lookupLine(part)];
-    default:
-      return part satisfies never;
-  }
-}
-
-/**
- * The Conversation as the Model reads it: every stored Message in order,
- * except the Reply being written and any Assistant Message with no Parts (an
- * empty trailing Assistant turn reads as prefill to OpenAI-style APIs).
- * Thinking is left out: the Model reads only what was said and done.
- */
-function toModelMessages(
-  history: readonly StoredMessage[],
-  replyId: string,
-): ModelMessage[] {
-  return history
-    .filter(
-      (message) =>
-        message.id !== replyId &&
-        !(message.role === "assistant" && message.parts.length === 0),
-    )
-    .map((message) => {
-      const text = message.parts.flatMap(asText).join("\n\n");
-      return message.role === "user"
-        ? { role: "user", text }
-        : { role: "assistant", text, toolCalls: [] };
-    });
-}
 
 function refused(reason: string): ToolOutcome {
   return { result: `That call was refused: ${reason}`, chunks: [] };
@@ -275,13 +220,6 @@ async function* turn(
 /** Where the service reports a failure the client only sees as `failed`. */
 export type Log = (message: string, cause: unknown) => void;
 
-/** A stored Message, as the loop reads it. */
-export interface StoredMessage {
-  readonly id: string;
-  readonly role: "user" | "assistant";
-  readonly parts: readonly Part[];
-}
-
 export interface ReplyLoop {
   readonly model: Model;
   /** What the Model is told before the Conversation. */
@@ -316,7 +254,7 @@ export function replyLoop({
     { model, tools, signal, log },
     {
       systemPrompt,
-      messages: toModelMessages(history, replyId),
+      messages: toModelMessages(history, replyId, tools),
       tools: tools.map((tool) => tool.offer),
     },
     1,

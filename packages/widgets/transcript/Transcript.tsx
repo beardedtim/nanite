@@ -10,6 +10,7 @@ import type {
   ThinkingPart,
 } from "@nanite/use-cases";
 import { memo, useCallback, useId } from "react";
+import { FeatureCallCard } from "./FeatureCallCard";
 import {
   type IndexedLookup,
   type IndexedThinking,
@@ -27,15 +28,18 @@ const authorName: Record<Role, string> = {
 /** What the Transcript says of a Feature Call nothing here handles. */
 const notAvailable = "Not available here";
 
-/** A Feature Call, as one muted line saying what it did. */
-function FeatureCallLine({ part }: { readonly part: FeatureCallPart }) {
+/** A Feature Call, as a card saying what it did, or a line saying nothing here handles it. */
+function FeatureCallView({ part }: { readonly part: FeatureCallPart }) {
   // Read here, not passed down, so a new `describeFeatureCall` re-renders
-  // only the Feature Call lines, not every memoised Message.
+  // only the Feature Calls, not every memoised Message.
   const { describeFeatureCall } = useTranscript();
-  return (
+  const summary = describeFeatureCall(part);
+  return summary === null ? (
     <Text color="fg.muted" fontSize="sm">
-      {describeFeatureCall(part) ?? notAvailable}
+      {notAvailable}
     </Text>
+  ) : (
+    <FeatureCallCard summary={summary} />
   );
 }
 
@@ -95,7 +99,7 @@ function PartView({
     case "text":
       return <TextView streaming={streaming} text={part.text} />;
     case "featureCall":
-      return <FeatureCallLine part={part} />;
+      return <FeatureCallView part={part} />;
     default:
       part satisfies never;
       return null;

@@ -5,6 +5,11 @@ import {
   fitting,
   type SearchStart,
 } from "@nanite/use-cases";
+import type {
+  FeatureCallDetail,
+  FeatureCallGroup,
+  FeatureCallSummary,
+} from "@nanite/features";
 
 /** What a range reads, as on a Filter's chip: "300–400", "from 300", "to 400", or "380". */
 function rangeText(from: number | null, to: number | null): string {
@@ -14,12 +19,12 @@ function rangeText(from: number | null, to: number | null): string {
   return from === null ? `to ${to ?? ""}` : `from ${from}`;
 }
 
-/** One Filter as "Label: value", read as its chip reads it. */
-function filterText(
+/** One Filter, under its label, with its value as its chip reads it. */
+function filterDetail(
   key: string,
   value: FilterValue,
   collection: Collection,
-): string {
+): FeatureCallDetail {
   const definition = collection.filters.find((each) => each.key === key);
   const label = definition?.label ?? key;
   switch (value.kind) {
@@ -29,49 +34,58 @@ function filterText(
         definition?.kind === "choice"
           ? definition.options?.find((each) => each.value === value.value)
           : undefined;
-      return `${label}: ${option?.label ?? value.value}`;
+      return { label, value: option?.label ?? value.value };
     }
     case "range":
-      return `${label}: ${rangeText(value.from, value.to)}`;
+      return { label, value: rangeText(value.from, value.to) };
     case "text":
-      return `${label}: “${value.value}”`;
+      return { label, value: `“${value.value}”` };
     default:
       value satisfies never;
-      return label;
+      return { label, value: "" };
   }
 }
 
-/** One Collection by its label, then each of its Filters: "Writings · Author: augustine". */
-function collectionText(
+/** One Collection, by its label, with each of its Filters. */
+function collectionGroup(
   search: CollectionSearch,
-  collections: readonly Collection[],
-): string {
-  const collection = collections.find(({ id }) => id === search.collectionId);
-  if (collection === undefined) {
-    return search.collectionId;
-  }
-  return [
-    collection.label,
-    ...Object.entries(search.filters).map(([key, value]) =>
-      filterText(key, value, collection),
+  collection: Collection,
+): FeatureCallGroup {
+  return {
+    heading: collection.label,
+    details: Object.entries(search.filters).map(([key, value]) =>
+      filterDetail(key, value, collection),
     ),
-  ].join(" · ");
+  };
 }
 
 /**
- * What a Launch says in the Transcript: `Opened Search for “grace”`, and,
- * when it narrowed the Search, ` in ` its Collections and Filters
- * (`in Writings · Author: augustine`), as the Manifest still lists them. A
- * Launch whose Collections the Manifest no longer lists searched every
- * Collection, so it names none.
+ * What a Launch's card says in the Transcript: `Opened Search`, its query,
+ * and each Collection it narrowed the Search to, with its Filters, as the
+ * Manifest still lists them. A Launch that named no Collection, or only
+ * ones the Manifest no longer lists, searched every Collection, and says so.
  */
 export function describeLaunch(
   start: SearchStart,
   collections: readonly Collection[],
-): string {
-  const opened = `Opened Search for “${start.query}”`;
-  const narrowed = fitting(start.collections ?? [], collections);
-  return narrowed.length === 0
-    ? opened
-    : `${opened} in ${narrowed.map((each) => collectionText(each, collections)).join("; ")}`;
+): FeatureCallSummary {
+  const query = { label: "Query", value: `“${start.query}”` };
+  const groups = fitting(start.collections ?? [], collections).flatMap(
+    (search) => {
+      const collection = collections.find(
+        ({ id }) => id === search.collectionId,
+      );
+      return collection === undefined
+        ? []
+        : [collectionGroup(search, collection)];
+    },
+  );
+  return {
+    title: "Opened Search",
+    details:
+      groups.length === 0
+        ? [query, { label: "In", value: "Every Collection" }]
+        : [query],
+    groups,
+  };
 }

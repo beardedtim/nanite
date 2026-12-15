@@ -37,7 +37,7 @@ function fixedChoiceSchema(source: FakeSource): Record<string, unknown> {
           source.filters.map((filter) => [
             filter.key,
             filter.values === undefined
-              ? { type: "string", minLength: 1 }
+              ? { type: "string", minLength: 1, pattern: "\\S" }
               : { enum: filter.values.map(({ key }) => key) },
           ]),
         ),
@@ -207,7 +207,8 @@ export const fakeSorenTools: readonly Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", minLength: 1 },
+        // Soren's own: not blank, as JSON Schema reads a pattern.
+        query: { type: "string", minLength: 1, pattern: "\\S" },
         sources: {
           type: "array",
           items: { anyOf: sources.map(fixedChoiceSchema) },

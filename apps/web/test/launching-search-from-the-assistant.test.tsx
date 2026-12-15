@@ -36,7 +36,7 @@ describe("launching Search from the Assistant", () => {
     await send("search for grace");
 
     await expect.element(replies).toMatchTextContent("Searching for “grace”.");
-    await expect.element(replies.getByText(opened("grace"))).toBeVisible();
+    await expect.element(replies).toMatchTextContent(opened("grace"));
     await expect.element(workspace).toBeVisible();
     await expect
       .element(workspace.getByRole("heading", { level: 2, name: "Search" }))

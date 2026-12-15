@@ -1,6 +1,6 @@
 // What the Model is told before every Conversation, built per Reply: fixed
 // lines, then the Collections Search can open, with their Filters, then the
-// library, when the service has one.
+// library, or that there is none to read.
 import type { Collection, FilterDefinition } from "./collections";
 import type { LibraryNow } from "./library/library";
 
@@ -9,7 +9,7 @@ const fixedLines = [
   "You are the Assistant in nanite, a research tool for Christian writings and the texts around them, such as the Church Fathers, the Desert Fathers, later Christian writers and Bible translations. The Collections below are what its library holds.",
   "Help the User study those writings: explain what an author taught, compare authors, and point to where they wrote it.",
   "Answer in Markdown.",
-  "When the User wants to find or read passages, call the `open_search` tool with a short query. It opens Search for the User beside this Conversation; you do not see its results. To narrow it, name Collections by ID in `collections`, each with Filters by key, as listed below. Leave `collections` out to search every Collection.",
+  "When the User wants to browse passages themselves, call the `open_search` tool with a short query. It opens Search for the User beside this Conversation; you do not see its results. To narrow it, name Collections by ID in `collections`, each with Filters by key, as listed below. Leave `collections` out to search every Collection.",
   "Never invent a quotation or a citation. When you are unsure what an author wrote, say so.",
 ];
 
@@ -25,10 +25,14 @@ const citation = `\`[<where>](${passageScheme}:<id>)\``;
 /** nanite's rules for the library, after Soren's own description of it. */
 const libraryRules = [
   "How to use the library:",
+  "- To answer a question, search and read the library yourself with its tools. Call `open_search` only when the User wants to browse passages themselves.",
   "- Read a Passage with `read_passage` before you quote it.",
   `- Cite every Passage you quote or rely on as ${citation}, using only IDs from your lookups.`,
   "- When the library has nothing on the question, say so.",
 ].join("\n");
+
+const noLibrary =
+  "There is no library to search or read in this Reply. Answer from what you know, and say that you could not check it in the library. Never write that you searched or opened anything you did not call a tool for.";
 
 const libraryUnreachable =
   "The library cannot be reached now, so you cannot search or read it in this Reply. When the User needs it, say so.";
@@ -67,16 +71,26 @@ function collectionLines(collection: Collection): string[] {
   ];
 }
 
-/** The `## The library` section: Soren's `instructions` as they are, then nanite's rules. */
-function librarySection(library: LibraryNow): string {
-  const body =
-    library.kind === "unreachable"
-      ? [libraryUnreachable]
-      : [
-          ...(library.instructions === undefined ? [] : [library.instructions]),
-          libraryRules,
-        ];
-  return ["## The library", ...body].join("\n\n");
+/**
+ * The `## The library` section: Soren's `instructions` as they are, then
+ * nanite's rules; or, with no library or none reachable, that it cannot be read.
+ */
+function librarySection(library: LibraryNow | undefined): string {
+  return ["## The library", ...libraryBody(library)].join("\n\n");
+}
+
+/** What the library section says, by the state of the library. */
+function libraryBody(library: LibraryNow | undefined): string[] {
+  if (library === undefined) {
+    return [noLibrary];
+  }
+  if (library.kind === "unreachable") {
+    return [libraryUnreachable];
+  }
+  return [
+    ...(library.instructions === undefined ? [] : [library.instructions]),
+    libraryRules,
+  ];
 }
 
 /** What a Reply's prompt is built from. */
@@ -96,6 +110,6 @@ export function systemPrompt({ collections, library }: PromptInput): string {
   return [
     ...fixedLines,
     `## Collections\n\n${listing}`,
-    ...(library === undefined ? [] : [librarySection(library)]),
+    librarySection(library),
   ].join("\n\n");
 }

@@ -1,5 +1,5 @@
 import type { Pool, PoolClient, QueryResultRow } from "pg";
-import type { StoredMessage } from "../loop";
+import type { StoredMessage } from "../history";
 import type { Envelope, Outcome, Part } from "./wire";
 
 /** Postgres's code for a unique constraint that a row would break. */
