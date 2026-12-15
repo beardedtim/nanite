@@ -31,13 +31,14 @@ component boundaries are free to change.
 
 Each layer is tested at its own boundary, and faked only at the seam it is built on.
 
-| Under test                    | Render                                      | Fake                                                       | Assert on                                        |
-| ----------------------------- | ------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
-| widget / feature              | the unit inside `<XxxContext value={fake}>` | its own contract                                           | what it shows; what it asks the contract to do   |
-| app (shells, screens, routes) | the whole app through `renderApp()`         | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
+| Under test                    | Render                                                                                    | Fake                                                       | Assert on                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| widget / feature              | the unit inside `<XxxContext value={fake}>` and `<XxxActionsContext value={fakeActions}>` | its own contract: state and actions                        | what it shows; which actions it calls            |
+| app (shells, screens, routes) | the whole app through `renderApp()`                                                       | the edge only: the URL, and adapters behind use-case ports | what the user sees; the URL; what reached a port |
 
-- A widget's or feature's contract is its whole world, so a fake contract is the honest seam. Record
-  the calls it makes (`navigatedTo.push(to)`), and don't use spies.
+- A widget's or feature's contract is its whole world, so a fake contract is the honest seam. Fake
+  both halves: a plain state contract, and actions that record the calls the unit makes
+  (`navigatedTo.push(to)`). Don't use spies.
 - Screens and shells are **never** tested against fake feature contracts. A screen's whole job is
   turning the URL and app state into contracts; faking them would test nothing that can break.
   Render the real app and fake only what lies outside it.
