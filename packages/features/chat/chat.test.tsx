@@ -1,5 +1,5 @@
 import { UiProvider } from "@nanite/components";
-import type { FeatureCallPart } from "@nanite/use-cases";
+import type { FeatureCallPart, LookupPassage } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Chat } from "./Chat";
@@ -11,6 +11,7 @@ const question = fromUser("m1", "What is **2 + 2**?");
 
 const notAvailableLine = /^AssistantSearching\.Not available here$/u;
 const describedLine = /^AssistantSearching\.Opened Search for “grace”$/u;
+const citedLine = /and John\.$/u;
 
 const searchGrace: FeatureCallPart = {
   kind: "featureCall",
@@ -91,6 +92,31 @@ describe("Chat", () => {
     const reply = log.getByRole("article", { name: "Assistant" });
     await expect.element(reply).toMatchTextContent(describedLine);
     expect(described).toContainEqual(searchGrace);
+  });
+
+  it("asks its parent to open a Passage a Citation names, and shows one it cannot resolve as text", async () => {
+    const cited: LookupPassage = {
+      collectionId: "ccel",
+      id: "ff51d0b4-42a3-5686-b955-ea77a043e2a3",
+      where: "Confessions › Book I › Chapter 1",
+    };
+    const { calls, log } = await renderChat({
+      messages: [
+        question,
+        fromAssistant(
+          "m2",
+          `See [the Confessions](passage:${cited.id}) and [John](passage:4d61930e-18b5-5c19-9f8a-53f8d837810b).`,
+        ),
+      ],
+      resolveCitation: (id) => (id === cited.id ? cited : undefined),
+    });
+    const reply = log.getByRole("article", { name: "Assistant" });
+
+    await reply.getByRole("link", { name: "the Confessions" }).click();
+
+    expect(calls).toStrictEqual([["openCitation", cited]]);
+    expect(reply.getByRole("link").all()).toHaveLength(1);
+    await expect.element(reply.getByText(citedLine)).toBeVisible();
   });
 
   it("shows that the Assistant is replying, and offers Stop instead of Send", async () => {

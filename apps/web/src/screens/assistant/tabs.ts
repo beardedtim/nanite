@@ -1,8 +1,8 @@
 /** The tabs that switch between the Chat and the Workspace on a narrow screen. */
-export type Tab = "chat" | "search";
+export type Tab = "chat" | "workspace";
 
 /** The tabs, in the order they are shown. */
-export const tabs: readonly Tab[] = ["chat", "search"];
+export const tabs: readonly Tab[] = ["chat", "workspace"];
 
 /**
  * Moves focus to `tab` in `tablist`, which holds only the tabs, in the order

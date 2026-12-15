@@ -187,4 +187,16 @@ names its Passages) and `test/sorenMcpAnswers.ts`. These three files are the onl
 learn Soren's MCP shape. `startFakeSoren({ port? })` listens on 127.0.0.1 (any free port by
 default) and gives its `url`, the calls it received, `setDown`, `setAnswer` (to answer in its place)
 and `stop`; `test/library.ts` points the service at it. `task assistant:fake-soren` runs it on its
-own, on :8001, for trying the library by hand.
+own, on :8001, for trying the library by hand; `-- --drop <tool>.<field>` leaves that field out of
+every answer of that tool, as a Soren that broke the contract would.
+
+## Checking a real Soren
+
+`task assistant:soren-check` (`src/sorenCheckMain.ts`, the check in `src/library/sorenCheck.ts`)
+checks the Soren MCP server at `SOREN_MCP_URL` (from the environment or `.env`, or `-- --url <url>`)
+against the contract: its `instructions`, its four tools, and one call of each with the contract's
+examples (`grace`, the first hit's ID, `augustin`, and `describe_corpus`), each answer read with
+`src/library/sorenWire.ts`. Each call opens its own session, as a Reply's do. It prints one `ok` or
+`FAIL` line per step, ends naming the steps that do not match, and exits 0 only when Soren matches
+(the script exits 1 on a mismatch and 2 with no URL; `task` reports any failure as 201). It only
+reads. `test/soren-check.test.ts` runs it against the fake.

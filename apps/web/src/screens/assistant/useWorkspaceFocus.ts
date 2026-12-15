@@ -5,8 +5,8 @@ interface WorkspaceFocusInput {
   /** Whether tabs switch between the Chat and the Workspace. */
   readonly tabbed: boolean;
   readonly tab: Tab;
-  /** The key of the Launch the Workspace shows, or `null` when it is not shown. */
-  readonly shown: string | null;
+  /** Whether the Workspace is shown. */
+  readonly shown: boolean;
   readonly close: () => void;
 }
 
@@ -14,8 +14,9 @@ interface WorkspaceFocusInput {
  * Keeps keyboard focus somewhere sensible when the Workspace takes the Chat's
  * place or goes away, since either hides the element that had focus:
  *
- * - When a Launch selects the Search tab while focus was in the Chat, focus
- *   moves to the Search tab, the control that changed.
+ * - When a Launch or a Citation selects the Workspace tab while focus was in
+ *   the Chat, focus moves to the Workspace tab, the control that changed. (A
+ *   Passage that opens then takes focus itself.)
  * - Closing the Workspace moves focus to the Message box.
  *
  * Spread `chatPanel` on the Chat's panel and pass `tablist` to the tabs.
@@ -43,7 +44,7 @@ export function useWorkspaceFocus({
   }, []);
 
   useLayoutEffect(() => {
-    if (!(tabbed && tab === "search" && focusInChat.current)) {
+    if (!(tabbed && tab === "workspace" && focusInChat.current)) {
       return;
     }
     const active = document.activeElement;
@@ -53,7 +54,7 @@ export function useWorkspaceFocus({
       chatPanel.current?.contains(active) === true
     ) {
       focusInChat.current = false;
-      focusTab(tablist.current, "search");
+      focusTab(tablist.current, "workspace");
     }
   }, [tabbed, tab]);
 
@@ -62,7 +63,7 @@ export function useWorkspaceFocus({
     close();
   }, [close]);
   useLayoutEffect(() => {
-    if (shown === null && focusMessageNext.current) {
+    if (!shown && focusMessageNext.current) {
       focusMessageNext.current = false;
       chatPanel.current?.querySelector("textarea")?.focus();
     }

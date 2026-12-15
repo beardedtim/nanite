@@ -5,12 +5,15 @@ import {
   type Collection,
   emptyConversation,
   type FeatureCallPart,
+  type Conversation,
+  type LookupPassage,
   readSearchStart,
 } from "@nanite/use-cases";
 import { useCallback, useId, useMemo } from "react";
 import { useConversationsStore } from "../../state/conversationsStoreContext";
 import { useManifestStore } from "../../state/manifestStoreContext";
 import { describeLaunch } from "./describeLaunch";
+import { useCitations } from "./useCitations";
 import { useWorkspace } from "./useWorkspace";
 import { useWorkspaceFocus } from "./useWorkspaceFocus";
 import { Workspace } from "./Workspace";
@@ -21,12 +24,23 @@ const notStarted = emptyConversation("");
 
 const noCollections: readonly Collection[] = [];
 
-/** The Assistant screen's Conversation as the Chat contract. */
-function useAssistantChat() {
+/** The Assistant screen's Conversation. */
+function useAssistantConversation(): Conversation {
+  const store = useConversationsStore();
+  const { assistantConversationId: id } = store;
+  return id === undefined ? notStarted : store.conversation(id);
+}
+
+/**
+ * The Assistant screen's Conversation as the Chat contract. A Citation opens
+ * through `openCitation`.
+ */
+function useAssistantChat(
+  { messages, status, lifecycle }: Conversation,
+  openCitation: (passage: LookupPassage) => void,
+) {
   const store = useConversationsStore();
   const { assistantConversationId: id, sendToAssistant, stop } = store;
-  const { messages, status, lifecycle } =
-    id === undefined ? notStarted : store.conversation(id);
 
   const stopHere = useCallback(() => {
     if (id !== undefined) {
@@ -46,6 +60,8 @@ function useAssistantChat() {
     [collections],
   );
 
+  const resolveCitation = useCitations(messages, collections);
+
   const contract = useMemo<ChatContract>(
     () => ({
       messages,
@@ -54,6 +70,8 @@ function useAssistantChat() {
       send: sendToAssistant,
       stop: stopHere,
       describeFeatureCall,
+      resolveCitation,
+      openCitation,
     }),
     [
       messages,
@@ -62,6 +80,8 @@ function useAssistantChat() {
       sendToAssistant,
       stopHere,
       describeFeatureCall,
+      resolveCitation,
+      openCitation,
     ],
   );
   return contract;
@@ -70,11 +90,14 @@ function useAssistantChat() {
 /**
  * Talking to the Assistant. Turns the app's Assistant Conversation, new each
  * page load, into the Chat contract, and carries out its `search:start`
- * Feature Calls in the Workspace. Chat fills the height it is given, so the
- * screen grows to fill the rest of the viewport below its heading and no
- * further: the Messages scroll and the Composer stays at the bottom.
+ * Feature Calls in the Workspace, where its Citations open their Passages.
+ * Chat fills the height it is given, so the screen grows to fill the rest of
+ * the viewport below its heading and no further: the Messages scroll and the
+ * Composer stays at the bottom.
  *
- * - Each new Launch replaces the Workspace's Search and opens the Workspace.
+ * - Each new Launch replaces what the Workspace shows and opens it.
+ * - A Citation opens its Passage in the Launch's Search when the Workspace
+ *   shows one, and otherwise on its own, in place of any Passage shown alone.
  * - At `lg` and wider the Workspace sits beside the Chat. Below that, tabs
  *   switch between them.
  * - The Chat stays mounted in one place whatever is shown, so a half-written
@@ -82,15 +105,23 @@ function useAssistantChat() {
  * - Focus follows when the Workspace hides the Chat or goes away.
  */
 export function AssistantScreen() {
-  const contract = useAssistantChat();
-  const { shown, tab, choose, close } = useWorkspace(contract.messages);
+  const conversation = useAssistantConversation();
+  const { shown, label, tab, choose, cite, close } = useWorkspace(
+    conversation.messages,
+  );
+  const contract = useAssistantChat(conversation, cite);
   const wide =
     useBreakpointValue({ base: false, lg: true }, { ssr: false }) ?? false;
   const beside = shown !== null && wide;
   const tabbed = shown !== null && !wide;
-  const tabIds = { chat: useId(), search: useId() };
-  const panelIds = { chat: useId(), search: useId() };
-  const focus = useWorkspaceFocus({ tabbed, tab, shown, close });
+  const tabIds = { chat: useId(), workspace: useId() };
+  const panelIds = { chat: useId(), workspace: useId() };
+  const focus = useWorkspaceFocus({
+    tabbed,
+    tab,
+    shown: shown !== null,
+    close,
+  });
 
   return (
     <Flex
@@ -111,6 +142,7 @@ export function AssistantScreen() {
           ref={focus.tablist}
           tab={tab}
           tabIds={tabIds}
+          workspaceLabel={label}
         />
       ) : null}
       {/* Takes the space left, without growing with the Messages: the
@@ -140,15 +172,15 @@ export function AssistantScreen() {
           </Box>
           {shown === null ? null : (
             <Box
-              aria-labelledby={tabbed ? tabIds.search : undefined}
+              aria-labelledby={tabbed ? tabIds.workspace : undefined}
               flex="1"
               height="full"
-              hidden={tabbed && tab !== "search"}
-              id={panelIds.search}
+              hidden={tabbed && tab !== "workspace"}
+              id={panelIds.workspace}
               minWidth="0"
               role={tabbed ? "tabpanel" : undefined}
             >
-              <Workspace launch={shown} onClose={focus.closeWorkspace} />
+              <Workspace onClose={focus.closeWorkspace} shown={shown} />
             </Box>
           )}
         </Flex>

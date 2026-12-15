@@ -28,13 +28,21 @@ function composerState({ status, lifecycle }: ChatContract): ComposerState {
  */
 export function Chat() {
   const chat = useChat();
-  const { messages, lifecycle, send, stop, describeFeatureCall } = chat;
+  const {
+    messages,
+    lifecycle,
+    send,
+    stop,
+    describeFeatureCall,
+    resolveCitation,
+    openCitation,
+  } = chat;
   const state = composerState(chat);
   const { scroller, content, onScroll, stick } = useStickToBottom();
 
   const transcript = useMemo<TranscriptContract>(
-    () => ({ messages, describeFeatureCall }),
-    [messages, describeFeatureCall],
+    () => ({ messages, describeFeatureCall, resolveCitation, openCitation }),
+    [messages, describeFeatureCall, resolveCitation, openCitation],
   );
   // The User has just written something, so show them what comes next.
   const sendAndFollow = useCallback(

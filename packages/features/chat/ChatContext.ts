@@ -2,6 +2,7 @@ import type {
   ConversationLifecycle,
   ConversationStatus,
   FeatureCallPart,
+  LookupPassage,
   Message,
 } from "@nanite/use-cases";
 import { createContext, use } from "react";
@@ -34,6 +35,14 @@ export interface ChatContract {
    * "Not available here".
    */
   readonly describeFeatureCall: (part: FeatureCallPart) => string | null;
+  /**
+   * The Passage a Citation, a `passage:<id>` link in a Reply, names: one a
+   * Lookup in the Conversation returned. `undefined` when none did, and Chat
+   * shows the link's text alone.
+   */
+  readonly resolveCitation: (id: string) => LookupPassage | undefined;
+  /** Opens a Passage a Citation names, as `resolveCitation` gave it. */
+  readonly openCitation: (passage: LookupPassage) => void;
 }
 
 export const ChatContext = createContext<ChatContract | null>(null);

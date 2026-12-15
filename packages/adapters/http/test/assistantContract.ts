@@ -8,6 +8,7 @@ import {
   createAssistant,
   createFakeModel,
   type FakeModelOptions,
+  sorenLibrary,
 } from "@nanite/service-assistant";
 import type {
   AssistantApi,
@@ -136,13 +137,16 @@ export interface AssistantOnTheApiOptions {
   readonly log?: Log;
   /** Collects the URL of each request the adapter sends. */
   readonly sent?: string[];
+  /** Soren's MCP server, the Assistant service's library; none by default. */
+  readonly sorenMcpUrl?: string;
 }
 
 /**
  * The Assistant adapter on the real API, in-process, recording its routes in
  * `used`. The API's `assistant` is the Assistant service, in-process too, with
- * the fake Model, and its `soren` a stand-in whose sources are
- * `sorenAnswers.ts`'s `collections`. Each service has its own fresh database.
+ * the fake Model (and the library at `sorenMcpUrl`, when given), and its
+ * `soren` a stand-in whose sources are `sorenAnswers.ts`'s `collections`.
+ * Each service has its own fresh database.
  */
 export async function assistantOnTheApi(
   used: Set<string>,
@@ -152,6 +156,10 @@ export async function assistantOnTheApi(
   const assistantApp = createAssistant({
     pool: assistantPool,
     model: createFakeModel(options.model ?? { startWaitMs: 0, wordWaitMs: 0 }),
+    library:
+      options.sorenMcpUrl === undefined
+        ? undefined
+        : sorenLibrary({ url: options.sorenMcpUrl, log: ignore }),
     log: ignore,
   });
   const send = recording(
