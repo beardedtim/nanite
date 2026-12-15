@@ -125,7 +125,7 @@ With `SOREN_MCP_URL` set, `start()` builds `sorenLibrary({ url, log })` (`src/li
 and passes it to `createAssistant` as `library`; left out, the Assistant has no library. It is an
 MCP client of Soren's MCP server, with `@modelcontextprotocol/sdk` over Streamable HTTP
 (dependency-cruiser's `mcp-sdk-only-in-services` keeps the SDK in services). Recorded in ADR 0012;
-the contract it reads is to live in `.docs/SOREN_MCP_CONTRACT.md`.
+the contract it reads is [`SOREN_MCP_CONTRACT.md`](../../.docs/SOREN_MCP_CONTRACT.md).
 
 - **The tools and `instructions` are cached per process**, read at most every 5 minutes by one read
   that concurrent Replies share and that runs in the background (10-s limit). A good read replaces
@@ -194,9 +194,9 @@ every answer of that tool, as a Soren that broke the contract would.
 
 `task assistant:soren-check` (`src/sorenCheckMain.ts`, the check in `src/library/sorenCheck.ts`)
 checks the Soren MCP server at `SOREN_MCP_URL` (from the environment or `.env`, or `-- --url <url>`)
-against the contract: its `instructions`, its four tools, and one call of each with the contract's
-examples (`grace`, the first hit's ID, `augustin`, and `describe_corpus`), each answer read with
-`src/library/sorenWire.ts`. Each call opens its own session, as a Reply's do. It prints one `ok` or
-`FAIL` line per step, ends naming the steps that do not match, and exits 0 only when Soren matches
-(the script exits 1 on a mismatch and 2 with no URL; `task` reports any failure as 201). It only
-reads. `test/soren-check.test.ts` runs it against the fake.
+against [the contract](../../.docs/SOREN_MCP_CONTRACT.md): its `instructions`, its four tools, and
+one call of each with the contract's examples (`grace`, the first hit's ID, `augustin`, and
+`describe_corpus`), each answer read with `src/library/sorenWire.ts`. Each call opens its own
+session, as a Reply's do. It prints one `ok` or `FAIL` line per step, ends naming the steps that
+do not match, and exits 0 only when Soren matches (the script exits 1 on a mismatch and 2 with no
+URL; `task` reports any failure as 201). It only reads. `test/soren-check.test.ts` runs it against the fake.

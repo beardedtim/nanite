@@ -442,7 +442,7 @@ The Assistant service reaches Soren too, over MCP: it is an MCP client of Soren'
 `SOREN_MCP_URL`, whose tools let the Assistant search and read the library. With `SOREN_MCP_URL`
 unset, the Assistant has no library. Recorded in
 [ADR 0012](adr/0012-the-assistant-reads-the-library-through-sorens-mcp-server.md); the contract it
-reads is to live in `.docs/SOREN_MCP_CONTRACT.md`.
+reads is [`SOREN_MCP_CONTRACT.md`](SOREN_MCP_CONTRACT.md).
 
 **MAY**
 

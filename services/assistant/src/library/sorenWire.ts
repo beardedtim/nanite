@@ -1,5 +1,5 @@
 // Soren's MCP answers, as nanite reads them: written from Soren's MCP
-// contract (to live in `.docs/SOREN_MCP_CONTRACT.md`). Soren may add, not
+// contract (`.docs/SOREN_MCP_CONTRACT.md`). Soren may add, not
 // change: every key nanite does not read is dropped, and a key it reads that is
 // missing or of the wrong type makes that one tool call fail.
 import { z } from "zod";

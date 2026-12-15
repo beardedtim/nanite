@@ -1,5 +1,5 @@
-// A fake of Soren's MCP server, written from Soren's MCP contract (to live in
-// `.docs/SOREN_MCP_CONTRACT.md`) and built with the MCP SDK's own server: its
+// A fake of Soren's MCP server, written from Soren's MCP contract
+// (`.docs/SOREN_MCP_CONTRACT.md`) and built with the MCP SDK's own server: its
 // four tools, their input schemas, its `instructions`, and its answers to the
 // contract's examples. It is the only place nanite's tests learn Soren's MCP
 // shape, with its corpus in `sorenMcpCorpus.ts` and its answers in

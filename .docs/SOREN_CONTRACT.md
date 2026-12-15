@@ -5,7 +5,9 @@ nanite's **Search** reads it over HTTP, and only from the API (`services/api`), 
 ([ADR 0010](adr/0010-search-reaches-soren-through-the-api.md)). This page lists every Soren route,
 field and status nanite uses, and what nanite does with each answer. Before you change one of them
 in Soren, check here what it would break. Soren's own statement of the contract is the docstring of
-its `src/soren/api/sources.py`; this page was written against Soren `7c9b02e`.
+its `src/soren/api/sources.py`; this page was written against Soren `7c9b02e`. What the Assistant
+service reads from Soren's MCP server is a separate page,
+[`SOREN_MCP_CONTRACT.md`](SOREN_MCP_CONTRACT.md).
 
 The code that holds nanite to this page is `services/api/src/search/`: `sorenWire.ts` is the schema
 of what nanite reads, `collections.ts` keeps Soren's sources as Collections, `mapping.ts` turns a
