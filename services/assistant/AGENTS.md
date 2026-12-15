@@ -199,4 +199,5 @@ one call of each with the contract's examples (`grace`, the first hit's ID, `aug
 `describe_corpus`), each answer read with `src/library/sorenWire.ts`. Each call opens its own
 session, as a Reply's do. It prints one `ok` or `FAIL` line per step, ends naming the steps that
 do not match, and exits 0 only when Soren matches (the script exits 1 on a mismatch and 2 with no
-URL; `task` reports any failure as 201). It only reads. `test/soren-check.test.ts` runs it against the fake.
+URL; `task` reports any failure as 201). It only reads. `test/soren-check.test.ts` runs it against
+the fake.
