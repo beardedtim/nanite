@@ -183,7 +183,29 @@ function answered(
     : { result: asSent(result), chunks: [read.chunk] };
 }
 
-/** One of Soren's tools, offered as Soren describes it. */
+/**
+ * `schema` without any `pattern`, at any depth. Together decodes a tool's
+ * arguments against its schema, and reads a pattern as the whole string,
+ * not a part of it: Soren's `"pattern": "\\S"` (not blank) let the Model
+ * write only one character. Soren still checks every call against its own.
+ */
+function withoutPatterns(schema: unknown): unknown {
+  if (Array.isArray(schema)) {
+    return schema.map(withoutPatterns);
+  }
+  if (!isRecord(schema)) {
+    return schema;
+  }
+  return Object.fromEntries(
+    Object.entries(schema)
+      .filter(
+        ([key, value]) => !(key === "pattern" && typeof value === "string"),
+      )
+      .map(([key, value]) => [key, withoutPatterns(value)]),
+  );
+}
+
+/** One of Soren's tools, offered as Soren describes it, without patterns. */
 function libraryTool(
   tool: SorenTool,
   call: CallSoren,
@@ -193,7 +215,9 @@ function libraryTool(
     offer: {
       name: tool.name,
       description: tool.description,
-      parameters: tool.inputSchema,
+      parameters: withoutPatterns(tool.inputSchema) as Readonly<
+        Record<string, unknown>
+      >,
     },
     run: async (args, signal) => {
       if (!isRecord(args)) {

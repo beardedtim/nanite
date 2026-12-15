@@ -3,6 +3,7 @@
 // Lookup each call adds to the Reply.
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "./database";
+import { at } from "./openSearch";
 import {
   assistantWithLibrary,
   callOnce,
@@ -25,6 +26,15 @@ import {
   recordingModel,
   says,
 } from "./support";
+
+/** `schema` as the Model is offered it: with no `pattern` anywhere. */
+function withoutPatterns(schema: unknown): unknown {
+  return JSON.parse(
+    JSON.stringify(schema, (key, value: unknown) =>
+      key === "pattern" ? undefined : value,
+    ),
+  );
+}
 
 /** The link scheme of a citation. */
 const passageScheme = "passage";
@@ -80,7 +90,22 @@ describe("with no library", () => {
 });
 
 describe("the library's tools and prompt", () => {
-  it("offers `open_search` and Soren's four tools, with Soren's own descriptions and schemas, and not a fifth tool", async () => {
+  it("offers no `pattern` at any depth: Together reads one as the whole string, so `\\S` allowed one character", async () => {
+    const soren = await fakeSoren();
+
+    const { inputs } = await hello(soren.url);
+
+    const search = inputs[0]?.tools.find(
+      ({ name }) => name === "search_passages",
+    );
+    expect(JSON.stringify(inputs[0]?.tools)).not.toContain('"pattern"');
+    expect(at(search?.parameters, "properties", "query")).toStrictEqual({
+      type: "string",
+      minLength: 1,
+    });
+  });
+
+  it("offers `open_search` and Soren's four tools, with Soren's own descriptions and schemas less their patterns, and not a fifth tool", async () => {
     const soren = await fakeSoren({ extraTool: true });
 
     const { inputs } = await hello(soren.url);
@@ -89,7 +114,7 @@ describe("the library's tools and prompt", () => {
       fakeSorenTools.map((tool) => ({
         name: tool.name,
         description: tool.description,
-        parameters: tool.inputSchema,
+        parameters: withoutPatterns(tool.inputSchema),
       })),
     );
     expect(offeredNames(inputs[0])).toStrictEqual([
