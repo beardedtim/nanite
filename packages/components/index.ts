@@ -9,5 +9,6 @@ export type { QuotationProps } from "./quotation/Quotation";
 export { Quotation } from "./quotation/Quotation";
 export type { RichTextEditorProps } from "./rich-text-editor/RichTextEditor";
 export { RichTextEditor } from "./rich-text-editor/RichTextEditor";
+export { useStableActions } from "./stable-actions/useStableActions";
 export type { UiProviderProps } from "./ui-provider/UiProvider";
 export { UiProvider } from "./ui-provider/UiProvider";
