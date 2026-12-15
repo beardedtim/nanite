@@ -2,7 +2,12 @@ import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { NoteList } from "./NoteList";
-import { type NoteListContract, NoteListContext } from "./NoteListContext";
+import {
+  type NoteListActions,
+  NoteListActionsContext,
+  type NoteListContract,
+  NoteListContext,
+} from "./NoteListContext";
 
 /**
  * A widget's contract is its whole world, so a fake contract is the right
@@ -16,22 +21,32 @@ function fakeNoteList(overrides: Partial<NoteListContract> = {}) {
       { id: "n2", title: "Untitled" },
     ],
     selectedId: null,
+    ...overrides,
+  };
+  const actions: NoteListActions = {
     select: (id) => {
       calls.push(["select", id]);
     },
     create: () => {
       calls.push(["create"]);
     },
-    ...overrides,
   };
-  return { contract, calls };
+  return { contract, actions, calls };
 }
 
-async function renderNoteList(contract: NoteListContract) {
+async function renderNoteList({
+  contract,
+  actions,
+}: {
+  readonly contract: NoteListContract;
+  readonly actions: NoteListActions;
+}) {
   const screen = await render(
     <UiProvider>
       <NoteListContext value={contract}>
-        <NoteList />
+        <NoteListActionsContext value={actions}>
+          <NoteList />
+        </NoteListActionsContext>
       </NoteListContext>
     </UiProvider>,
   );
@@ -40,8 +55,8 @@ async function renderNoteList(contract: NoteListContract) {
 
 describe("NoteList", () => {
   it("shows every note by its title", async () => {
-    const { contract } = fakeNoteList();
-    const list = await renderNoteList(contract);
+    const fake = fakeNoteList();
+    const list = await renderNoteList(fake);
 
     await expect
       .element(list.getByRole("button", { name: "Groceries" }))
@@ -52,8 +67,8 @@ describe("NoteList", () => {
   });
 
   it("marks the selected note", async () => {
-    const { contract } = fakeNoteList({ selectedId: "n2" });
-    const list = await renderNoteList(contract);
+    const fake = fakeNoteList({ selectedId: "n2" });
+    const list = await renderNoteList(fake);
 
     await expect
       .element(list.getByRole("button", { name: "Untitled" }))
@@ -64,8 +79,8 @@ describe("NoteList", () => {
   });
 
   it("asks its parent to select a note the user clicks", async () => {
-    const { contract, calls } = fakeNoteList();
-    const list = await renderNoteList(contract);
+    const { calls, ...fake } = fakeNoteList();
+    const list = await renderNoteList(fake);
 
     await list.getByRole("button", { name: "Groceries" }).click();
 
@@ -73,8 +88,8 @@ describe("NoteList", () => {
   });
 
   it("asks its parent to create a note", async () => {
-    const { contract, calls } = fakeNoteList();
-    const list = await renderNoteList(contract);
+    const { calls, ...fake } = fakeNoteList();
+    const list = await renderNoteList(fake);
 
     await list.getByRole("button", { name: "New note" }).click();
 
@@ -82,8 +97,8 @@ describe("NoteList", () => {
   });
 
   it("says so when there are no notes yet", async () => {
-    const { contract } = fakeNoteList({ notes: [] });
-    const list = await renderNoteList(contract);
+    const fake = fakeNoteList({ notes: [] });
+    const list = await renderNoteList(fake);
 
     await expect.element(list.getByText("No notes yet")).toBeVisible();
     await expect
@@ -92,14 +107,32 @@ describe("NoteList", () => {
   });
 
   it("fails loudly without a provider", async () => {
+    const { actions } = fakeNoteList();
     await expect(
       render(
         <UiProvider>
-          <NoteList />
+          <NoteListActionsContext value={actions}>
+            <NoteList />
+          </NoteListActionsContext>
         </UiProvider>,
       ),
     ).rejects.toThrow(
       "useNoteList must be used inside a <NoteListContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    const { contract } = fakeNoteList();
+    await expect(
+      render(
+        <UiProvider>
+          <NoteListContext value={contract}>
+            <NoteList />
+          </NoteListContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useNoteListActions must be used inside a <NoteListActionsContext> provider",
     );
   });
 });

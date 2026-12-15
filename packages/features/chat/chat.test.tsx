@@ -3,6 +3,7 @@ import type { FeatureCallPart, LookupPassage } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Chat } from "./Chat";
+import { ChatContext } from "./ChatContext";
 import { type ChatCall, chatWith, fromAssistant, fromUser } from "./testChat";
 
 // Following the newest content has its own file: chat-scrolling.
@@ -265,5 +266,27 @@ describe("Chat", () => {
         </UiProvider>,
       ),
     ).rejects.toThrow("useChat must be used inside a <ChatContext> provider");
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <ChatContext
+            value={{
+              messages: [],
+              status: "idle",
+              lifecycle: "active",
+              describeFeatureCall: () => null,
+              resolveCitation: () => undefined,
+            }}
+          >
+            <Chat />
+          </ChatContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useChatActions must be used inside a <ChatActionsContext> provider",
+    );
   });
 });

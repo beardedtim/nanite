@@ -1,7 +1,7 @@
 import { Alert, Button, chakra, List, Stack, Text } from "@chakra-ui/react";
 import type { MoreState, PassageRef, PassageSummary } from "@nanite/use-cases";
 import { memo, useCallback, useEffect, useId, useRef } from "react";
-import { usePassageList } from "./PassageListContext";
+import { usePassageList, usePassageListActions } from "./PassageListContext";
 
 /** A failure the User can retry: its message, and Try again. */
 function Failure({
@@ -139,17 +139,9 @@ function More({
  * failed, or that nothing matched. Shows nothing before the first search.
  */
 export function PassageList() {
-  const {
-    query,
-    filtered,
-    results,
-    collectionLabels,
-    openRef,
-    returnTo,
-    open,
-    retry,
-    loadMore,
-  } = usePassageList();
+  const { query, filtered, results, collectionLabels, openRef, returnTo } =
+    usePassageList();
+  const { open, retry, loadMore } = usePassageListActions();
   const listRef = useRef<HTMLUListElement>(null);
   // A string, so a new but equal reference does not move focus again.
   const returnKey = returnTo === null ? null : refKey(returnTo);

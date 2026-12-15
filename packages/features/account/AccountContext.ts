@@ -25,17 +25,32 @@ export interface AccountContract {
    * empty, while `status` is `failed`; ignored otherwise.
    */
   readonly error: string | undefined;
+}
+
+/** What the Account feature asks its parent to do. */
+export interface AccountActions {
   readonly signIn: () => void;
   readonly signOut: () => void;
 }
 
 export const AccountContext = createContext<AccountContract | null>(null);
+export const AccountActionsContext = createContext<AccountActions | null>(null);
 
 export function useAccount(): AccountContract {
   const value = use(AccountContext);
   if (value === null) {
     throw new Error(
       "useAccount must be used inside a <AccountContext> provider",
+    );
+  }
+  return value;
+}
+
+export function useAccountActions(): AccountActions {
+  const value = use(AccountActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useAccountActions must be used inside a <AccountActionsContext> provider",
     );
   }
   return value;

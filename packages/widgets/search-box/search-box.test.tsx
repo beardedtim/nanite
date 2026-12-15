@@ -3,12 +3,17 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SearchBox } from "./SearchBox";
-import { type SearchBoxContract, SearchBoxContext } from "./SearchBoxContext";
+import {
+  type SearchBoxActions,
+  SearchBoxActionsContext,
+  SearchBoxContext,
+  type SearchBoxContract,
+} from "./SearchBoxContext";
 
 /** The SearchBox with its parent faked one level up; `search` is recorded. */
 function searchBoxWith(searched: string[], query = "") {
-  const contract: SearchBoxContract = {
-    query,
+  const contract: SearchBoxContract = { query };
+  const actions: SearchBoxActions = {
     search: (text) => {
       searched.push(text);
     },
@@ -16,7 +21,9 @@ function searchBoxWith(searched: string[], query = "") {
   return (
     <UiProvider>
       <SearchBoxContext value={contract}>
-        <SearchBox />
+        <SearchBoxActionsContext value={actions}>
+          <SearchBox />
+        </SearchBoxActionsContext>
       </SearchBoxContext>
     </UiProvider>
   );
@@ -94,6 +101,20 @@ describe("SearchBox", () => {
       ),
     ).rejects.toThrow(
       "useSearchBox must be used inside a <SearchBoxContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <SearchBoxContext value={{ query: "" }}>
+            <SearchBox />
+          </SearchBoxContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useSearchBoxActions must be used inside a <SearchBoxActionsContext> provider",
     );
   });
 });

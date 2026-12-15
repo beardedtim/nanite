@@ -1,6 +1,6 @@
 import { Box, Link, List } from "@chakra-ui/react";
 import { type MouseEvent, useCallback } from "react";
-import { useNavigation } from "./NavigationContext";
+import { useNavigation, useNavigationActions } from "./NavigationContext";
 
 /** Lets the browser handle new-tab, new-window and non-primary clicks. */
 function isPlainLeftClick(event: MouseEvent): boolean {
@@ -27,7 +27,8 @@ function isCurrent(href: string, currentPath: string): boolean {
  * from @nanite/components.
  */
 export function Navigation() {
-  const { links, currentPath, navigate } = useNavigation();
+  const { links, currentPath } = useNavigation();
+  const { navigate } = useNavigationActions();
 
   const handleClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {

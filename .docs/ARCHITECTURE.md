@@ -13,16 +13,16 @@ them through a port and an adapter.
 
 ## Layers at a glance
 
-| Layer      | Package              | One-line purpose                                                                          |
-| ---------- | -------------------- | ----------------------------------------------------------------------------------------- |
-| lib        | `@nanite/lib`        | Small shared helpers with no knowledge of the app.                                        |
-| components | `@nanite/components` | Domain-agnostic React building blocks.                                                    |
-| use-cases  | `@nanite/use-cases`  | Business logic, ports, events, commands, and reducers. No React.                          |
-| adapters   | `@nanite/adapters`   | Implementations of the ports declared by use-cases.                                       |
-| widgets    | `@nanite/widgets`    | Components composed with internal state and a declared context.                           |
-| features   | `@nanite/features`   | Widgets and components grouped into a unit of value, providing their children's contexts. |
-| apps       | `apps/<name>`        | Inject the right context into the tree: auth, routing, state, wiring.                     |
-| services   | `services/<name>`    | Standalone server processes (the API, the Assistant). Reached over HTTP, never imported.  |
+| Layer      | Package              | One-line purpose                                                                                  |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| lib        | `@nanite/lib`        | Small shared helpers with no knowledge of the app.                                                |
+| components | `@nanite/components` | Domain-agnostic React building blocks.                                                            |
+| use-cases  | `@nanite/use-cases`  | Business logic, ports, events, commands, and reducers. No React.                                  |
+| adapters   | `@nanite/adapters`   | Implementations of the ports declared by use-cases.                                               |
+| widgets    | `@nanite/widgets`    | Components composed with internal state and a declared context.                                   |
+| features   | `@nanite/features`   | Widgets and components grouped into a unit of value, whose layer provides its widgets' contracts. |
+| apps       | `apps/<name>`        | Inject the right context into the tree: auth, routing, state, wiring.                             |
+| services   | `services/<name>`    | Standalone server processes (the API, the Assistant). Reached over HTTP, never imported.          |
 
 ## Import matrix
 
@@ -125,22 +125,43 @@ client can never end up inside a component.
 ## Context contracts
 
 Widgets and features get what they need from props or from a **context they declare themselves**.
-The consumer owns the contract, and the parent is responsible for providing it.
+The consumer owns the contract, and an ancestor is responsible for providing it. Recorded in
+[ADR 0013](adr/0013-contracts-are-provided-by-any-ancestor-and-split-into-state-and-actions.md).
 
-A widget or feature that needs context **must** export exactly these three things:
+Each contract comes in two halves, the state contract and the actions, each in its own context and
+set by a provider:
+
+- **State contract** (`XxxContract`): the data a unit reads. It changes often. Any member the unit
+  calls **during render** is state, even if it is a function (`resolveCitation`).
+- **Actions** (`XxxActions`): functions the unit calls only from event handlers and effects, never
+  during render. Their identity never changes while their provider stays mounted.
+- **Provider**: any element rendering `<XxxContext value>` or `<XxxActionsContext value>`.
+
+A widget or feature that needs context **must** export exactly these six things:
 
 ```ts
-// The interface: what the consumer needs, and nothing more.
+// The state: what the consumer reads, and nothing more.
 export interface ChatContract {
-  messages: readonly Message[]; // `Message` is `import type`d from @nanite/use-cases
-  status: ChatStatus;
-  ask: (prompt: string) => void; // property style, per Biome's useConsistentMethodSignatures
+  readonly messages: readonly Message[]; // `Message` is `import type`d from @nanite/use-cases
+  readonly status: ConversationStatus;
+  readonly lifecycle: ConversationLifecycle;
+  // Called during render, so it is state. `describeFeatureCall` is too.
+  readonly resolveCitation: (id: string) => LookupPassage | undefined;
 }
 
-// The React context. No default value.
-export const ChatContext = createContext<ChatContract | null>(null);
+// The actions: called only from handlers and effects. Members are properties, not methods,
+// per Biome's useConsistentMethodSignatures.
+export interface ChatActions {
+  readonly send: (text: string) => boolean;
+  readonly stop: () => void;
+  readonly openCitation: (passage: LookupPassage) => void;
+}
 
-// The accessor. Throws when no provider is present.
+// The React contexts. No default value.
+export const ChatContext = createContext<ChatContract | null>(null);
+export const ChatActionsContext = createContext<ChatActions | null>(null);
+
+// The accessors. Each throws when its provider is missing.
 export function useChat(): ChatContract {
   const value = use(ChatContext);
   if (value === null) {
@@ -148,24 +169,52 @@ export function useChat(): ChatContract {
   }
   return value;
 }
+
+export function useChatActions(): ChatActions {
+  const value = use(ChatActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useChatActions must be used inside a <ChatActionsContext> provider",
+    );
+  }
+  return value;
+}
 ```
 
 Rules:
 
-- Name them `XxxContract`, `XxxContext` and `useXxx`.
-- The context **must not** have a usable default value. A missing provider **must** throw.
-- Parents provide it with `<XxxContext value={...}>`.
-- **Each parent provides only its direct children's contracts.** A feature provides the contexts
-  of the widgets it renders, adapting from its own contract as needed. An app provides the contexts
-  of the features it renders. An app never provides a widget's context directly.
-- Navigation, identity and use-case calls reach features **only** as members of their contract
-  (`navigate(to)`, `currentUser`, `signOut()`, `ask(prompt)`). Features and widgets never import a
-  router, an auth library, an adapter or a state store.
+1. Name them `XxxContract`, `XxxContext`, `useXxx()`, `XxxActions`, `XxxActionsContext` and
+   `useXxxActions()`. A unit with no actions exports only the first three; one with no state only
+   the last three.
+2. Each context **must not** have a usable default value. Each accessor **must** throw when its
+   provider is missing: `"useXxx must be used inside a <XxxContext> provider"` and
+   `"useXxxActions must be used inside a <XxxActionsContext> provider"`.
+3. **A contract is provided by any ancestor in the layer that owns it**, and the
+   **nearest provider wins**. Apps (App, routes, shells, screens and their components) provide
+   feature contracts. Features provide their widgets' contracts, adapting from their own as needed.
+   An app never provides a widget's contract. A unit's state and actions may be provided at
+   different levels.
+4. To re-wire a region, wrap it in a new provider. To replace one action and keep the rest, the
+   wrapping parent reads the outer value and spreads it:
+   `useStableActions({ ...useChatActions(), openCitation })`.
+5. In production code, every value passed to an `XxxActionsContext` comes from `useStableActions`
+   (from `@nanite/components`): called in the providing component, or in a hook of the same package
+   that the component calls (such as `useSearchContract`). Tests, test helpers (`test*.tsx`) and
+   fake parents (`Fake*Parent.tsx`) may pass plain recording fakes.
+6. Navigation, identity and use-case calls reach features **only** as contract members, now actions
+   (`navigate(to)`, `signOut()`, `send(text)`). Features and widgets never import a router, an auth
+   library, an adapter or a state store.
 
-Why: the contract is the seam. Tests and mocks provide a fake contract one level down, and one
-feature can run under different apps (web, agent harness, tests) unchanged. A missing provider fails
-loudly instead of rendering wrong data quietly. Because each parent satisfies only its direct
-children, a widget's contract change ripples into the features that use it and no further.
+Units read what they use: a unit that reads only actions calls only `useXxxActions()`. Features
+build their widgets' actions from their own actions (and local state) with `useStableActions`.
+
+Why: the contract is still the seam, and still owned by its consumer. Tests and mocks provide a
+fake contract one level down, and one feature can run under different apps (web, agent harness,
+tests) unchanged. A missing provider fails loudly instead of rendering wrong data quietly. The
+owning layer still bounds the ripple of a contract change: a widget's contract change reaches the
+features that use it and no further. Actions are split out because they are what parents most often
+provide high up and override, and because their identity is stable, a consumer that only reads
+actions never re-renders for a state change.
 
 ## Layers
 
@@ -197,6 +246,8 @@ Domain-agnostic React building blocks that can be mixed and matched anywhere in 
 - Import `react`, other components, `lib`, and approved UI/styling catalog packages.
 - Hold **local, UI-only** state: `useState`, `useRef`, `useId`, `useReducer` for interaction
   mechanics such as an open dropdown or a focused item.
+- Export generic React hooks with no domain knowledge, such as `useStableActions`, which gives a
+  contract's actions an identity that lasts as long as the component that calls it.
 
 **MUST NOT**
 
@@ -326,8 +377,8 @@ Components composed into something with internal state and a declared context.
 - Import components, `lib`, approved UI/styling catalog packages, and **types only** from
   `use-cases`.
 - Hold internal state.
-- Define custom hooks, which stay **private** to the widget. The exception is the exported
-  `useXxx` contract accessor.
+- Define custom hooks, which stay **private** to the widget. The exceptions are the exported
+  `useXxx` and `useXxxActions` contract accessors.
 - Declare and consume its own context contract (see [Context contracts](#context-contracts)).
 
 **MUST NOT**
@@ -352,13 +403,14 @@ A unit of user value: widgets and components grouped together, with the contexts
 
 **MUST**
 
-- Provide the context contracts of every widget it renders, built from its own contract and state.
+- Ensure an ancestor within the feature provides the context contracts of every widget it renders,
+  built from its own contract and state.
 
 **MUST NOT**
 
 - Import other features, adapters, apps, or use-case **values**.
-- See raw use-case events or call use-cases directly. It calls its contract (`ask(prompt)`) and
-  reads state from its contract.
+- See raw use-case events or call use-cases directly. It calls its actions (`send(text)`) and reads
+  state from its contract.
 
 Why: a feature is the boundary an app plugs into. It hides its widgets from the app and its app
 from its widgets.
@@ -376,7 +428,7 @@ system together (for example: web, agent harness).
 
 - Own auth, routing, and app state containers.
 - Connect adapters to use-case ports.
-- Provide the context contract of every feature it renders.
+- Ensure an ancestor in the app provides the context contract of every feature it renders.
 - Expose app state to features **only** through their declared contracts. No feature imports a
   store.
 
@@ -404,7 +456,8 @@ Recorded in [ADR 0005](adr/0005-signed-in-pages-wait-for-the-manifest.md).
 
 A screen **MUST**:
 
-- Compose features, and provide the context contract of every feature it renders.
+- Compose features, and ensure an ancestor provides the context contract of every feature it
+  renders: the screen itself, or a shell, route or App above it.
 - Turn route params and app state into contract values (`navigate(to)`, `currentUser`, …).
 
 A screen **MUST NOT**:
@@ -478,18 +531,21 @@ the service does not offer, and when the service offers one no client uses.
 
 A use-case call and its event stream always take this path:
 
-1. A feature declares a contract (for example, `ChatContract { messages, status, ask(prompt) }`) and
-   reads it with `useChat()`.
-2. The feature, or one of its widgets through the feature, calls `ask(prompt)`.
-3. The app's implementation of `ask` runs the use-case (`askAssistant`) with adapters bound to its
+1. A feature declares a contract (for example, `ChatContract { messages, status }` and
+   `ChatActions { send(text), stop() }`) and reads them with `useChat()` and `useChatActions()`.
+2. The feature, or one of its widgets through the feature, calls `send(text)`, an action read with
+   `useChatActions()`.
+3. The app's implementation of `send` runs the use-case (`askAssistant`) with adapters bound to its
    ports (first its synchronous `prepare…` step, if it has one, which answers at once whether the
    action was accepted).
 4. The app consumes the event stream and folds each event through the use-case's reducer
    (`chatReducer`) into state it holds.
-5. The app provides that state through `ChatContext`, and the feature re-renders from its hook.
+5. The app provides that state through `ChatContext`, and the feature re-renders from `useChat()`.
+   The actions in `ChatActionsContext` keep their identity, so nothing that reads only them
+   re-renders.
 
 ```
-feature ──ask()──▶ app ──input, ports──▶ use-case ──events──▶ app
+feature ──send()─▶ app ──input, ports──▶ use-case ──events──▶ app
                     ▲                                          │
                     └──── state via ChatContext ◀── reducer ◀──┘
 ```

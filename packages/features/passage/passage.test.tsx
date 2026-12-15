@@ -7,7 +7,12 @@ import type {
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Passage } from "./Passage";
-import { PassageContext, type PassageContract } from "./PassageContext";
+import {
+  type PassageActions,
+  PassageActionsContext,
+  PassageContext,
+  type PassageContract,
+} from "./PassageContext";
 
 const ref: PassageRef = {
   collectionId: "ccel",
@@ -35,8 +40,8 @@ type PassageCall = "retry" | "close";
 /** Passage under a fake parent holding `passage`, recording its calls. */
 async function renderPassage(passage: PassageState, headingLevel: 2 | 3 = 2) {
   const calls: PassageCall[] = [];
-  const contract: PassageContract = {
-    passage,
+  const contract: PassageContract = { passage };
+  const actions: PassageActions = {
     retry: () => {
       calls.push("retry");
     },
@@ -47,7 +52,9 @@ async function renderPassage(passage: PassageState, headingLevel: 2 | 3 = 2) {
   const screen = await render(
     <UiProvider>
       <PassageContext value={contract}>
-        <Passage headingLevel={headingLevel} />
+        <PassageActionsContext value={actions}>
+          <Passage headingLevel={headingLevel} />
+        </PassageActionsContext>
       </PassageContext>
     </UiProvider>,
   );

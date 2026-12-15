@@ -1,5 +1,5 @@
 import { IconButton } from "@chakra-ui/react";
-import { useColorScheme } from "./ColorSchemeContext";
+import { useColorScheme, useColorSchemeActions } from "./ColorSchemeContext";
 
 /** A crescent: what pressing the button turns on. */
 function MoonIcon() {
@@ -37,7 +37,8 @@ function SunIcon() {
  * press leads.
  */
 export function ColorSchemeToggle() {
-  const { colorScheme, toggle } = useColorScheme();
+  const { colorScheme } = useColorScheme();
+  const { toggle } = useColorSchemeActions();
   const dark = colorScheme === "dark";
 
   return (

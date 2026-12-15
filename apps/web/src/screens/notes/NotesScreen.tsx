@@ -1,7 +1,8 @@
-import { PageHeading } from "@nanite/components";
+import { PageHeading, useStableActions } from "@nanite/components";
 import {
   type NoteChanges,
   Notes,
+  NotesActionsContext,
   type NotesContract,
   NotesContext,
 } from "@nanite/features";
@@ -99,29 +100,23 @@ export function NotesScreen() {
       selectedNote,
       ready,
       error: state.error,
-      open,
-      create: createAndOpen,
-      save,
-      remove: removeAndLeave,
     }),
-    [
-      notes,
-      selectedId,
-      selectedNote,
-      ready,
-      state.error,
-      open,
-      createAndOpen,
-      save,
-      removeAndLeave,
-    ],
+    [notes, selectedId, selectedNote, ready, state.error],
   );
+  const actions = useStableActions({
+    open,
+    create: createAndOpen,
+    save,
+    remove: removeAndLeave,
+  });
 
   return (
     <>
       <PageHeading>Notes</PageHeading>
       <NotesContext value={contract}>
-        <Notes />
+        <NotesActionsContext value={actions}>
+          <Notes />
+        </NotesActionsContext>
       </NotesContext>
     </>
   );

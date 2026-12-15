@@ -45,17 +45,34 @@ export interface TranscriptContract {
    * Lookup returned it, and the Transcript shows the link's text alone.
    */
   readonly resolveCitation: (id: string) => LookupPassage | undefined;
+}
+
+/** What the Transcript widget asks its parent to do. */
+export interface TranscriptActions {
   /** Opens a Passage a Citation names, as `resolveCitation` gave it. */
   readonly openCitation: (passage: LookupPassage) => void;
 }
 
 export const TranscriptContext = createContext<TranscriptContract | null>(null);
+export const TranscriptActionsContext = createContext<TranscriptActions | null>(
+  null,
+);
 
 export function useTranscript(): TranscriptContract {
   const value = use(TranscriptContext);
   if (value === null) {
     throw new Error(
       "useTranscript must be used inside a <TranscriptContext> provider",
+    );
+  }
+  return value;
+}
+
+export function useTranscriptActions(): TranscriptActions {
+  const value = use(TranscriptActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useTranscriptActions must be used inside a <TranscriptActionsContext> provider",
     );
   }
   return value;

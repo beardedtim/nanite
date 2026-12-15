@@ -1,5 +1,6 @@
+import { useStableActions } from "@nanite/components";
 import type { Note } from "@nanite/use-cases";
-import type { NoteEditorContract } from "@nanite/widgets";
+import type { NoteEditorActions, NoteEditorContract } from "@nanite/widgets";
 import {
   useEffect,
   useLayoutEffect,
@@ -11,8 +12,10 @@ import {
 import { type DraftPorts, NoteDrafts, storedView } from "./noteDrafts";
 
 /**
- * The editor contract for the selected note, or `undefined` when there is no
- * note to edit.
+ * The editor contract for the selected note: its `state`, or `undefined` when
+ * there is no note to edit, and its `actions`. The actions keep one identity
+ * for the calling component's lifetime. `change` and `remove` act on the note
+ * shown when they are called, and do nothing while no note is shown.
  *
  * Unsaved drafts live as long as the calling component (the Notes feature),
  * so leaving a note and coming back shows its draft. When the component
@@ -25,7 +28,10 @@ export function useNoteDrafts(
   selectedNote: Note | undefined,
   ports: DraftPorts,
   autosaveDelayMs: number,
-): NoteEditorContract | undefined {
+): {
+  readonly state: NoteEditorContract | undefined;
+  readonly actions: NoteEditorActions;
+} {
   const latest = useRef({ ports, autosaveDelayMs });
   useLayoutEffect(() => {
     latest.current = { ports, autosaveDelayMs };
@@ -78,20 +84,25 @@ export function useNoteDrafts(
     };
   }, [drafts]);
 
-  return useMemo<NoteEditorContract | undefined>(() => {
-    if (view === undefined) {
-      return;
-    }
-    const { id } = view.note;
-    return {
-      note: view.note,
-      status: view.status,
-      change: (patch) => {
-        drafts.change(id, patch);
-      },
-      remove: () => {
-        drafts.remove(id);
-      },
-    };
-  }, [drafts, view]);
+  const state = useMemo<NoteEditorContract | undefined>(
+    () =>
+      view === undefined ? undefined : { note: view.note, status: view.status },
+    [view],
+  );
+  // The ID of the note shown, read by the actions when called: the latest
+  // committed render's, which is the note the editor shows.
+  const shownId = view?.note.id;
+  const actions = useStableActions<NoteEditorActions>({
+    change: (patch) => {
+      if (shownId !== undefined) {
+        drafts.change(shownId, patch);
+      }
+    },
+    remove: () => {
+      if (shownId !== undefined) {
+        drafts.remove(shownId);
+      }
+    },
+  });
+  return { state, actions };
 }

@@ -3,23 +3,25 @@ import type { ColorScheme } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import {
+  type ColorSchemeActions,
+  ColorSchemeActionsContext,
   ColorSchemeContext,
-  type ColorSchemeContract,
 } from "./ColorSchemeContext";
 import { ColorSchemeToggle } from "./ColorSchemeToggle";
 
 function renderToggle(colorScheme: ColorScheme) {
   let toggles = 0;
-  const contract: ColorSchemeContract = {
-    colorScheme,
+  const actions: ColorSchemeActions = {
     toggle: () => {
       toggles += 1;
     },
   };
   const screen = render(
     <UiProvider>
-      <ColorSchemeContext value={contract}>
-        <ColorSchemeToggle />
+      <ColorSchemeContext value={{ colorScheme }}>
+        <ColorSchemeActionsContext value={actions}>
+          <ColorSchemeToggle />
+        </ColorSchemeActionsContext>
       </ColorSchemeContext>
     </UiProvider>,
   );

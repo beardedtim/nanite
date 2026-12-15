@@ -13,6 +13,10 @@ export type ComposerState = "ready" | "replying" | "archived";
 /** What the Composer widget needs from its parent. */
 export interface ComposerContract {
   readonly state: ComposerState;
+}
+
+/** What the Composer widget asks its parent to do. */
+export interface ComposerActions {
   /**
    * Sends the User's Message. Called only while `"ready"`, never with blank
    * text. The text is passed exactly as typed, since spacing is Markdown.
@@ -25,12 +29,25 @@ export interface ComposerContract {
 }
 
 export const ComposerContext = createContext<ComposerContract | null>(null);
+export const ComposerActionsContext = createContext<ComposerActions | null>(
+  null,
+);
 
 export function useComposer(): ComposerContract {
   const value = use(ComposerContext);
   if (value === null) {
     throw new Error(
       "useComposer must be used inside a <ComposerContext> provider",
+    );
+  }
+  return value;
+}
+
+export function useComposerActions(): ComposerActions {
+  const value = use(ComposerActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useComposerActions must be used inside a <ComposerActionsContext> provider",
     );
   }
   return value;

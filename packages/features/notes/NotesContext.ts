@@ -14,7 +14,7 @@ export interface NotesListEntry {
 /** The parts of a note that the user edits. */
 export type NoteChanges = Pick<Note, "title" | "body">;
 
-/** What the Notes feature needs from its parent. */
+/** What the Notes feature reads from its parent. */
 export interface NotesContract {
   readonly notes: readonly NotesListEntry[];
   /** The note the user asked for (from the URL, say), or `null` for none. */
@@ -25,6 +25,10 @@ export interface NotesContract {
   readonly ready: boolean;
   /** A message for the user after a failure, shown as an alert. */
   readonly error: string | null;
+}
+
+/** What the Notes feature asks its parent to do. */
+export interface NotesActions {
   readonly open: (id: string) => void;
   readonly create: () => void;
   /**
@@ -47,11 +51,22 @@ export interface NotesContract {
 }
 
 export const NotesContext = createContext<NotesContract | null>(null);
+export const NotesActionsContext = createContext<NotesActions | null>(null);
 
 export function useNotes(): NotesContract {
   const value = use(NotesContext);
   if (value === null) {
     throw new Error("useNotes must be used inside a <NotesContext> provider");
+  }
+  return value;
+}
+
+export function useNotesActions(): NotesActions {
+  const value = use(NotesActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useNotesActions must be used inside a <NotesActionsContext> provider",
+    );
   }
   return value;
 }

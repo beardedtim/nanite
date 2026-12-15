@@ -2,7 +2,12 @@ import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Account } from "./Account";
-import { AccountContext, type AccountContract } from "./AccountContext";
+import {
+  type AccountActions,
+  AccountActionsContext,
+  AccountContext,
+  type AccountContract,
+} from "./AccountContext";
 
 /**
  * A feature's contract is its whole world, so a fake contract is the right
@@ -14,22 +19,32 @@ function fakeAccount(overrides: Partial<AccountContract> = {}) {
     status: "signedOut",
     userName: undefined,
     error: undefined,
+    ...overrides,
+  };
+  const actions: AccountActions = {
     signIn: () => {
       calls.push("signIn");
     },
     signOut: () => {
       calls.push("signOut");
     },
-    ...overrides,
   };
-  return { contract, calls };
+  return { contract, actions, calls };
 }
 
-function renderAccount(contract: AccountContract) {
+function renderAccount({
+  contract,
+  actions,
+}: {
+  readonly contract: AccountContract;
+  readonly actions: AccountActions;
+}) {
   return render(
     <UiProvider>
       <AccountContext value={contract}>
-        <Account />
+        <AccountActionsContext value={actions}>
+          <Account />
+        </AccountActionsContext>
       </AccountContext>
     </UiProvider>,
   );
@@ -39,8 +54,8 @@ describe("Account", () => {
   it.each(["checking", "completing"] as const)(
     "offers nothing while %s",
     async (status) => {
-      const { contract } = fakeAccount({ status });
-      const screen = await renderAccount(contract);
+      const fake = fakeAccount({ status });
+      const screen = await renderAccount(fake);
 
       await expect
         .element(screen.getByRole("group", { name: "Account" }))
@@ -51,8 +66,8 @@ describe("Account", () => {
   );
 
   it("offers to sign in when the User is signed out", async () => {
-    const { contract, calls } = fakeAccount({ status: "signedOut" });
-    const screen = await renderAccount(contract);
+    const { calls, ...fake } = fakeAccount({ status: "signedOut" });
+    const screen = await renderAccount(fake);
 
     await screen.getByRole("button", { name: "Sign in" }).click();
 
@@ -63,8 +78,8 @@ describe("Account", () => {
   });
 
   it("shows a disabled button while it leaves to sign in", async () => {
-    const { contract } = fakeAccount({ status: "redirecting" });
-    const screen = await renderAccount(contract);
+    const fake = fakeAccount({ status: "redirecting" });
+    const screen = await renderAccount(fake);
 
     await expect
       .element(screen.getByRole("button", { name: "Signing in…" }))
@@ -75,11 +90,11 @@ describe("Account", () => {
   });
 
   it("shows who is signed in, and signs them out", async () => {
-    const { contract, calls } = fakeAccount({
+    const { calls, ...fake } = fakeAccount({
       status: "signedIn",
       userName: "alice",
     });
-    const screen = await renderAccount(contract);
+    const screen = await renderAccount(fake);
     const account = screen.getByRole("group", { name: "Account" });
 
     await expect.element(account.getByText("alice")).toBeVisible();
@@ -92,11 +107,11 @@ describe("Account", () => {
   });
 
   it("shows what went wrong, and lets the User try again", async () => {
-    const { contract, calls } = fakeAccount({
+    const { calls, ...fake } = fakeAccount({
       status: "failed",
       error: "Signing in didn't work. Try again.",
     });
-    const screen = await renderAccount(contract);
+    const screen = await renderAccount(fake);
 
     await expect
       .element(screen.getByRole("alert"))
@@ -109,8 +124,8 @@ describe("Account", () => {
   it.each([undefined, ""])(
     "still says what went wrong when the error is %j",
     async (error) => {
-      const { contract } = fakeAccount({ status: "failed", error });
-      const screen = await renderAccount(contract);
+      const fake = fakeAccount({ status: "failed", error });
+      const screen = await renderAccount(fake);
 
       await expect
         .element(screen.getByRole("alert"))
@@ -121,8 +136,8 @@ describe("Account", () => {
   it.each([undefined, ""])(
     "still says the User is signed in when the name is %j",
     async (userName) => {
-      const { contract } = fakeAccount({ status: "signedIn", userName });
-      const screen = await renderAccount(contract);
+      const fake = fakeAccount({ status: "signedIn", userName });
+      const screen = await renderAccount(fake);
       const account = screen.getByRole("group", { name: "Account" });
 
       await expect.element(account.getByText("Signed in")).toBeVisible();
@@ -141,6 +156,21 @@ describe("Account", () => {
       ),
     ).rejects.toThrow(
       "useAccount must be used inside a <AccountContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    const { contract } = fakeAccount();
+    await expect(
+      render(
+        <UiProvider>
+          <AccountContext value={contract}>
+            <Account />
+          </AccountContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useAccountActions must be used inside a <AccountActionsContext> provider",
     );
   });
 });
