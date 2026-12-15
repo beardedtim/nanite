@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { browserTests } from "../../vitest.browser.mjs";
 
 // Each contract test makes its own database, which takes a moment on a busy
 // machine.
@@ -13,16 +14,9 @@ export default defineConfig({
         test: {
           // `pnpm test`: the adapters in Chromium.
           name: "browser",
-          // Parallel runs (other worktrees) take the next free port instead of failing.
-          api: { strictPort: false },
           include: ["**/*.test.ts", "**/*.test.tsx"],
           exclude: ["node_modules/**", "**/*.contract.test.ts"],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: "chromium" }],
-          },
+          ...browserTests(playwright()),
         },
       },
       {

@@ -143,7 +143,7 @@ describe("closing and coming back to the Workspace", () => {
 
     await expect.element(box).toHaveValue("prayer");
     // The replaced Search's request was dropped, so it can never answer.
-    expect(aborted()).toStrictEqual([true, false]);
+    await expect.poll(aborted).toStrictEqual([true, false]);
     inner.release();
     await expect
       .element(workspace.getByText(showingAll(matches.prayer)))

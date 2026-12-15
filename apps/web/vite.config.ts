@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { loadEnv, type ProxyOptions } from "vite";
 import { defineConfig } from "vitest/config";
+import { browserTests } from "../../vitest.browser.mjs";
 
 const PORT = 5173;
 
@@ -36,15 +37,8 @@ export default defineConfig(({ mode }) => {
     server: { port: PORT, strictPort: true, proxy },
     preview: { port: PORT, strictPort: true, proxy },
     test: {
-      // Parallel runs (other worktrees) take the next free port instead of failing.
-      api: { strictPort: false },
       include: ["test/**/*.test.tsx", "src/**/*.test.tsx"],
-      browser: {
-        enabled: true,
-        headless: true,
-        provider: playwright(),
-        instances: [{ browser: "chromium" }],
-      },
+      ...browserTests(playwright()),
     },
   };
 });
