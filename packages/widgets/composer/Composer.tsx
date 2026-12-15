@@ -8,7 +8,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { type ComposerState, useComposer } from "./ComposerContext";
+import {
+  type ComposerState,
+  useComposer,
+  useComposerActions,
+} from "./ComposerContext";
 import { stopGuardMs } from "./stopGuard";
 
 /** The keyCode Safari gives the Enter that ends an input method's composing. */
@@ -22,7 +26,8 @@ const composingKeyCode = 229;
  * An Archived Conversation cannot be written to.
  */
 export const Composer = memo(function ComposerBody() {
-  const { state, send, stop } = useComposer();
+  const { state } = useComposer();
+  const { send, stop } = useComposerActions();
   const [draft, setDraft] = useState("");
   const archived = state === "archived";
   const canSend = state === "ready" && draft.trim() !== "";

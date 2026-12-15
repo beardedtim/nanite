@@ -7,6 +7,8 @@ import type {
 } from "@nanite/use-cases";
 import { Transcript } from "./Transcript";
 import {
+  type TranscriptActions,
+  TranscriptActionsContext,
   type TranscriptContract,
   TranscriptContext,
 } from "./TranscriptContext";
@@ -41,9 +43,13 @@ export function fromAssistant(
 
 /**
  * The Transcript with its parent faked one level up. Unless `contract` says
- * otherwise, the parent handles no Feature Call and resolves no Citation.
+ * otherwise, the parent handles no Feature Call and resolves no Citation;
+ * unless `actions` says otherwise, opening a Citation does nothing.
  */
-export function transcriptWith(contract: Partial<TranscriptContract>) {
+export function transcriptWith(
+  contract: Partial<TranscriptContract>,
+  actions: Partial<TranscriptActions> = {},
+) {
   return (
     <UiProvider>
       <TranscriptContext
@@ -51,11 +57,14 @@ export function transcriptWith(contract: Partial<TranscriptContract>) {
           messages: [],
           describeFeatureCall: () => null,
           resolveCitation: () => undefined,
-          openCitation: () => undefined,
           ...contract,
         }}
       >
-        <Transcript />
+        <TranscriptActionsContext
+          value={{ openCitation: () => undefined, ...actions }}
+        >
+          <Transcript />
+        </TranscriptActionsContext>
       </TranscriptContext>
     </UiProvider>
   );

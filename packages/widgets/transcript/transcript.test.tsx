@@ -8,7 +8,10 @@ import {
   transcriptWith,
 } from "./testTranscript";
 import { Transcript } from "./Transcript";
-import type { TranscriptContract } from "./TranscriptContext";
+import {
+  type TranscriptContract,
+  TranscriptContext,
+} from "./TranscriptContext";
 
 const cursor = "▍";
 
@@ -237,6 +240,26 @@ describe("Transcript", () => {
       ),
     ).rejects.toThrow(
       "useTranscript must be used inside a <TranscriptContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <TranscriptContext
+            value={{
+              messages: [fromUser("m1", "Hello")],
+              describeFeatureCall: () => null,
+              resolveCitation: () => undefined,
+            }}
+          >
+            <Transcript />
+          </TranscriptContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useTranscriptActions must be used inside a <TranscriptActionsContext> provider",
     );
   });
 });
