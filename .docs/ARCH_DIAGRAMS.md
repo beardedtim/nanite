@@ -32,8 +32,8 @@ flowchart TD
         soren["<b>Soren</b><br/>the corpus and its search"]
     end
 
-    apps -->|"renders, provides contract"| features
-    features -->|"renders, provides contract"| widgets
+    apps -->|"renders; an ancestor provides contract"| features
+    features -->|"renders; an ancestor provides contract"| widgets
     widgets -->|composes| components
     apps -->|"runs use-cases, folds events"| usecases
     apps -->|"binds to ports"| adapters
@@ -56,8 +56,9 @@ flowchart TD
 
 ## One use-case call, end to end
 
-A feature never sees a use-case or its events. It calls a function on its contract, and re-renders
-when the app provides new state.
+A feature never sees a use-case or its events. It calls an action from its `ChatActions`, read with
+`useChatActions()`, and re-renders when the app provides new state through `ChatContext`. Its
+actions keep their identity, so only new state re-renders it.
 
 ```mermaid
 sequenceDiagram
@@ -69,7 +70,7 @@ sequenceDiagram
     participant Q as service (services/assistant)
     participant R as reducer (chatReducer)
 
-    F->>A: ask(prompt) via ChatContract
+    F->>A: send(text) via ChatActions
     A->>U: input, ports (after prepare… if it has one)
     U->>P: port call
     P->>S: HTTP request
