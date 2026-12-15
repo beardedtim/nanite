@@ -1,7 +1,10 @@
 import { Button, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Collection } from "@nanite/use-cases";
 import { useCallback, useId } from "react";
-import { useCollectionPicker } from "./CollectionPickerContext";
+import {
+  useCollectionPicker,
+  useCollectionPickerActions,
+} from "./CollectionPickerContext";
 
 /** One Collection: a toggle button, pressed while the Search covers it. */
 function CollectionToggle({
@@ -54,7 +57,8 @@ function CollectionToggle({
  * there is only one Collection to search.
  */
 export function CollectionPicker() {
-  const { collections, chosen, add, remove } = useCollectionPicker();
+  const { collections, chosen } = useCollectionPicker();
+  const { add, remove } = useCollectionPickerActions();
   const labelId = useId();
   const lockedHintId = useId();
 

@@ -8,10 +8,9 @@ import type {
 import { createContext, use } from "react";
 
 /**
- * What the Search feature needs from its parent: one Search's state, the
- * Collections it can cover, and the ability to search, choose Collections,
- * filter, page and open Passages in it. Search does not know which Search it
- * is, or which screen it is on.
+ * What the Search feature reads from its parent: one Search's state and the
+ * Collections it can cover. Search does not know which Search it is, or
+ * which screen it is on.
  */
 export interface SearchContract {
   readonly state: SearchState;
@@ -22,6 +21,13 @@ export interface SearchContract {
    * last searched, or every Collection before the first search.
    */
   readonly chosen: readonly CollectionSearch[];
+}
+
+/**
+ * What the Search feature asks its parent to do: search, choose Collections,
+ * filter, page and open Passages in its Search.
+ */
+export interface SearchActions {
   /**
    * Searches the chosen Collections for `query`, trimmed and never blank. A
    * new query clears the Filters and keeps the Collections.
@@ -56,10 +62,22 @@ export interface SearchContract {
 
 export const SearchContext = createContext<SearchContract | null>(null);
 
+export const SearchActionsContext = createContext<SearchActions | null>(null);
+
 export function useSearch(): SearchContract {
   const value = use(SearchContext);
   if (value === null) {
     throw new Error("useSearch must be used inside a <SearchContext> provider");
+  }
+  return value;
+}
+
+export function useSearchActions(): SearchActions {
+  const value = use(SearchActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useSearchActions must be used inside a <SearchActionsContext> provider",
+    );
   }
   return value;
 }

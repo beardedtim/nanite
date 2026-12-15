@@ -6,6 +6,7 @@ import {
   bible,
   type FilterPanelSetup,
   withFilterPanel,
+  withoutFilterPanelActions,
   writings,
 } from "./testFilterPanel";
 
@@ -126,6 +127,14 @@ describe("FilterChips", () => {
       ),
     ).rejects.toThrow(
       "useFilterPanel must be used inside a <FilterPanelContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(withoutFilterPanelActions(<FilterChips />)),
+    ).rejects.toThrow(
+      "useFilterPanelActions must be used inside a <FilterPanelActionsContext> provider",
     );
   });
 });

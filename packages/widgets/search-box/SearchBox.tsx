@@ -5,7 +5,7 @@ import {
   useCallback,
   useState,
 } from "react";
-import { useSearchBox } from "./SearchBoxContext";
+import { useSearchBox, useSearchBoxActions } from "./SearchBoxContext";
 
 /**
  * Where the User types what to look for in the writings of the Fathers: a
@@ -14,7 +14,8 @@ import { useSearchBox } from "./SearchBoxContext";
  * parent's changes. Blank text is never searched for.
  */
 export function SearchBox() {
-  const { query, search } = useSearchBox();
+  const { query } = useSearchBox();
+  const { search } = useSearchBoxActions();
   const [draft, setDraft] = useState(query);
   // The query the draft last took up: a new one replaces the draft, while a
   // re-render with the same query leaves the User's typing alone.

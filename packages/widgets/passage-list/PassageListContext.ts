@@ -1,7 +1,7 @@
 import type { PassageRef, SearchResults } from "@nanite/use-cases";
 import { createContext, use } from "react";
 
-/** What the PassageList widget needs from its parent. */
+/** What the PassageList widget reads from its parent. */
 export interface PassageListContract {
   /** The query the results are for, as the empty state quotes it. */
   readonly query: string;
@@ -21,6 +21,10 @@ export interface PassageListContract {
    * with it, so the User is back where they were in the results.
    */
   readonly returnTo: PassageRef | null;
+}
+
+/** What the PassageList widget asks its parent to do. */
+export interface PassageListActions {
   /** Opens this Passage in the passage panel. */
   readonly open: (ref: PassageRef) => void;
   /** Searches again for the same query and Filters, after a failure. */
@@ -33,11 +37,24 @@ export const PassageListContext = createContext<PassageListContract | null>(
   null,
 );
 
+export const PassageListActionsContext =
+  createContext<PassageListActions | null>(null);
+
 export function usePassageList(): PassageListContract {
   const value = use(PassageListContext);
   if (value === null) {
     throw new Error(
       "usePassageList must be used inside a <PassageListContext> provider",
+    );
+  }
+  return value;
+}
+
+export function usePassageListActions(): PassageListActions {
+  const value = use(PassageListActionsContext);
+  if (value === null) {
+    throw new Error(
+      "usePassageListActions must be used inside a <PassageListActionsContext> provider",
     );
   }
   return value;

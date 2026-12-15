@@ -3,9 +3,11 @@ import type { CollectionSearch } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Search } from "./Search";
+import { SearchContext } from "./SearchContext";
 import {
   bible,
   chooseFilter,
+  fakeContract,
   loaded,
   options,
   renderSearch,
@@ -229,6 +231,20 @@ describe("Search", () => {
       ),
     ).rejects.toThrow(
       "useSearch must be used inside a <SearchContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <SearchContext value={fakeContract(searchState())}>
+            <Search headingLevel={2} placement="beside" />
+          </SearchContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useSearchActions must be used inside a <SearchActionsContext> provider",
     );
   });
 });

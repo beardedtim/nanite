@@ -1,12 +1,16 @@
 import { Box, Button, Flex, Heading } from "@chakra-ui/react";
+import { useStableActions } from "@nanite/components";
 import {
   Passage,
-  type PassageContract,
+  type PassageActions,
+  PassageActionsContext,
   PassageContext,
+  type PassageContract,
   Search,
+  SearchActionsContext,
   SearchContext,
 } from "@nanite/features";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchesStore } from "../../state/searchesStoreContext";
 import { useSearchContract } from "../../state/useSearchContract";
 import {
@@ -28,7 +32,7 @@ function LaunchSearch({
   launch,
   onClose,
 }: ShownProps & { readonly launch: string }) {
-  const contract = useSearchContract(launchSearchId(launch));
+  const { state, actions } = useSearchContract(launchSearchId(launch));
   return (
     <>
       <Flex align="center" gap="4" justify="space-between" marginBottom="4">
@@ -39,8 +43,10 @@ function LaunchSearch({
           Close Workspace
         </Button>
       </Flex>
-      <SearchContext value={contract}>
-        <Search headingLevel={3} placement="over" />
+      <SearchContext value={state}>
+        <SearchActionsContext value={actions}>
+          <Search headingLevel={3} placement="over" />
+        </SearchActionsContext>
       </SearchContext>
     </>
   );
@@ -54,17 +60,16 @@ function CitedPassage({ onClose }: ShownProps) {
   const store = useSearchesStore();
   const { passage } = store.search(citationSearchId);
   const { retryPassage } = store;
-  const retry = useCallback(
-    () => retryPassage(citationSearchId),
-    [retryPassage],
-  );
-  const contract = useMemo<PassageContract>(
-    () => ({ passage, retry, close: onClose }),
-    [passage, retry, onClose],
-  );
+  const contract = useMemo<PassageContract>(() => ({ passage }), [passage]);
+  const actions = useStableActions<PassageActions>({
+    retry: () => retryPassage(citationSearchId),
+    close: onClose,
+  });
   return (
     <PassageContext value={contract}>
-      <Passage headingLevel={2} />
+      <PassageActionsContext value={actions}>
+        <Passage headingLevel={2} />
+      </PassageActionsContext>
     </PassageContext>
   );
 }

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { CollectionPicker } from "./CollectionPicker";
 import {
+  type CollectionPickerActions,
+  CollectionPickerActionsContext,
   CollectionPickerContext,
   type CollectionPickerContract,
 } from "./CollectionPickerContext";
@@ -25,9 +27,8 @@ async function renderPicker(
   collections: readonly Collection[] = [writings, bible, sefaria],
 ) {
   const calls: PickerCall[] = [];
-  const contract: CollectionPickerContract = {
-    collections,
-    chosen,
+  const contract: CollectionPickerContract = { collections, chosen };
+  const actions: CollectionPickerActions = {
     add: (id) => {
       calls.push(["add", id]);
     },
@@ -38,7 +39,9 @@ async function renderPicker(
   const screen = await render(
     <UiProvider>
       <CollectionPickerContext value={contract}>
-        <CollectionPicker />
+        <CollectionPickerActionsContext value={actions}>
+          <CollectionPicker />
+        </CollectionPickerActionsContext>
       </CollectionPickerContext>
     </UiProvider>,
   );
@@ -108,6 +111,22 @@ describe("CollectionPicker", () => {
       ),
     ).rejects.toThrow(
       "useCollectionPicker must be used inside a <CollectionPickerContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <CollectionPickerContext
+            value={{ collections: [writings, bible], chosen: ["ccel"] }}
+          >
+            <CollectionPicker />
+          </CollectionPickerContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useCollectionPickerActions must be used inside a <CollectionPickerActionsContext> provider",
     );
   });
 });

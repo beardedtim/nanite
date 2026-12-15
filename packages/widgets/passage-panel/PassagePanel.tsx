@@ -10,7 +10,7 @@ import {
 import { Markdown } from "@nanite/components";
 import type { Passage, PassageState } from "@nanite/use-cases";
 import { type ReactNode, useEffect, useId, useRef } from "react";
-import { usePassagePanel } from "./PassagePanelContext";
+import { usePassagePanel, usePassagePanelActions } from "./PassagePanelContext";
 
 /** The open Passage in full. */
 function PassageView({
@@ -104,7 +104,8 @@ export interface PassagePanelProps {
  * gone.
  */
 export function PassagePanel({ headingLevel }: PassagePanelProps) {
-  const { passage, collectionLabel, retry, close } = usePassagePanel();
+  const { passage, collectionLabel } = usePassagePanel();
+  const { retry, close } = usePassagePanelActions();
   const headingId = useId();
   const regionRef = useRef<HTMLElement>(null);
   const id = shownKey(passage);
