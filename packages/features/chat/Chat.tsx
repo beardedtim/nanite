@@ -1,15 +1,20 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
+import { useStableActions } from "@nanite/components";
 import {
   Composer,
+  type ComposerActions,
+  ComposerActionsContext,
   ComposerContext,
   type ComposerContract,
   type ComposerState,
   Transcript,
+  type TranscriptActions,
+  TranscriptActionsContext,
   TranscriptContext,
   type TranscriptContract,
 } from "@nanite/widgets";
-import { useCallback, useMemo } from "react";
-import { type ChatContract, useChat } from "./ChatContext";
+import { useMemo } from "react";
+import { type ChatContract, useChat, useChatActions } from "./ChatContext";
 import { useStickToBottom } from "./useStickToBottom";
 
 /** What the Composer may do: Archived wins over a Reply in progress. */
@@ -28,37 +33,30 @@ function composerState({ status, lifecycle }: ChatContract): ComposerState {
  */
 export function Chat() {
   const chat = useChat();
-  const {
-    messages,
-    lifecycle,
-    send,
-    stop,
-    describeFeatureCall,
-    resolveCitation,
-    openCitation,
-  } = chat;
+  const { messages, lifecycle, describeFeatureCall, resolveCitation } = chat;
+  const { send, stop, openCitation } = useChatActions();
   const state = composerState(chat);
   const { scroller, content, onScroll, stick } = useStickToBottom();
 
   const transcript = useMemo<TranscriptContract>(
-    () => ({ messages, describeFeatureCall, resolveCitation, openCitation }),
-    [messages, describeFeatureCall, resolveCitation, openCitation],
+    () => ({ messages, describeFeatureCall, resolveCitation }),
+    [messages, describeFeatureCall, resolveCitation],
   );
-  // The User has just written something, so show them what comes next.
-  const sendAndFollow = useCallback(
-    (text: string) => {
+  const transcriptActions = useStableActions<TranscriptActions>({
+    openCitation,
+  });
+  const composer = useMemo<ComposerContract>(() => ({ state }), [state]);
+  const composerActions = useStableActions<ComposerActions>({
+    // The User has just written something, so show them what comes next.
+    send: (text) => {
       const accepted = send(text);
       if (accepted) {
         stick();
       }
       return accepted;
     },
-    [send, stick],
-  );
-  const composer = useMemo<ComposerContract>(
-    () => ({ state, send: sendAndFollow, stop }),
-    [state, sendAndFollow, stop],
-  );
+    stop,
+  });
 
   let empty: string | null = null;
   if (messages.length === 0) {
@@ -96,13 +94,17 @@ export function Chat() {
             </Text>
           )}
           <TranscriptContext value={transcript}>
-            <Transcript />
+            <TranscriptActionsContext value={transcriptActions}>
+              <Transcript />
+            </TranscriptActionsContext>
           </TranscriptContext>
         </Box>
       </Box>
       <Box flexShrink="0" paddingTop="4">
         <ComposerContext value={composer}>
-          <Composer />
+          <ComposerActionsContext value={composerActions}>
+            <Composer />
+          </ComposerActionsContext>
         </ComposerContext>
       </Box>
     </Flex>

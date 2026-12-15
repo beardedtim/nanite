@@ -1,7 +1,9 @@
 import { Box, Flex, useBreakpointValue } from "@chakra-ui/react";
-import { PageHeading } from "@nanite/components";
+import { PageHeading, useStableActions } from "@nanite/components";
 import {
   Chat,
+  type ChatActions,
+  ChatActionsContext,
   type ChatContract,
   ChatContext,
   type FeatureCallSummary,
@@ -37,21 +39,16 @@ function useAssistantConversation(): Conversation {
 }
 
 /**
- * The Assistant screen's Conversation as the Chat contract. A Citation opens
- * through `openCitation`.
+ * The Assistant screen's Conversation as the Chat contract, with what Chat
+ * may do to it. A Citation opens through `openCitation`. The actions are
+ * plain functions: the screen gives them one identity.
  */
 function useAssistantChat(
   { messages, status, lifecycle }: Conversation,
   openCitation: (passage: LookupPassage) => void,
-) {
+): { readonly state: ChatContract; readonly actions: ChatActions } {
   const store = useConversationsStore();
   const { assistantConversationId: id, sendToAssistant, stop } = store;
-
-  const stopHere = useCallback(() => {
-    if (id !== undefined) {
-      stop(id);
-    }
-  }, [id, stop]);
 
   // What a Feature Call Part says in the Transcript: the Search it opened,
   // or `null` (Not available here) for any call this screen cannot carry out.
@@ -67,29 +64,26 @@ function useAssistantChat(
 
   const resolveCitation = useCitations(messages, collections);
 
-  const contract = useMemo<ChatContract>(
+  const state = useMemo<ChatContract>(
     () => ({
       messages,
       status,
       lifecycle,
-      send: sendToAssistant,
-      stop: stopHere,
       describeFeatureCall,
       resolveCitation,
-      openCitation,
     }),
-    [
-      messages,
-      status,
-      lifecycle,
-      sendToAssistant,
-      stopHere,
-      describeFeatureCall,
-      resolveCitation,
-      openCitation,
-    ],
+    [messages, status, lifecycle, describeFeatureCall, resolveCitation],
   );
-  return contract;
+  const actions: ChatActions = {
+    send: sendToAssistant,
+    stop: () => {
+      if (id !== undefined) {
+        stop(id);
+      }
+    },
+    openCitation,
+  };
+  return { state, actions };
 }
 
 /**
@@ -114,7 +108,8 @@ export function AssistantScreen() {
   const { shown, label, tab, choose, cite, close } = useWorkspace(
     conversation.messages,
   );
-  const contract = useAssistantChat(conversation, cite);
+  const chat = useAssistantChat(conversation, cite);
+  const chatActions = useStableActions(chat.actions);
   const wide =
     useBreakpointValue({ base: false, lg: true }, { ssr: false }) ?? false;
   const beside = shown !== null && wide;
@@ -168,11 +163,13 @@ export function AssistantScreen() {
             width="full"
             {...focus.chatPanel}
           >
-            <ChatContext value={contract}>
-              {/* Not keyed by Conversation: its ID is drawn on the first
-                  send, and a new key then would remount the Chat under the
-                  User. A page load is the only way to a new Conversation. */}
-              <Chat />
+            <ChatContext value={chat.state}>
+              <ChatActionsContext value={chatActions}>
+                {/* Not keyed by Conversation: its ID is drawn on the first
+                    send, and a new key then would remount the Chat under the
+                    User. A page load is the only way to a new Conversation. */}
+                <Chat />
+              </ChatActionsContext>
             </ChatContext>
           </Box>
           {shown === null ? null : (

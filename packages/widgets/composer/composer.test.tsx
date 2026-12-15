@@ -4,7 +4,8 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Composer } from "./Composer";
 import {
-  type ComposerContract,
+  type ComposerActions,
+  ComposerActionsContext,
   ComposerContext,
   type ComposerState,
 } from "./ComposerContext";
@@ -12,16 +13,15 @@ import { type ComposerCall, FakeComposerParent } from "./FakeComposerParent";
 import { stopGuardMs } from "./stopGuard";
 
 /**
- * The Composer with its parent faked one level up. The contract records
- * every call into `calls`; `send` accepts the Message unless told not to.
+ * The Composer with its parent faked one level up. The actions record every
+ * call into `calls`; `send` accepts the Message unless told not to.
  */
 function composerWith(
   calls: ComposerCall[],
   state: ComposerState,
   accepts = true,
 ) {
-  const contract: ComposerContract = {
-    state,
+  const actions: ComposerActions = {
     send: (text) => {
       calls.push(["send", text]);
       return accepts;
@@ -32,8 +32,10 @@ function composerWith(
   };
   return (
     <UiProvider>
-      <ComposerContext value={contract}>
-        <Composer />
+      <ComposerContext value={{ state }}>
+        <ComposerActionsContext value={actions}>
+          <Composer />
+        </ComposerActionsContext>
       </ComposerContext>
     </UiProvider>
   );
@@ -219,6 +221,20 @@ describe("Composer", () => {
       ),
     ).rejects.toThrow(
       "useComposer must be used inside a <ComposerContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <ComposerContext value={{ state: "ready" }}>
+            <Composer />
+          </ComposerContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useComposerActions must be used inside a <ComposerActionsContext> provider",
     );
   });
 });

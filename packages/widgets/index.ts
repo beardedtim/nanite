@@ -6,10 +6,16 @@ export {
 } from "./collection-picker/CollectionPickerContext";
 export { Composer } from "./composer/Composer";
 export type {
+  ComposerActions,
   ComposerContract,
   ComposerState,
 } from "./composer/ComposerContext";
-export { ComposerContext, useComposer } from "./composer/ComposerContext";
+export {
+  ComposerActionsContext,
+  ComposerContext,
+  useComposer,
+  useComposerActions,
+} from "./composer/ComposerContext";
 export { FilterChips } from "./filter-panel/FilterChips";
 export { FilterPanel } from "./filter-panel/FilterPanel";
 export type { FilterPanelContract } from "./filter-panel/FilterPanelContext";
@@ -56,9 +62,12 @@ export type {
   FeatureCallDetail,
   FeatureCallGroup,
   FeatureCallSummary,
+  TranscriptActions,
   TranscriptContract,
 } from "./transcript/TranscriptContext";
 export {
+  TranscriptActionsContext,
   TranscriptContext,
   useTranscript,
+  useTranscriptActions,
 } from "./transcript/TranscriptContext";

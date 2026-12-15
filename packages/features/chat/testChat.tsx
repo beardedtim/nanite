@@ -8,7 +8,12 @@ import type {
   UserMessage,
 } from "@nanite/use-cases";
 import { Chat } from "./Chat";
-import { ChatContext, type ChatContract } from "./ChatContext";
+import {
+  type ChatActions,
+  ChatActionsContext,
+  ChatContext,
+  type ChatContract,
+} from "./ChatContext";
 
 // Test support, not exported from the package.
 
@@ -56,8 +61,9 @@ export function longConversation(count = 12): Message[] {
 }
 
 /**
- * Chat under a fake parent, which `overrides` can adjust. It records what
- * Chat asks it to do into `calls`; `send` accepts unless `accepts` is false.
+ * Chat under a fake parent, whose state `overrides` can adjust. Its actions
+ * record what Chat asks it to do into `calls`; `send` accepts unless
+ * `accepts` is false.
  */
 export function chatWith(
   calls: ChatCall[],
@@ -68,6 +74,11 @@ export function chatWith(
     messages: [],
     status: "idle",
     lifecycle: "active",
+    describeFeatureCall: () => null,
+    resolveCitation: () => undefined,
+    ...overrides,
+  };
+  const actions: ChatActions = {
     send: (text) => {
       calls.push(["send", text]);
       return accepts;
@@ -75,18 +86,17 @@ export function chatWith(
     stop: () => {
       calls.push(["stop"]);
     },
-    describeFeatureCall: () => null,
-    resolveCitation: () => undefined,
     openCitation: (passage) => {
       calls.push(["openCitation", passage]);
     },
-    ...overrides,
   };
   return (
     <UiProvider>
       <Box height={`${chatHeightPx}px`}>
         <ChatContext value={contract}>
-          <Chat />
+          <ChatActionsContext value={actions}>
+            <Chat />
+          </ChatActionsContext>
         </ChatContext>
       </Box>
     </UiProvider>

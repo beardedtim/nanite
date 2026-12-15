@@ -17,7 +17,7 @@ import {
   LookupsGroup,
   ThinkingGroup,
 } from "./partGroups";
-import { useTranscript } from "./TranscriptContext";
+import { useTranscript, useTranscriptActions } from "./TranscriptContext";
 
 /** Each author's name, as the GLOSSARY has it. */
 const authorName: Record<Role, string> = {
@@ -62,7 +62,8 @@ function TextView({
   // `resolveCitation` re-renders every text Part, but nothing else of the
   // memoised Messages. So the parent keeps it while the Conversation's
   // Lookups are the same, and streamed text alone re-renders no earlier Reply.
-  const { resolveCitation, openCitation } = useTranscript();
+  const { resolveCitation } = useTranscript();
+  const { openCitation } = useTranscriptActions();
   const links = useCallback<MarkdownLinks>(
     (href) => {
       const passage = href.startsWith(citationPrefix)
