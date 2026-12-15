@@ -24,6 +24,18 @@ describe("Notes saving", () => {
     expect(parent.calls).toHaveLength(1);
   });
 
+  it("saves edits to the note the user opened after another", async () => {
+    const parent = fakeParent({ autosaveDelayMs: autosave.atOnce });
+    const screen = await render(notesWith(parent));
+    await screen.rerender(notesWith(parent, plansOpen));
+
+    await screen.getByRole("textbox", { name: "Title" }).fill("Plans for May");
+
+    await expect
+      .poll(() => parent.calls)
+      .toStrictEqual([["save", "n2", { title: "Plans for May", body: "" }]]);
+  });
+
   it("saves rapid typing once, with the final text", async () => {
     // The feature's own delay: this is the test that it waits for a pause.
     const parent = fakeParent();

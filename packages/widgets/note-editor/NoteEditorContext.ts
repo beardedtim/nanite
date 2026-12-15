@@ -19,21 +19,38 @@ export type NoteDraftPatch = Partial<Pick<Note, "title" | "body">>;
  */
 export type NoteEditorStatus = "saved" | "saving" | "error";
 
-/** What the NoteEditor widget needs from its parent. */
+/** What the NoteEditor widget reads from its parent. */
 export interface NoteEditorContract {
   readonly note: NoteDraft;
   readonly status: NoteEditorStatus;
+}
+
+/** What the NoteEditor widget asks its parent to do. */
+export interface NoteEditorActions {
   readonly change: (patch: NoteDraftPatch) => void;
   readonly remove: () => void;
 }
 
 export const NoteEditorContext = createContext<NoteEditorContract | null>(null);
+export const NoteEditorActionsContext = createContext<NoteEditorActions | null>(
+  null,
+);
 
 export function useNoteEditor(): NoteEditorContract {
   const value = use(NoteEditorContext);
   if (value === null) {
     throw new Error(
       "useNoteEditor must be used inside a <NoteEditorContext> provider",
+    );
+  }
+  return value;
+}
+
+export function useNoteEditorActions(): NoteEditorActions {
+  const value = use(NoteEditorActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useNoteEditorActions must be used inside a <NoteEditorActionsContext> provider",
     );
   }
   return value;

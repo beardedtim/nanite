@@ -1,6 +1,6 @@
 import { Button, List, Stack, Text } from "@chakra-ui/react";
 import { type MouseEvent, useCallback } from "react";
-import { useNoteList } from "./NoteListContext";
+import { useNoteList, useNoteListActions } from "./NoteListContext";
 
 /**
  * The user's notes, with the selected one filled in the accent, and a way to
@@ -9,7 +9,8 @@ import { useNoteList } from "./NoteListContext";
  * item in a set, as `"page"` would for links.
  */
 export function NoteList() {
-  const { notes, selectedId, select, create } = useNoteList();
+  const { notes, selectedId } = useNoteList();
+  const { select, create } = useNoteListActions();
 
   // One handler for every row: each button carries its note's ID as its value.
   const handleSelect = useCallback(

@@ -34,6 +34,17 @@ describe("Notes deleting", () => {
     expect(parent.calls).toStrictEqual([["remove", "n1"]]);
   });
 
+  it("removes the note the user opened after another", async () => {
+    const parent = fakeParent();
+    const screen = await render(notesWith(parent));
+    await screen.rerender(notesWith(parent, plansOpen));
+
+    await confirmDelete(screen);
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(parent.calls).toStrictEqual([["remove", "n2"]]);
+  });
+
   it("keeps the note when the user cancels", async () => {
     const parent = fakeParent();
     const screen = await render(notesWith(parent));
