@@ -3,6 +3,8 @@ import { NoteEditor } from "./NoteEditor";
 import {
   type NoteDraft,
   type NoteDraftPatch,
+  type NoteEditorActions,
+  NoteEditorActionsContext,
   type NoteEditorContract,
   NoteEditorContext,
   type NoteEditorStatus,
@@ -21,7 +23,7 @@ export interface FakeNoteEditorParentProps {
 /**
  * Test support, not exported from the package: a fake parent that holds the
  * draft like a real one does, so the controlled title input behaves as it
- * would in the app. It records every contract call into `calls`.
+ * would in the app. It records every action the widget calls into `calls`.
  */
 export function FakeNoteEditorParent({
   calls,
@@ -37,9 +39,11 @@ export function FakeNoteEditorParent({
     setDraft(note);
   }
   const contract = useMemo<NoteEditorContract>(
+    () => ({ note: draft, status }),
+    [draft, status],
+  );
+  const actions = useMemo<NoteEditorActions>(
     () => ({
-      note: draft,
-      status,
       change: (patch) => {
         calls.push(["change", patch]);
         setDraft((current) => ({ ...current, ...patch }));
@@ -48,11 +52,13 @@ export function FakeNoteEditorParent({
         calls.push(["remove"]);
       },
     }),
-    [calls, draft, status],
+    [calls],
   );
   return (
     <NoteEditorContext value={contract}>
-      <NoteEditor />
+      <NoteEditorActionsContext value={actions}>
+        <NoteEditor />
+      </NoteEditorActionsContext>
     </NoteEditorContext>
   );
 }

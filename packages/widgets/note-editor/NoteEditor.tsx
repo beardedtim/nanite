@@ -1,7 +1,11 @@
 import { Button, Field, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, RichTextEditor } from "@nanite/components";
 import { type ChangeEvent, useCallback, useState } from "react";
-import { type NoteEditorStatus, useNoteEditor } from "./NoteEditorContext";
+import {
+  type NoteEditorStatus,
+  useNoteEditor,
+  useNoteEditorActions,
+} from "./NoteEditorContext";
 
 // "Not saved" rather than nothing on error: the parent shows what went wrong,
 // but the user should still see that this draft is not stored.
@@ -13,7 +17,8 @@ const statusText: Record<NoteEditorStatus, string> = {
 
 /** Edits one note's title and body, and deletes it once the user confirms. */
 export function NoteEditor() {
-  const { note, status, change, remove } = useNoteEditor();
+  const { note, status } = useNoteEditor();
+  const { change, remove } = useNoteEditorActions();
   // Remember which note the user asked to delete. If the parent swaps in
   // another note, the dialog closes, so confirming can never delete it.
   const [confirmingId, setConfirmingId] = useState<string | null>(null);

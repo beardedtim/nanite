@@ -27,19 +27,28 @@ export { NoteEditor } from "./note-editor/NoteEditor";
 export type {
   NoteDraft,
   NoteDraftPatch,
+  NoteEditorActions,
   NoteEditorContract,
   NoteEditorStatus,
 } from "./note-editor/NoteEditorContext";
 export {
+  NoteEditorActionsContext,
   NoteEditorContext,
   useNoteEditor,
+  useNoteEditorActions,
 } from "./note-editor/NoteEditorContext";
 export { NoteList } from "./note-list/NoteList";
 export type {
+  NoteListActions,
   NoteListContract,
   NoteListItem,
 } from "./note-list/NoteListContext";
-export { NoteListContext, useNoteList } from "./note-list/NoteListContext";
+export {
+  NoteListActionsContext,
+  NoteListContext,
+  useNoteList,
+  useNoteListActions,
+} from "./note-list/NoteListContext";
 export { PassageList } from "./passage-list/PassageList";
 export type { PassageListContract } from "./passage-list/PassageListContext";
 export {

@@ -49,10 +49,16 @@ export type { NotesProps } from "./notes/Notes";
 export { Notes } from "./notes/Notes";
 export type {
   NoteChanges,
+  NotesActions,
   NotesContract,
   NotesListEntry,
 } from "./notes/NotesContext";
-export { NotesContext, useNotes } from "./notes/NotesContext";
+export {
+  NotesActionsContext,
+  NotesContext,
+  useNotes,
+  useNotesActions,
+} from "./notes/NotesContext";
 export type { PassageProps } from "./passage/Passage";
 export { Passage } from "./passage/Passage";
 export type { PassageContract } from "./passage/PassageContext";

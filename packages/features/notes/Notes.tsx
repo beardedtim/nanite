@@ -1,13 +1,16 @@
 import { Alert, Box, Grid, Stack, Text } from "@chakra-ui/react";
+import { useStableActions } from "@nanite/components";
 import {
   NoteEditor,
+  NoteEditorActionsContext,
   NoteEditorContext,
   NoteList,
+  NoteListActionsContext,
   NoteListContext,
   type NoteListContract,
 } from "@nanite/widgets";
 import { type ReactNode, useMemo } from "react";
-import { useNotes } from "./NotesContext";
+import { useNotes, useNotesActions } from "./NotesContext";
 import { useNoteDrafts } from "./useNoteDrafts";
 
 function Message({ children }: { readonly children: ReactNode }) {
@@ -29,22 +32,14 @@ export interface NotesProps {
 
 /** The user's notes: a list to pick from, and the picked note to edit. */
 export function Notes({ autosaveDelayMs = 500 }: NotesProps) {
-  const {
-    notes,
-    selectedId,
-    selectedNote,
-    ready,
-    error,
-    open,
-    create,
-    save,
-    remove,
-  } = useNotes();
+  const { notes, selectedId, selectedNote, ready, error } = useNotes();
+  const { open, create, save, remove } = useNotesActions();
 
   const list = useMemo<NoteListContract>(
-    () => ({ notes, selectedId, select: open, create }),
-    [notes, selectedId, open, create],
+    () => ({ notes, selectedId }),
+    [notes, selectedId],
   );
+  const listActions = useStableActions({ select: open, create });
   const ports = useMemo(() => ({ save, remove }), [save, remove]);
   const editor = useNoteDrafts(
     selectedId,
@@ -54,10 +49,12 @@ export function Notes({ autosaveDelayMs = 500 }: NotesProps) {
   );
 
   let selected: ReactNode = null;
-  if (editor !== undefined) {
+  if (editor.state !== undefined) {
     selected = (
-      <NoteEditorContext value={editor}>
-        <NoteEditor />
+      <NoteEditorContext value={editor.state}>
+        <NoteEditorActionsContext value={editor.actions}>
+          <NoteEditor />
+        </NoteEditorActionsContext>
       </NoteEditorContext>
     );
   } else if (ready) {
@@ -82,7 +79,9 @@ export function Notes({ autosaveDelayMs = 500 }: NotesProps) {
       )}
       <Grid gap="6" templateColumns={{ base: "1fr", md: "280px 1fr" }}>
         <NoteListContext value={list}>
-          <NoteList />
+          <NoteListActionsContext value={listActions}>
+            <NoteList />
+          </NoteListActionsContext>
         </NoteListContext>
         <Box minWidth="0">{selected}</Box>
       </Grid>

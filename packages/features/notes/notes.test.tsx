@@ -2,7 +2,14 @@ import { UiProvider } from "@nanite/components";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Notes } from "./Notes";
-import { fakeParent, notesWith, plansOpen } from "./testNotes";
+import { NotesActionsContext, NotesContext } from "./NotesContext";
+import {
+  fakeActions,
+  fakeParent,
+  notesState,
+  notesWith,
+  plansOpen,
+} from "./testNotes";
 
 // Saving and deleting have their own files: notes-saving and notes-deleting.
 
@@ -96,9 +103,25 @@ describe("Notes", () => {
     await expect(
       render(
         <UiProvider>
-          <Notes />
+          <NotesActionsContext value={fakeActions(fakeParent())}>
+            <Notes />
+          </NotesActionsContext>
         </UiProvider>,
       ),
     ).rejects.toThrow("useNotes must be used inside a <NotesContext> provider");
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <NotesContext value={notesState}>
+            <Notes />
+          </NotesContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useNotesActions must be used inside a <NotesActionsContext> provider",
+    );
   });
 });

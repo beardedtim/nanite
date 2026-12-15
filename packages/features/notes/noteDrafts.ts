@@ -3,7 +3,7 @@ import type {
   NoteDraftPatch,
   NoteEditorStatus,
 } from "@nanite/widgets";
-import type { NoteChanges, NotesContract } from "./NotesContext";
+import type { NoteChanges, NotesActions } from "./NotesContext";
 
 /** One note's draft and the state of getting it stored. */
 interface Session {
@@ -98,7 +98,7 @@ export function storedView({ id, title, body }: NoteDraft): DraftView {
   return { note: { id, title, body }, status: "saved" };
 }
 
-export type DraftPorts = Pick<NotesContract, "save" | "remove">;
+export type DraftPorts = Pick<NotesActions, "save" | "remove">;
 
 /**
  * The drafts of every note the user has opened, and their autosave. It lives

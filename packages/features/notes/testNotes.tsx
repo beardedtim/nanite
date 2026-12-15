@@ -3,6 +3,8 @@ import type { Note } from "@nanite/use-cases";
 import { Notes } from "./Notes";
 import {
   type NoteChanges,
+  type NotesActions,
+  NotesActionsContext,
   NotesContext,
   type NotesContract,
 } from "./NotesContext";
@@ -106,21 +108,22 @@ export function settle(parent: FakeParent, succeeded: boolean): void {
   next(succeeded);
 }
 
-/** The feature under a fake parent, which `overrides` can adjust. */
-export function notesWith(
-  parent: FakeParent,
-  overrides: Partial<NotesContract> = {},
-) {
+/** The parent's view before a test adjusts it: `groceries` open, notes loaded. */
+export const notesState: NotesContract = {
+  notes: [
+    { id: "n1", title: "Untitled" },
+    { id: "n2", title: "Plans" },
+  ],
+  selectedId: "n1",
+  selectedNote: groceries,
+  ready: true,
+  error: null,
+};
+
+/** Actions that record each call into the parent and answer as it says. */
+export function fakeActions(parent: FakeParent): NotesActions {
   const { calls, saving } = parent;
-  const contract: NotesContract = {
-    notes: [
-      { id: "n1", title: "Untitled" },
-      { id: "n2", title: "Plans" },
-    ],
-    selectedId: "n1",
-    selectedNote: groceries,
-    ready: true,
-    error: null,
+  return {
     open: (id) => {
       calls.push(["open", id]);
     },
@@ -142,12 +145,20 @@ export function notesWith(
       calls.push(["remove", id]);
       return answer(parent, parent.answers.remove);
     },
-    ...overrides,
   };
+}
+
+/** The feature under a fake parent, whose state `overrides` can adjust. */
+export function notesWith(
+  parent: FakeParent,
+  overrides: Partial<NotesContract> = {},
+) {
   return (
     <UiProvider>
-      <NotesContext value={contract}>
-        <Notes autosaveDelayMs={parent.autosaveDelayMs} />
+      <NotesContext value={{ ...notesState, ...overrides }}>
+        <NotesActionsContext value={fakeActions(parent)}>
+          <Notes autosaveDelayMs={parent.autosaveDelayMs} />
+        </NotesActionsContext>
       </NotesContext>
     </UiProvider>
   );

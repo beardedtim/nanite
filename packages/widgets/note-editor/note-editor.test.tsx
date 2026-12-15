@@ -8,6 +8,10 @@ import {
   type NoteEditorCall,
 } from "./FakeNoteEditorParent";
 import { NoteEditor } from "./NoteEditor";
+import {
+  NoteEditorActionsContext,
+  NoteEditorContext,
+} from "./NoteEditorContext";
 
 const groceries = {
   id: "n1",
@@ -27,6 +31,8 @@ function editorWith({
     </UiProvider>
   );
 }
+
+const noop = () => undefined;
 
 // Chakra portals the dialog into document.body, outside the render container.
 const dialog = page.getByRole("alertdialog", { name: "Delete this note?" });
@@ -137,11 +143,27 @@ describe("NoteEditor", () => {
     await expect(
       render(
         <UiProvider>
-          <NoteEditor />
+          <NoteEditorActionsContext value={{ change: noop, remove: noop }}>
+            <NoteEditor />
+          </NoteEditorActionsContext>
         </UiProvider>,
       ),
     ).rejects.toThrow(
       "useNoteEditor must be used inside a <NoteEditorContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <NoteEditorContext value={{ note: groceries, status: "saved" }}>
+            <NoteEditor />
+          </NoteEditorContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "useNoteEditorActions must be used inside a <NoteEditorActionsContext> provider",
     );
   });
 });

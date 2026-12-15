@@ -10,21 +10,38 @@ export interface NoteListItem {
   readonly title: string;
 }
 
-/** What the NoteList widget needs from its parent. */
+/** What the NoteList widget reads from its parent. */
 export interface NoteListContract {
   readonly notes: readonly NoteListItem[];
   readonly selectedId: string | null;
+}
+
+/** What the NoteList widget asks its parent to do. */
+export interface NoteListActions {
   readonly select: (id: string) => void;
   readonly create: () => void;
 }
 
 export const NoteListContext = createContext<NoteListContract | null>(null);
+export const NoteListActionsContext = createContext<NoteListActions | null>(
+  null,
+);
 
 export function useNoteList(): NoteListContract {
   const value = use(NoteListContext);
   if (value === null) {
     throw new Error(
       "useNoteList must be used inside a <NoteListContext> provider",
+    );
+  }
+  return value;
+}
+
+export function useNoteListActions(): NoteListActions {
+  const value = use(NoteListActionsContext);
+  if (value === null) {
+    throw new Error(
+      "useNoteListActions must be used inside a <NoteListActionsContext> provider",
     );
   }
   return value;
