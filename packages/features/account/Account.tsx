@@ -1,6 +1,6 @@
 import { Alert, Button, HStack, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
-import { useAccount } from "./AccountContext";
+import { useAccount, useAccountActions } from "./AccountContext";
 
 /**
  * Shown when the contract breaks its promise to set `error` or `userName`,
@@ -24,7 +24,8 @@ function AccountGroup({ children }: { readonly children: ReactNode }) {
  * `UiProvider` from @nanite/components.
  */
 export function Account() {
-  const { status, userName, error, signIn, signOut } = useAccount();
+  const { status, userName, error } = useAccount();
+  const { signIn, signOut } = useAccountActions();
 
   switch (status) {
     case "checking":

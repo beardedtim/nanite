@@ -1,12 +1,16 @@
 import { Box, Flex, HStack, Text } from "@chakra-ui/react";
+import { useStableActions } from "@nanite/components";
 import {
   Account,
+  AccountActionsContext,
   type AccountContract,
   AccountContext,
+  ColorSchemeActionsContext,
   type ColorSchemeContract,
   ColorSchemeContext,
   ColorSchemeToggle,
   Navigation,
+  NavigationActionsContext,
   type NavigationContract,
   NavigationContext,
   type NavigationLink,
@@ -50,32 +54,30 @@ export function Header() {
     [manifest],
   );
   const navigation = useMemo<NavigationContract>(
-    () => ({
-      links,
-      currentPath: location,
-      navigate: (to) => setLocation(to),
-    }),
-    [links, location, setLocation],
+    () => ({ links, currentPath: location }),
+    [links, location],
   );
+  const navigationActions = useStableActions({
+    navigate: (to: string) => setLocation(to),
+  });
 
   const { state, signIn, signOut } = session;
   const userName = manifest?.user.name ?? state.user?.name;
   const account = useMemo<AccountContract>(
-    () => ({
-      status: state.status,
-      userName,
-      error: state.error,
-      signIn: () => signIn(returnPath(location, search)),
-      signOut,
-    }),
-    [state, userName, signIn, signOut, location, search],
+    () => ({ status: state.status, userName, error: state.error }),
+    [state, userName],
   );
+  const accountActions = useStableActions({
+    signIn: () => signIn(returnPath(location, search)),
+    signOut,
+  });
 
   const { colorScheme, toggle } = useColorSchemeStore();
   const colorSchemeContract = useMemo<ColorSchemeContract>(
-    () => ({ colorScheme, toggle }),
-    [colorScheme, toggle],
+    () => ({ colorScheme }),
+    [colorScheme],
   );
+  const colorSchemeActions = useStableActions({ toggle });
 
   return (
     <Flex
@@ -104,15 +106,21 @@ export function Header() {
         order={{ base: "1", md: "0" }}
       >
         <NavigationContext value={navigation}>
-          <Navigation />
+          <NavigationActionsContext value={navigationActions}>
+            <Navigation />
+          </NavigationActionsContext>
         </NavigationContext>
       </Box>
       <HStack flexShrink="0" gap="3">
         <ColorSchemeContext value={colorSchemeContract}>
-          <ColorSchemeToggle />
+          <ColorSchemeActionsContext value={colorSchemeActions}>
+            <ColorSchemeToggle />
+          </ColorSchemeActionsContext>
         </ColorSchemeContext>
         <AccountContext value={account}>
-          <Account />
+          <AccountActionsContext value={accountActions}>
+            <Account />
+          </AccountActionsContext>
         </AccountContext>
       </HStack>
     </Flex>
