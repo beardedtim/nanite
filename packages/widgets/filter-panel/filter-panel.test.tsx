@@ -8,6 +8,7 @@ import {
   type FilterPanelSetup,
   sefaria,
   withFilterPanel,
+  withoutFilterPanelActions,
 } from "./testFilterPanel";
 
 // Chakra portals the drawer into document.body, outside the render container.
@@ -193,6 +194,14 @@ describe("FilterPanel", () => {
       ),
     ).rejects.toThrow(
       "useFilterPanel must be used inside a <FilterPanelContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(withoutFilterPanelActions(<FilterPanel />)),
+    ).rejects.toThrow(
+      "useFilterPanelActions must be used inside a <FilterPanelActionsContext> provider",
     );
   });
 });

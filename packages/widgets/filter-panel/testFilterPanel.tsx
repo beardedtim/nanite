@@ -7,6 +7,8 @@ import type {
 } from "@nanite/use-cases";
 import type { ReactNode } from "react";
 import {
+  type FilterPanelActions,
+  FilterPanelActionsContext,
   FilterPanelContext,
   type FilterPanelContract,
 } from "./FilterPanelContext";
@@ -99,6 +101,8 @@ export function withFilterPanel(
     collections,
     filters: setup.filters ?? unfilteredOn(collections),
     options: setup.options === undefined ? pageOptions : setup.options,
+  };
+  const actions: FilterPanelActions = {
     setFilter: (collectionId, key, value) => {
       calls.push(["setFilter", collectionId, key, value]);
     },
@@ -108,8 +112,27 @@ export function withFilterPanel(
   };
   const element = (
     <UiProvider>
-      <FilterPanelContext value={contract}>{children}</FilterPanelContext>
+      <FilterPanelContext value={contract}>
+        <FilterPanelActionsContext value={actions}>
+          {children}
+        </FilterPanelActionsContext>
+      </FilterPanelContext>
     </UiProvider>
   );
   return { calls, element };
+}
+
+/** `children` with only the state half of their parent faked: no actions. */
+export function withoutFilterPanelActions(children: ReactNode) {
+  const collections = [writings, bible, sefaria];
+  const contract: FilterPanelContract = {
+    collections,
+    filters: unfilteredOn(collections),
+    options: pageOptions,
+  };
+  return (
+    <UiProvider>
+      <FilterPanelContext value={contract}>{children}</FilterPanelContext>
+    </UiProvider>
+  );
 }

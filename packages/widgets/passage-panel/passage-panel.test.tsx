@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { PassagePanel } from "./PassagePanel";
 import {
+  type PassagePanelActions,
+  PassagePanelActionsContext,
   PassagePanelContext,
   type PassagePanelContract,
 } from "./PassagePanelContext";
@@ -37,6 +39,8 @@ async function renderPassagePanel(
   const contract: PassagePanelContract = {
     passage: state,
     collectionLabel,
+  };
+  const actions: PassagePanelActions = {
     retry: () => {
       calls.push("retry");
     },
@@ -47,7 +51,9 @@ async function renderPassagePanel(
   const screen = await render(
     <UiProvider>
       <PassagePanelContext value={contract}>
-        <PassagePanel headingLevel={headingLevel} />
+        <PassagePanelActionsContext value={actions}>
+          <PassagePanel headingLevel={headingLevel} />
+        </PassagePanelActionsContext>
       </PassagePanelContext>
     </UiProvider>,
   );
@@ -205,6 +211,25 @@ describe("PassagePanel", () => {
       ),
     ).rejects.toThrow(
       "usePassagePanel must be used inside a <PassagePanelContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    await expect(
+      render(
+        <UiProvider>
+          <PassagePanelContext
+            value={{
+              passage: { state: "open", passage },
+              collectionLabel: null,
+            }}
+          >
+            <PassagePanel headingLevel={2} />
+          </PassagePanelContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "usePassagePanelActions must be used inside a <PassagePanelActionsContext> provider",
     );
   });
 });

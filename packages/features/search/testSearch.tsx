@@ -14,7 +14,12 @@ import type {
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Search, type SearchProps } from "./Search";
-import { SearchContext, type SearchContract } from "./SearchContext";
+import {
+  type SearchActions,
+  SearchActionsContext,
+  SearchContext,
+  type SearchContract,
+} from "./SearchContext";
 
 // Test support, not exported from the package.
 
@@ -142,8 +147,10 @@ export function searchWith(
 ) {
   return (
     <UiProvider>
-      <SearchContext value={recordingContract(calls, state, {}, offered)}>
-        <Search {...props} />
+      <SearchContext value={fakeContract(state, offered)}>
+        <SearchActionsContext value={recordingActions(calls)}>
+          <Search {...props} />
+        </SearchActionsContext>
       </SearchContext>
     </UiProvider>
   );
@@ -168,15 +175,11 @@ export async function renderSearch(
 }
 
 /**
- * A fake parent's contract holding `state`, offering `offered`. It records
- * what Search asks it to do into `calls`; `changes` lets a test make a call
- * change the state. The chosen Collections are the state's, or every one
- * offered before any search.
+ * A fake parent's contract holding `state`, offering `offered`. The chosen
+ * Collections are the state's, or every one offered before any search.
  */
-export function recordingContract(
-  calls: SearchCall[],
+export function fakeContract(
   state: SearchState,
-  changes: Partial<Pick<SearchContract, "open" | "close">> = {},
   offered: readonly Collection[] = collections,
 ): SearchContract {
   return {
@@ -186,6 +189,18 @@ export function recordingContract(
       state.collections.length > 0
         ? state.collections
         : offered.map(({ id }) => ({ collectionId: id, filters: {} })),
+  };
+}
+
+/**
+ * A fake parent's actions. They record what Search asks it to do into
+ * `calls`; `changes` lets a test make a call change the state.
+ */
+export function recordingActions(
+  calls: SearchCall[],
+  changes: Partial<Pick<SearchActions, "open" | "close">> = {},
+): SearchActions {
+  return {
     search: (query) => {
       calls.push(["search", query]);
     },

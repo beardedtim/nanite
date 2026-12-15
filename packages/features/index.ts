@@ -34,9 +34,19 @@ export type {
 export { NotesContext, useNotes } from "./notes/NotesContext";
 export type { PassageProps } from "./passage/Passage";
 export { Passage } from "./passage/Passage";
-export type { PassageContract } from "./passage/PassageContext";
-export { PassageContext, usePassage } from "./passage/PassageContext";
+export type { PassageActions, PassageContract } from "./passage/PassageContext";
+export {
+  PassageActionsContext,
+  PassageContext,
+  usePassage,
+  usePassageActions,
+} from "./passage/PassageContext";
 export type { SearchProps } from "./search/Search";
 export { Search } from "./search/Search";
-export type { SearchContract } from "./search/SearchContext";
-export { SearchContext, useSearch } from "./search/SearchContext";
+export type { SearchActions, SearchContract } from "./search/SearchContext";
+export {
+  SearchActionsContext,
+  SearchContext,
+  useSearch,
+  useSearchActions,
+} from "./search/SearchContext";

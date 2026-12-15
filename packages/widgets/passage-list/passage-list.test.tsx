@@ -10,6 +10,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PassageList } from "./PassageList";
 import {
+  type PassageListActions,
+  PassageListActionsContext,
   PassageListContext,
   type PassageListContract,
 } from "./PassageListContext";
@@ -64,6 +66,9 @@ async function renderPassageList(overrides: Partial<PassageListContract>) {
     collectionLabels: null,
     openRef: null,
     returnTo: null,
+    ...overrides,
+  };
+  const actions: PassageListActions = {
     open: (id) => {
       calls.push(["open", id]);
     },
@@ -73,12 +78,13 @@ async function renderPassageList(overrides: Partial<PassageListContract>) {
     loadMore: () => {
       calls.push(["loadMore"]);
     },
-    ...overrides,
   };
   const screen = await render(
     <UiProvider>
       <PassageListContext value={contract}>
-        <PassageList />
+        <PassageListActionsContext value={actions}>
+          <PassageList />
+        </PassageListActionsContext>
       </PassageListContext>
     </UiProvider>,
   );
@@ -276,6 +282,28 @@ describe("PassageList", () => {
       ),
     ).rejects.toThrow(
       "usePassageList must be used inside a <PassageListContext> provider",
+    );
+  });
+
+  it("fails loudly without an actions provider", async () => {
+    const contract: PassageListContract = {
+      query: "prayer",
+      filtered: false,
+      results: loaded(),
+      collectionLabels: null,
+      openRef: null,
+      returnTo: null,
+    };
+    await expect(
+      render(
+        <UiProvider>
+          <PassageListContext value={contract}>
+            <PassageList />
+          </PassageListContext>
+        </UiProvider>,
+      ),
+    ).rejects.toThrow(
+      "usePassageListActions must be used inside a <PassageListActionsContext> provider",
     );
   });
 });

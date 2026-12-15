@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { PassageList } from "./PassageList";
 import {
+  type PassageListActions,
+  PassageListActionsContext,
   PassageListContext,
   type PassageListContract,
 } from "./PassageListContext";
@@ -57,17 +59,21 @@ async function renderPassageList(overrides: Partial<PassageListContract>) {
     collectionLabels: null,
     openRef: null,
     returnTo: null,
+    ...overrides,
+  };
+  const actions: PassageListActions = {
     open: (opening) => {
       opened.push(opening);
     },
     retry: () => undefined,
     loadMore: () => undefined,
-    ...overrides,
   };
   const screen = await render(
     <UiProvider>
       <PassageListContext value={contract}>
-        <PassageList />
+        <PassageListActionsContext value={actions}>
+          <PassageList />
+        </PassageListActionsContext>
       </PassageListContext>
     </UiProvider>,
   );

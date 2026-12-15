@@ -6,7 +6,7 @@ import type {
   SearchOptions,
 } from "@nanite/use-cases";
 import { useCallback } from "react";
-import { useFilterPanel } from "./FilterPanelContext";
+import { useFilterPanel, useFilterPanelActions } from "./FilterPanelContext";
 import { labelOf, valuesOf, valueText } from "./filterText";
 
 /** One Filter in force, as its chip reads. */
@@ -79,7 +79,8 @@ function FilterChip({
  * it, then Clear filters. Shows nothing while no Filter is set.
  */
 export function FilterChips() {
-  const { collections, filters, options, setFilter, clear } = useFilterPanel();
+  const { collections, filters, options } = useFilterPanel();
+  const { setFilter, clear } = useFilterPanelActions();
   const chips = chipsOf(collections, filters, options);
   if (chips.length === 0) {
     return null;

@@ -16,7 +16,7 @@ import type {
   SearchOptions,
 } from "@nanite/use-cases";
 import { useCallback, useId, useState } from "react";
-import { useFilterPanel } from "./FilterPanelContext";
+import { useFilterPanel, useFilterPanelActions } from "./FilterPanelContext";
 import { ChoiceFilter, RangeFilter, TextFilter } from "./filterControls";
 import { countFilters, filtersOf, valuesOf } from "./filterText";
 
@@ -138,7 +138,8 @@ function CollectionSection({
  * Hidden when no Collection the Search covers offers a Filter.
  */
 export function FilterPanel() {
-  const { collections, filters, options, setFilter } = useFilterPanel();
+  const { collections, filters, options } = useFilterPanel();
+  const { setFilter } = useFilterPanelActions();
   const [open, setOpen] = useState(false);
   const handleOpenChange = useCallback((details: { open: boolean }) => {
     setOpen(details.open);

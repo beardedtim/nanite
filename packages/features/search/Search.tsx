@@ -1,31 +1,41 @@
 import { Box, Grid, Stack, Text } from "@chakra-ui/react";
+import { useStableActions } from "@nanite/components";
 import type {
   Collection,
   CollectionSearch,
-  FilterValue,
   PassageRef,
   PassageState,
 } from "@nanite/use-cases";
 import {
   CollectionPicker,
+  type CollectionPickerActions,
+  CollectionPickerActionsContext,
   CollectionPickerContext,
   type CollectionPickerContract,
   FilterChips,
   FilterPanel,
+  type FilterPanelActions,
+  FilterPanelActionsContext,
   FilterPanelContext,
   type FilterPanelContract,
   PassageList,
+  type PassageListActions,
+  PassageListActionsContext,
   PassageListContext,
   type PassageListContract,
   PassagePanel,
+  type PassagePanelActions,
+  PassagePanelActionsContext,
   PassagePanelContext,
   type PassagePanelContract,
   SearchBox,
+  type SearchBoxActions,
+  SearchBoxActionsContext,
   SearchBoxContext,
   type SearchBoxContract,
 } from "@nanite/widgets";
-import { useCallback, useMemo, useState } from "react";
-import { useSearch } from "./SearchContext";
+import { useMemo, useState } from "react";
+import { useSearch, useSearchActions } from "./SearchContext";
 
 /** The Passage the panel is showing or opening, or `null` when closed. */
 function openPassageRef(passage: PassageState): PassageRef | null {
@@ -78,10 +88,8 @@ export interface SearchProps {
  * opens from them. With no Collections, Search is unavailable.
  */
 export function Search({ placement, headingLevel }: SearchProps) {
+  const { state, collections, chosen } = useSearch();
   const {
-    state,
-    collections,
-    chosen,
     search,
     add,
     remove,
@@ -92,7 +100,7 @@ export function Search({ placement, headingLevel }: SearchProps) {
     open,
     retryPassage,
     close,
-  } = useSearch();
+  } = useSearchActions();
   const { query, results, passage } = state;
   const filtered = isFiltered(chosen);
   const openRef = openPassageRef(passage);
@@ -119,71 +127,40 @@ export function Search({ placement, headingLevel }: SearchProps) {
   // The Passage the User has just closed, for the list to take them back to.
   const [returnTo, setReturnTo] = useState<PassageRef | null>(null);
 
-  const openPassage = useCallback(
-    (ref: PassageRef) => {
-      setReturnTo(null);
-      open(ref);
-    },
-    [open],
-  );
-  const closePassage = useCallback(() => {
-    setReturnTo(openRef);
-    close();
-  }, [openRef, close]);
   // Over the results, the panel hides them, so a new search, Collection or
   // Filter closes it first: otherwise the User would see nothing change.
-  const closingFirst = useCallback(
+  const closingFirst =
     <Args extends unknown[]>(change: (...args: Args) => void) =>
-      (...args: Args) => {
-        if (covering) {
-          close();
-        }
-        change(...args);
-      },
-    [covering, close],
-  );
-  const searchFor = useMemo(() => closingFirst(search), [closingFirst, search]);
-  const addCollection = useMemo(() => closingFirst(add), [closingFirst, add]);
-  const removeCollection = useMemo(
-    () => closingFirst(remove),
-    [closingFirst, remove],
-  );
-  const filterBy = useMemo(
-    () =>
-      closingFirst(
-        (collectionId: string, key: string, value: FilterValue | null) =>
-          setFilter(collectionId, key, value),
-      ),
-    [closingFirst, setFilter],
-  );
-  const clearAll = useMemo(
-    () => closingFirst(clearFilters),
-    [closingFirst, clearFilters],
-  );
+    (...args: Args) => {
+      if (covering) {
+        close();
+      }
+      change(...args);
+    };
 
-  const searchBox = useMemo<SearchBoxContract>(
-    () => ({ query, search: searchFor }),
-    [query, searchFor],
-  );
+  const searchBox = useMemo<SearchBoxContract>(() => ({ query }), [query]);
+  const searchBoxActions = useStableActions<SearchBoxActions>({
+    search: closingFirst(search),
+  });
   const collectionPicker = useMemo<CollectionPickerContract>(
     () => ({
       collections,
       chosen: chosen.map(({ collectionId }) => collectionId),
-      add: addCollection,
-      remove: removeCollection,
     }),
-    [collections, chosen, addCollection, removeCollection],
+    [collections, chosen],
   );
+  const collectionPickerActions = useStableActions<CollectionPickerActions>({
+    add: closingFirst(add),
+    remove: closingFirst(remove),
+  });
   const filterPanel = useMemo<FilterPanelContract>(
-    () => ({
-      collections: covered,
-      filters: chosen,
-      options,
-      setFilter: filterBy,
-      clear: clearAll,
-    }),
-    [covered, chosen, options, filterBy, clearAll],
+    () => ({ collections: covered, filters: chosen, options }),
+    [covered, chosen, options],
   );
+  const filterPanelActions = useStableActions<FilterPanelActions>({
+    setFilter: closingFirst(setFilter),
+    clear: closingFirst(clearFilters),
+  });
   const passageList = useMemo<PassageListContract>(
     () => ({
       query,
@@ -192,31 +169,28 @@ export function Search({ placement, headingLevel }: SearchProps) {
       collectionLabels: labels,
       openRef,
       returnTo,
-      open: openPassage,
-      retry,
-      loadMore,
     }),
-    [
-      query,
-      filtered,
-      results,
-      labels,
-      openRef,
-      returnTo,
-      openPassage,
-      retry,
-      loadMore,
-    ],
+    [query, filtered, results, labels, openRef, returnTo],
   );
+  const passageListActions = useStableActions<PassageListActions>({
+    open: (ref) => {
+      setReturnTo(null);
+      open(ref);
+    },
+    retry,
+    loadMore,
+  });
   const passagePanel = useMemo<PassagePanelContract>(
-    () => ({
-      passage,
-      collectionLabel: openLabel,
-      retry: retryPassage,
-      close: closePassage,
-    }),
-    [passage, openLabel, retryPassage, closePassage],
+    () => ({ passage, collectionLabel: openLabel }),
+    [passage, openLabel],
   );
+  const passagePanelActions = useStableActions<PassagePanelActions>({
+    retry: retryPassage,
+    close: () => {
+      setReturnTo(openRef);
+      close();
+    },
+  });
 
   if (collections.length === 0) {
     return <Text color="fg.muted">Search is unavailable right now.</Text>;
@@ -224,12 +198,16 @@ export function Search({ placement, headingLevel }: SearchProps) {
 
   const list = (
     <PassageListContext value={passageList}>
-      <PassageList />
+      <PassageListActionsContext value={passageListActions}>
+        <PassageList />
+      </PassageListActionsContext>
     </PassageListContext>
   );
   const panel = (
     <PassagePanelContext value={passagePanel}>
-      <PassagePanel headingLevel={headingLevel} />
+      <PassagePanelActionsContext value={passagePanelActions}>
+        <PassagePanel headingLevel={headingLevel} />
+      </PassagePanelActionsContext>
     </PassagePanelContext>
   );
 
@@ -264,10 +242,14 @@ export function Search({ placement, headingLevel }: SearchProps) {
   return (
     <Stack gap="5">
       <SearchBoxContext value={searchBox}>
-        <SearchBox />
+        <SearchBoxActionsContext value={searchBoxActions}>
+          <SearchBox />
+        </SearchBoxActionsContext>
       </SearchBoxContext>
       <CollectionPickerContext value={collectionPicker}>
-        <CollectionPicker />
+        <CollectionPickerActionsContext value={collectionPickerActions}>
+          <CollectionPicker />
+        </CollectionPickerActionsContext>
       </CollectionPickerContext>
       {results.state === "idle" ? (
         <Text color="fg.muted">
@@ -275,8 +257,10 @@ export function Search({ placement, headingLevel }: SearchProps) {
         </Text>
       ) : null}
       <FilterPanelContext value={filterPanel}>
-        <FilterPanel />
-        <FilterChips />
+        <FilterPanelActionsContext value={filterPanelActions}>
+          <FilterPanel />
+          <FilterChips />
+        </FilterPanelActionsContext>
       </FilterPanelContext>
       {body}
     </Stack>

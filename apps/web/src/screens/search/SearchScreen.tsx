@@ -1,6 +1,6 @@
 import { useBreakpointValue } from "@chakra-ui/react";
 import { PageHeading } from "@nanite/components";
-import { Search, SearchContext } from "@nanite/features";
+import { Search, SearchActionsContext, SearchContext } from "@nanite/features";
 import { useSearchContract } from "../../state/useSearchContract";
 
 /** The Search the page always shows. */
@@ -13,7 +13,7 @@ const searchId = "page";
  * is room for both (`lg` and wider), and over them below that.
  */
 export function SearchScreen() {
-  const contract = useSearchContract(searchId);
+  const { state, actions } = useSearchContract(searchId);
   const placement =
     useBreakpointValue<"beside" | "over">(
       { base: "over", lg: "beside" },
@@ -24,8 +24,10 @@ export function SearchScreen() {
   return (
     <>
       <PageHeading>Search</PageHeading>
-      <SearchContext value={contract}>
-        <Search headingLevel={2} placement={placement} />
+      <SearchContext value={state}>
+        <SearchActionsContext value={actions}>
+          <Search headingLevel={2} placement={placement} />
+        </SearchActionsContext>
       </SearchContext>
     </>
   );

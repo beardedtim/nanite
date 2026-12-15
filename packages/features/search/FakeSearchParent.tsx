@@ -2,12 +2,13 @@ import { UiProvider } from "@nanite/components";
 import type { PassageState, PassageSummary } from "@nanite/use-cases";
 import { useMemo, useState } from "react";
 import { Search, type SearchProps } from "./Search";
-import { SearchContext } from "./SearchContext";
+import { SearchActionsContext, SearchContext } from "./SearchContext";
 import {
   inWritings,
   loaded,
   passage,
-  recordingContract,
+  fakeContract,
+  recordingActions,
   type SearchCall,
   searchState,
 } from "./testSearch";
@@ -46,37 +47,42 @@ export function FakeSearchParent({
   const [shown, setShown] = useState<PassageState>({ state: "closed" });
   const contract = useMemo(
     () =>
-      recordingContract(
-        calls,
+      fakeContract(
         searchState({
           results: loaded({ passages, total: count }),
           passage: shown,
         }),
-        {
-          open: (ref) => {
-            const summary = passages.find((each) => each.ref.id === ref.id);
-            if (summary !== undefined) {
-              setShown({
-                state: "open",
-                passage: {
-                  ...summary,
-                  text: longText,
-                  source: passage.source,
-                },
-              });
-            }
-          },
-          close: () => {
-            setShown({ state: "closed" });
-          },
-        },
       ),
-    [calls, count, passages, shown],
+    [count, passages, shown],
+  );
+  const actions = useMemo(
+    () =>
+      recordingActions(calls, {
+        open: (ref) => {
+          const summary = passages.find((each) => each.ref.id === ref.id);
+          if (summary !== undefined) {
+            setShown({
+              state: "open",
+              passage: {
+                ...summary,
+                text: longText,
+                source: passage.source,
+              },
+            });
+          }
+        },
+        close: () => {
+          setShown({ state: "closed" });
+        },
+      }),
+    [calls, passages],
   );
   return (
     <UiProvider>
       <SearchContext value={contract}>
-        <Search headingLevel={2} placement={placement} />
+        <SearchActionsContext value={actions}>
+          <Search headingLevel={2} placement={placement} />
+        </SearchActionsContext>
       </SearchContext>
     </UiProvider>
   );
