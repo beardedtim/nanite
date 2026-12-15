@@ -1,5 +1,6 @@
 import type { AssistantApi, ReplyChunk } from "@nanite/use-cases";
 import { vi } from "vitest";
+import type { Locator } from "vitest/browser";
 import { renderApp } from "./renderApp";
 
 // Test support for the Workspace journeys, not a test file.
@@ -7,9 +8,26 @@ import { renderApp } from "./renderApp";
 /** What the Transcript says for a Feature Call this screen cannot carry out. */
 export const notAvailable = "Not available here";
 
-/** What the Transcript says for a Launch of `query`. */
-export function opened(query: string): string {
-  return `Opened Search for “${query}”`;
+/** What a Launch of `query`'s card in the Transcript reads, from its start. */
+export function opened(query: string): RegExp {
+  return new RegExp(`Opened SearchQuery“${query}”`, "u");
+}
+
+/** The cards in `scope` of the Searches the Assistant opened, in order. */
+export function launchCards(scope: Locator): Locator {
+  return scope.getByRole("group", { name: "Opened Search", exact: true });
+}
+
+/** What a card says: each label and its value, in order, its groups' too. */
+export function detailsOf(card: Locator): string[][] {
+  const values = card.getByRole("definition").elements();
+  return card
+    .getByRole("term")
+    .elements()
+    .map((term, index) => [
+      term.textContent ?? "",
+      values[index]?.textContent ?? "",
+    ]);
 }
 
 /** What Search says once all of a query's `total` Passages show. */

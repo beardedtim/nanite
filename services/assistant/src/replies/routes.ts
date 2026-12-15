@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import type { Pool } from "pg";
 import type { Library } from "../library/library";
-import { type Log, replyLoop, type StoredMessage } from "../loop";
+import type { StoredMessage } from "../history";
+import { type Log, replyLoop } from "../loop";
 import type { Model } from "../model/model";
 import { systemPrompt } from "../systemPrompt";
 import { replyTools } from "../tools";

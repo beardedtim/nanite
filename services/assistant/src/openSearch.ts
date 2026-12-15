@@ -7,6 +7,7 @@
 import { z } from "zod";
 import type { Collection, FilterDefinition } from "./collections";
 import type { ModelTool } from "./model/model";
+import { replaySearch } from "./openSearchReplay";
 import type { ReplyTool, ToolOutcome } from "./replyTool";
 
 const openSearchName = "open_search";
@@ -292,5 +293,6 @@ export function openSearchTool(collections: readonly Collection[]): ReplyTool {
   return {
     offer: offer(collections),
     run: (args) => Promise.resolve(run(args, collections)),
+    replay: (part) => replaySearch(part, collections, searchOpened),
   };
 }

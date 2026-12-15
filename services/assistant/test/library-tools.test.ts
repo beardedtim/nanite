@@ -31,6 +31,7 @@ const passageScheme = "passage";
 
 const libraryRules = [
   "How to use the library:",
+  "- To answer a question, search and read the library yourself with its tools. Call `open_search` only when the User wants to browse passages themselves.",
   "- Read a Passage with `read_passage` before you quote it.",
   `- Cite every Passage you quote or rely on as \`[<where>](${passageScheme}:<id>)\`, using only IDs from your lookups.`,
   "- When the library has nothing on the question, say so.",
@@ -43,6 +44,9 @@ const everyTool = 5;
 
 const unreachableLine =
   "The library cannot be reached now, so you cannot search or read it in this Reply. When the User needs it, say so.";
+
+const noLibraryLine =
+  "There is no library to search or read in this Reply. Answer from what you know, and say that you could not check it in the library. Never write that you searched or opened anything you did not call a tool for.";
 
 const unreadable = "That call failed: Soren's answer could not be read.";
 
@@ -57,7 +61,7 @@ async function hello(url: string) {
 }
 
 describe("with no library", () => {
-  it("offers the Model `open_search` only, and its prompt has no library section", async () => {
+  it("offers the Model `open_search` only, and its prompt says it has no library to read", async () => {
     const pool = await freshDatabase();
     const { model, inputs } = recordingModel(() => says("Hello."));
 
@@ -66,7 +70,11 @@ describe("with no library", () => {
     );
 
     expect(offeredNames(inputs[0])).toStrictEqual(["open_search"]);
-    expect(inputs[0]?.systemPrompt).not.toContain("## The library");
+    expect(
+      inputs[0]?.systemPrompt.endsWith(
+        `\n\n## The library\n\n${noLibraryLine}`,
+      ),
+    ).toBe(true);
     expect(chunks.at(-1)).toStrictEqual({ type: "finished" });
   });
 });

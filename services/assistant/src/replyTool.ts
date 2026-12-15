@@ -2,7 +2,17 @@
 // with a JSON Schema, and runs on the arguments the Model wrote: what it gives
 // back is the result the Model reads, and any chunks it adds to the Reply.
 import type { ModelTool } from "./model/model";
-import type { ReplyChunk } from "./replies/wire";
+import type { Part, ReplyChunk } from "./replies/wire";
+
+/** A Feature Call Part, as a past Reply stored it. */
+export type FeatureCallPart = Extract<Part, { kind: "featureCall" }>;
+
+/** A past call, as the Model reads it again: the arguments it wrote, and the result it read. */
+export interface ReplayedCall {
+  /** The arguments, as JSON text in the tool's own shape. */
+  readonly arguments: string;
+  readonly result: string;
+}
 
 /** What running one tool call gives. */
 export interface ToolOutcome {
@@ -21,4 +31,10 @@ export interface ReplyTool {
    * An expected failure is a result the Model reads, never a rejection.
    */
   readonly run: (args: unknown, signal: AbortSignal) => Promise<ToolOutcome>;
+  /**
+   * The call that made a past Feature Call Part, when this tool made it, so
+   * the Model reads it as a call it made rather than as text it could copy.
+   * Undefined when the tool made no such Part.
+   */
+  readonly replay?: (part: FeatureCallPart) => ReplayedCall | undefined;
 }

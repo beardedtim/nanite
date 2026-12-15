@@ -1,6 +1,11 @@
 import { Box, Flex, useBreakpointValue } from "@chakra-ui/react";
 import { PageHeading } from "@nanite/components";
-import { Chat, type ChatContract, ChatContext } from "@nanite/features";
+import {
+  Chat,
+  type ChatContract,
+  ChatContext,
+  type FeatureCallSummary,
+} from "@nanite/features";
 import {
   type Collection,
   emptyConversation,
@@ -53,7 +58,7 @@ function useAssistantChat(
   const collections =
     useManifestStore().state.manifest?.collections ?? noCollections;
   const describeFeatureCall = useCallback(
-    (part: FeatureCallPart): string | null => {
+    (part: FeatureCallPart): FeatureCallSummary | null => {
       const start = readSearchStart(part);
       return start === undefined ? null : describeLaunch(start, collections);
     },

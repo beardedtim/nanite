@@ -10,7 +10,7 @@ import { type ChatCall, chatWith, fromAssistant, fromUser } from "./testChat";
 const question = fromUser("m1", "What is **2 + 2**?");
 
 const notAvailableLine = /^AssistantSearching\.Not available here$/u;
-const describedLine = /^AssistantSearching\.Opened Search for “grace”$/u;
+const describedLine = /^AssistantSearching\.Opened SearchQuery“grace”$/u;
 const citedLine = /and John\.$/u;
 
 const searchGrace: FeatureCallPart = {
@@ -85,11 +85,18 @@ describe("Chat", () => {
       messages: [question, replyCalling],
       describeFeatureCall: (part) => {
         described.push(part);
-        return "Opened Search for “grace”";
+        return {
+          title: "Opened Search",
+          details: [{ label: "Query", value: "“grace”" }],
+          groups: [],
+        };
       },
     });
 
     const reply = log.getByRole("article", { name: "Assistant" });
+    await expect
+      .element(reply.getByRole("group", { name: "Opened Search" }))
+      .toBeVisible();
     await expect.element(reply).toMatchTextContent(describedLine);
     expect(described).toContainEqual(searchGrace);
   });

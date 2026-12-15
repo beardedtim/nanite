@@ -6,7 +6,7 @@ import {
   setViewport,
   wideViewport,
 } from "./searchFakes";
-import { openAssistant, opened } from "./workspaceFakes";
+import { detailsOf, launchCards, openAssistant } from "./workspaceFakes";
 
 /** The in-memory author of both of grace's Desert Fathers Passages: their value is their name. */
 const cassian = { kind: "choice", value: "John Cassian" } as const;
@@ -22,7 +22,7 @@ describe("launching a narrowed Search from the Assistant", () => {
   beforeEach(() => setViewport(wideViewport));
   afterEach(resetViewport);
 
-  it("searches only the Collection the Launch names, with its Filter, and says so in the Transcript", async () => {
+  it("searches only the Collection the Launch names, with its Filter, and says so in the Transcript's card", async () => {
     const assistant = launching({
       query: "grace",
       collections: [{ collectionId: "desert", filters: { author: cassian } }],
@@ -43,17 +43,18 @@ describe("launching a narrowed Search from the Assistant", () => {
     await expect
       .element(workspace.getByRole("button", { name: "Filters, 1 in force" }))
       .toBeVisible();
+    const card = launchCards(replies);
+    await expect.element(card).toBeVisible();
     await expect
-      .element(
-        replies.getByText(
-          "Opened Search for “grace” in Desert Fathers · Author: John Cassian",
-          { exact: true },
-        ),
-      )
+      .element(card.getByRole("group", { name: "Desert Fathers" }))
       .toBeVisible();
+    expect(detailsOf(card)).toStrictEqual([
+      ["Query", "“grace”"],
+      ["Author", "John Cassian"],
+    ]);
   });
 
-  it("names each Filter as its chip reads it, and each Collection, in the Transcript", async () => {
+  it("names each Filter under its label, as its chip reads it, and each Collection, in the Transcript's card", async () => {
     const assistant = launching({
       query: "god",
       collections: [
@@ -71,17 +72,22 @@ describe("launching a narrowed Search from the Assistant", () => {
 
     await send("Augustine on God");
 
+    const card = launchCards(replies);
+    await expect.element(card).toBeVisible();
     await expect
-      .element(
-        replies.getByText(
-          "Opened Search for “god” in Church Fathers · Year: 350–430 · Work: “Confessions”; Desert Fathers",
-          { exact: true },
-        ),
-      )
+      .element(card.getByRole("group", { name: "Church Fathers" }))
       .toBeVisible();
+    await expect
+      .element(card.getByRole("group", { name: "Desert Fathers" }))
+      .toBeVisible();
+    expect(detailsOf(card)).toStrictEqual([
+      ["Query", "“god”"],
+      ["Year", "350–430"],
+      ["Work", "“Confessions”"],
+    ]);
   });
 
-  it("says only the query for a Launch that names no Collections", async () => {
+  it("says the query and Every Collection for a Launch that names no Collections", async () => {
     const { replies, send, search, box } = await openAssistant({
       assistant: launching({ query: "grace" }),
     });
@@ -89,9 +95,11 @@ describe("launching a narrowed Search from the Assistant", () => {
     await send("grace");
 
     await expect.element(box).toHaveValue("grace");
-    await expect
-      .element(replies.getByText(opened("grace"), { exact: true }))
-      .toBeVisible();
+    await expect.element(launchCards(replies)).toBeVisible();
+    expect(detailsOf(launchCards(replies))).toStrictEqual([
+      ["Query", "“grace”"],
+      ["In", "Every Collection"],
+    ]);
     expect(search.requests).toStrictEqual([
       { query: "grace", collections: everyInMemoryCollection },
     ]);
@@ -113,9 +121,11 @@ describe("launching a narrowed Search from the Assistant", () => {
     expect(search.requests).toStrictEqual([
       { query: "grace", collections: everyInMemoryCollection },
     ]);
-    await expect
-      .element(replies.getByText(opened("grace"), { exact: true }))
-      .toBeVisible();
+    await expect.element(launchCards(replies)).toBeVisible();
+    expect(detailsOf(launchCards(replies))).toStrictEqual([
+      ["Query", "“grace”"],
+      ["In", "Every Collection"],
+    ]);
   });
 
   it("does not send a Filter the Manifest does not declare for the Collection", async () => {
