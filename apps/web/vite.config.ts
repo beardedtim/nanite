@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { loadEnv, type ProxyOptions } from "vite";
 import { defineConfig } from "vitest/config";
-import { browserTests } from "../../vitest.browser.mjs";
+import { browserTests } from "../../vitest.browser.config.mjs";
 
 const PORT = 5173;
 

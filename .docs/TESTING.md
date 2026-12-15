@@ -117,8 +117,9 @@ asynchronously; it retries until it passes or times out.
 - While you work, run the tests of the package you changed (`task test:pkg PKG=<package>`), and
   leave `pnpm test` for the check at the end.
 - Every browser-mode config spreads `browserTests(playwright())` from
-  [`vitest.browser.mts`](../vitest.browser.mts) into its `test`. It sets `maxWorkers: 4`, so a run
-  opens at most 4 test files at once, however many cores the machine has.
+  [`vitest.browser.config.mts`](../vitest.browser.config.mts) into its `test`. It caps `maxWorkers` at 4, so a run
+  opens at most 4 test files at once however many cores the machine has, and fewer on a small
+  machine (Vitest's default there: one fewer than the cores, at least 1).
 - `pnpm test:slow` runs the slow tests: each service's tests and the client adapters' contract tests,
   in Node. It needs Docker running, and `code-check` does not run it.
 - The first run on a machine needs a browser: `pnpm --filter @nanite/app-web exec playwright install chromium`.

@@ -1,6 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
-import { browserTests } from "../../vitest.browser.mjs";
+import { browserTests } from "../../vitest.browser.config.mjs";
 
 // Each contract test makes its own database, which takes a moment on a busy
 // machine.
