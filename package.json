@@ -17,7 +17,7 @@
     "check:dupes": "node .github/scripts/check-dupes.mjs",
     "fmt": "prettier --write .",
     "lint:fix": "biome lint --write",
-    "test": "pnpm --recursive test",
+    "test": "pnpm --recursive --workspace-concurrency=1 test",
     "test:slow": "pnpm --recursive test:slow",
     "test:scripts": "node --test '.github/scripts/*.test.mjs' '.agents/skills/*/scripts/*.test.mjs'"
   },

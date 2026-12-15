@@ -105,7 +105,7 @@ describe("launching Search from the Assistant", () => {
     await send("search for grace");
     await expect.element(workspace.getByText("Searching…")).toBeVisible();
     await send("search for prayer");
-    expect(aborted()).toStrictEqual([true, false]);
+    await expect.poll(aborted).toStrictEqual([true, false]);
     inner.release();
 
     await expect

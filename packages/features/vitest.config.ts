@@ -1,19 +1,13 @@
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { browserTests } from "../../vitest.browser.config.mjs";
 
 export default defineConfig({
   plugins: [react()],
   test: {
-    // Parallel runs (other worktrees) take the next free port instead of failing.
-    api: { strictPort: false },
     include: ["**/*.test.tsx"],
     exclude: ["node_modules/**"],
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright(),
-      instances: [{ browser: "chromium" }],
-    },
+    ...browserTests(playwright()),
   },
 });
