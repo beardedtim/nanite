@@ -10,6 +10,7 @@ export {
   archiveConversation,
   unarchiveConversation,
 } from "./chat/archiveConversation";
+export { citedAmong, lookedUpPassages } from "./chat/citations";
 export type { ChatState } from "./chat/chatReducer";
 export {
   chatReducer,

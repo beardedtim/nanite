@@ -2,6 +2,7 @@ import { Box } from "@chakra-ui/react";
 import { UiProvider } from "@nanite/components";
 import type {
   AssistantMessage,
+  LookupPassage,
   Message,
   ReplyOutcome,
   UserMessage,
@@ -17,7 +18,10 @@ const createdAt = "2026-12-09T10:00:00.000Z";
 const chatHeightPx = 400;
 
 /** What the feature asked its parent to do, in order. */
-export type ChatCall = readonly ["send", string] | readonly ["stop"];
+export type ChatCall =
+  | readonly ["send", string]
+  | readonly ["stop"]
+  | readonly ["openCitation", LookupPassage];
 
 export function fromUser(id: string, markdown: string): UserMessage {
   return {
@@ -72,6 +76,10 @@ export function chatWith(
       calls.push(["stop"]);
     },
     describeFeatureCall: () => null,
+    resolveCitation: () => undefined,
+    openCitation: (passage) => {
+      calls.push(["openCitation", passage]);
+    },
     ...overrides,
   };
   return (

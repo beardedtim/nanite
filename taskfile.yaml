@@ -132,6 +132,11 @@ tasks:
     cmds:
       - pnpm --filter @nanite/service-assistant fake-soren {{.CLI_ARGS}}
 
+  assistant:soren-check:
+    desc: Check the Soren MCP server at SOREN_MCP_URL (or `-- --url <url>`) against the contract nanite reads, calling each tool with the contract's examples. Exits non-zero naming any step that does not match.
+    cmds:
+      - pnpm --filter @nanite/service-assistant soren-check {{.CLI_ARGS}}
+
   # Telemetry (Grafana on :3000, Alloy on :4317/:4318/:12347)
 
   lgtm:up:

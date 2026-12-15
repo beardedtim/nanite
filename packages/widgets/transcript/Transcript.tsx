@@ -1,5 +1,5 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
-import { Markdown } from "@nanite/components";
+import { Markdown, type MarkdownLinks } from "@nanite/components";
 import type {
   FeatureCallPart,
   LookupPart,
@@ -9,7 +9,7 @@ import type {
   Role,
   ThinkingPart,
 } from "@nanite/use-cases";
-import { memo, useId } from "react";
+import { memo, useCallback, useId } from "react";
 import {
   type IndexedLookup,
   type IndexedThinking,
@@ -39,6 +39,43 @@ function FeatureCallLine({ part }: { readonly part: FeatureCallPart }) {
   );
 }
 
+/** A Citation's href: `passage:` and the cited Passage's ID. */
+const citationPrefix = "passage:";
+
+/**
+ * A text Part, as Markdown whose Citations are links that open the Passage
+ * they name, when a Lookup in the Conversation returned it. Any other
+ * `passage:` link is plain text, so a made-up Citation looks like none.
+ */
+function TextView({
+  text,
+  streaming,
+}: {
+  readonly text: string;
+  readonly streaming: boolean;
+}) {
+  // Read here, not passed down, as for Feature Call lines: a new
+  // `resolveCitation` re-renders every text Part, but nothing else of the
+  // memoised Messages. So the parent keeps it while the Conversation's
+  // Lookups are the same, and streamed text alone re-renders no earlier Reply.
+  const { resolveCitation, openCitation } = useTranscript();
+  const links = useCallback<MarkdownLinks>(
+    (href) => {
+      const passage = href.startsWith(citationPrefix)
+        ? resolveCitation(href.slice(citationPrefix.length))
+        : undefined;
+      return passage === undefined
+        ? undefined
+        : {
+            label: `Open ${passage.where}`,
+            activate: () => openCitation(passage),
+          };
+    },
+    [resolveCitation, openCitation],
+  );
+  return <Markdown links={links} source={text} streaming={streaming} />;
+}
+
 /** The Parts each group shows rather than `PartView`. */
 type GroupedPart = ThinkingPart | LookupPart;
 
@@ -56,7 +93,7 @@ function PartView({
 }) {
   switch (part.kind) {
     case "text":
-      return <Markdown source={part.text} streaming={streaming} />;
+      return <TextView streaming={streaming} text={part.text} />;
     case "featureCall":
       return <FeatureCallLine part={part} />;
     default:

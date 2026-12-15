@@ -41,13 +41,19 @@ export function fromAssistant(
 
 /**
  * The Transcript with its parent faked one level up. Unless `contract` says
- * otherwise, the parent handles no Feature Call.
+ * otherwise, the parent handles no Feature Call and resolves no Citation.
  */
 export function transcriptWith(contract: Partial<TranscriptContract>) {
   return (
     <UiProvider>
       <TranscriptContext
-        value={{ messages: [], describeFeatureCall: () => null, ...contract }}
+        value={{
+          messages: [],
+          describeFeatureCall: () => null,
+          resolveCitation: () => undefined,
+          openCitation: () => undefined,
+          ...contract,
+        }}
       >
         <Transcript />
       </TranscriptContext>
