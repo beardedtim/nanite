@@ -20,9 +20,11 @@ export function launchCards(scope: Locator): Locator {
 
 /** What a card says: each label and its value, in order, its groups' too. */
 export function detailsOf(card: Locator): string[][] {
-  const values = card.getByRole("definition").elements();
+  // Home's preview of a card is hidden from assistive tech, as a picture.
+  const hidden = { includeHidden: true } as const;
+  const values = card.getByRole("definition", hidden).elements();
   return card
-    .getByRole("term")
+    .getByRole("term", hidden)
     .elements()
     .map((term, index) => [
       term.textContent ?? "",

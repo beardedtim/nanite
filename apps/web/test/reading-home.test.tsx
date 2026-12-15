@@ -7,6 +7,7 @@ import type { FeaturedPassages, Passage } from "@nanite/use-cases";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { homeHeading, renderApp } from "./renderApp";
+import { detailsOf } from "./workspaceFakes";
 
 /** Just under 1: `createFeaturedPassages` then picks its last Passage. */
 const lastSlot = 0.999;
@@ -113,6 +114,29 @@ describe("reading Home", () => {
         screen.getByRole("main").getByRole("link", { name: "About nanite" }),
       )
       .toHaveAttribute("href", "/about");
+  });
+
+  it("draws the Search the Assistant opened as the Transcript's card", async () => {
+    const { screen } = await renderApp({ path: "/" });
+
+    // The previews are pictures, hidden from assistive tech.
+    const hidden = { includeHidden: true } as const;
+    const card = screen
+      .getByRole("main")
+      .getByRole("group", { name: "Opened Search", exact: true, ...hidden });
+    await expect.element(card).toBeVisible();
+    await expect
+      .element(
+        card.getByRole("group", {
+          name: "Christian Classics Ethereal Library",
+          ...hidden,
+        }),
+      )
+      .toBeVisible();
+    expect(detailsOf(card)).toStrictEqual([
+      ["Query", "“restless heart”"],
+      ["Author", "Augustine"],
+    ]);
   });
 
   it("offers nothing to act on in the previews", async () => {

@@ -214,6 +214,9 @@ importers:
       '@nanite/use-cases':
         specifier: workspace:*
         version: link:../../packages/use-cases
+      '@nanite/widgets':
+        specifier: workspace:*
+        version: link:../../packages/widgets
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
