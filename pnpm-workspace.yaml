@@ -43,51 +43,51 @@ packageExtensions:
 
 catalog:
   # Tooling
-  "@biomejs/biome": 2.6.10
-  typescript: 7.0.2
-  vite: 8.4.2
+  "@biomejs/biome": 2.6.11
+  typescript: 7.1.2
+  vite: 8.4.4
   vitest: 5.1.2
   "@vitejs/plugin-react": 6.3.1
   # Checks imports between packages: .dependency-cruiser.mjs
   dependency-cruiser: 18.9.1
   # Finds unused files, exports and dependencies: knip.json
-  knip: 6.52.0
+  knip: 6.56.2
   # Finds copy-pasted code: .jscpd.json
-  jscpd: 5.4.3
+  jscpd: 5.4.4
 
   # Formatting
-  prettier: 3.10.2
+  prettier: 3.10.3
 
   # Testing (Vitest browser mode)
   "@vitest/browser-playwright": 5.1.2
-  playwright: 1.65.2
+  playwright: 1.66.1
   vitest-browser-react: 2.3.0
 
   # React
   react: 19.3.1
   react-dom: 19.3.1
-  "@types/react": 19.3.3
+  "@types/react": 19.3.4
   "@types/react-dom": 19.3.0
 
   # Routing (apps only)
   wouter: 3.13.0
 
   # Server-state cache (apps only)
-  "@tanstack/react-query": 5.108.4
+  "@tanstack/react-query": 5.108.9
 
   # UI (Chakra UI v3)
   "@chakra-ui/react": 3.38.0
   "@emotion/react": 11.14.0
   # Self-hosted typefaces for the theme (apps only): no request to a font CDN
-  "@fontsource-variable/bricolage-grotesque": 5.3.0
-  "@fontsource-variable/instrument-sans": 5.3.0
+  "@fontsource-variable/bricolage-grotesque": 5.3.2
+  "@fontsource-variable/instrument-sans": 5.3.1
 
   # Rich-text editor (components only)
-  "@tiptap/core": 3.35.1
-  "@tiptap/react": 3.35.1
-  "@tiptap/pm": 3.35.1
-  "@tiptap/starter-kit": 3.35.1
-  "@tiptap/markdown": 3.35.1
+  "@tiptap/core": 3.35.3
+  "@tiptap/react": 3.35.3
+  "@tiptap/pm": 3.35.3
+  "@tiptap/starter-kit": 3.35.3
+  "@tiptap/markdown": 3.35.3
 
   # Markdown rendering (components only)
   react-markdown: 10.1.0
@@ -101,31 +101,31 @@ catalog:
 
   # Node runtime (services only)
   "@types/node": 24.19.4
-  tsx: 4.23.15
+  tsx: 4.23.16
 
   # HTTP server (services only)
-  hono: 5.0.0
-  "@hono/node-server": 2.1.11
+  hono: 5.0.3
+  "@hono/node-server": 2.1.13
 
   # Together AI's OpenAI-compatible API (services only)
-  openai: 7.71.0
+  openai: 7.79.0
 
   # MCP client of Soren's library tools; its server half builds the fake Soren in tests (services only)
-  "@modelcontextprotocol/sdk": 1.32.2
+  "@modelcontextprotocol/sdk": 1.32.3
 
   # JWT and JWKS (services only)
   jose: 6.3.1
 
   # Telemetry (services only)
   "@opentelemetry/api": 1.10.0
-  "@opentelemetry/core": 3.1.2
-  "@opentelemetry/sdk-node": 0.302.0
-  "@opentelemetry/auto-instrumentations-node": 0.84.1
-  "@opentelemetry/instrumentation": 0.302.0
-  "@opentelemetry/exporter-trace-otlp-http": 0.302.0
-  "@opentelemetry/exporter-metrics-otlp-http": 0.302.0
-  "@opentelemetry/sdk-metrics": 3.1.2
-  "@opentelemetry/sdk-trace": 3.1.2
+  "@opentelemetry/core": 3.2.0
+  "@opentelemetry/sdk-node": 0.303.0
+  "@opentelemetry/auto-instrumentations-node": 0.85.0
+  "@opentelemetry/instrumentation": 0.303.0
+  "@opentelemetry/exporter-trace-otlp-http": 0.303.0
+  "@opentelemetry/exporter-metrics-otlp-http": 0.303.0
+  "@opentelemetry/sdk-metrics": 3.2.0
+  "@opentelemetry/sdk-trace": 3.2.0
   "@hono/otel": 1.4.1
 
   # Postgres (services, and the client adapters' contract tests)
@@ -133,4 +133,4 @@ catalog:
   "@types/pg": 8.23.1
 
   # Slow tests: a real database in Docker
-  "@testcontainers/postgresql": 12.2.2
+  "@testcontainers/postgresql": 12.2.3
