@@ -43,15 +43,15 @@ packageExtensions:
 
 catalog:
   # Tooling
-  "@biomejs/biome": 2.6.11
+  "@biomejs/biome": 2.6.12
   typescript: 7.1.2
-  vite: 8.4.4
+  vite: 8.4.6
   vitest: 5.1.2
-  "@vitejs/plugin-react": 6.3.1
+  "@vitejs/plugin-react": 6.4.0
   # Checks imports between packages: .dependency-cruiser.mjs
   dependency-cruiser: 18.9.1
   # Finds unused files, exports and dependencies: knip.json
-  knip: 6.56.2
+  knip: 6.58.0
   # Finds copy-pasted code: .jscpd.json
   jscpd: 5.4.4
 
@@ -73,7 +73,7 @@ catalog:
   wouter: 3.13.0
 
   # Server-state cache (apps only)
-  "@tanstack/react-query": 5.108.9
+  "@tanstack/react-query": 5.108.10
 
   # UI (Chakra UI v3)
   "@chakra-ui/react": 3.38.0
@@ -104,11 +104,11 @@ catalog:
   tsx: 4.23.16
 
   # HTTP server (services only)
-  hono: 5.0.3
-  "@hono/node-server": 2.1.13
+  hono: 5.0.6
+  "@hono/node-server": 2.2.0
 
   # Together AI's OpenAI-compatible API (services only)
-  openai: 7.79.0
+  openai: 7.82.1
 
   # MCP client of Soren's library tools; its server half builds the fake Soren in tests (services only)
   "@modelcontextprotocol/sdk": 1.32.3
